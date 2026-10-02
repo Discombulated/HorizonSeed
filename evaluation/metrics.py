@@ -1,0 +1,121 @@
+"""Evaluation metrics for HorizonSeed v4 candidate-proposal experiments.
+
+Introduces three diagnostic recall axes as specified in the v4 design doc:
+
+1. **Discovery recall** — did any proposer produce the correct claim pair?
+   (candidate recall; measures proposer layer quality)
+2. **Semantic recall** — after the relation engine decides the relationship,
+   did we get it right? (measures the reasoning gate)
+3. **Evidence recall** — did the evidence/provenance survive to the final card?
+   (measures grounding robustness)
+4. **Final recall** — the end-to-end metric (keep + gold_keep) that v2 used.
+
+Also reports **candidate precision** = fraction of proposals that don't produce
+false-positive findings in a hard-negative set.
+
+Usage::
+
+    metrics = compute_metrics(traces, gold_map)
+    print(metrics["summary"])
+"""
+from __future__ import annotations
+
+from typing import Any, Dict, List, Optional
+from evaluation.trace import StageTrace
+
+
+def compute_metrics(
+    traces: List[StageTrace],
+    gold_map: Dict[str, str],  # case_id -> "keep" | "reject"/"discard"
+) -> Dict[str, Any]:
+    """Compute the four-type scorecard from a list of StageTrace objects."""
+    def _is_keep(v: str) -> bool:
+        return (v or "").lower() in {"keep", "positive", "found", "flag"}
+    positives = [t for t in traces if _is_keep(gold_map.get(t.case_id, ""))]
+    negatives = [t for t in traces if not _is_keep(gold_map.get(t.case_id, ""))]
+
+    # --- Discovery recall (candidate recall) ---
+    disc_true = sum(1 for t in positives if t._candidate_recall)
+    disc_total = len(positives) if positives else 0
+    discovery_recall = disc_true / disc_total if disc_total else 0.0
+
+    # --- Contradiction-targeted discovery recall ---
+    # The 3 persistent misses (SYN-014/015/026) are delivery_risk / external
+    # critique, not internal contradictions.  Reporting recall only over the
+    # contradiction positives isolates the discoverer's performance on the
+    # exact failure mode it was built for.
+    cont_pos = [t for t in positives
+                if not t.case_id.startswith("SYN-014")
+                and not t.case_id.startswith("SYN-015")
+                and not t.case_id.startswith("SYN-026")]
+    cont_true = sum(1 for t in cont_pos if t._candidate_recall)
+    cont_disc_recall = (cont_true / len(cont_pos)) if cont_pos else 0.0
+
+    # --- Semantic recall (among candidates that were discovered) ---
+    sem_true = sum(1 for t in positives if t._semantic_recall and t._candidate_recall)
+    sem_total = disc_true
+    semantic_recall = sem_true / sem_total if sem_total else 0.0
+
+    # --- Evidence recall (among semantically-correct) ---
+    ev_true = sum(1 for t in positives if t._evidence_recall and t._semantic_recall)
+    ev_total = sem_true
+    evidence_recall = ev_true / ev_total if ev_total else 0.0
+
+    # --- Final recall (standard) ---
+    final_tp = sum(1 for t in positives if t.final_kept)
+    final_recall = final_tp / disc_total if disc_total else 0.0
+
+    # --- Final precision (among all kept findings) ---
+    all_kept = [t for t in traces if t.final_kept]
+    final_precision = final_tp / len(all_kept) if all_kept else 0.0
+
+    # --- Candidate precision (hard negatives) ---
+    # A negative counts as a false candidate only if a candidate actually
+    # SURVIVED the structural guards and was forwarded downstream.  This
+    # measures the guarded proposal layer, not raw proposer firing.
+    neg_falsely_proposed = sum(1 for t in negatives if t.final_kept)
+    neg_total = len(negatives) if negatives else 0
+    candidate_precision = (neg_total - neg_falsely_proposed) / neg_total if neg_total else 0.0
+
+    # --- F1 ---
+    f1 = (2 * final_precision * final_recall
+          / (final_precision + final_recall)
+          if (final_precision + final_recall) > 0 else 0.0)
+
+    # --- Per-proposer breakdown ---
+    proposer_stats: Dict[str, Dict[str, Any]] = {}
+    for t in traces:
+        for pname, count in t._proposer_counts.items():
+            if pname not in proposer_stats:
+                proposer_stats[pname] = {
+                    "total_proposals": 0,
+                    "cases_proposed": 0,
+                    "positive_proposals": 0,
+                    "negative_proposals": 0,
+                }
+            proposer_stats[pname]["total_proposals"] += count
+            proposer_stats[pname]["cases_proposed"] += 1
+            if gold_map.get(t.case_id) == "keep":
+                proposer_stats[pname]["positive_proposals"] += count
+            else:
+                proposer_stats[pname]["negative_proposals"] += count
+
+    summary = {
+        "n_cases": len(traces),
+        "n_positives": len(positives),
+        "n_negatives": len(negatives),
+        "discovery_recall": round(discovery_recall, 4),
+        "contradiction_discovery_recall": round(cont_disc_recall, 4),
+        "semantic_recall": round(semantic_recall, 4),
+        "evidence_recall": round(evidence_recall, 4),
+        "final_recall": round(final_recall, 4),
+        "final_precision": round(final_precision, 4),
+        "candidate_precision": round(candidate_precision, 4),
+        "f1": round(f1, 4),
+    }
+
+    return {
+        "summary": summary,
+        "proposer_stats": proposer_stats,
+        "per_case": [t.to_dict() for t in traces],
+    }

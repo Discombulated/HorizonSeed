@@ -1,0 +1,196 @@
+"""
+Regression tests for HorizonSeed's scoring/gating logic.
+
+WHY THIS FILE EXISTS: every bug found across the last dozen-plus debug
+rounds (the orphan_artifact cap self-exempting via the model's own
+narrative, the cap being re-inflated by judge weighting after the fact,
+the same-dimension ratio heuristic killing genuine skills-gap findings,
+the year-range gap in _pair_up, the reconciliation-check gap for
+LLM-generated cards) was catchable with a THREE-SENTENCE synthetic
+example — none of them required reading a real policy document or having
+domain expertise. This file is the place those checks live going forward,
+so a fix gets verified by execution, not by re-reading a diff.
+
+HOW TO RUN:
+    pip install pytest --break-system-packages
+    pytest test_gates.py -v
+
+WHAT THIS DOES NOT COVER: whether a real policy document's contradictions
+are "genuinely interesting" to a reader — that's a judgment call, and
+these tests don't try to make it. They only check that each deterministic
+gate does what its own docstring/comment says it does.
+"""
+import sys
+import pytest
+from contradiction_logic import (
+    InsightCard,
+    apply_signal_type_confidence_cap,
+    _numeric_claims_grounded,
+    _pair_up,
+)
+
+
+def make_card(**overrides):
+    defaults = dict(
+        title="Test Card",
+        description="",
+        real_world_anchor="",
+        why_dangerous="",
+        signal_type="value_tension",
+        _confidence_score=50.0,
+    )
+    defaults.update(overrides)
+    card = InsightCard(**defaults)
+    return card
+
+
+# ---------------------------------------------------------------------------
+# apply_signal_type_confidence_cap
+# ---------------------------------------------------------------------------
+
+class TestOrphanArtifactCap:
+    def test_caps_a_plain_funding_gap(self):
+        """A vanilla orphan_artifact card with no insufficiency language
+        anywhere should be capped at LOW (<50)."""
+        card = make_card(
+            signal_type="orphan_artifact",
+            description="A £10m fund is allocated against a 500,000 unit target.",
+            _confidence_score=75.0,
+            _evidence_excerpt="The scheme will provide £10 million to support 500,000 units by 2030.",
+        )
+        apply_signal_type_confidence_cap([card])
+        assert card._confidence_score < 50, (
+            "orphan_artifact card was not capped — check apply_signal_type_confidence_cap"
+        )
+
+    def test_NOT_exempted_by_models_own_description(self):
+        """REGRESSION GUARD for the bug found 2026-09: the exemption is only
+        supposed to fire when the DOCUMENT itself calls out insufficiency.
+        The model's own `description` field will trivially contain words
+        like 'insufficient' for any orphan_artifact card (that's what the
+        card IS), so checking `description` for those words defeats the
+        cap for nearly every card of this type. Only `_evidence_excerpt`
+        (the actual document text) may exempt a card from the cap."""
+        card = make_card(
+            signal_type="orphan_artifact",
+            description="Insufficient funding of £10m is allocated against a 500,000 unit target.",
+            why_dangerous="This creates delivery risk due to inadequate capital.",
+            _confidence_score=75.0,
+            _evidence_excerpt="The scheme will provide £10 million to support 500,000 units by 2030.",
+        )
+        apply_signal_type_confidence_cap([card])
+        assert card._confidence_score < 50, (
+            "REGRESSION: the model's own description/why_dangerous text is "
+            "exempting this card from the cap. Only _evidence_excerpt (the "
+            "document's own words) should ever exempt a card."
+        )
+
+    def test_exempted_when_document_itself_says_insufficient(self):
+        """The one case that SHOULD escape the cap: the document's own text
+        (not the model's) explicitly calls the funding insufficient."""
+        card = make_card(
+            signal_type="orphan_artifact",
+            description="A £10m fund is allocated against a 500,000 unit target.",
+            _confidence_score=75.0,
+            _evidence_excerpt="Analysts have noted this funding is insufficient to meet the 500,000 unit target.",
+        )
+        apply_signal_type_confidence_cap([card])
+        assert card._confidence_score >= 50, (
+            "Card was capped even though the DOCUMENT itself states insufficiency — "
+            "the exemption should have applied here."
+        )
+
+    def test_does_not_touch_value_tension_cards(self):
+        """The cap must only ever apply to orphan_artifact — a genuine
+        logical conflict (value_tension) must never be capped by this gate."""
+        card = make_card(signal_type="value_tension", _confidence_score=85.0)
+        apply_signal_type_confidence_cap([card])
+        assert card._confidence_score == 85.0
+
+
+# ---------------------------------------------------------------------------
+# _numeric_claims_grounded — both sides of a numeric conflict must verify
+# ---------------------------------------------------------------------------
+
+class TestNumericClaimsGrounded:
+    def test_requires_both_sides_not_just_one(self):
+        claim_text = "The target is £150 million but funding is only £6 billion."
+        evidence_one_sided = "The target is £150 million for the scheme."
+        assert _numeric_claims_grounded(claim_text, evidence_one_sided) is False, (
+            "Only ONE of the two claimed figures is in the evidence — this "
+            "should fail the two-sided grounding check."
+        )
+
+    def test_passes_when_both_sides_present(self):
+        claim_text = "The target is £150 million but funding is only £6 billion."
+        evidence_both = "The target is £150 million. Funding is capped at £6 billion."
+        assert _numeric_claims_grounded(claim_text, evidence_both) is True
+
+
+# ---------------------------------------------------------------------------
+# _pair_up — same-dimension ratio heuristic and year-range detection
+# ---------------------------------------------------------------------------
+
+class TestPairUp:
+    def test_ratio_heuristic_does_not_kill_capacity_gaps(self):
+        """REGRESSION GUARD for the bug that silently deleted the
+        skills-gap and (likely) hydrogen-target cards for several rounds:
+        a large ratio gap between a workforce/capacity COUNT and a
+        deployment target is the entire substance of a genuine finding,
+        not a benign total/subset breakdown. The <20% ratio short-circuit
+        must only ever apply to the `currency` dimension."""
+        doc_text = "There are currently 3,000 trained installers, but the plan requires 600,000 installations per year by 2030."
+        hits = [
+            {"entity": "installer capacity", "dimension": "count", "value": 3000,
+             "raw": "3,000", "year": None, "start": 25, "end": 30, "entity_confidence": 0.9},
+            {"entity": "installer capacity", "dimension": "count", "value": 600000,
+             "raw": "600,000", "year": None, "start": 60, "end": 67, "entity_confidence": 0.9},
+        ]
+        pairs = _pair_up(hits, doc_text=doc_text)
+        assert len(pairs) >= 1, (
+            "REGRESSION: a genuine count-dimension capacity gap (3,000 vs "
+            "600,000, ratio 0.5%) was dropped by the ratio heuristic. That "
+            "heuristic must be scoped to dimension == 'currency' only."
+        )
+
+    def test_ratio_heuristic_still_catches_currency_breakdowns(self):
+        """The heuristic should still do its original job for currency:
+        a small per-project award vs. a large total fund is usually benign."""
+        doc_text = "The £80 million Green Recovery Challenge Fund will provide grants of up to £1.58 million per project."
+        hits = [
+            {"entity": "Green Recovery Challenge Fund", "dimension": "currency", "value": 80_000_000,
+             "raw": "£80 million", "year": None, "start": 4, "end": 16},
+            {"entity": "Green Recovery Challenge Fund", "dimension": "currency", "value": 1_580_000,
+             "raw": "£1.58 million", "year": None, "start": 60, "end": 74},
+        ]
+        pairs = _pair_up(hits, doc_text=doc_text)
+        assert len(pairs) == 0, (
+            "A £80m total vs £1.58m per-project award should still be "
+            "filtered as a benign breakdown, not surfaced as a conflict."
+        )
+
+    def test_year_range_phrase_rejects_time_series_pair(self):
+        """REGRESSION GUARD: two figures from a decade-long series
+        ('Between 2011 and 2021, ... £4.1bn ... £3.3bn ...') must not be
+        treated as simultaneous conflicting claims, even when NEITHER
+        figure has a year attached locally (extract_number_claims only
+        looks ±40 chars, and the year phrase here sits further away)."""
+        doc_text = (
+            "Between 2011 and 2021, UK private finance mobilised for climate "
+            "totalled £4.1 billion in the first half and £3.3 billion in the second half."
+        )
+        hits = [
+            {"entity": "private finance", "dimension": "currency", "value": 4_100_000_000,
+             "raw": "£4.1 billion", "year": None, "start": 73, "end": 86},
+            {"entity": "private finance", "dimension": "currency", "value": 3_300_000_000,
+             "raw": "£3.3 billion", "year": None, "start": 105, "end": 118},
+        ]
+        pairs = _pair_up(hits, doc_text=doc_text)
+        assert len(pairs) == 0, (
+            "REGRESSION: a time-series pair with an explicit 'between X and "
+            "Y' year range between the two figures was not rejected."
+        )
+
+
+if __name__ == "__main__":
+    sys.exit(pytest.main([__file__, "-v"]))

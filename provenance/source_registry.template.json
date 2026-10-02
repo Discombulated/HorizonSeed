@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "template_only": true,
+  "source_id": null,
+  "publisher": null,
+  "title": null,
+  "edition_date": null,
+  "canonical_url": null,
+  "retrieved_at_utc": null,
+  "original_sha256": null,
+  "extraction_tool_version_settings": null,
+  "canonical_text_sha256": null,
+  "normalization_rules": null,
+  "offset_convention": "Specify character or byte units and whether end is exclusive",
+  "redistribution_basis": null,
+  "third_party_exceptions": null,
+  "attribution": null,
+  "reviewer_and_date": null,
+  "approved_public_material": []
+}

@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "prepared_on": "2026-10-02",
+  "fresh_model_evaluation": false,
+  "v421": {
+    "scope": "saved-prediction claim-pair replay, not raw-document recall",
+    "cases": 80,
+    "tp": 24,
+    "fn": 0,
+    "fp": 0,
+    "tn": 56,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "historical_producer_source_verified": false
+  },
+  "v43_r1": {
+    "scope": "independently adjudicated raw documents; recorded result",
+    "completed_cases": 3,
+    "scored_cases": 3,
+    "gold_ids": 6,
+    "id_tp": 0,
+    "id_fn": 6,
+    "id_fp": 4,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0
+  },
+  "phase3ab": {
+    "scope": "offline repairs and regression evidence only",
+    "known_fp_paths_rejected": 4,
+    "nearby_valid_fixtures_survived": true,
+    "six_false_negatives_recovered": false,
+    "r2_or_live_rerun": false,
+    "historical_focused_passed": 209,
+    "historical_broader_passed": 324,
+    "historical_broader_failed": 2
+  },
+  "evidence": [
+    {
+      "id": "v421-report",
+      "sha256": "098ebbf669b45c7c1f75f945f4399838978102cdecc03eb8ed02740d1fe6d9e0",
+      "distributed": false
+    },
+    {
+      "id": "v421-methodology",
+      "sha256": "81ff56a6a084f11bdc154b095d55c56b0727e503a077ce59195a3df181d7473d",
+      "distributed": false
+    },
+    {
+      "id": "r1-scores",
+      "sha256": "ea6419355f22b9eb1beed5ec62debbead5873decc08f98915aae2165e4bcac17",
+      "distributed": false
+    },
+    {
+      "id": "r1-saved-findings",
+      "sha256": "8d028ae5f63fc251fccbc391687c93110968c5accab40f296bf7cd5bd7c27757",
+      "distributed": false
+    },
+    {
+      "id": "phase3-four-fp-replay",
+      "sha256": "7f049b4cea7adc0f867880784a77813af3b6ac51b8b0d5f98dc42ccb2d935799",
+      "distributed": false
+    },
+    {
+      "id": "phase3-focused-tests",
+      "sha256": "19cd07ef3b2d2a73622ff41e6c256e77b6391a238ec574c6696394e8649c704e",
+      "distributed": false
+    },
+    {
+      "id": "phase3-broader-tests",
+      "sha256": "4bfc37267b8fee7bb79c64ae7da8af74adf3f8e589ab39c7bc9982410c67854e",
+      "distributed": false
+    },
+    {
+      "id": "phase3-repair-report",
+      "sha256": "a4cc4295d9795810e5d147f8bb6ddc9541bf0bcec0285468d95305af15bc5657",
+      "distributed": false
+    },
+    {
+      "id": "preexisting-tolerance-evidence",
+      "sha256": "aab9d59cacd5f6e2f18c0dd5816f64a8e8fb84292e3c55e3ff134feef72154bf",
+      "distributed": false
+    }
+  ],
+  "limitations": [
+    "No private corpora, gold excerpts, saved findings or traces are distributed.",
+    "This is a sanitized aggregate derivative, not canonical score output.",
+    "Hashes verify evidence identity, not semantic validity, independent adjudication or rights."
+  ]
+}

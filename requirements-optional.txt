@@ -1,0 +1,4 @@
+# Optional PDF ingestion. Review this dependency's licensing before distribution.
+PyMuPDF
+# Optional semantic deduplication; can download unpinned model weights on import.
+sentence-transformers

@@ -1,0 +1,11 @@
+{
+  "release": "V4.3 prospective quote-coverage target (not semantic grounding)",
+  "expected_cases": 80,
+  "max_fp": 0,
+  "min_recall": 1.0,
+  "min_evidence_grounding": 1.0,
+  "min_finding_class_accuracy": 1.0,
+  "required_regression_tests": 13,
+  "require_no_missing_predictions": true,
+  "require_no_extra_predictions": true
+}

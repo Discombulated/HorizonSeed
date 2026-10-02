@@ -1,0 +1,2 @@
+{"case_id":"DEMO-001","source_type":"synthetic_public_example","family":"numeric_mutation","gold_decision":"keep","expected_finding_class":"contradiction"}
+{"case_id":"DEMO-002","source_type":"synthetic_public_example","family":"duplicate_assertion","gold_decision":"reject","expected_finding_class":"none"}

@@ -1,0 +1,6 @@
+# Direct mandatory imports observed in the selected application/engine.
+# Unpinned by design: this is not a reproducibility lockfile.
+streamlit
+openai
+httpx
+numpy

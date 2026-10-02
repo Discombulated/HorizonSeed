@@ -1,0 +1,901 @@
+{
+  "schema_version": 1,
+  "prepared_on": "2026-10-02",
+  "history": "new derivative, no private Git history imported",
+  "source_file_count": 56,
+  "file_count": 81,
+  "digest_algorithm": "SHA-256",
+  "self_hash_policy": "The manifest itself is hashed by the detached local audit.",
+  "files": [
+    {
+      "path": ".gitattributes",
+      "public_sha256": "6915b3fa70ea175d38a34dbd3c3dc212e45e2c673a0b393b3a8f859200409584",
+      "bytes": 147,
+      "origin": {
+        "kind": "release_authored_asset",
+        "id": "release-authored/.gitattributes",
+        "sha256": "6915b3fa70ea175d38a34dbd3c3dc212e45e2c673a0b393b3a8f859200409584"
+      },
+      "transformation": "Newly authored release asset; not imported private evidence."
+    },
+    {
+      "path": ".gitignore",
+      "public_sha256": "73d7e7f515c79138e2e722eb42da14d84ae7104b29a23f7dbbb14d5732a43bc4",
+      "bytes": 695,
+      "origin": {
+        "kind": "release_authored_asset",
+        "id": "release-authored/.gitignore",
+        "sha256": "73d7e7f515c79138e2e722eb42da14d84ae7104b29a23f7dbbb14d5732a43bc4"
+      },
+      "transformation": "Newly authored release asset; not imported private evidence."
+    },
+    {
+      "path": "LICENSE_DECISION.md",
+      "public_sha256": "0ace306233cab56ff8291a67c4fd13c54b0e55538190a2601142f7c12a80e7b5",
+      "bytes": 788,
+      "origin": {
+        "kind": "release_authored_asset",
+        "id": "release-authored/LICENSE_DECISION.md",
+        "sha256": "0ace306233cab56ff8291a67c4fd13c54b0e55538190a2601142f7c12a80e7b5"
+      },
+      "transformation": "Newly authored release asset; not imported private evidence."
+    },
+    {
+      "path": "README.md",
+      "public_sha256": "4d05a8a44bf274ac3d45a955c43845bb07f1d0fa58aefa21d1ad75b1e9995b76",
+      "bytes": 6292,
+      "origin": {
+        "kind": "release_authored_asset",
+        "id": "release-authored/README.md",
+        "sha256": "4d05a8a44bf274ac3d45a955c43845bb07f1d0fa58aefa21d1ad75b1e9995b76"
+      },
+      "transformation": "Newly authored release asset; not imported private evidence."
+    },
+    {
+      "path": "SECURITY.md",
+      "public_sha256": "450b619a13cb0c5da59f462526fa0ef10c5db0ac193b04b41c745210ecc27067",
+      "bytes": 1932,
+      "origin": {
+        "kind": "release_authored_asset",
+        "id": "release-authored/SECURITY.md",
+        "sha256": "450b619a13cb0c5da59f462526fa0ef10c5db0ac193b04b41c745210ecc27067"
+      },
+      "transformation": "Newly authored release asset; not imported private evidence."
+    },
+    {
+      "path": "app.py",
+      "public_sha256": "dd13bbaeda7a26efa32170e0625870552f262dca26102b3ca3c65f183945275c",
+      "bytes": 249255,
+      "origin": {
+        "kind": "private_source",
+        "id": "app.py",
+        "sha256": "dd13bbaeda7a26efa32170e0625870552f262dca26102b3ca3c65f183945275c"
+      },
+      "transformation": "Byte-for-byte source copy."
+    },
+    {
+      "path": "benchmark_deadline.py",
+      "public_sha256": "42d945f483bad4b6066edaac0fcd3cc730e4a2506c1bc1d6c38c42f5f87d72a7",
+      "bytes": 14520,
+      "origin": {
+        "kind": "private_source",
+        "id": "benchmark_deadline.py",
+        "sha256": "42d945f483bad4b6066edaac0fcd3cc730e4a2506c1bc1d6c38c42f5f87d72a7"
+      },
+      "transformation": "Byte-for-byte source copy."
+    },
+    {
+      "path": "candidate_merge.py",
+      "public_sha256": "e7526d4a645ab203347250cbc3ba0bb02ac7ee4f5428cc13567088b290b75fe7",
+      "bytes": 25643,
+      "origin": {
+        "kind": "private_source",
+        "id": "candidate_merge.py",
+        "sha256": "e7526d4a645ab203347250cbc3ba0bb02ac7ee4f5428cc13567088b290b75fe7"
+      },
+      "transformation": "Byte-for-byte source copy."
+    },
+    {
+      "path": "candidate_proposals/__init__.py",
+      "public_sha256": "cbfce5f900170ab61ca32b09a62064deda0ed274721e7ca73480808a8afcd6e0",
+      "bytes": 5943,
+      "origin": {
+        "kind": "private_source",
+        "id": "candidate_proposals/__init__.py",
+        "sha256": "cbfce5f900170ab61ca32b09a62064deda0ed274721e7ca73480808a8afcd6e0"
+      },
+      "transformation": "Byte-for-byte source copy."
+    },
+    {
+      "path": "candidate_proposals/entity.py",
+      "public_sha256": "fe07260f0744beeb5ddd1cbcf06f7554829f67f5b61352ebe3e79b04ae9b6685",
+      "bytes": 5680,
+      "origin": {
+        "kind": "private_source",
+        "id": "candidate_proposals/entity.py",
+        "sha256": "fe07260f0744beeb5ddd1cbcf06f7554829f67f5b61352ebe3e79b04ae9b6685"
+      },
+      "transformation": "Byte-for-byte source copy."
+    },
+    {
+      "path": "candidate_proposals/guards.py",
+      "public_sha256": "3cfc2f9c7b1daedcf8a570bcab3673ade852dcdb45877c30a25908a046080d30",
+      "bytes": 8044,
+      "origin": {
+        "kind": "private_source",
+        "id": "candidate_proposals/guards.py",
+        "sha256": "3cfc2f9c7b1daedcf8a570bcab3673ade852dcdb45877c30a25908a046080d30"
+      },
+      "transformation": "Byte-for-byte source copy."
+    },
+    {
+      "path": "candidate_proposals/lexical.py",
+      "public_sha256": "997620783f8702b56bedec07c55d5488bb1b0221fd8a3e0ff1bff2bb719b6193",
+      "bytes": 4649,
+      "origin": {
+        "kind": "private_source",
+        "id": "candidate_proposals/lexical.py",
+        "sha256": "997620783f8702b56bedec07c55d5488bb1b0221fd8a3e0ff1bff2bb719b6193"
+      },
+      "transformation": "Byte-for-byte source copy."
+    },
+    {
+      "path": "candidate_proposals/numeric.py",
+      "public_sha256": "d6bba63cbfe50c1213095379cebd3e949ef134f8e2398cd63881d08b13a73772",
+      "bytes": 9639,
+      "origin": {
+        "kind": "private_source",
+        "id": "candidate_proposals/numeric.py",
+        "sha256": "d6bba63cbfe50c1213095379cebd3e949ef134f8e2398cd63881d08b13a73772"
+      },
+      "transformation": "Byte-for-byte source copy."
+    },
+    {
+      "path": "claim_engine.py",
+      "public_sha256": "df87fc6324e3cd36cb99207d420f794c938ccbb2769573fb291a18ea4a3adccb",
+      "bytes": 8649,
+      "origin": {
+        "kind": "private_source",
+        "id": "claim_engine.py",
+        "sha256": "df87fc6324e3cd36cb99207d420f794c938ccbb2769573fb291a18ea4a3adccb"
+      },
+      "transformation": "Byte-for-byte source copy."
+    },
+    {
+      "path": "claim_graph.py",
+      "public_sha256": "e31c249dbd496d49ee2cc49dcdda72bd81fe1bbeed220b4ed187d109a6a35485",
+      "bytes": 5454,
+      "origin": {
+        "kind": "private_source",
+        "id": "claim_graph.py",
+        "sha256": "e31c249dbd496d49ee2cc49dcdda72bd81fe1bbeed220b4ed187d109a6a35485"
+      },
+      "transformation": "Byte-for-byte source copy."
+    },
+    {
+      "path": "contradiction_logic.py",
+      "public_sha256": "1cd4b282ae7ae03d9b9d8a274a3a5869eb4e49d29e9659e5e734c12280874a2d",
+      "bytes": 128876,
+      "origin": {
+        "kind": "private_source",
+        "id": "contradiction_logic.py",
+        "sha256": "1cd4b282ae7ae03d9b9d8a274a3a5869eb4e49d29e9659e5e734c12280874a2d"
+      },
+      "transformation": "Byte-for-byte source copy."
+    },
+    {
+      "path": "deterministic_miner.py",
+      "public_sha256": "3ecc30216158335f64856ad0d264d7af2db5dd8e3f5c1d7ef6df9fb6a333e5ff",
+      "bytes": 23757,
+      "origin": {
+        "kind": "private_source",
+        "id": "deterministic_miner.py",
+        "sha256": "3ecc30216158335f64856ad0d264d7af2db5dd8e3f5c1d7ef6df9fb6a333e5ff"
+      },
+      "transformation": "Byte-for-byte source copy."
+    },
+    {
+      "path": "discovery_trace.py",
+      "public_sha256": "811b6f20f6927239e00cbf06ac13df56e24ec900a6549a7031b233998a43682c",
+      "bytes": 12428,
+      "origin": {
+        "kind": "private_source",
+        "id": "discovery_trace.py",
+        "sha256": "811b6f20f6927239e00cbf06ac13df56e24ec900a6549a7031b233998a43682c"
+      },
+      "transformation": "Byte-for-byte source copy."
+    },
+    {
+      "path": "docs/CHANGES.md",
+      "public_sha256": "04428961801086a63c369508ed8cd3b9d5df9be05151314671f628cc7b965bb5",
+      "bytes": 2085,
+      "origin": {
+        "kind": "release_authored_asset",
+        "id": "release-authored/docs/CHANGES.md",
+        "sha256": "04428961801086a63c369508ed8cd3b9d5df9be05151314671f628cc7b965bb5"
+      },
+      "transformation": "Newly authored release asset; not imported private evidence."
+    },
+    {
+      "path": "docs/CONFIGURATION.md",
+      "public_sha256": "372c1a81c598730a92443ab48a5441322b4460bec764d82efbef7b3b319eebca",
+      "bytes": 1921,
+      "origin": {
+        "kind": "release_authored_asset",
+        "id": "release-authored/docs/CONFIGURATION.md",
+        "sha256": "372c1a81c598730a92443ab48a5441322b4460bec764d82efbef7b3b319eebca"
+      },
+      "transformation": "Newly authored release asset; not imported private evidence."
+    },
+    {
+      "path": "docs/EVALUATION.md",
+      "public_sha256": "f6f132b6a9d4d98e8b96dc323565c20a1614ffcd9feed885bf6bc29550366e7b",
+      "bytes": 2927,
+      "origin": {
+        "kind": "release_authored_asset",
+        "id": "release-authored/docs/EVALUATION.md",
+        "sha256": "f6f132b6a9d4d98e8b96dc323565c20a1614ffcd9feed885bf6bc29550366e7b"
+      },
+      "transformation": "Newly authored release asset; not imported private evidence."
+    },
+    {
+      "path": "docs/PROVENANCE.md",
+      "public_sha256": "f829e884f1efacdf96f0e3c51bc6d52e2ee0f5a2b6af9720e501c14bfe81d629",
+      "bytes": 2000,
+      "origin": {
+        "kind": "release_authored_asset",
+        "id": "release-authored/docs/PROVENANCE.md",
+        "sha256": "f829e884f1efacdf96f0e3c51bc6d52e2ee0f5a2b6af9720e501c14bfe81d629"
+      },
+      "transformation": "Newly authored release asset; not imported private evidence."
+    },
+    {
+      "path": "docs/VALIDATION.md",
+      "public_sha256": "0e466e25c42a53b26421870ae6f7f0c3437eef87360ccdb131c1f501a3ec3bb1",
+      "bytes": 1172,
+      "origin": {
+        "kind": "release_authored_asset",
+        "id": "release-authored/docs/VALIDATION.md",
+        "sha256": "0e466e25c42a53b26421870ae6f7f0c3437eef87360ccdb131c1f501a3ec3bb1"
+      },
+      "transformation": "Newly authored release asset; not imported private evidence."
+    },
+    {
+      "path": "docs/aggregate_metrics.json",
+      "public_sha256": "843f9e5f1bad481adf5e2b6b8bed9a59ca78b511bea91a9e0cf07c16286a18cd",
+      "bytes": 2697,
+      "origin": {
+        "kind": "release_authored_asset",
+        "id": "release-authored/docs/aggregate_metrics.json",
+        "sha256": "843f9e5f1bad481adf5e2b6b8bed9a59ca78b511bea91a9e0cf07c16286a18cd"
+      },
+      "transformation": "Newly authored release asset; not imported private evidence."
+    },
+    {
+      "path": "docs/observed_environment.json",
+      "public_sha256": "1e3f1f5d6d442035bf980a6614f7b845ed97acec97c95e5652ac3db1c0b73016",
+      "bytes": 1630,
+      "origin": {
+        "kind": "release_authored_asset",
+        "id": "release-authored/docs/observed_environment.json",
+        "sha256": "1e3f1f5d6d442035bf980a6614f7b845ed97acec97c95e5652ac3db1c0b73016"
+      },
+      "transformation": "Newly authored release asset; not imported private evidence."
+    },
+    {
+      "path": "evaluation.py",
+      "public_sha256": "f6d7b7672e566fa2dbc5ba016aceb4f5fe94db5780864d765193ee1434094fd3",
+      "bytes": 987,
+      "origin": {
+        "kind": "private_source",
+        "id": "evaluation.py",
+        "sha256": "f6d7b7672e566fa2dbc5ba016aceb4f5fe94db5780864d765193ee1434094fd3"
+      },
+      "transformation": "Byte-for-byte source copy."
+    },
+    {
+      "path": "evaluation/__init__.py",
+      "public_sha256": "b097bc52f32e06d8b16980b0aacc1a7d44cab79d8d12003b6e498464d7c26397",
+      "bytes": 79,
+      "origin": {
+        "kind": "private_source",
+        "id": "evaluation/__init__.py",
+        "sha256": "b097bc52f32e06d8b16980b0aacc1a7d44cab79d8d12003b6e498464d7c26397"
+      },
+      "transformation": "Byte-for-byte source copy."
+    },
+    {
+      "path": "evaluation/archive_thresholds.json",
+      "public_sha256": "b2595161c9caa328bce0c7c5dfb84f471992220bcd0bde149d127c0d9d18e62d",
+      "bytes": 415,
+      "origin": {
+        "kind": "private_source",
+        "id": "evaluation/archive_thresholds.json",
+        "sha256": "b2595161c9caa328bce0c7c5dfb84f471992220bcd0bde149d127c0d9d18e62d"
+      },
+      "transformation": "Byte-for-byte source copy."
+    },
+    {
+      "path": "evaluation/benchmark_runner.py",
+      "public_sha256": "982de4fe5657d392dd9d8d55c04d7bc0597e4e0b0da1751174bf1093209d97eb",
+      "bytes": 6167,
+      "origin": {
+        "kind": "private_source",
+        "id": "evaluation/benchmark_runner.py",
+        "sha256": "982de4fe5657d392dd9d8d55c04d7bc0597e4e0b0da1751174bf1093209d97eb"
+      },
+      "transformation": "Byte-for-byte source copy."
+    },
+    {
+      "path": "evaluation/metrics.py",
+      "public_sha256": "b83cfe81ac2a245d6bcd878681a17063ff9cd654ab9fdeaad4e8c6a155aff45d",
+      "bytes": 5402,
+      "origin": {
+        "kind": "private_source",
+        "id": "evaluation/metrics.py",
+        "sha256": "b83cfe81ac2a245d6bcd878681a17063ff9cd654ab9fdeaad4e8c6a155aff45d"
+      },
+      "transformation": "Byte-for-byte source copy."
+    },
+    {
+      "path": "evaluation/regression.py",
+      "public_sha256": "e0e5f006188727d3ce306128a3234b5c02f2230d1b2dcce17ee04bc9b31b8e7f",
+      "bytes": 4929,
+      "origin": {
+        "kind": "private_source",
+        "id": "evaluation/regression.py",
+        "sha256": "e0e5f006188727d3ce306128a3234b5c02f2230d1b2dcce17ee04bc9b31b8e7f"
+      },
+      "transformation": "Byte-for-byte source copy."
+    },
+    {
+      "path": "evaluation/release_thresholds.json",
+      "public_sha256": "37cd19e5a226cbc76b06a32018ad2e43cb8a2aa980aea4667c49fd25d55185ee",
+      "bytes": 330,
+      "origin": {
+        "kind": "private_source",
+        "id": "evaluation/release_thresholds.json",
+        "sha256": "37cd19e5a226cbc76b06a32018ad2e43cb8a2aa980aea4667c49fd25d55185ee"
+      },
+      "transformation": "Byte-for-byte source copy."
+    },
+    {
+      "path": "evaluation/reports.py",
+      "public_sha256": "d69d699b92a88dbc82af40cad21a41a23c586d017dd627a9a2d7c896317f02a0",
+      "bytes": 2103,
+      "origin": {
+        "kind": "private_source",
+        "id": "evaluation/reports.py",
+        "sha256": "d69d699b92a88dbc82af40cad21a41a23c586d017dd627a9a2d7c896317f02a0"
+      },
+      "transformation": "Byte-for-byte source copy."
+    },
+    {
+      "path": "evaluation/run_targeted.py",
+      "public_sha256": "4f821b640aeea41f1091e27a305c2e55a1dc4cbfde851354b99454cc747301e3",
+      "bytes": 9246,
+      "origin": {
+        "kind": "private_source",
+        "id": "evaluation/run_targeted.py",
+        "sha256": "f3718f4ec06e07e019417a73608b088b6cd069b425955d582fd31faa09b791a1"
+      },
+      "transformation": "Relative repository root and environment-driven gold input only."
+    },
+    {
+      "path": "evaluation/trace.py",
+      "public_sha256": "608af07dc7825f194a4c6186160c157e572ccda7d2f11e6a29ca46168ba8b0cb",
+      "bytes": 3237,
+      "origin": {
+        "kind": "private_source",
+        "id": "evaluation/trace.py",
+        "sha256": "608af07dc7825f194a4c6186160c157e572ccda7d2f11e6a29ca46168ba8b0cb"
+      },
+      "transformation": "Byte-for-byte source copy."
+    },
+    {
+      "path": "evidence_ledger.py",
+      "public_sha256": "965f2f57198436236b2ae0fbba5db0fa44ff547657c1f19a841b8e4ec8f611b0",
+      "bytes": 3406,
+      "origin": {
+        "kind": "private_source",
+        "id": "evidence_ledger.py",
+        "sha256": "965f2f57198436236b2ae0fbba5db0fa44ff547657c1f19a841b8e4ec8f611b0"
+      },
+      "transformation": "Byte-for-byte source copy."
+    },
+    {
+      "path": "examples/README.md",
+      "public_sha256": "880d7d1725b4225504c86ac15e56f7a6215e6871ee175520a7be5f7b7621a3e0",
+      "bytes": 1101,
+      "origin": {
+        "kind": "release_authored_asset",
+        "id": "release-authored/examples/README.md",
+        "sha256": "880d7d1725b4225504c86ac15e56f7a6215e6871ee175520a7be5f7b7621a3e0"
+      },
+      "transformation": "Newly authored release asset; not imported private evidence."
+    },
+    {
+      "path": "examples/synthetic_cases.jsonl",
+      "public_sha256": "f4a4f4b8e953c6d3cf13396dbb3e178baa32a56a1c0c9aeb737904384e1fa9f1",
+      "bytes": 392,
+      "origin": {
+        "kind": "release_authored_asset",
+        "id": "release-authored/examples/synthetic_cases.jsonl",
+        "sha256": "f4a4f4b8e953c6d3cf13396dbb3e178baa32a56a1c0c9aeb737904384e1fa9f1"
+      },
+      "transformation": "Newly authored release asset; not imported private evidence."
+    },
+    {
+      "path": "examples/synthetic_gold.jsonl",
+      "public_sha256": "9491bdf3ce8068ded10358eb3aae922d54e812f6bd14edc5aab408a1ddbb4759",
+      "bytes": 308,
+      "origin": {
+        "kind": "release_authored_asset",
+        "id": "release-authored/examples/synthetic_gold.jsonl",
+        "sha256": "9491bdf3ce8068ded10358eb3aae922d54e812f6bd14edc5aab408a1ddbb4759"
+      },
+      "transformation": "Newly authored release asset; not imported private evidence."
+    },
+    {
+      "path": "examples/synthetic_saved_findings.jsonl",
+      "public_sha256": "f0b534d88ceff611c8fa20df369e6e7bfb54fd84ae1e2eaa8141b8f3f6a4909c",
+      "bytes": 412,
+      "origin": {
+        "kind": "release_authored_asset",
+        "id": "release-authored/examples/synthetic_saved_findings.jsonl",
+        "sha256": "f0b534d88ceff611c8fa20df369e6e7bfb54fd84ae1e2eaa8141b8f3f6a4909c"
+      },
+      "transformation": "Newly authored release asset; not imported private evidence."
+    },
+    {
+      "path": "final_survival.py",
+      "public_sha256": "2b8c30cc37e9b753fecfe9eb72b5602e610ba58a4d1452207eec10b36c850e81",
+      "bytes": 1055,
+      "origin": {
+        "kind": "private_source",
+        "id": "final_survival.py",
+        "sha256": "2b8c30cc37e9b753fecfe9eb72b5602e610ba58a4d1452207eec10b36c850e81"
+      },
+      "transformation": "Byte-for-byte source copy."
+    },
+    {
+      "path": "gates.py",
+      "public_sha256": "7389bdf71fc16e92a2200ef2998118a2253ddbbe259272c2c6dc1fa6209f1ca3",
+      "bytes": 35154,
+      "origin": {
+        "kind": "private_source",
+        "id": "gates.py",
+        "sha256": "7389bdf71fc16e92a2200ef2998118a2253ddbbe259272c2c6dc1fa6209f1ca3"
+      },
+      "transformation": "Byte-for-byte source copy."
+    },
+    {
+      "path": "judge_calibration.py",
+      "public_sha256": "d9f851174a1bf75eac7fe02cab0a961e4383c5257db989558e6e733d83e8d927",
+      "bytes": 10141,
+      "origin": {
+        "kind": "private_source",
+        "id": "judge_calibration.py",
+        "sha256": "d9f851174a1bf75eac7fe02cab0a961e4383c5257db989558e6e733d83e8d927"
+      },
+      "transformation": "Byte-for-byte source copy."
+    },
+    {
+      "path": "numeric_roles.py",
+      "public_sha256": "067c153954ad3969a47b6a9631a3d8cd8bf21108ace03ec597cfb7dfa2f9e16f",
+      "bytes": 6025,
+      "origin": {
+        "kind": "private_source",
+        "id": "numeric_roles.py",
+        "sha256": "067c153954ad3969a47b6a9631a3d8cd8bf21108ace03ec597cfb7dfa2f9e16f"
+      },
+      "transformation": "Byte-for-byte source copy."
+    },
+    {
+      "path": "phase3/score_stage_attributes.py",
+      "public_sha256": "568add5cd6d169c9def44386d1f53fb67e559a42c6007c02da43cff851a89b44",
+      "bytes": 9022,
+      "origin": {
+        "kind": "private_source",
+        "id": "phase3/score_stage_attributes.py",
+        "sha256": "72a8e7181c97d214b35cd84d7264aeb3fca63cea5b0a238f439c216ad93057b6"
+      },
+      "transformation": "Relative repository root and environment-driven input/output paths only; scorer functions and 0.5 threshold unchanged."
+    },
+    {
+      "path": "provenance/source_registry.template.json",
+      "public_sha256": "2d938a5407420ef5eb42577f99cdccf3acdd5fcba5520d979c5c1fb442435d15",
+      "bytes": 561,
+      "origin": {
+        "kind": "release_authored_asset",
+        "id": "release-authored/provenance/source_registry.template.json",
+        "sha256": "2d938a5407420ef5eb42577f99cdccf3acdd5fcba5520d979c5c1fb442435d15"
+      },
+      "transformation": "Newly authored release asset; not imported private evidence."
+    },
+    {
+      "path": "pytest.ini",
+      "public_sha256": "647d89e64c53fe5a7dd07fae429770b06ae5076a69314f1bca836e4d87696528",
+      "bytes": 99,
+      "origin": {
+        "kind": "release_authored_asset",
+        "id": "release-authored/pytest.ini",
+        "sha256": "647d89e64c53fe5a7dd07fae429770b06ae5076a69314f1bca836e4d87696528"
+      },
+      "transformation": "Newly authored release asset; not imported private evidence."
+    },
+    {
+      "path": "quote_verify.py",
+      "public_sha256": "8341e8385afbc0806c13671afc383f4f388c5bbeec329e86bb2c7537a74149de",
+      "bytes": 2914,
+      "origin": {
+        "kind": "private_source",
+        "id": "quote_verify.py",
+        "sha256": "8341e8385afbc0806c13671afc383f4f388c5bbeec329e86bb2c7537a74149de"
+      },
+      "transformation": "Byte-for-byte source copy."
+    },
+    {
+      "path": "relation_first_gate.py",
+      "public_sha256": "d837244b66b3d2a7d729cfb88252cee6554604a6cf091410e9db3d81d35cb3df",
+      "bytes": 5869,
+      "origin": {
+        "kind": "private_source",
+        "id": "relation_first_gate.py",
+        "sha256": "d837244b66b3d2a7d729cfb88252cee6554604a6cf091410e9db3d81d35cb3df"
+      },
+      "transformation": "Byte-for-byte source copy."
+    },
+    {
+      "path": "relation_first_gate_v421.py",
+      "public_sha256": "66fc955fe4f93564fca26cbbecb3d1380a46e9270f6bf328c38496ff2d8d1324",
+      "bytes": 4342,
+      "origin": {
+        "kind": "private_source",
+        "id": "relation_first_gate_v421.py",
+        "sha256": "66fc955fe4f93564fca26cbbecb3d1380a46e9270f6bf328c38496ff2d8d1324"
+      },
+      "transformation": "Byte-for-byte source copy."
+    },
+    {
+      "path": "requirements-optional.txt",
+      "public_sha256": "e9b502f9ba14708ee84ec34f3c01efef6e07611ac9573a58b6b2e68ffb04e869",
+      "bytes": 194,
+      "origin": {
+        "kind": "release_authored_asset",
+        "id": "release-authored/requirements-optional.txt",
+        "sha256": "e9b502f9ba14708ee84ec34f3c01efef6e07611ac9573a58b6b2e68ffb04e869"
+      },
+      "transformation": "Newly authored release asset; not imported private evidence."
+    },
+    {
+      "path": "requirements-test.txt",
+      "public_sha256": "6603d61524204b7e415c2d1303e6ee817871ec912963584b6d11611039ca4b8c",
+      "bytes": 27,
+      "origin": {
+        "kind": "release_authored_asset",
+        "id": "release-authored/requirements-test.txt",
+        "sha256": "6603d61524204b7e415c2d1303e6ee817871ec912963584b6d11611039ca4b8c"
+      },
+      "transformation": "Newly authored release asset; not imported private evidence."
+    },
+    {
+      "path": "requirements.txt",
+      "public_sha256": "e9268fc6538470453e12a6f0c8030ba12bcabd797220ebf79980a075ffdcfffd",
+      "bytes": 163,
+      "origin": {
+        "kind": "release_authored_asset",
+        "id": "release-authored/requirements.txt",
+        "sha256": "e9268fc6538470453e12a6f0c8030ba12bcabd797220ebf79980a075ffdcfffd"
+      },
+      "transformation": "Newly authored release asset; not imported private evidence."
+    },
+    {
+      "path": "signal_proposals.py",
+      "public_sha256": "3f123ead42fbb0db78312427e8c5c81ea06a8b080f01b4c2dfdb6a8b136c4f3a",
+      "bytes": 3121,
+      "origin": {
+        "kind": "private_source",
+        "id": "signal_proposals.py",
+        "sha256": "3f123ead42fbb0db78312427e8c5c81ea06a8b080f01b4c2dfdb6a8b136c4f3a"
+      },
+      "transformation": "Byte-for-byte source copy."
+    },
+    {
+      "path": "stage_trace.py",
+      "public_sha256": "aa4369aa866d3838e9de7317a2036d225e394909c714dd7b09c197215960d3b7",
+      "bytes": 2101,
+      "origin": {
+        "kind": "private_source",
+        "id": "stage_trace.py",
+        "sha256": "aa4369aa866d3838e9de7317a2036d225e394909c714dd7b09c197215960d3b7"
+      },
+      "transformation": "Byte-for-byte source copy."
+    },
+    {
+      "path": "state_store.py",
+      "public_sha256": "7462091e7fb57f0194cf00ec122dd87cad33d69d9029c7fc92af05b300497a79",
+      "bytes": 5603,
+      "origin": {
+        "kind": "private_source",
+        "id": "state_store.py",
+        "sha256": "7462091e7fb57f0194cf00ec122dd87cad33d69d9029c7fc92af05b300497a79"
+      },
+      "transformation": "Byte-for-byte source copy."
+    },
+    {
+      "path": "test_contradiction_logic.py",
+      "public_sha256": "0d316e4d26dfe689ba9f4cfe90f5b13ea8cf086549a7c82291f691315d7526d2",
+      "bytes": 9512,
+      "origin": {
+        "kind": "private_source",
+        "id": "test_contradiction_logic.py",
+        "sha256": "0d316e4d26dfe689ba9f4cfe90f5b13ea8cf086549a7c82291f691315d7526d2"
+      },
+      "transformation": "Byte-for-byte source copy."
+    },
+    {
+      "path": "test_miner.py",
+      "public_sha256": "72085fb511847e63a9b66080d806d7f48c20f192591723f57f911c03e74c2872",
+      "bytes": 5332,
+      "origin": {
+        "kind": "private_source",
+        "id": "test_miner.py",
+        "sha256": "4392ffb37bf92f7304cac326e7c3394bc7c244904420355c45ce6356fa829afc"
+      },
+      "transformation": "Relative import root; omit one private benchmark-dependent anchor replay."
+    },
+    {
+      "path": "tests/__init__.py",
+      "public_sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+      "bytes": 2,
+      "origin": {
+        "kind": "private_source",
+        "id": "tests/__init__.py",
+        "sha256": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      "transformation": "Byte-for-byte source copy."
+    },
+    {
+      "path": "tests/_v43_deadline_worker.py",
+      "public_sha256": "3678cdc34eadd0a8d1d82aa7f273f7c15082995e34b9222b50a10c119db90b5f",
+      "bytes": 2800,
+      "origin": {
+        "kind": "private_source",
+        "id": "tests/_v43_deadline_worker.py",
+        "sha256": "3678cdc34eadd0a8d1d82aa7f273f7c15082995e34b9222b50a10c119db90b5f"
+      },
+      "transformation": "Byte-for-byte source copy."
+    },
+    {
+      "path": "tests/test_architecture_guards.py",
+      "public_sha256": "7658275752bbd7c63f0d1849ece97fb7d7ada4489df3ae61edcd23082208d1af",
+      "bytes": 1956,
+      "origin": {
+        "kind": "private_source",
+        "id": "tests/test_architecture_guards.py",
+        "sha256": "7658275752bbd7c63f0d1849ece97fb7d7ada4489df3ae61edcd23082208d1af"
+      },
+      "transformation": "Byte-for-byte source copy."
+    },
+    {
+      "path": "tests/test_claim_engine.py",
+      "public_sha256": "c2177dc4a1fb0ffc707e89982fae9f2f88071a06bd26483b58effbae4c6e59eb",
+      "bytes": 1428,
+      "origin": {
+        "kind": "private_source",
+        "id": "tests/test_claim_engine.py",
+        "sha256": "c2177dc4a1fb0ffc707e89982fae9f2f88071a06bd26483b58effbae4c6e59eb"
+      },
+      "transformation": "Byte-for-byte source copy."
+    },
+    {
+      "path": "tests/test_discovery_trace_wiring.py",
+      "public_sha256": "0efb23b6f8e465be51f75cf1678880112c850e7aa3c44ddb1cf99914b2e70920",
+      "bytes": 13886,
+      "origin": {
+        "kind": "private_source",
+        "id": "tests/test_discovery_trace_wiring.py",
+        "sha256": "4840f08c33174cd07fac876ae5dcdefc5f8a095b3cc96a958c5b0494e0a4d5f8"
+      },
+      "transformation": "Clarify public derivative count check; isolate opt-in trace fixture in temporary state."
+    },
+    {
+      "path": "tests/test_gates.py",
+      "public_sha256": "8091c009e84d154aac84543a45537c78ace98aa1b11a1ef57e334b9975dca4e0",
+      "bytes": 9722,
+      "origin": {
+        "kind": "private_source",
+        "id": "tests/test_gates.py",
+        "sha256": "8091c009e84d154aac84543a45537c78ace98aa1b11a1ef57e334b9975dca4e0"
+      },
+      "transformation": "Byte-for-byte source copy."
+    },
+    {
+      "path": "tests/test_numeric_roles_phase3a.py",
+      "public_sha256": "4e21475666c3156ec4d17ffb8cee73804c31ca21504d1f6824e257b222bd91ea",
+      "bytes": 14459,
+      "origin": {
+        "kind": "private_source",
+        "id": "tests/test_numeric_roles_phase3a.py",
+        "sha256": "4e21475666c3156ec4d17ffb8cee73804c31ca21504d1f6824e257b222bd91ea"
+      },
+      "transformation": "Byte-for-byte source copy."
+    },
+    {
+      "path": "tests/test_phase3_pipeline_offline.py",
+      "public_sha256": "4961643c42d943bb783dfd6b585287ecfcf2668090f64bb2838b7e4791940223",
+      "bytes": 6414,
+      "origin": {
+        "kind": "private_source",
+        "id": "tests/test_phase3_pipeline_offline.py",
+        "sha256": "4961643c42d943bb783dfd6b585287ecfcf2668090f64bb2838b7e4791940223"
+      },
+      "transformation": "Byte-for-byte source copy."
+    },
+    {
+      "path": "tests/test_phase3_signal_contract.py",
+      "public_sha256": "7b81f5177afc55cf33cac300dd682eb2a6e25ec1c740591dddeaa8e1f3983b2e",
+      "bytes": 8075,
+      "origin": {
+        "kind": "private_source",
+        "id": "tests/test_phase3_signal_contract.py",
+        "sha256": "acb415ac468855539152e1827d3b02274b0a55d7d9ad5316789c8b73c1a8c17f"
+      },
+      "transformation": "Omit one canonical private-corpus replay; retain synthetic signal-contract tests."
+    },
+    {
+      "path": "tests/test_phase3_trace_final_gates.py",
+      "public_sha256": "1b98d4ea339ebd8c2b901d9247024a9ddb3c82326dfc96e84a191eb4358559fc",
+      "bytes": 13237,
+      "origin": {
+        "kind": "private_source",
+        "id": "tests/test_phase3_trace_final_gates.py",
+        "sha256": "1b98d4ea339ebd8c2b901d9247024a9ddb3c82326dfc96e84a191eb4358559fc"
+      },
+      "transformation": "Byte-for-byte source copy."
+    },
+    {
+      "path": "tests/test_phase3_trace_proposals.py",
+      "public_sha256": "efd527d30a0b444d2c55877eba895e9e8241a02239a9dfd608c0212f4bded8d9",
+      "bytes": 15331,
+      "origin": {
+        "kind": "private_source",
+        "id": "tests/test_phase3_trace_proposals.py",
+        "sha256": "efd527d30a0b444d2c55877eba895e9e8241a02239a9dfd608c0212f4bded8d9"
+      },
+      "transformation": "Byte-for-byte source copy."
+    },
+    {
+      "path": "tests/test_public_scorers.py",
+      "public_sha256": "f251b4e058915b503f2879254bce29e2c65c80bf3bb604346b1da8984eb64e15",
+      "bytes": 2343,
+      "origin": {
+        "kind": "release_authored_asset",
+        "id": "release-authored/tests/test_public_scorers.py",
+        "sha256": "f251b4e058915b503f2879254bce29e2c65c80bf3bb604346b1da8984eb64e15"
+      },
+      "transformation": "Newly authored release asset; not imported private evidence."
+    },
+    {
+      "path": "tests/test_relation_first_gate.py",
+      "public_sha256": "10677f79b34b3e976b2fbe0f3f81731d5f8ec3fb0b066f00cdce83ae2319621e",
+      "bytes": 3248,
+      "origin": {
+        "kind": "private_source",
+        "id": "tests/test_relation_first_gate.py",
+        "sha256": "10677f79b34b3e976b2fbe0f3f81731d5f8ec3fb0b066f00cdce83ae2319621e"
+      },
+      "transformation": "Byte-for-byte source copy."
+    },
+    {
+      "path": "tests/test_stage_trace.py",
+      "public_sha256": "c38f5d66ad86e0ec71543823292cd3d98eb48e97249db3ef23987f0a1a73e6bc",
+      "bytes": 754,
+      "origin": {
+        "kind": "private_source",
+        "id": "tests/test_stage_trace.py",
+        "sha256": "c38f5d66ad86e0ec71543823292cd3d98eb48e97249db3ef23987f0a1a73e6bc"
+      },
+      "transformation": "Byte-for-byte source copy."
+    },
+    {
+      "path": "tests/test_state_store_isolation.py",
+      "public_sha256": "ce95ae7c87b85dc5b9d404d99894f4f4ddc796fefafa152d58d4188e9574e287",
+      "bytes": 5861,
+      "origin": {
+        "kind": "private_source",
+        "id": "tests/test_state_store_isolation.py",
+        "sha256": "ce95ae7c87b85dc5b9d404d99894f4f4ddc796fefafa152d58d4188e9574e287"
+      },
+      "transformation": "Byte-for-byte source copy."
+    },
+    {
+      "path": "tests/test_v3_semantics.py",
+      "public_sha256": "cef4a30d7add9e76a685ca72a8eaa9fa12e2d533273760b652f1764d103556cb",
+      "bytes": 6290,
+      "origin": {
+        "kind": "private_source",
+        "id": "tests/test_v3_semantics.py",
+        "sha256": "cef4a30d7add9e76a685ca72a8eaa9fa12e2d533273760b652f1764d103556cb"
+      },
+      "transformation": "Original wording expectations retained in the sanitized baseline; a separately verified maintenance commit follows."
+    },
+    {
+      "path": "tests/test_v421.py",
+      "public_sha256": "61a200587bbeb021e1bcf84bfabf43fd8e237c719633ced94b5b27db4fb863b7",
+      "bytes": 5587,
+      "origin": {
+        "kind": "private_source",
+        "id": "tests/test_v421.py",
+        "sha256": "c4b258735fc01f65f73513929b518557bab44899834f1398c9e61f1f2f5ee3bf"
+      },
+      "transformation": "Replace two source-inspired fixture strings with newly authored synthetic equivalents; keep all 13 test cases."
+    },
+    {
+      "path": "tests/test_v43_phase2_deadlines.py",
+      "public_sha256": "da126a7fa535a4dafad5c8ca41f7e134ed53e15af660b618af2bf1633c2a8948",
+      "bytes": 4465,
+      "origin": {
+        "kind": "private_source",
+        "id": "tests/test_v43_phase2_deadlines.py",
+        "sha256": "da126a7fa535a4dafad5c8ca41f7e134ed53e15af660b618af2bf1633c2a8948"
+      },
+      "transformation": "Byte-for-byte source copy."
+    },
+    {
+      "path": "tools/evaluate_llm_benchmark.py",
+      "public_sha256": "42825ccb3bc14a5bfc8f03504ce7259cf6562774cc62619599fae9112e5ab6ac",
+      "bytes": 7280,
+      "origin": {
+        "kind": "private_source",
+        "id": "tools/evaluate_llm_benchmark.py",
+        "sha256": "f840cb401f43669c32a45f0943cd28795e50e93b03374934ecef5d8c0e6a028a"
+      },
+      "transformation": "Environment-driven external input root only; scoring algorithm unchanged."
+    },
+    {
+      "path": "tools/offline_guard/sitecustomize.py",
+      "public_sha256": "f800d45c2c4e6eda163c00560ea71ecdc73a8af87c605521bfb7e3335d27a9c2",
+      "bytes": 715,
+      "origin": {
+        "kind": "release_authored_asset",
+        "id": "release-authored/tools/offline_guard/sitecustomize.py",
+        "sha256": "f800d45c2c4e6eda163c00560ea71ecdc73a8af87c605521bfb7e3335d27a9c2"
+      },
+      "transformation": "Newly authored release asset; not imported private evidence."
+    },
+    {
+      "path": "tools/run_horizonseed_llm_benchmark.py",
+      "public_sha256": "1b5f0d3ade40013567c3fd9e89b4c31ac926eda3b83988c7c0e6a86539c6af4d",
+      "bytes": 19725,
+      "origin": {
+        "kind": "private_source",
+        "id": "tools/run_horizonseed_llm_benchmark.py",
+        "sha256": "9d2668611b3c9a3031283f414820b062994ec40c91742b7f1c3e364ce11cf964"
+      },
+      "transformation": "Relative repository root, environment-driven external input root and portable diagnostic path only."
+    },
+    {
+      "path": "tools/run_offline_tests.py",
+      "public_sha256": "0bb404f4c4206c64887b1285076511b2089a684d964eeaeb910631f650b89e93",
+      "bytes": 946,
+      "origin": {
+        "kind": "release_authored_asset",
+        "id": "release-authored/tools/run_offline_tests.py",
+        "sha256": "0bb404f4c4206c64887b1285076511b2089a684d964eeaeb910631f650b89e93"
+      },
+      "transformation": "Newly authored release asset; not imported private evidence."
+    },
+    {
+      "path": "provenance/manifest.json",
+      "public_sha256": null,
+      "origin": {
+        "kind": "generated_manifest",
+        "id": "private-baseline-generation-recipe",
+        "sha256": "adc23a24f3d7e85839a6031c8ef43a7d9df51af58efa6173dc36abb113adcf7b"
+      },
+      "transformation": "Generated from the explicit allowlist; self hash is in the detached re-audit."
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+# Credentials and local configuration
+.env
+.env.*
+*.pem
+*.key
+.streamlit/
+# Python, editors, dependencies and caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage*
+htmlcov/
+.venv/
+venv/
+node_modules/
+.idea/
+.vscode/
+# Private sources, evidence and derived outputs
+private_inputs/
+corpus/
+test_docs/
+benchmark/
+reports/
+publication_audit/
+publication_release/
+phase3/corpus_cases/
+phase3/corpus_readable/
+phase3/reports/
+phase3/traces/
+hz_*.py
+tools/_*.py
+*.log
+*.lock
+*.pdf
+*.html
+*.zip
+*.patch
+*.diff
+*predictions*.jsonl
+*trace*.jsonl
+*ledger*.json
+*memory*.json
+*calibration*.json
+*calibration*.jsonl
+tools/predictions_llm.jsonl
+# Synthetic samples have distinct names and remain versioned.

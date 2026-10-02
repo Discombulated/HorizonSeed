@@ -1,0 +1,2 @@
+{"case_id":"DEMO-001","decision":"keep","finding_class":"contradiction","n_findings":1,"evidence_quotes":["The fictional programme budgets 900 million for 2030.","The fictional programme budgets 500 million for 2030."],"api_calls":0,"model_usage":{},"status":"ok"}
+{"case_id":"DEMO-002","decision":"reject","finding_class":"none","n_findings":0,"evidence_quotes":[],"api_calls":0,"model_usage":{},"status":"ok"}

@@ -1,0 +1,3 @@
+# Preserve source and manifest byte identities across Git add/checkout.
+# The curated snapshot deliberately retains existing line endings.
+* -text

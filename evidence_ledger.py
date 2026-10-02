@@ -1,0 +1,92 @@
+"""Auditable evidence ledger for HorizonSeed.
+
+The ledger separates *what the model said* from *what the source actually says*.
+It is append-only at the logical level and serializable to JSON for a small
+single-machine deployment. A database adapter can replace the store later.
+"""
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timezone
+from typing import Any, Dict, List, Optional
+import hashlib
+import json
+import os
+
+
+@dataclass(frozen=True)
+class EvidenceRecord:
+    evidence_id: str
+    document_id: str
+    source_type: str                 # document | web | database | human
+    locator: str                     # page/offset/url/etc.
+    quote: str
+    retrieved_at: str
+    content_hash: str
+    supports_claim_ids: List[str] = field(default_factory=list)
+    contradicts_claim_ids: List[str] = field(default_factory=list)
+    verification_method: str = "unverified"
+    verifier: str = ""
+    notes: str = ""
+
+
+def make_document_evidence(document_id: str, quote: str, start: int = -1, end: int = -1, method: str = "verbatim") -> EvidenceRecord:
+    digest = hashlib.sha256(quote.encode("utf-8")).hexdigest()
+    evidence_id = hashlib.sha256(f"{document_id}|{start}|{end}|{digest}".encode()).hexdigest()[:24]
+    return EvidenceRecord(
+        evidence_id=evidence_id,
+        document_id=document_id,
+        source_type="document",
+        locator=f"offset:{start}-{end}",
+        quote=quote,
+        retrieved_at=datetime.now(timezone.utc).isoformat(),
+        content_hash=digest,
+        verification_method=method,
+    )
+
+
+class EvidenceLedger:
+    def __init__(self, path: Optional[str] = None):
+        self.path = path
+        self.records: Dict[str, EvidenceRecord] = {}
+        if path:
+            self._load()
+
+    def _load(self) -> None:
+        try:
+            if not os.path.exists(self.path):
+                return
+            with open(self.path, "r", encoding="utf-8") as fh:
+                raw = json.load(fh)
+            for item in raw if isinstance(raw, list) else []:
+                rec = EvidenceRecord(**item)
+                self.records[rec.evidence_id] = rec
+        except Exception:
+            self.records = {}
+
+    def add(self, record: EvidenceRecord) -> EvidenceRecord:
+        self.records[record.evidence_id] = record
+        self.save()
+        return record
+
+    def save(self) -> None:
+        if not self.path:
+            return
+        os.makedirs(os.path.dirname(self.path) or ".", exist_ok=True)
+        tmp = self.path + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as fh:
+            json.dump([asdict(r) for r in self.records.values()], fh, indent=2, ensure_ascii=False)
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp, self.path)
+
+    def link_claim(self, evidence_id: str, claim_id: str, relation: str) -> None:
+        rec = self.records[evidence_id]
+        supports = list(rec.supports_claim_ids)
+        contradicts = list(rec.contradicts_claim_ids)
+        if relation == "supports" and claim_id not in supports:
+            supports.append(claim_id)
+        elif relation == "contradicts" and claim_id not in contradicts:
+            contradicts.append(claim_id)
+        self.records[evidence_id] = EvidenceRecord(**{**asdict(rec), "supports_claim_ids": supports, "contradicts_claim_ids": contradicts})
+        self.save()
