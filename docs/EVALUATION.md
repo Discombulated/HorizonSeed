@@ -34,8 +34,8 @@ There is no R2/live rerun or updated semantic score.
 Historical repair verification recorded 209 focused passes and a broader
 324-passed/2-failed run. Both failures were stale `5% tolerance` explanation
 expectations; the saved pre-change and current gate returned the same 4% rejection.
-A two-assertion correction is verified locally and reserved for the next
-maintenance commit, with no threshold change. This baseline retains the stale expectations. Current public test counts describe a different, selected suite.
+The derivative corrects these expectations as separate maintenance, with no
+threshold change. Current public test counts describe a different, selected suite.
 
 Canonical corpora, gold excerpts, archived predictions and raw traces remain
 private. Aggregate facts and source hashes appear in `aggregate_metrics.json`;

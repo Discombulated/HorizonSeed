@@ -21,7 +21,7 @@ The associated count-check wording reflects that distinction.
 The opt-in trace fixture uses a temporary state root, so running the public suite
 does not leave its synthetic trace inside the candidate.
 
-Separate maintenance is reserved for the next commit: it changes only two assertions in `tests/test_v3_semantics.py`
+Separate maintenance changes only two assertions in `tests/test_v3_semantics.py`
 from `5% tolerance` to `4% tolerance`. The saved pre-Phase-3A/B and current
 `deterministic_finding_gate` functions have identical ASTs and both produce the
 same 4% rejection for these cases. The threshold remains 0.04. The pre-maintenance

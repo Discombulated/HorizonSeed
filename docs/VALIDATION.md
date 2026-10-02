@@ -1,20 +1,40 @@
-# Validation of the sanitized baseline
+# Validation of the public derivative
 
-This baseline deliberately retains two stale `5% tolerance` expectations for the
-separate maintenance commit. The saved pre-change and current gate have identical
-ASTs and return the same 4% rejection. The threshold is 0.04.
+On 2026-10-02, a newly created isolated Windows environment using CPython 3.12.14
+installed the declared mandatory and test dependencies. The selected suite passed
+**304 tests** with no failures or skips in 14.70 seconds in the preparation tree.
+This is an observed clean-environment dependency installation and offline test
+result on one machine, not a clean-machine or multi-platform guarantee.
 
-Before two additional synthetic scorer checks were added, the public selection
-recorded 300 passes and these two failures. A locally verified maintenance variant
-recorded 304 passes, but that correction is not yet in this baseline commit.
-Do not describe this baseline as having a green suite.
+`observed_environment.json` records installed versions, including transitive
+dependencies. It is an observation, not a resolver lockfile. The direct packages
+were Streamlit 1.64.0, OpenAI SDK 3.23.0, HTTPX 0.28.1, NumPy 2.5.3 and pytest
+9.1.1. Mandatory imports were derived from the selected source, not copied from
+an unrelated environment. Optional PyMuPDF and sentence-transformers were not
+installed or validated in this environment.
 
-Dependencies installed in a new isolated Windows CPython 3.12.14 environment.
-Mandatory runtime imports and the package consistency check passed. The exact
-observed versions are in `observed_environment.json`; it is not a lockfile.
-Optional PDF/embedding features, live model access and other platforms were not
-tested. No R2, live rerun or false-negative recovery is claimed.
+Before the maintenance correction and two added synthetic scorer checks, the
+selection had **300 passed, 2 failed**. The failures were precisely the two stale
+5% wording assertions. Saved pre-change and current gate execution confirmed
+identical 4% rejection behavior; their gate-function ASTs were also identical.
+Only those two expectations were corrected. No engine threshold changed.
 
-The offline wrapper blocks Python socket connections, removes provider keys,
-disables embedding imports and uses local model stubs. It is not an OS sandbox.
-Private-corpus and archive-dependent checks are excluded; see `CHANGES.md`.
+The test wrapper disables auto-loaded pytest plugins, removes provider keys from
+subprocess environments, and blocks ordinary Python socket connections in the
+test process and inherited Python workers. Embedding imports are disabled. This
+is not an OS-level network sandbox. Model calls in integration fixtures are
+stubbed. Deadline tests run synthetic local subprocesses with temporary state.
+
+This selected suite has different coverage from the historical private
+324-passed/2-failed suite. It excludes archive-dependent checks and two private
+corpus cases. The synthetic scorer tests validate packaging, path configuration,
+matching and miss accounting, not live discovery. See `CHANGES.md` for scope.
+
+Not verified: live provider/model access, live end-to-end analysis, PDF ingestion,
+optional embedding deduplication, other Python/OS versions, production deployment,
+full private-corpus replay or R2 performance. No CI service has run this suite.
+
+The detached local re-audit binds the exact final candidate tree and records
+final-location checks; it is retained outside this publishable directory to avoid
+including private security inventory. The final manifest and Git identity bind
+the candidate reviewed by the owner.

@@ -23,7 +23,7 @@ def test_job_estimate_59k_vs_60k_within_tolerance_is_rejected():
     c = card("Jobs", "The policy says 59,000 jobs and elsewhere 60,000 jobs.")
     decision, reason = deterministic_finding_gate(c, "The policy says 59,000 jobs. Elsewhere 60,000 jobs.")
     assert decision == "reject"
-    assert "5% tolerance" in reason
+    assert "4% tolerance" in reason
 
 
 def test_mixed_dimensions_are_rejected():
@@ -73,7 +73,7 @@ def test_structural_target_projection_same_value_is_not_a_contradiction():
     )
     decision, reason = deterministic_finding_gate(c, c.description)
     assert decision == "reject"
-    assert "5% tolerance" in reason
+    assert "4% tolerance" in reason
 
 
 def test_structural_locality_rejects_unrelated_second_number():

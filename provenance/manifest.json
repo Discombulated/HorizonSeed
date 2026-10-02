@@ -207,12 +207,12 @@
     },
     {
       "path": "docs/CHANGES.md",
-      "public_sha256": "04428961801086a63c369508ed8cd3b9d5df9be05151314671f628cc7b965bb5",
-      "bytes": 2085,
+      "public_sha256": "766f0e256ca724e9c018ad61daedfe28b1fb7fdd24fb757415d72b36bdbac664",
+      "bytes": 2049,
       "origin": {
         "kind": "release_authored_asset",
         "id": "release-authored/docs/CHANGES.md",
-        "sha256": "04428961801086a63c369508ed8cd3b9d5df9be05151314671f628cc7b965bb5"
+        "sha256": "766f0e256ca724e9c018ad61daedfe28b1fb7fdd24fb757415d72b36bdbac664"
       },
       "transformation": "Newly authored release asset; not imported private evidence."
     },
@@ -229,12 +229,12 @@
     },
     {
       "path": "docs/EVALUATION.md",
-      "public_sha256": "f6f132b6a9d4d98e8b96dc323565c20a1614ffcd9feed885bf6bc29550366e7b",
-      "bytes": 2927,
+      "public_sha256": "ffad34c656b00e2518900ea19b99cffcc58bc4f04a851d7b8fb476c7fbfe3dcf",
+      "bytes": 2856,
       "origin": {
         "kind": "release_authored_asset",
         "id": "release-authored/docs/EVALUATION.md",
-        "sha256": "f6f132b6a9d4d98e8b96dc323565c20a1614ffcd9feed885bf6bc29550366e7b"
+        "sha256": "ffad34c656b00e2518900ea19b99cffcc58bc4f04a851d7b8fb476c7fbfe3dcf"
       },
       "transformation": "Newly authored release asset; not imported private evidence."
     },
@@ -251,12 +251,12 @@
     },
     {
       "path": "docs/VALIDATION.md",
-      "public_sha256": "0e466e25c42a53b26421870ae6f7f0c3437eef87360ccdb131c1f501a3ec3bb1",
-      "bytes": 1172,
+      "public_sha256": "bbe8212749606059acd6347e16f39b91e52b07b936ba0674b654e38c59980914",
+      "bytes": 2494,
       "origin": {
         "kind": "release_authored_asset",
         "id": "release-authored/docs/VALIDATION.md",
-        "sha256": "0e466e25c42a53b26421870ae6f7f0c3437eef87360ccdb131c1f501a3ec3bb1"
+        "sha256": "bbe8212749606059acd6347e16f39b91e52b07b936ba0674b654e38c59980914"
       },
       "transformation": "Newly authored release asset; not imported private evidence."
     },
@@ -812,14 +812,14 @@
     },
     {
       "path": "tests/test_v3_semantics.py",
-      "public_sha256": "cef4a30d7add9e76a685ca72a8eaa9fa12e2d533273760b652f1764d103556cb",
+      "public_sha256": "1f71cba8be92004f74b7e71d235a3995b2366c9e28393ae6576e2752990bcc78",
       "bytes": 6290,
       "origin": {
         "kind": "private_source",
         "id": "tests/test_v3_semantics.py",
         "sha256": "cef4a30d7add9e76a685ca72a8eaa9fa12e2d533273760b652f1764d103556cb"
       },
-      "transformation": "Original wording expectations retained in the sanitized baseline; a separately verified maintenance commit follows."
+      "transformation": "Separate maintenance: exactly two explanation expectations changed from 5% to 4%; no behavior or threshold change."
     },
     {
       "path": "tests/test_v421.py",
@@ -892,8 +892,8 @@
       "public_sha256": null,
       "origin": {
         "kind": "generated_manifest",
-        "id": "private-baseline-generation-recipe",
-        "sha256": "adc23a24f3d7e85839a6031c8ef43a7d9df51af58efa6173dc36abb113adcf7b"
+        "id": "private-release-assembly-recipe",
+        "sha256": "a38a026c35fba4f6f1c3aecdcf8b7df5bc5605479efd2609dae41a5d980b0527"
       },
       "transformation": "Generated from the explicit allowlist; self hash is in the detached re-audit."
     }
