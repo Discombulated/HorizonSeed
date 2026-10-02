@@ -12,6 +12,11 @@ self-referential hash. Git commit IDs provide an additional identity once fresh
 history is initialized. No commit in the private repository is a parent of this
 history. Current code provenance does not prove which code produced V4.2.1.
 
+Documentation maintenance preserves each entry's original source identity.
+Revision notes record the previous public hash and the reason for a change;
+the current public hash and byte count identify the revised file. Such changes
+do not retroactively claim that the revised bytes came from the private source.
+
 The public source registry is deliberately a template; unknown retrieval dates,
 editions, permissions and historical producer revisions remain null. For each
 future source, record publisher, title, edition/date, canonical URL, actual

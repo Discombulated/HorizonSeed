@@ -6,9 +6,29 @@ It proposes contradictions, delivery risks and external critiques. Its current
 independently adjudicated raw-document result is poor: **0 TP, 6 FN, 4 FP**.
 It is not production-ready.
 
-This is a curated source derivative prepared for local review. It has a fresh
+This is a curated source derivative prepared for GitHub review. It has a fresh
 history and excludes the private development history, source documents and raw
 evaluation evidence. It is not a historical release snapshot.
+
+## Start here
+
+The useful engineering story is a measured failure followed by localized,
+regression-tested repairs, not a successful document-understanding benchmark.
+For a short technical review:
+
+- Read the evaluation below before interpreting test counts or replay scores.
+- Inspect [numeric-role parsing](numeric_roles.py),
+  [typed relation gates](relation_first_gate.py) and
+  [signal evidence contracts](signal_proposals.py) for the deterministic checks.
+- Inspect [discovery tracing](discovery_trace.py),
+  [state isolation](state_store.py) and
+  [benchmark deadlines](benchmark_deadline.py) for diagnosis and run control.
+- Run the selected offline tests, then compare the
+  [synthetic scorer examples](examples/README.md) with the
+  [validation limits](docs/VALIDATION.md).
+
+These are implemented mechanisms with selected regression coverage. They do
+not establish recovered recall, general semantic accuracy or deployment readiness.
 
 ## What the evidence says
 
@@ -58,7 +78,9 @@ project owner directed the problem formulation, architecture, evaluation design,
 experimental protocol, debugging priorities, adjudication process, validation
 and iteration. That account does not imply manual authorship of every line or
 a measured human-versus-AI authorship percentage. This derivative and its release
-documentation were also prepared with a coding agent.
+documentation were also prepared with a coding agent. Review this repository as
+an AI-assisted engineering and evaluation project, not evidence that every line
+was written manually.
 
 ## Local setup and offline checks
 
@@ -117,7 +139,8 @@ derivative hashes and transformation notes. Hashes establish byte identity,
 not correctness, ownership or historical producer identity. Source-registry
 guidance is in [PROVENANCE](docs/PROVENANCE.md).
 
-No redistribution license is granted for this review candidate. See the
-[explicit license decision](LICENSE_DECISION.md). Publication, provider-key
-rotation status and the owner's eventual licensing decision remain outside
-this local preparation result.
+No redistribution license is granted for this review candidate; it is not
+presented as open source. See the [explicit license decision](LICENSE_DECISION.md).
+GitHub publication remains subject to owner review, a confirmed licensing
+decision and verification that both previously exposed NVIDIA credentials have
+been revoked or rotated. A clean source scan does not verify provider revocation.

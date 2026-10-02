@@ -31,3 +31,10 @@ New files provide dependency metadata, safe offline test entry points, two
 synthetic scorer integration checks, invented examples, documentation and
 provenance. New documentation is an independently written summary; private audit
 internals, source texts, traces, runtime state and history are not transferred.
+
+Recruiter-facing documentation maintenance adds a short technical review guide
+and clarifies the AI-assisted engineering story. The failed R1 results,
+claim-pair-only V4.2.1 scope, offline-only Phase 3A/B repair and unresolved six
+false negatives remain explicit. Original manifest origins are retained, with
+revision notes and updated public hashes. No engine, tests, model settings,
+thresholds or aggregate results change in this documentation maintenance.
