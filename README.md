@@ -36,6 +36,7 @@ not establish recovered recall, general semantic accuracy or deployment readines
 | --- | --- | --- |
 | V4.2.1 | Replay of saved predictions against 80 abstracted claim-pair cases | TP 24, FN 0, FP 0, TN 56; precision/recall/F1 1.0 |
 | V4.3-R1 | Independently adjudicated raw-document evaluation; 3/3 cases completed | **TP 0, FN 6, FP 4; precision 0.0, recall 0.0, F1 0.0** |
+| V4.3-R2 attempt (2026-10-02) | All 26 API attempts returned HTTP 403; no usable model responses | **Not semantically evaluable; no valid recall result** |
 
 V4.2.1 measures claim-pair replay, **not real-document recall** and not a fresh
 evaluation of this engine. Its historical producing source revision remains
@@ -49,10 +50,23 @@ non-quantity numbers and overlapping/duplicate source assertions, retain
 category scope, and make invalid signal evidence terminal. Optional discovery
 tracing records more of the candidate and decision path.
 
-**The six false negatives remain unrecovered. No R2 or live rerun has occurred.**
-The offline repair is not a new precision/recall/F1 score or evidence of broad
-semantic accuracy. The public synthetic tests do not reproduce the private
-four-finding corpus replay.
+Subsequent canonical development localized candidates for all six R1 misses,
+which survived offline pipeline tests with stubbed model responses while the
+four saved FP paths remained rejected. Those later recall repairs are not yet
+part of this public source derivative and do not establish live recall improvement.
+
+**R2 was attempted on 2026-10-02, but all 26 calls failed with HTTP 403.** Every
+case ended before discovery with no Pass-1 results. Its generated
+`0 TP / 6 FN / 0 FP` score is not a valid semantic result. Live recovery of the
+six misses remains unverified. A subsequent private canonical repair makes
+runtime validity fail closed before scoring; it is not included in this public
+source. Its initial bounded endpoint preflight stopped after one HTTP 403 response.
+After credential replacement, a fresh synthetic preflight returned usable HTTP
+200 responses from both configured models. The private deterministic suite now
+passes all 401 tests after two stale wording assertions were corrected; no
+production thresholds changed. This is endpoint-access and offline regression
+evidence, not a live recall result. No fresh live evaluation has run.
+The public synthetic tests do not reproduce the private corpus replay.
 
 [Evaluation methodology](docs/EVALUATION.md), [aggregate metrics](docs/aggregate_metrics.json)
 and [validation record](docs/VALIDATION.md) separate these claims and their limits.

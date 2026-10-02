@@ -38,3 +38,14 @@ claim-pair-only V4.2.1 scope, offline-only Phase 3A/B repair and unresolved six
 false negatives remain explicit. Original manifest origins are retained, with
 revision notes and updated public hashes. No engine, tests, model settings,
 thresholds or aggregate results change in this documentation maintenance.
+
+The 2026-10-02 R2 history correction records subsequent canonical offline recall
+work and the permission-denied R2 attempt. It qualifies that attempt as not
+semantically evaluable, without changing the established R1 or archived replay
+metrics. The later canonical recall and runtime-validity implementation is not
+copied into this derivative by this documentation correction. Evidence remains
+private; aggregate facts and evidence hashes are updated with preserved origins.
+The same update records later private assertion-only tolerance maintenance
+(401 deterministic tests passed, production thresholds unchanged) and a successful
+two-request synthetic preflight after credential replacement. It does not report
+a fresh semantic evaluation or distribute the later private implementation.

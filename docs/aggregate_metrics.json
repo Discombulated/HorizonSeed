@@ -27,14 +27,14 @@
     "f1": 0.0
   },
   "phase3ab": {
-    "scope": "offline repairs and regression evidence only",
+    "scope": "Historical Phase 3 A/B milestone: offline repairs and regression evidence only",
     "known_fp_paths_rejected": 4,
     "nearby_valid_fixtures_survived": true,
     "six_false_negatives_recovered": false,
-    "r2_or_live_rerun": false,
     "historical_focused_passed": 209,
     "historical_broader_passed": 324,
-    "historical_broader_failed": 2
+    "historical_broader_failed": 2,
+    "r2_or_live_rerun_at_that_milestone": false
   },
   "evidence": [
     {
@@ -81,11 +81,110 @@
       "id": "preexisting-tolerance-evidence",
       "sha256": "aab9d59cacd5f6e2f18c0dd5816f64a8e8fb84292e3c55e3ff134feef72154bf",
       "distributed": false
+    },
+    {
+      "id": "phase3-recall-offline-evidence",
+      "sha256": "2e3e6ec02f1473ca437dea341f229857c7eac1b75f247d9233cb8de321e42bb3",
+      "distributed": false
+    },
+    {
+      "id": "phase3-recall-deterministic-tests",
+      "sha256": "7d3b102f7dcd1720ee6d963a8466211da958265eca2284319302c344d8be6469",
+      "distributed": false
+    },
+    {
+      "id": "r2-runtime-qualification",
+      "sha256": "93f4cf40c9d7f796a3b3c444766da9725501083daecdea31d3c5e8705658855d",
+      "distributed": false
+    },
+    {
+      "id": "runtime-bounded-preflight",
+      "sha256": "b39e2efedd3265bcf91e204c2c9f463d2f5ad0aaee998360cf48fa7de0181004",
+      "distributed": false
+    },
+    {
+      "id": "runtime-validity-deterministic-tests",
+      "sha256": "db8458c727e95488d713ab4b806cae4213d01516eb85dafb9e6a4162a814c73c",
+      "distributed": false
+    },
+    {
+      "id": "private-tolerance-maintenance-tests",
+      "sha256": "94c0f39d7b01361632c9393a9420ed5f2730cfcbe99b63159610cadeafe3c286",
+      "distributed": false
+    },
+    {
+      "id": "private-tolerance-preservation-audit",
+      "sha256": "419dade362b319a7cc5b1a7cd79ac9bf9786318d4da6cd006ae0cd3b76d6fbf2",
+      "distributed": false
+    },
+    {
+      "id": "replacement-bounded-preflight",
+      "sha256": "a537cae3ddf5d876f76bee3f4581fcbf869d18888099a9deeeeec40b852b4361",
+      "distributed": false
     }
   ],
   "limitations": [
     "No private corpora, gold excerpts, saved findings or traces are distributed.",
     "This is a sanitized aggregate derivative, not canonical score output.",
     "Hashes verify evidence identity, not semantic validity, independent adjudication or rights."
-  ]
+  ],
+  "phase3_recall": {
+    "scope": "Later private canonical development: full pipeline with stubbed model responses, not a live evaluation",
+    "localized_candidates_surviving_offline": 6,
+    "known_fp_paths_rejected": 4,
+    "live_recall_improvement_established": false,
+    "included_in_this_public_source": false,
+    "deterministic_passed": 369,
+    "deterministic_failed": 2,
+    "failures": "Pre-existing tolerance-message assertions; rejection behavior preserved"
+  },
+  "v43_r2_attempt": {
+    "scope": "Live attempt after offline recall work; infrastructure failure, not semantic evidence",
+    "attempted": true,
+    "attempted_cases": 3,
+    "api_attempts": 26,
+    "http_403_failures": 26,
+    "usable_model_responses": 0,
+    "semantic_evaluable": false,
+    "semantic_metrics": null,
+    "raw_unqualified_counts": {
+      "id_tp": 0,
+      "id_fn": 6,
+      "id_fp": 0
+    },
+    "raw_counts_measure_recall": false,
+    "raw_artifacts_preserved": true
+  },
+  "runtime_validity_followup": {
+    "scope": "Later private canonical runtime-validity repair, not included in this public source",
+    "fail_closed_before_scoring": true,
+    "deterministic_passed": 399,
+    "deterministic_failed": 2,
+    "another_evaluation_started": false,
+    "initial_bounded_preflight_requests": 1,
+    "initial_preflight_http_status": 403,
+    "initial_endpoint_ready": false,
+    "later_tolerance_maintenance": {
+      "scope": "Two private assertion wording changes only; no production threshold change",
+      "deterministic_passed": 401,
+      "deterministic_failed": 0
+    },
+    "replacement_bounded_preflight": {
+      "scope": "Synthetic small-request access check, not a semantic evaluation or full-document feasibility test",
+      "requests": 2,
+      "sdk_retries": 0,
+      "extraction": {
+        "model": "openai/gpt-oss-20b",
+        "http_status": 200,
+        "usable": true
+      },
+      "judge": {
+        "model": "nvidia/nemotron-3-super-120b-a12b",
+        "http_status": 200,
+        "usable": true
+      },
+      "ready_at_probe_time": true,
+      "full_evaluation_started": false
+    }
+  }
 }

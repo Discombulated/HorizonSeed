@@ -42,8 +42,8 @@
     },
     {
       "path": "README.md",
-      "public_sha256": "420bbe11eae74a2ce9200dfa3c972a44f13f4f1f562aa4140243ed048dc6d267",
-      "bytes": 7505,
+      "public_sha256": "c012b09b87c90c2d86087d3b5db7ed8e12e37e2ab685660def11f0ba4342df5f",
+      "bytes": 8632,
       "origin": {
         "kind": "release_authored_asset",
         "id": "release-authored/README.md",
@@ -55,6 +55,16 @@
           "date": "2026-10-02",
           "previous_public_sha256": "4d05a8a44bf274ac3d45a955c43845bb07f1d0fa58aefa21d1ad75b1e9995b76",
           "reason": "Recruiter-facing documentation maintenance; original origin identity preserved; no engine or evaluation-result change."
+        },
+        {
+          "date": "2026-10-02",
+          "previous_public_sha256": "420bbe11eae74a2ce9200dfa3c972a44f13f4f1f562aa4140243ed048dc6d267",
+          "reason": "Correct R2 attempt history and distinguish offline candidate survival, invalid live results and private runtime-validity work; original origin retained."
+        },
+        {
+          "date": "2026-10-02",
+          "previous_public_sha256": "87c55b7265a617334078f44a057de5ace92e750836de531abab0ae7885ff0cba",
+          "reason": "Add verified private assertion-maintenance and successful bounded synthetic preflight evidence; preserve invalid R2 and private/public implementation boundaries."
         }
       ]
     },
@@ -214,8 +224,8 @@
     },
     {
       "path": "docs/CHANGES.md",
-      "public_sha256": "9038f8cb44e1e65f70663151f43c60f40f97f5bb278ca4ea923880c32382f37a",
-      "bytes": 2509,
+      "public_sha256": "9628de740a1de59c14072978e8439e45d8dda8f47fae37ca8892cadd64f8b578",
+      "bytes": 3300,
       "origin": {
         "kind": "release_authored_asset",
         "id": "release-authored/docs/CHANGES.md",
@@ -227,6 +237,16 @@
           "date": "2026-10-02",
           "previous_public_sha256": "766f0e256ca724e9c018ad61daedfe28b1fb7fdd24fb757415d72b36bdbac664",
           "reason": "Recruiter-facing documentation maintenance; original origin identity preserved; no engine or evaluation-result change."
+        },
+        {
+          "date": "2026-10-02",
+          "previous_public_sha256": "9038f8cb44e1e65f70663151f43c60f40f97f5bb278ca4ea923880c32382f37a",
+          "reason": "Correct R2 attempt history and distinguish offline candidate survival, invalid live results and private runtime-validity work; original origin retained."
+        },
+        {
+          "date": "2026-10-02",
+          "previous_public_sha256": "6a213bcf5a67c06bcbd13682a32425510bab50e9010180837b4967d94f74631b",
+          "reason": "Add verified private assertion-maintenance and successful bounded synthetic preflight evidence; preserve invalid R2 and private/public implementation boundaries."
         }
       ]
     },
@@ -243,14 +263,26 @@
     },
     {
       "path": "docs/EVALUATION.md",
-      "public_sha256": "ffad34c656b00e2518900ea19b99cffcc58bc4f04a851d7b8fb476c7fbfe3dcf",
-      "bytes": 2856,
+      "public_sha256": "a6184f74aeb49d696d039b972197cea4e03bb9cc559923f8bc782e666e143aee",
+      "bytes": 4699,
       "origin": {
         "kind": "release_authored_asset",
         "id": "release-authored/docs/EVALUATION.md",
         "sha256": "ffad34c656b00e2518900ea19b99cffcc58bc4f04a851d7b8fb476c7fbfe3dcf"
       },
-      "transformation": "Newly authored release asset; not imported private evidence."
+      "transformation": "Newly authored release asset; not imported private evidence.",
+      "revisions": [
+        {
+          "date": "2026-10-02",
+          "previous_public_sha256": "ffad34c656b00e2518900ea19b99cffcc58bc4f04a851d7b8fb476c7fbfe3dcf",
+          "reason": "Correct R2 attempt history and distinguish offline candidate survival, invalid live results and private runtime-validity work; original origin retained."
+        },
+        {
+          "date": "2026-10-02",
+          "previous_public_sha256": "f3b29c668f6030e6e2d360c2a2fa540ab51fe18e5a9209d2ce187de92640a896",
+          "reason": "Add verified private assertion-maintenance and successful bounded synthetic preflight evidence; preserve invalid R2 and private/public implementation boundaries."
+        }
+      ]
     },
     {
       "path": "docs/PROVENANCE.md",
@@ -283,14 +315,26 @@
     },
     {
       "path": "docs/aggregate_metrics.json",
-      "public_sha256": "843f9e5f1bad481adf5e2b6b8bed9a59ca78b511bea91a9e0cf07c16286a18cd",
-      "bytes": 2697,
+      "public_sha256": "ceca9d0bf3bf031769b75a47541efd76e29248f411896639d0c28f52f23eb1df",
+      "bytes": 6232,
       "origin": {
         "kind": "release_authored_asset",
         "id": "release-authored/docs/aggregate_metrics.json",
         "sha256": "843f9e5f1bad481adf5e2b6b8bed9a59ca78b511bea91a9e0cf07c16286a18cd"
       },
-      "transformation": "Newly authored release asset; not imported private evidence."
+      "transformation": "Newly authored release asset; not imported private evidence.",
+      "revisions": [
+        {
+          "date": "2026-10-02",
+          "previous_public_sha256": "843f9e5f1bad481adf5e2b6b8bed9a59ca78b511bea91a9e0cf07c16286a18cd",
+          "reason": "Correct R2 attempt history and distinguish offline candidate survival, invalid live results and private runtime-validity work; original origin retained."
+        },
+        {
+          "date": "2026-10-02",
+          "previous_public_sha256": "16e114c3bdf8fa2783ff879db8933493d2489353d84440e262348814b73faf02",
+          "reason": "Add verified private assertion-maintenance and successful bounded synthetic preflight evidence; preserve invalid R2 and private/public implementation boundaries."
+        }
+      ]
     },
     {
       "path": "docs/observed_environment.json",

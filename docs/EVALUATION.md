@@ -28,8 +28,36 @@ replay: two numeric constructions using non-quantities/overlapping source and
 two delivery signals bypassing their class-specific evidence requirements.
 Nearby valid fixtures survived. The heuristic role taxonomy is not a perfect
 bibliographic parser, and remaining candidates were not newly adjudicated.
-The phase neither attempted nor established recovery of the six false negatives.
-There is no R2/live rerun or updated semantic score.
+That phase neither attempted nor established recovery of the six false negatives.
+
+Later canonical recall repair localized six candidates and preserved their final
+survival in offline tests with stubbed model responses, while retaining rejection
+of the four saved FP paths. The canonical deterministic suite recorded 369 passes
+and the same two pre-existing wording assertion failures. These later source
+changes are not yet included in this public derivative.
+
+An authorized R2 was attempted on 2026-10-02. All 26 API attempts returned HTTP
+403, with no usable model responses; every case ended at `no_pass1_results`
+before signal discovery. The runner incorrectly classified operational completion
+as success and generated `0 TP / 6 FN / 0 FP`. That score is not semantically
+evaluable and does not test the recall hypothesis. Raw outputs remain preserved
+with an explicit invalidity qualification. No live recall improvement has been
+established.
+
+Subsequent private canonical runtime checks refuse invalid or partial execution
+before scoring and abort on endpoint authorization failures. Their offline suite
+recorded 399 passes and the same two pre-existing failures. These checks are not
+included in this public derivative. The initial bounded synthetic endpoint
+preflight stopped after its first request returned HTTP 403.
+
+The two stale private assertions were subsequently changed from `5% tolerance`
+to `4% tolerance`, with production thresholds unchanged; the deterministic suite
+then recorded **401 passed, zero failed**. After credential replacement, a fresh
+bounded synthetic preflight returned usable HTTP 200 responses from the unchanged
+extraction and primary judge models (two requests, no SDK retries). No fresh live
+evaluation followed. The preflight establishes only small-request endpoint access
+at that time, not full-document runtime feasibility or semantic recall. Another
+live evaluation still requires explicit authorization and fresh isolated state.
 
 Historical repair verification recorded 209 focused passes and a broader
 324-passed/2-failed run. Both failures were stale `5% tolerance` explanation
