@@ -1,12 +1,15 @@
 name: Live PDF document test
 
 on:
+  push:
+    paths:
+      - ".github/workflows/live-pdf-document-test.yml"
   workflow_dispatch:
     inputs:
       pdf_url:
         description: "Direct HTTPS URL of the public PDF to analyse"
         required: true
-        default: "https://media.defense.gov/2026/Jan/23/2003864773/-1/-1/0/2026-NATIONAL-DEFENSE-STRATEGY.PDF"
+        default: "https://www.army.mil/e2/downloads/rv7/about/2026-NATIONAL-DEFENSE-STRATEGY.pdf"
         type: string
       document_id:
         description: "Short identifier recorded in the run output"
@@ -43,7 +46,7 @@ jobs:
 
       - name: Download public PDF
         env:
-          PDF_URL: ${{ inputs.pdf_url }}
+          PDF_URL: ${{ github.event.inputs.pdf_url || 'https://www.army.mil/e2/downloads/rv7/about/2026-NATIONAL-DEFENSE-STRATEGY.pdf' }}
         run: |
           python - <<'PY'
           import os
@@ -76,7 +79,7 @@ jobs:
           python tools/run_horizonseed_pdf.py \
             --pdf input.pdf \
             --out-dir live-output \
-            --document-id "${{ inputs.document_id }}" \
+            --document-id "${{ github.event.inputs.document_id || 'NDS-2026-LIVE' }}" \
             --max-chars 20000 \
             --max-insights 12 \
             --target-chunks 2 \
