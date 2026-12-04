@@ -69,13 +69,13 @@ def compute_metrics(
 
     # This experiment stops at the guarded proposal layer. It does not run
     # semantic relation adjudication, evidence adjudication or the full engine.
-    proposal_tp = sum(1 for t in positives if t.final_kept)
+    proposal_tp = sum(1 for t in positives if t.guarded_proposal_kept)
     guarded_proposal_recall = proposal_tp / disc_total if disc_total else 0.0
-    all_kept = [t for t in traces if t.final_kept]
+    all_kept = [t for t in traces if t.guarded_proposal_kept]
     guarded_proposal_precision = proposal_tp / len(all_kept) if all_kept else 0.0
 
     # Fraction of hard negatives correctly rejected by the proposal guards.
-    neg_falsely_proposed = sum(1 for t in negatives if t.final_kept)
+    neg_falsely_proposed = sum(1 for t in negatives if t.guarded_proposal_kept)
     neg_total = len(negatives) if negatives else 0
     hard_negative_rejection_rate = (
         (neg_total - neg_falsely_proposed) / neg_total if neg_total else 0.0
