@@ -134,7 +134,7 @@ The repair is intentionally bounded. It does not demonstrate:
 Historical benchmark configurations also remain separate. In particular, a
 perfect replay result on saved abstracted claim pairs is not a substitute for
 fresh discovery from raw policy documents. See the repository's
-[ evaluation methodology ](../EVALUATION.md) and [validation record](../VALIDATION.md).
+[evaluation methodology](../EVALUATION.md) and [validation record](../VALIDATION.md).
 
 ## Why this matters for HorizonSeed
 
