@@ -11,21 +11,21 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_failed_and_partial_predictions_are_not_semantic_negatives(tmp_path):
     gold = tmp_path / "gold.jsonl"
     gold.write_text(
-        "\\n".join(json.dumps({
+        "\n".join(json.dumps({
             "case_id": case_id, "source_type": "synthetic",
             "family": "fixture", "gold_decision": "keep",
             "expected_finding_class": "contradiction",
-        }) for case_id in ("POS-1", "POS-2")) + "\\n",
+        }) for case_id in ("POS-1", "POS-2")) + "\n",
         encoding="utf-8",
     )
     predictions = tmp_path / "predictions.jsonl"
     predictions.write_text(
-        "\\n".join([
+        "\n".join([
             json.dumps({"case_id": "POS-1", "decision": "error",
                         "finding_class": "none", "status": "failed"}),
             json.dumps({"case_id": "POS-2", "decision": "reject",
                         "finding_class": "none", "status": "partial"}),
-        ]) + "\\n",
+        ]) + "\n",
         encoding="utf-8",
     )
     output = tmp_path / "scores.json"
