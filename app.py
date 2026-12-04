@@ -390,6 +390,7 @@ class ThreadSafeAPIState:
         self.limit_exceeded = threading.Event()
         self.durations: deque = deque(maxlen=50)
         # Keep provider/judge execution failures separate from numeric scores.
+        self.pass1_failures: list[dict] = []
         self.judge_failures: list[dict] = []
         self.pass2_failures: list[dict] = []
         self.scenario_failures: list[dict] = []
@@ -4469,12 +4470,26 @@ if st.button("🚀 Run Adversarial Analysis", type="primary", use_container_widt
                 all_res.append(parsed)
             if total:
                 prog.progress(10 + int((completed/total)*20))
-            if msg and debug_exp:
-                debug_exp.write(msg)
+            if msg:
+                run_state.pass1_failures.append({
+                    "chunk": c_idx, "error": str(msg),
+                })
+                if debug_exp:
+                    debug_exp.write(msg)
 
         if not all_res:
             run_state.sync_to_session_state()
-            status.error("No entities extracted.")
+            if run_state.pass1_failures:
+                status.error(
+                    "Pass 1 extraction failed. HorizonSeed could not evaluate "
+                    "this document; this is not a finding-free result."
+                )
+                st.warning(
+                    f"Extraction failed for {len(run_state.pass1_failures)} "
+                    "document chunk(s). Check the provider connection and retry."
+                )
+            else:
+                status.error("No entities extracted from the supplied document.")
             st.stop()
 
         elements = merge_extractions(all_res)
@@ -4507,13 +4522,46 @@ if st.button("🚀 Run Adversarial Analysis", type="primary", use_container_widt
 
         elapsed = time.time() - run_start
         if not insights:
-            status.error(f"No grounded insights found. ({elapsed:.0f}s)")
+            execution_failures = (
+                run_state.pass1_failures + run_state.pass2_failures
+                + run_state.judge_failures + run_state.scenario_failures
+            )
+            if execution_failures:
+                status.error(
+                    f"Analysis incomplete ({elapsed:.0f}s). HorizonSeed "
+                    "cannot treat this run as evidence that no findings exist."
+                )
+                st.warning(
+                    f"{len(execution_failures)} execution failure(s) occurred "
+                    "during extraction, detection, judging or scenario generation."
+                )
+            else:
+                status.error(f"No grounded insights found. ({elapsed:.0f}s)")
             st.stop()
 
         st.session_state['insights'] = insights
         st.session_state['doc_char_len'] = len(doc_text)
         prog.progress(100)
         status.success(f"✅ {len(insights)} verified insights generated in {elapsed:.0f}s ({run_state.call_count} API calls).")
+        execution_issues = {
+            "Pass 1 extraction": run_state.pass1_failures,
+            "Pass 2 detection": run_state.pass2_failures,
+            "Judge": run_state.judge_failures,
+            "Scenario": run_state.scenario_failures,
+        }
+        execution_issues = {name: items for name, items in execution_issues.items() if items}
+        if execution_issues:
+            total_issues = sum(len(items) for items in execution_issues.values())
+            st.warning(
+                f"Analysis completed with {total_issues} execution issue(s). "
+                "Affected stages are incomplete; do not interpret them as "
+                "confirmed negative findings."
+            )
+            with st.expander("Execution diagnostics", expanded=False):
+                for stage_name, items in execution_issues.items():
+                    st.markdown(f"**{stage_name} ({len(items)})**")
+                    for item in items:
+                        st.write(item)
 
     except RuntimeError as e:
         run_state.sync_to_session_state()
