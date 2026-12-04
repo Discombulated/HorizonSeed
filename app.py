@@ -3148,6 +3148,18 @@ def run_pass2_adversarial(doc_text, elements, client, debug_expander, state, max
                     if isinstance(salvaged, dict) and "insights" in salvaged:
                         salvaged = salvaged["insights"]
                     parsed = salvaged if isinstance(salvaged, list) else []
+                    # Salvage recovers complete leading objects, not the
+                    # truncated response tail. Keep recovered candidates but
+                    # mark the chunk partial so recall is not reported complete.
+                    parse_failure = {
+                        'chunk': idx,
+                        'temp': _agent_temp,
+                        'agent': agent["id"],
+                        'raw': raw2[:1000],
+                        'reason': 'salvaged_partial',
+                        'raw_len': len(raw2),
+                        'recovered_count': len(parsed),
+                    }
                 if not parsed:
                     reason = "truncated" if len(raw2) >= MAX_TOKENS_ADVERSARIAL * 3 else "malformed"
                     parse_failure = {
