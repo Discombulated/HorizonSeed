@@ -46,3 +46,28 @@ The detached local re-audit binds the exact final candidate tree and records
 final-location checks; it is retained outside this publishable directory to avoid
 including private security inventory. The final manifest and Git identity bind
 the candidate reviewed by the owner.
+
+
+## Reliability repair CI run (2026-12-05)
+
+The reliability and evaluation-integrity repair was exercised by GitHub Actions
+on Ubuntu with CPython 3.12.16. The selected public offline suite passed
+**322 tests** in **6.20 seconds** at code commit
+`299a92725a5d83643b062a2fb9bb6e692701fa53`.
+
+This run covers the code changes in the reliability repair branch. The later
+README and field-note commits are documentation-only and do not change the
+tested application code. The PR remains open as a draft.
+
+The suite uses stubbed model responses. It verifies selected offline regression
+paths for extraction, partial detection, judge failure handling, scenario
+contracts, benchmark status accounting, metric naming and evidence-ledger
+behaviour. It does not establish live NVIDIA-provider access, raw-document
+recall, semantic accuracy, PDF ingestion, optional embedding behaviour,
+production readiness or cross-platform compatibility.
+
+The owner has confirmed that the previously exposed NVIDIA credentials have
+been revoked. This is an owner confirmation, not independent provider-side
+verification. A new live-test credential should be short-lived, stored only in
+a protected secret mechanism, excluded from logs and repository files, and
+revoked immediately after the authorized test.
