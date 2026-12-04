@@ -31,3 +31,21 @@ def test_missing_ledger_starts_empty(tmp_path):
     ledger = EvidenceLedger(str(path))
     assert ledger.records == {}
     assert not path.exists()
+
+
+
+def test_concurrent_ledger_instances_do_not_lose_appends(tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+    from evidence_ledger import make_document_evidence
+
+    path = tmp_path / "shared-evidence.json"
+
+    def append(index):
+        ledger = EvidenceLedger(str(path))
+        ledger.add(make_document_evidence("doc", f"source quote {index}"))
+
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        list(pool.map(append, range(8)))
+
+    final = EvidenceLedger(str(path))
+    assert len(final.records) == 8
