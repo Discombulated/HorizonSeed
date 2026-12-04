@@ -391,6 +391,7 @@ class ThreadSafeAPIState:
         self.durations: deque = deque(maxlen=50)
         # Keep provider/judge execution failures separate from numeric scores.
         self.judge_failures: list[dict] = []
+        self.pass2_failures: list[dict] = []
 
     def wait_for_slot(self):
         while True:
@@ -3122,6 +3123,11 @@ def run_pass2_adversarial(doc_text, elements, client, debug_expander, state, max
             try:
                 _, _agent_id, chunk, parsed, parse_failure = future.result()
                 if parse_failure:
+                    state.pass2_failures.append({
+                        "chunk": parse_failure.get("chunk", idx),
+                        "agent": parse_failure.get("agent", _agent_id),
+                        "error": f"Pass 2 parse failure: {parse_failure.get('reason', 'unknown')}",
+                    })
                     if debug_expander:
                         debug_expander.write(f"🔍 Raw parse failure chunk {parse_failure['chunk']} (first 1000 chars):\n{parse_failure['raw']}")
                     st.session_state.setdefault('raw_parse_failures', []).append(parse_failure)
@@ -3179,6 +3185,10 @@ def run_pass2_adversarial(doc_text, elements, client, debug_expander, state, max
                     _agent_lbl = agent.get("label", _agent_id or "?")
                     debug_expander.write(f"✅ Chunk {idx} [{_agent_lbl}] ({completed}/{len(tasks)} done)")
             except RuntimeError as e:
+                state.pass2_failures.append({
+                    "chunk": idx, "agent": agent.get("id", ""),
+                    "error": f"{type(e).__name__}: {e}",
+                })
                 if "Stopped after" in str(e):
                     if debug_expander:
                         debug_expander.write("🛑 Call-count limit hit")
@@ -3186,6 +3196,10 @@ def run_pass2_adversarial(doc_text, elements, client, debug_expander, state, max
                     _agent_lbl = agent.get("label", _agent_id or "?")
                     debug_expander.write(f"❌ Chunk {idx} [{_agent_lbl}]: {type(e).__name__}: {e!r}")
             except Exception as e:
+                state.pass2_failures.append({
+                    "chunk": idx, "agent": agent.get("id", ""),
+                    "error": f"{type(e).__name__}: {e}",
+                })
                 if debug_expander:
                     _agent_lbl = agent.get("label", _agent_id or "?")
                     debug_expander.write(f"⚠️ Chunk {idx} [{_agent_lbl}] failed: {type(e).__name__}: {e!r}")
