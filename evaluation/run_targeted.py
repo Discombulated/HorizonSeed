@@ -128,9 +128,10 @@ def run_case(row: dict, proposers: Optional[List[str]] = None) -> StageTrace:
     if gold_decision == "keep":
         hit = any(_proposal_matches_gold(p, gold_claim_a, gold_claim_b)
                   for p in merged)
+        # This experiment measures proposal discovery only. Semantic and
+        # evidence recall remain explicitly unmeasured; copying the same
+        # proposal-match boolean into all three metrics was false precision.
         trace.set_candidate_recall(hit)
-        trace.set_semantic_recall(hit)
-        trace.set_evidence_recall(hit)
         trace.record_final(kept=hit)
     else:
         trace.record_final(kept=len(merged) > 0)
@@ -171,6 +172,8 @@ def run_experiment(gold_path: Path,
 
 def print_scorecard(metrics: Dict[str, Any]) -> None:
     s = metrics["summary"]
+    def pct(value):
+        return "N/A (not measured)" if value is None else f"{value:.1%}"
     print()
     print("=" * 60)
     print("  HORIZONSEED v4 - 34-CASE TARGETED EXPERIMENT RESULTS")
