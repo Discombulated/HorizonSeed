@@ -1,5 +1,6 @@
 """A provider failure must never be learned as a zero judge score."""
 import importlib
+import json
 import importlib.util
 import sys
 from pathlib import Path
@@ -47,3 +48,37 @@ def test_failed_judge_does_not_create_calibration_pair(monkeypatch):
     assert card._calibrated_pct is None
     assert card._llm_grade is None
     assert len(state.judge_failures) == 1
+
+
+
+def test_successful_single_judge_clears_stale_batch_error(monkeypatch):
+    from types import SimpleNamespace
+
+    app = _load_app()
+    state = app.ThreadSafeAPIState({}, 0, 0, 1000)
+    card = app.InsightCard(
+        "Test finding", "Description", "Historical anchor",
+        "Why dangerous", "contradiction",
+    )
+    card._evidence_excerpt = "Exact source quote A. Exact source quote B."
+    card._judge_batch_error = "batch endpoint returned malformed JSON"
+    response = SimpleNamespace(choices=[SimpleNamespace(
+        message=SimpleNamespace(content=json.dumps({
+            "internal_grounding": 0,
+            "logical_conflict": 0,
+            "materiality": 0,
+            "specificity": 0,
+            "defensibility": 0,
+        }))
+    )])
+    monkeypatch.setattr(app, "JUDGE_MODEL_ALT", "")
+    monkeypatch.setattr(app, "make_api_call", lambda *a, **k: response)
+    monkeypatch.setattr(app, "_apply_judge_evidence_gates", lambda insight, score: score)
+    monkeypatch.setattr(app, "_record_judge_calibration", lambda *a, **k: None)
+
+    score = app.judge_card_quality(object(), card, state)
+
+    assert score == 0.0
+    assert card._judge_error is None
+    assert card._judge_batch_error is None
+    assert state.judge_failures == []
