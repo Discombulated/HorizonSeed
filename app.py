@@ -1925,6 +1925,14 @@ def judge_card_quality(client, insight, state, model=None, state_store=None, dis
             pass
     if insight is not None:
         insight._judge_details = judge_dims
+    if judge_error:
+        # A failed judge call is not calibration data. Never sample the LLM
+        # grader or fit a zero-score pair from a transport/parse failure.
+        if insight is not None:
+            insight._calibrated_grade = None
+            insight._calibrated_pct = None
+            insight._llm_grade = None
+        return _apply_judge_evidence_gates(insight, model_score)
 
     _record_judge_calibration(
         client, insight, state, model_score, is_active=is_active,
