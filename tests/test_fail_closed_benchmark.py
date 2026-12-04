@@ -32,7 +32,8 @@ def test_failed_and_partial_predictions_are_not_semantic_negatives(tmp_path):
         "--gold", str(gold), "--predictions", str(predictions), "--out", str(output),
     ], cwd=tmp_path, check=True, capture_output=True)
     report = json.loads(output.read_text(encoding="utf-8"))
-    assert report["received_cases"] == 1
+    assert report["gold_cases"] == 1
+    assert report["prediction_records"] == 1
     assert report["cases"] == 0
     assert report["unevaluable_cases"] == [{"case_id": "POS-1", "status": "failed"}]
     assert report["fn"] == 0
