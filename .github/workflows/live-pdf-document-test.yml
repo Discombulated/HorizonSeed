@@ -1,0 +1,93 @@
+name: Live PDF document test
+
+on:
+  workflow_dispatch:
+    inputs:
+      pdf_url:
+        description: "Direct HTTPS URL of the public PDF to analyse"
+        required: true
+        type: string
+      document_id:
+        description: "Short identifier recorded in the run output"
+        required: false
+        default: "NDS-2026-LIVE"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: horizonseed-live-pdf
+  cancel-in-progress: false
+
+jobs:
+  live-document-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out review branch
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install PDF and Python dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils
+          python -m pip install -r requirements-test.txt reportlab
+
+      - name: Download public PDF
+        env:
+          PDF_URL: ${{ inputs.pdf_url }}
+        run: |
+          python - <<'PY'
+          import os
+          from urllib.parse import urlparse
+          import urllib.request
+          url = os.environ["PDF_URL"].strip()
+          parsed = urlparse(url)
+          if parsed.scheme != "https" or not parsed.netloc:
+              raise SystemExit("Only a direct HTTPS PDF URL is accepted")
+          request = urllib.request.Request(url, headers={"User-Agent": "HorizonSeed-live-test/1.0"})
+          with urllib.request.urlopen(request, timeout=60) as response:
+              content_type = response.headers.get("Content-Type", "")
+              data = response.read(50 * 1024 * 1024 + 1)
+          if len(data) > 50 * 1024 * 1024:
+              raise SystemExit("PDF exceeds the 50 MiB safety limit")
+          if not data.startswith(b"%PDF-"):
+              raise SystemExit(f"URL did not return PDF bytes (Content-Type: {content_type})")
+          with open("input.pdf", "wb") as output:
+              output.write(data)
+          print(f"Downloaded PDF bytes: {len(data)}")
+          PY
+
+      - name: Run HorizonSeed live PDF pipeline
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          PYTHONUTF8: "1"
+          PYTHONDONTWRITEBYTECODE: "1"
+          HORIZONSEED_BENCHMARK_DISCOVERY_TRACE: "1"
+        run: |
+          python tools/run_horizonseed_pdf.py \
+            --pdf input.pdf \
+            --out-dir live-output \
+            --document-id "${{ inputs.document_id }}" \
+            --max-chars 20000 \
+            --max-insights 12 \
+            --target-chunks 2 \
+            --max-workers 1
+
+      - name: Upload private run artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: horizonseed-live-pdf-${{ github.run_id }}
+          path: |
+            live-output/
+            input.pdf
+          if-no-files-found: warn
+          retention-days: 1
