@@ -389,6 +389,8 @@ class ThreadSafeAPIState:
         self._call_times: deque = deque()
         self.limit_exceeded = threading.Event()
         self.durations: deque = deque(maxlen=50)
+        # Keep provider/judge execution failures separate from numeric scores.
+        self.judge_failures: list[dict] = []
 
     def wait_for_slot(self):
         while True:
@@ -1894,6 +1896,8 @@ def judge_card_quality(client, insight, state, model=None, state_store=None, dis
                 judge_error = f"{candidate}: invalid judge JSON/dimensions"
                 continue
             model_score, judge_dims = parsed
+            # A fallback candidate succeeded, so earlier candidate errors are not terminal.
+            judge_error = None
             if insight is not None:
                 insight._judge_model_used = candidate
             break
@@ -1904,6 +1908,17 @@ def judge_card_quality(client, insight, state, model=None, state_store=None, dis
             continue
     if insight is not None:
         insight._judge_error = judge_error
+    if judge_error:
+        # A transport/parse failure is not a zero-quality judgement.
+        try:
+            failures = getattr(state, "judge_failures", None)
+            if failures is None:
+                failures = []
+                setattr(state, "judge_failures", failures)
+            failures.append({"card_title": getattr(insight, "title", ""),
+                             "error": judge_error})
+        except Exception:
+            pass
     if insight is not None:
         insight._judge_details = judge_dims
 
@@ -2353,7 +2368,11 @@ def run_pass1(text, client, model_name, debug_expander, state, max_chars=35000, 
                 })
                 if attempt == retries:
                     msg = f"API error: {e}"
-                    return (i, chunk, None, msg)
+                    if parsed is None and msg is None:
+            # A successful HTTP response with malformed/empty JSON is still a
+            # failed extraction attempt, not a valid empty extraction.
+            msg = "Invalid or empty JSON extraction response after retries"
+        return (i, chunk, parsed, msg)
             time.sleep(2)
         return (i, chunk, None, msg)
 
