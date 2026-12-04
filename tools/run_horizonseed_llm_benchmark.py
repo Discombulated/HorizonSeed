@@ -271,7 +271,8 @@ def predict_one(hz, counter, client, run_state, row, args, doc_text,
         "trace": trace,
         "status": ("partial" if pass1_errors or getattr(run_state, "judge_failures", [])
                    or getattr(run_state, "pass2_failures", [])
-                   or getattr(run_state, "scenario_failures", []) else "success"),
+                   or getattr(run_state, "scenario_failures", [])
+                   or getattr(run_state, "ledger_failures", []) else "success"),
         "execution": {
             "stage": "complete",
             "total_pass1_chunks": pass1_total_chunks,
@@ -280,6 +281,7 @@ def predict_one(hz, counter, client, run_state, row, args, doc_text,
             "judge_failures": getattr(run_state, "judge_failures", []),
             "pass2_failures": getattr(run_state, "pass2_failures", []),
             "scenario_failures": getattr(run_state, "scenario_failures", []),
+            "ledger_failures": getattr(run_state, "ledger_failures", []),
         },
         "prompt_chars": len(doc_text),
         "extracted_numbers": len(elements.get("numbers", [])),
