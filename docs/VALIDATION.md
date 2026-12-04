@@ -33,8 +33,8 @@ matching and miss accounting, not live discovery. See `CHANGES.md` for scope.
 
 A subsequent GitHub Actions run executed this selected public offline suite on the
 review branch `overnighthsfixer/fail-closed-evaluation`, using Ubuntu and CPython
-3.12.16. At commit `a61ed3e6bd6ec85713e1663348c8f7799f0999f6`, **320 tests passed**
-in 6.09 seconds. This is CI evidence for the review branch only; it does not
+3.12.16. At commit `e9a22985c9b3120f3cf16dd5ffe168051500789f`, **322 tests passed**
+in 5.39 seconds. This is CI evidence for the review branch only; it does not
 validate the unchanged `main` branch, live provider access, full private corpus,
 PDF ingestion or production behavior. The review branch remains unmerged.
 
