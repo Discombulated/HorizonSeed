@@ -60,6 +60,8 @@ def _install_streamlit_mock() -> dict:
         return tuple(mock.MagicMock() for _ in range(n))
 
     st.columns.side_effect = _columns
+    # Importing app.py must not simulate a user clicking its Run button.
+    st.button.return_value = False
     st.expander.return_value.__enter__.return_value = mock.MagicMock()
     st.expander.return_value.__exit__.return_value = None
     st.empty.return_value = mock.MagicMock()
