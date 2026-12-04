@@ -109,6 +109,12 @@ def run_case(row: dict, proposers: Optional[List[str]] = None) -> StageTrace:
     merged = merge_proposals(all_proposals)
     trace.record_stage("candidate_merge", n_candidates=len(merged),
                        total_raw=len(all_proposals))
+    # Discovery is measured before structural guards; guarded survival is
+    # measured afterward. Keeping both prevents the two stages being aliased.
+    discovery_hit = (
+        any(_proposal_matches_gold(p, gold_claim_a, gold_claim_b) for p in merged)
+        if gold_decision == "keep" else False
+    )
 
     # Apply structural guards (trajectory / dimension / scope). These reject
     # clearly-wrong candidates WITHOUT deciding a genuine contradiction.
@@ -126,13 +132,13 @@ def run_case(row: dict, proposers: Optional[List[str]] = None) -> StageTrace:
     merged = guarded
 
     if gold_decision == "keep":
-        hit = any(_proposal_matches_gold(p, gold_claim_a, gold_claim_b)
-                  for p in merged)
-        # This experiment measures proposal discovery only. Semantic and
-        # evidence recall remain explicitly unmeasured; copying the same
-        # proposal-match boolean into all three metrics was false precision.
-        trace.set_candidate_recall(hit)
-        trace.record_guarded_proposal_result(kept=hit)
+        guarded_hit = any(
+            _proposal_matches_gold(p, gold_claim_a, gold_claim_b) for p in merged
+        )
+        trace.set_candidate_recall(discovery_hit)
+        trace.record_guarded_proposal_result(
+            kept=guarded_hit, discovery_hit=discovery_hit,
+        )
     else:
         trace.record_guarded_proposal_result(kept=len(merged) > 0)
     return trace
