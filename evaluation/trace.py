@@ -29,8 +29,8 @@ class StageTrace:
         self.final_kept: bool = False
         self._proposer_counts: Dict[str, int] = {}
         self._candidate_recall: bool = False  # did any proposer find the pair?
-        self._semantic_recall: bool = False    # did relation engine get it right?
-        self._evidence_recall: bool = False    # did evidence survive?
+        self._semantic_recall: Optional[bool] = None  # None means this experiment did not measure it
+        self._evidence_recall: Optional[bool] = None  # None means this experiment did not measure it
         self._error: Optional[str] = None
 
     def record_stage(self, stage_name: str, **kwargs: Any) -> None:
