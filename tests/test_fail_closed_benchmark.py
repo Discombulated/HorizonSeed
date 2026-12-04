@@ -1,0 +1,76 @@
+"""Regression tests for fail-closed execution and evidence scoring."""
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_failed_and_partial_predictions_are_not_semantic_negatives(tmp_path):
+    gold = tmp_path / "gold.jsonl"
+    gold.write_text(
+        json.dumps({
+            "case_id": "POS-1", "source_type": "synthetic",
+            "family": "fixture", "gold_decision": "keep",
+            "expected_finding_class": "contradiction",
+        }) + "\\n",
+        encoding="utf-8",
+    )
+    predictions = tmp_path / "predictions.jsonl"
+    predictions.write_text(
+        "\\n".join([
+            json.dumps({"case_id": "POS-1", "decision": "error",
+                        "finding_class": "none", "status": "failed"}),
+        ]) + "\\n",
+        encoding="utf-8",
+    )
+    output = tmp_path / "scores.json"
+    subprocess.run([
+        sys.executable, "-B", str(ROOT / "tools" / "evaluate_llm_benchmark.py"),
+        "--gold", str(gold), "--predictions", str(predictions), "--out", str(output),
+    ], cwd=tmp_path, check=True, capture_output=True)
+    report = json.loads(output.read_text(encoding="utf-8"))
+    assert report["received_cases"] == 1
+    assert report["cases"] == 0
+    assert report["unevaluable_cases"] == [{"case_id": "POS-1", "status": "failed"}]
+    assert report["fn"] == 0
+
+
+def test_generated_description_cannot_stand_in_for_source_evidence(tmp_path):
+    doc_text = "The fictional plan requires 40 clinics. Only 20 clinics are available."
+    (tmp_path / "DEMO.pipeline_doc.txt").write_text(doc_text, encoding="utf-8")
+    gold = tmp_path / "gold.jsonl"
+    gold.write_text(json.dumps({
+        "case_id": "DEMO", "status": "ADJUDICATED",
+        "findings": [{
+            "finding_id": "DEMO-F1", "label": "delivery_risk",
+            "spans": [
+                {"role": "requirement", "start": 0, "end": 38},
+                {"role": "availability", "start": 39, "end": len(doc_text)},
+            ],
+        }],
+    }) + "\\n", encoding="utf-8")
+    predictions = tmp_path / "predictions.jsonl"
+    predictions.write_text(json.dumps({
+        "case_id": "DEMO", "status": "success",
+        "predicted_findings": [{
+            "title": "Generated paraphrase",
+            "finding_class": "delivery_risk",
+            "description": doc_text,
+        }],
+    }) + "\\n", encoding="utf-8")
+    output = tmp_path / "scores.json"
+    env = os.environ.copy()
+    env.update(
+        HORIZONSEED_STAGE_GOLD=str(gold),
+        HORIZONSEED_STAGE_PREDICTIONS=str(predictions),
+        HORIZONSEED_STAGE_DOCS=str(tmp_path),
+        HORIZONSEED_STAGE_OUT=str(output),
+    )
+    subprocess.run([
+        sys.executable, "-B", str(ROOT / "phase3" / "score_stage_attributes.py"),
+    ], cwd=tmp_path, env=env, check=True, capture_output=True)
+    totals = json.loads(output.read_text(encoding="utf-8"))["totals"]
+    assert (totals["id_tp"], totals["id_fn"], totals["id_fp"]) == (0, 1, 1)
