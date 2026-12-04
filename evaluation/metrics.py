@@ -8,10 +8,10 @@ Introduces three diagnostic recall axes as specified in the v4 design doc:
    did we get it right? (measures the reasoning gate)
 3. **Evidence recall** — did the evidence/provenance survive to the final card?
    (measures grounding robustness)
-4. **Final recall** — the end-to-end metric (keep + gold_keep) that v2 used.
+4. **Guarded proposal recall/precision** — proposals that survive this experiment's structural guards; not full-engine end-to-end metrics.
 
-Also reports **candidate precision** = fraction of proposals that don't produce
-false-positive findings in a hard-negative set.
+Also reports **hard-negative rejection rate** = fraction of hard-negative cases
+correctly rejected by the structural proposal guards.
 
 Usage::
 
@@ -28,7 +28,7 @@ def compute_metrics(
     traces: List[StageTrace],
     gold_map: Dict[str, str],  # case_id -> "keep" | "reject"/"discard"
 ) -> Dict[str, Any]:
-    """Compute the four-type scorecard from a list of StageTrace objects."""
+    """Compute proposal-layer metrics; semantic and evidence stages are not run here."""
     def _is_keep(v: str) -> bool:
         return (v or "").lower() in {"keep", "positive", "found", "flag"}
     positives = [t for t in traces if _is_keep(gold_map.get(t.case_id, ""))]
