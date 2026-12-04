@@ -2368,13 +2368,13 @@ def run_pass1(text, client, model_name, debug_expander, state, max_chars=35000, 
                 })
                 if attempt == retries:
                     msg = f"API error: {e}"
-                    if parsed is None and msg is None:
+                    return (i, chunk, None, msg)
+            time.sleep(2)
+        if parsed is None and msg is None:
             # A successful HTTP response with malformed/empty JSON is still a
             # failed extraction attempt, not a valid empty extraction.
             msg = "Invalid or empty JSON extraction response after retries"
         return (i, chunk, parsed, msg)
-            time.sleep(2)
-        return (i, chunk, None, msg)
 
     completed = 0
     if pass1_workers == 1:
