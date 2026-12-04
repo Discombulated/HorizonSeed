@@ -42,6 +42,8 @@ def test_failed_and_partial_predictions_are_not_semantic_negatives(tmp_path):
     assert report["recall"] is None
     assert report["f1"] is None
     assert report["evidence_grounding_rate"] is None
+    assert report["finding_class_accuracy"] is None
+    assert all(m["precision"] is None for m in report["by_finding_class"].values())
     assert report["unevaluable_cases"] == [
         {"case_id": "POS-1", "status": "failed"},
         {"case_id": "POS-2", "status": "partial"},
@@ -111,3 +113,27 @@ def test_nonempty_quote_is_not_reported_as_verified_grounding(tmp_path):
     assert report["evaluation_status"] == "complete"
     assert report["evidence_quote_presence_rate"] == 1.0
     assert report["evidence_grounding_rate"] is None
+
+
+
+def test_prediction_without_execution_status_is_unevaluable(tmp_path):
+    gold = tmp_path / "gold.jsonl"
+    gold.write_text(json.dumps({
+        "case_id": "POS-1", "source_type": "synthetic",
+        "family": "fixture", "gold_decision": "keep",
+        "expected_finding_class": "contradiction",
+    }) + "\\n", encoding="utf-8")
+    predictions = tmp_path / "predictions.jsonl"
+    predictions.write_text(json.dumps({
+        "case_id": "POS-1", "decision": "reject",
+        "finding_class": "none",
+    }) + "\\n", encoding="utf-8")
+    output = tmp_path / "scores.json"
+    subprocess.run([
+        sys.executable, "-B", str(ROOT / "tools" / "evaluate_llm_benchmark.py"),
+        "--gold", str(gold), "--predictions", str(predictions), "--out", str(output),
+    ], cwd=tmp_path, check=True, capture_output=True)
+    report = json.loads(output.read_text(encoding="utf-8"))
+    assert report["evaluation_status"] == "no_evaluable_cases"
+    assert report["status_counts"] == {"unknown": 1}
+    assert report["fn"] == 0
