@@ -134,6 +134,7 @@ def _snapshot_card(card) -> dict:
         "evidence_excerpt": evidence,
         "source_quote_a": getattr(card, "source_quote_a", ""),
         "source_quote_b": getattr(card, "source_quote_b", ""),
+        "scenario_status": getattr(card, "_scenario_status", "not_generated"),
     }
 
 
