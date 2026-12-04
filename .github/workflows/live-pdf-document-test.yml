@@ -6,6 +6,7 @@ on:
       pdf_url:
         description: "Direct HTTPS URL of the public PDF to analyse"
         required: true
+        default: "https://media.defense.gov/2026/Jan/23/2003864773/-1/-1/0/2026-NATIONAL-DEFENSE-STRATEGY.PDF"
         type: string
       document_id:
         description: "Short identifier recorded in the run output"
