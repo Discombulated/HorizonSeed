@@ -132,9 +132,9 @@ def run_case(row: dict, proposers: Optional[List[str]] = None) -> StageTrace:
         # evidence recall remain explicitly unmeasured; copying the same
         # proposal-match boolean into all three metrics was false precision.
         trace.set_candidate_recall(hit)
-        trace.record_final(kept=hit)
+        trace.record_guarded_proposal_result(kept=hit)
     else:
-        trace.record_final(kept=len(merged) > 0)
+        trace.record_guarded_proposal_result(kept=len(merged) > 0)
     return trace
 def run_experiment(gold_path: Path,
                    case_ids: Optional[List[str]] = None) -> Dict[str, Any]:
@@ -205,7 +205,7 @@ def print_scorecard(metrics: Dict[str, Any]) -> None:
     print()
     print("  -- FALSE NEGATIVE DETAIL --")
     for t in metrics.get("trace_list", []):
-        if t.gold_decision == "keep" and not t.final_kept:
+        if t.gold_decision == "keep" and not t.guarded_proposal_kept:
             props = {p: t._proposer_counts.get(p, 0)
                      for p in [NUMERIC, LEXICAL, ENTITY]}
             print(f"  FN {t.case_id:15s}  props={props}")
