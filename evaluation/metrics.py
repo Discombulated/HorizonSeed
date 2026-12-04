@@ -67,26 +67,25 @@ def compute_metrics(
     ev_true = sum(1 for t in evidence_cases if t._evidence_recall is True)
     evidence_recall = ev_true / len(evidence_cases) if evidence_cases else None
 
-    # --- Final recall (standard) ---
-    final_tp = sum(1 for t in positives if t.final_kept)
-    final_recall = final_tp / disc_total if disc_total else 0.0
-
-    # --- Final precision (among all kept findings) ---
+    # This experiment stops at the guarded proposal layer. It does not run
+    # semantic relation adjudication, evidence adjudication or the full engine.
+    proposal_tp = sum(1 for t in positives if t.final_kept)
+    guarded_proposal_recall = proposal_tp / disc_total if disc_total else 0.0
     all_kept = [t for t in traces if t.final_kept]
-    final_precision = final_tp / len(all_kept) if all_kept else 0.0
+    guarded_proposal_precision = proposal_tp / len(all_kept) if all_kept else 0.0
 
-    # --- Candidate precision (hard negatives) ---
-    # A negative counts as a false candidate only if a candidate actually
-    # SURVIVED the structural guards and was forwarded downstream.  This
-    # measures the guarded proposal layer, not raw proposer firing.
+    # Fraction of hard negatives correctly rejected by the proposal guards.
     neg_falsely_proposed = sum(1 for t in negatives if t.final_kept)
     neg_total = len(negatives) if negatives else 0
-    candidate_precision = (neg_total - neg_falsely_proposed) / neg_total if neg_total else 0.0
+    hard_negative_rejection_rate = (
+        (neg_total - neg_falsely_proposed) / neg_total if neg_total else 0.0
+    )
 
-    # --- F1 ---
-    f1 = (2 * final_precision * final_recall
-          / (final_precision + final_recall)
-          if (final_precision + final_recall) > 0 else 0.0)
+    guarded_proposal_f1 = (
+        2 * guarded_proposal_precision * guarded_proposal_recall
+        / (guarded_proposal_precision + guarded_proposal_recall)
+        if (guarded_proposal_precision + guarded_proposal_recall) > 0 else 0.0
+    )
 
     # --- Per-proposer breakdown ---
     proposer_stats: Dict[str, Dict[str, Any]] = {}
@@ -114,10 +113,10 @@ def compute_metrics(
         "contradiction_discovery_recall": round(cont_disc_recall, 4),
         "semantic_recall": round(semantic_recall, 4) if semantic_recall is not None else None,
         "evidence_recall": round(evidence_recall, 4) if evidence_recall is not None else None,
-        "final_recall": round(final_recall, 4),
-        "final_precision": round(final_precision, 4),
-        "candidate_precision": round(candidate_precision, 4),
-        "f1": round(f1, 4),
+        "guarded_proposal_recall": round(guarded_proposal_recall, 4),
+        "guarded_proposal_precision": round(guarded_proposal_precision, 4),
+        "guarded_proposal_f1": round(guarded_proposal_f1, 4),
+        "hard_negative_rejection_rate": round(hard_negative_rejection_rate, 4),
     }
 
     return {
