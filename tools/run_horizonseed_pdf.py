@@ -151,16 +151,9 @@ def main() -> int:
         topMargin=15*mm, bottomMargin=15*mm,
         title="HorizonSeed raw live output",
     )
-    story = [
-        Paragraph("HorizonSeed: raw live document output", styles["Title"]),
-        Paragraph(
-            "Verbatim JSON serialization of the pipeline result. This report "
-            "does not add an assessment of finding quality.",
-            styles["BodyText"],
-        ),
-        Spacer(1, 6*mm),
-        Preformatted(raw, styles["Code"], maxLineLength=105),
-    ]
+    # Keep the PDF strictly to the serialized pipeline output: no executive
+    # summary, interpretation, scores added by this wrapper, or editorial text.
+    story = [Preformatted(raw, styles["Code"], maxLineLength=105)]
     doc.build(story)
     print(f"[result] status={record.get('status')} decision={record.get('decision')}", flush=True)
     print(f"[result] findings={record.get('n_findings', 0)}", flush=True)
