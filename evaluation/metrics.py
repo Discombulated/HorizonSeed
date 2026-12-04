@@ -51,15 +51,21 @@ def compute_metrics(
     cont_true = sum(1 for t in cont_pos if t._candidate_recall)
     cont_disc_recall = (cont_true / len(cont_pos)) if cont_pos else 0.0
 
-    # --- Semantic recall (among candidates that were discovered) ---
-    sem_true = sum(1 for t in positives if t._semantic_recall and t._candidate_recall)
-    sem_total = disc_true
-    semantic_recall = sem_true / sem_total if sem_total else 0.0
+    # --- Semantic recall (only cases explicitly adjudicated at this stage) ---
+    semantic_cases = [
+        t for t in positives
+        if t._candidate_recall and t._semantic_recall is not None
+    ]
+    sem_true = sum(1 for t in semantic_cases if t._semantic_recall is True)
+    semantic_recall = sem_true / len(semantic_cases) if semantic_cases else None
 
-    # --- Evidence recall (among semantically-correct) ---
-    ev_true = sum(1 for t in positives if t._evidence_recall and t._semantic_recall)
-    ev_total = sem_true
-    evidence_recall = ev_true / ev_total if ev_total else 0.0
+    # --- Evidence recall (only cases explicitly adjudicated at this stage) ---
+    evidence_cases = [
+        t for t in positives
+        if t._semantic_recall is True and t._evidence_recall is not None
+    ]
+    ev_true = sum(1 for t in evidence_cases if t._evidence_recall is True)
+    evidence_recall = ev_true / len(evidence_cases) if evidence_cases else None
 
     # --- Final recall (standard) ---
     final_tp = sum(1 for t in positives if t.final_kept)
@@ -106,8 +112,8 @@ def compute_metrics(
         "n_negatives": len(negatives),
         "discovery_recall": round(discovery_recall, 4),
         "contradiction_discovery_recall": round(cont_disc_recall, 4),
-        "semantic_recall": round(semantic_recall, 4),
-        "evidence_recall": round(evidence_recall, 4),
+        "semantic_recall": round(semantic_recall, 4) if semantic_recall is not None else None,
+        "evidence_recall": round(evidence_recall, 4) if evidence_recall is not None else None,
         "final_recall": round(final_recall, 4),
         "final_precision": round(final_precision, 4),
         "candidate_precision": round(candidate_precision, 4),
