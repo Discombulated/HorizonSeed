@@ -97,13 +97,13 @@ def test_nonempty_quote_is_not_reported_as_verified_grounding(tmp_path):
         "case_id": "POS-1", "source_type": "synthetic",
         "family": "fixture", "gold_decision": "keep",
         "expected_finding_class": "contradiction",
-    }) + "\\n", encoding="utf-8")
+    }) + "\n", encoding="utf-8")
     predictions = tmp_path / "predictions.jsonl"
     predictions.write_text(json.dumps({
         "case_id": "POS-1", "decision": "keep",
         "finding_class": "contradiction", "status": "success",
         "evidence_quotes": ["A quote that has not been checked against the source."],
-    }) + "\\n", encoding="utf-8")
+    }) + "\n", encoding="utf-8")
     output = tmp_path / "scores.json"
     subprocess.run([
         sys.executable, "-B", str(ROOT / "tools" / "evaluate_llm_benchmark.py"),
@@ -122,12 +122,12 @@ def test_prediction_without_execution_status_is_unevaluable(tmp_path):
         "case_id": "POS-1", "source_type": "synthetic",
         "family": "fixture", "gold_decision": "keep",
         "expected_finding_class": "contradiction",
-    }) + "\\n", encoding="utf-8")
+    }) + "\n", encoding="utf-8")
     predictions = tmp_path / "predictions.jsonl"
     predictions.write_text(json.dumps({
         "case_id": "POS-1", "decision": "reject",
         "finding_class": "none",
-    }) + "\\n", encoding="utf-8")
+    }) + "\n", encoding="utf-8")
     output = tmp_path / "scores.json"
     subprocess.run([
         sys.executable, "-B", str(ROOT / "tools" / "evaluate_llm_benchmark.py"),
