@@ -186,15 +186,13 @@ def print_scorecard(metrics: Dict[str, Any]) -> None:
     print(f"  Contradiction rec:{s['contradiction_discovery_recall']:.1%}  "
           f"(excl. delivery/external)"
           f"  {'OK' if s['contradiction_discovery_recall'] >= 0.90 else 'MISS'} (target >=90%)")
-    print(f"  Candidate prec:   {s['candidate_precision']:.1%}  "
-          f"{'OK' if s['candidate_precision'] >= 0.60 else 'MISS'} (no-false-proposal rate on hard negatives >=60%)")
+    print(f"  Hard-negative reject: {s['hard_negative_rejection_rate']:.1%}  "
+          f"{'OK' if s['hard_negative_rejection_rate'] >= 0.60 else 'MISS'} (target >=60%)")
     print()
-    print("  -- FINAL (end-to-end) --")
-    print(f"  Final precision:  {s['final_precision']:.1%}  "
-          f"{'OK' if s['final_precision'] >= 0.90 else 'MISS'} (target >=90%)")
-    print(f"  Final recall:     {s['final_recall']:.1%}  "
-          f"{'OK' if s['final_recall'] >= 0.75 else 'MISS'} (target >=75%)")
-    print(f"  F1:               {s['f1']:.1%}")
+    print("  -- GUARDED PROPOSAL LAYER (not end-to-end) --")
+    print(f"  Proposal precision: {s['guarded_proposal_precision']:.1%}")
+    print(f"  Proposal recall:    {s['guarded_proposal_recall']:.1%}")
+    print(f"  Proposal F1:        {s['guarded_proposal_f1']:.1%}")
     print("=" * 60)
     ps = metrics.get("proposer_stats", {})
     if ps:
