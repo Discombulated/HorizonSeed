@@ -6,6 +6,15 @@ It proposes contradictions, delivery risks and external critiques. Its current
 independently adjudicated raw-document result is poor: **0 TP, 6 FN, 4 FP**.
 It is not production-ready.
 
+> **Latest engineering update (2026-12-05):** the review branch now includes a
+> bounded reliability and evaluation-integrity repair. The selected public
+> offline regression suite passes **322 tests** on Ubuntu / CPython 3.12.16.
+> This verifies the tested failure-handling paths with stubbed model responses;
+> it does **not** establish live-provider performance, raw-document recall,
+> semantic accuracy or production readiness. See the
+> [engineering field note](docs/field-notes/fail-closed-evaluation-and-honest-metrics.md)
+> and [validation record](docs/VALIDATION.md).
+
 This is a curated source derivative prepared for GitHub review. It has a fresh
 history and excludes the private development history, source documents and raw
 evaluation evidence. It is not a historical release snapshot.
@@ -17,6 +26,8 @@ regression-tested repairs, not a successful document-understanding benchmark.
 For a short technical review:
 
 - Read the evaluation below before interpreting test counts or replay scores.
+- Read the [latest reliability field note](docs/field-notes/fail-closed-evaluation-and-honest-metrics.md)
+  for the failure modes, repair decisions and validation boundaries.
 - Inspect [numeric-role parsing](numeric_roles.py),
   [typed relation gates](relation_first_gate.py) and
   [signal evidence contracts](signal_proposals.py) for the deterministic checks.
@@ -70,6 +81,39 @@ The public synthetic tests do not reproduce the private corpus replay.
 
 [Evaluation methodology](docs/EVALUATION.md), [aggregate metrics](docs/aggregate_metrics.json)
 and [validation record](docs/VALIDATION.md) separate these claims and their limits.
+
+## Reliability and evaluation-integrity repair
+
+The current review branch addresses a different class of failure: execution
+errors must not masquerade as semantic negatives, and incomplete runs must not
+enter semantic benchmark denominators as if they completed normally.
+
+- Pass 1 extraction failures, malformed responses and empty unusable output are
+  recorded as execution failures.
+- Pass 2 provider and parse failures are retained. Salvaged leading objects are
+  usable but the case is marked partial because the response tail may contain
+  missed findings.
+- Judge transport/parse failures are separated from scores and excluded from
+  calibration as genuine zero-score observations.
+- Scenario output is checked against its declared structure; failed generation
+  is shown as unavailable rather than silently disappearing.
+- The evaluator excludes failed, partial, timed-out, dry-run, missing and
+  unknown-status records from semantic metrics. An empty evaluable set produces
+  null metrics, not a misleading zero.
+- Quote presence is not described as source grounding. Grounding remains
+  unmeasured by this evaluator.
+- Targeted evaluation separates raw discovery from survival through structural
+  guards. It does not label proposal-layer recall as semantic or evidence recall.
+- Corrupt evidence ledgers are preserved and reported rather than silently
+  reset; in-process concurrent appends are serialized.
+- The interface surfaces execution warnings so “no finding” is not inferred
+  from a failed stage.
+
+The selected public CI run passed **322 tests** in 6.20 seconds on Ubuntu /
+CPython 3.12.16 at commit
+`299a92725a5d83643b062a2fb9bb6e692701fa53`. This is offline regression
+evidence, not a live NVIDIA-provider run or a fresh raw-document benchmark.
+The PR is still a draft and has not changed `main`.
 
 ## Implemented system
 
@@ -132,7 +176,8 @@ valid `NVIDIA_API_KEY` supplied locally, provider access and network connectivit
 The client uses the OpenAI Python SDK with the configured NVIDIA-compatible
 endpoint. Provider availability, live analysis and costs have not been verified
 for this candidate. Do not paste credentials into source, chat or command-line
-arguments.
+arguments. Use a short-lived secret in a protected environment or secret store,
+and revoke it after the test.
 
 PDF ingestion optionally needs PyMuPDF. Semantic deduplication optionally needs
 sentence-transformers and the configured `all-MiniLM-L6-v2` model; its weights
@@ -157,4 +202,5 @@ No redistribution license is granted for this review candidate; it is not
 presented as open source. See the [explicit license decision](LICENSE_DECISION.md).
 GitHub publication remains subject to owner review, a confirmed licensing
 decision and verification that both previously exposed NVIDIA credentials have
-been revoked or rotated. A clean source scan does not verify provider revocation.
+been revoked or rotated. The owner has now confirmed revocation of the old
+credentials; that confirmation is not an independent provider-side audit.
