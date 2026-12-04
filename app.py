@@ -1904,6 +1904,10 @@ def judge_card_quality(client, insight, state, model=None, state_store=None, dis
             judge_error = None
             if insight is not None:
                 insight._judge_model_used = candidate
+                # The single-card fallback is authoritative when it returns
+                # valid dimensions; do not let a stale batch error override a
+                # genuine zero score in the downstream signal fallback logic.
+                insight._judge_batch_error = None
             break
         except Exception as exc:
             judge_error = f"{candidate}: {type(exc).__name__}: {exc}"
