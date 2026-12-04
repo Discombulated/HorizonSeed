@@ -30,9 +30,17 @@ This selected suite has different coverage from the historical private
 corpus cases. The synthetic scorer tests validate packaging, path configuration,
 matching and miss accounting, not live discovery. See `CHANGES.md` for scope.
 
+
+A subsequent GitHub Actions run executed this selected public offline suite on the
+review branch `overnighthsfixer/fail-closed-evaluation`, using Ubuntu and CPython
+3.12.16. At commit `4d234467c2789aa6b9062cafa0cadb213630eb13`, **318 tests passed**
+in 6.08 seconds. This is CI evidence for the review branch only; it does not
+validate the unchanged `main` branch, live provider access, full private corpus,
+PDF ingestion or production behavior. The review branch remains unmerged.
+
 Not verified: live provider/model access, live end-to-end analysis, PDF ingestion,
 optional embedding deduplication, other Python/OS versions, production deployment,
-full private-corpus replay or R2 performance. No CI service has run this suite.
+full private-corpus replay or R2 performance. 
 
 The detached local re-audit binds the exact final candidate tree and records
 final-location checks; it is retained outside this publishable directory to avoid
