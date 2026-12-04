@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - ".github/workflows/live-pdf-document-test.yml"
+      - ".github/workflows/trigger-live-pdf.txt"
   workflow_dispatch:
     inputs:
       pdf_url:
