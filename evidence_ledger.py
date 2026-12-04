@@ -53,16 +53,28 @@ class EvidenceLedger:
             self._load()
 
     def _load(self) -> None:
+        if not os.path.exists(self.path):
+            return
         try:
-            if not os.path.exists(self.path):
-                return
             with open(self.path, "r", encoding="utf-8") as fh:
                 raw = json.load(fh)
-            for item in raw if isinstance(raw, list) else []:
+            if not isinstance(raw, list):
+                raise ValueError("ledger root must be a JSON list")
+            loaded: Dict[str, EvidenceRecord] = {}
+            for index, item in enumerate(raw):
+                if not isinstance(item, dict):
+                    raise ValueError(f"ledger record {index} must be a JSON object")
                 rec = EvidenceRecord(**item)
-                self.records[rec.evidence_id] = rec
-        except Exception:
-            self.records = {}
+                if not rec.evidence_id:
+                    raise ValueError(f"ledger record {index} has no evidence_id")
+                loaded[rec.evidence_id] = rec
+            self.records = loaded
+        except Exception as exc:
+            # Never turn corruption into an empty ledger. A later add/save
+            # would otherwise overwrite the only surviving copy of prior data.
+            raise ValueError(
+                f"Cannot load evidence ledger at {self.path}; refusing to overwrite it"
+            ) from exc
 
     def add(self, record: EvidenceRecord) -> EvidenceRecord:
         self.records[record.evidence_id] = record
