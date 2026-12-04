@@ -77,7 +77,7 @@ def main():
         family = g.get("family", "")
         stype = g.get("source_type", "")
         evidence_ok = bool(p.get("evidence_quotes"))
-        status = "dry_run" if p.get("dry_run") else str(p.get("status", "success")).strip().lower()
+        status = "dry_run" if p.get("dry_run") else str(p.get("status", "unknown")).strip().lower()
         rows.append({
             "case_id": cid, "status": status, "gold_pos": gold_pos, "pred_pos": pred_pos,
             "pred_class": pred_class, "gold_class": gold_class,
@@ -116,9 +116,9 @@ def main():
             and (not r["pred_pos"] or r["pred_class"] != cls) for r in rows)
         class_metrics[cls] = {
             "tp": tp_c, "fp": fp_c, "fn": fn_c,
-            "precision": prf(tp_c, fp_c, fn_c)[0],
-            "recall": prf(tp_c, fp_c, fn_c)[1],
-            "f1": prf(tp_c, fp_c, fn_c)[2],
+            "precision": prf(tp_c, fp_c, fn_c)[0] if rows else None,
+            "recall": prf(tp_c, fp_c, fn_c)[1] if rows else None,
+            "f1": prf(tp_c, fp_c, fn_c)[2] if rows else None,
         }
 
     fp_by_class = defaultdict(Counter)
