@@ -389,6 +389,12 @@ class ThreadSafeAPIState:
         self._call_times: deque = deque()
         self.limit_exceeded = threading.Event()
         self.durations: deque = deque(maxlen=50)
+        # Keep provider/judge execution failures separate from numeric scores.
+        self.pass1_failures: list[dict] = []
+        self.judge_failures: list[dict] = []
+        self.pass2_failures: list[dict] = []
+        self.scenario_failures: list[dict] = []
+        self.ledger_failures: list[dict] = []
 
     def wait_for_slot(self):
         while True:
@@ -1894,8 +1900,14 @@ def judge_card_quality(client, insight, state, model=None, state_store=None, dis
                 judge_error = f"{candidate}: invalid judge JSON/dimensions"
                 continue
             model_score, judge_dims = parsed
+            # A fallback candidate succeeded, so earlier candidate errors are not terminal.
+            judge_error = None
             if insight is not None:
                 insight._judge_model_used = candidate
+                # The single-card fallback is authoritative when it returns
+                # valid dimensions; do not let a stale batch error override a
+                # genuine zero score in the downstream signal fallback logic.
+                insight._judge_batch_error = None
             break
         except Exception as exc:
             judge_error = f"{candidate}: {type(exc).__name__}: {exc}"
@@ -1904,8 +1916,27 @@ def judge_card_quality(client, insight, state, model=None, state_store=None, dis
             continue
     if insight is not None:
         insight._judge_error = judge_error
+    if judge_error:
+        # A transport/parse failure is not a zero-quality judgement.
+        try:
+            failures = getattr(state, "judge_failures", None)
+            if failures is None:
+                failures = []
+                setattr(state, "judge_failures", failures)
+            failures.append({"card_title": getattr(insight, "title", ""),
+                             "error": judge_error})
+        except Exception:
+            pass
     if insight is not None:
         insight._judge_details = judge_dims
+    if judge_error:
+        # A failed judge call is not calibration data. Never sample the LLM
+        # grader or fit a zero-score pair from a transport/parse failure.
+        if insight is not None:
+            insight._calibrated_grade = None
+            insight._calibrated_pct = None
+            insight._llm_grade = None
+        return _apply_judge_evidence_gates(insight, model_score)
 
     _record_judge_calibration(
         client, insight, state, model_score, is_active=is_active,
@@ -2182,7 +2213,49 @@ def rank_cards(client, cards, state, discovery_trace=None):
     return ordered
 
 
+def _scenario_payload_error(parsed):
+    """Return a contract error for incomplete or malformed scenario output."""
+    if not isinstance(parsed, dict):
+        return "response is not a JSON object"
+    actors = parsed.get("failure_actors")
+    timing = parsed.get("timing_window")
+    chain = parsed.get("causal_chain")
+    third_order = parsed.get("third_order_effect")
+    if not isinstance(actors, list) or not 2 <= len(actors) <= 4:
+        return "failure_actors must contain 2-4 named actors"
+    if not all(isinstance(x, str) and x.strip() for x in actors):
+        return "failure_actors must contain non-empty actor names"
+    if not isinstance(timing, str) or not timing.strip():
+        return "timing_window must be a non-empty string"
+    if not isinstance(chain, list) or not 3 <= len(chain) <= 5:
+        return "causal_chain must contain 3-5 steps"
+    if not all(isinstance(x, str) and x.strip() for x in chain):
+        return "causal_chain steps must be non-empty strings"
+    if not isinstance(third_order, str) or not third_order.strip():
+        return "third_order_effect must be a non-empty string"
+    return None
+
+
 def run_pass3_scenario(client, insight, state):
+    insight._scenario_status = "running"
+    insight._scenario_error = None
+
+    def _fail(reason):
+        insight._scenario_status = "failed"
+        insight._scenario_error = str(reason)
+        try:
+            failures = getattr(state, "scenario_failures", None)
+            if failures is None:
+                failures = []
+                setattr(state, "scenario_failures", failures)
+            failures.append({
+                "card_title": getattr(insight, "title", ""),
+                "error": str(reason),
+            })
+        except Exception:
+            pass
+        return False
+
     prompt = SCENARIO_PROMPT.format(
         title=insight.title,
         description=insight.description,
@@ -2192,15 +2265,18 @@ def run_pass3_scenario(client, insight, state):
         resp = make_api_call(client, SCENARIO_MODEL, prompt, TEMPERATURE_SCENARIO, MAX_TOKENS_SCENARIO, state)
         raw = _get_content(resp)
         parsed = extract_json_from_response(raw)
-        if isinstance(parsed, dict):
-            insight.failure_actors = parsed.get("failure_actors", [])
-            insight.timing_window = parsed.get("timing_window", "")
-            insight.causal_chain = parsed.get("causal_chain", [])
-            insight.third_order_effect = parsed.get("third_order_effect", "")
-            insight.scenario_raw = raw
+        contract_error = _scenario_payload_error(parsed)
+        if contract_error:
+            return _fail(contract_error)
+        insight.failure_actors = parsed["failure_actors"]
+        insight.timing_window = parsed["timing_window"]
+        insight.causal_chain = parsed["causal_chain"]
+        insight.third_order_effect = parsed["third_order_effect"]
+        insight.scenario_raw = raw
+        insight._scenario_status = "success"
         return True
-    except Exception:
-        return False
+    except Exception as exc:
+        return _fail(f"{type(exc).__name__}: {exc}")
 
 def run_pass1(text, client, model_name, debug_expander, state, max_chars=35000, retries=1,
               whole_doc_model=None, pass1_workers=1, discovery_trace=None):
@@ -2355,7 +2431,11 @@ def run_pass1(text, client, model_name, debug_expander, state, max_chars=35000, 
                     msg = f"API error: {e}"
                     return (i, chunk, None, msg)
             time.sleep(2)
-        return (i, chunk, None, msg)
+        if parsed is None and msg is None:
+            # A successful HTTP response with malformed/empty JSON is still a
+            # failed extraction attempt, not a valid empty extraction.
+            msg = "Invalid or empty JSON extraction response after retries"
+        return (i, chunk, parsed, msg)
 
     completed = 0
     if pass1_workers == 1:
@@ -3072,6 +3152,18 @@ def run_pass2_adversarial(doc_text, elements, client, debug_expander, state, max
                     if isinstance(salvaged, dict) and "insights" in salvaged:
                         salvaged = salvaged["insights"]
                     parsed = salvaged if isinstance(salvaged, list) else []
+                    # Salvage recovers complete leading objects, not the
+                    # truncated response tail. Keep recovered candidates but
+                    # mark the chunk partial so recall is not reported complete.
+                    parse_failure = {
+                        'chunk': idx,
+                        'temp': _agent_temp,
+                        'agent': agent["id"],
+                        'raw': raw2[:1000],
+                        'reason': 'salvaged_partial',
+                        'raw_len': len(raw2),
+                        'recovered_count': len(parsed),
+                    }
                 if not parsed:
                     reason = "truncated" if len(raw2) >= MAX_TOKENS_ADVERSARIAL * 3 else "malformed"
                     parse_failure = {
@@ -3103,6 +3195,11 @@ def run_pass2_adversarial(doc_text, elements, client, debug_expander, state, max
             try:
                 _, _agent_id, chunk, parsed, parse_failure = future.result()
                 if parse_failure:
+                    state.pass2_failures.append({
+                        "chunk": parse_failure.get("chunk", idx),
+                        "agent": parse_failure.get("agent", _agent_id),
+                        "error": f"Pass 2 parse failure: {parse_failure.get('reason', 'unknown')}",
+                    })
                     if debug_expander:
                         debug_expander.write(f"🔍 Raw parse failure chunk {parse_failure['chunk']} (first 1000 chars):\n{parse_failure['raw']}")
                     st.session_state.setdefault('raw_parse_failures', []).append(parse_failure)
@@ -3160,6 +3257,10 @@ def run_pass2_adversarial(doc_text, elements, client, debug_expander, state, max
                     _agent_lbl = agent.get("label", _agent_id or "?")
                     debug_expander.write(f"✅ Chunk {idx} [{_agent_lbl}] ({completed}/{len(tasks)} done)")
             except RuntimeError as e:
+                state.pass2_failures.append({
+                    "chunk": idx, "agent": agent.get("id", ""),
+                    "error": f"{type(e).__name__}: {e}",
+                })
                 if "Stopped after" in str(e):
                     if debug_expander:
                         debug_expander.write("🛑 Call-count limit hit")
@@ -3167,6 +3268,10 @@ def run_pass2_adversarial(doc_text, elements, client, debug_expander, state, max
                     _agent_lbl = agent.get("label", _agent_id or "?")
                     debug_expander.write(f"❌ Chunk {idx} [{_agent_lbl}]: {type(e).__name__}: {e!r}")
             except Exception as e:
+                state.pass2_failures.append({
+                    "chunk": idx, "agent": agent.get("id", ""),
+                    "error": f"{type(e).__name__}: {e}",
+                })
                 if debug_expander:
                     _agent_lbl = agent.get("label", _agent_id or "?")
                     debug_expander.write(f"⚠️ Chunk {idx} [{_agent_lbl}] failed: {type(e).__name__}: {e!r}")
@@ -3890,6 +3995,11 @@ def run_pass2_adversarial(doc_text, elements, client, debug_expander, state, max
             success = run_pass3_scenario(client, card, state)
             if success and debug_expander:
                 debug_expander.write(f"🎬 Scenario generated for {card.title}")
+            elif not success and debug_expander:
+                debug_expander.write(
+                    f"⚠️ Scenario generation failed for {card.title}: "
+                    f"{getattr(card, '_scenario_error', 'unknown error')}"
+                )
 
     if state.limit_exceeded.is_set():
         st.session_state['call_limit_warning'] = f"⚠️ Analysis truncated at {MAX_TOTAL_CALLS_PER_RUN} API calls."
@@ -3909,6 +4019,12 @@ def run_pass2_adversarial(doc_text, elements, client, debug_expander, state, max
                 _ledger.add(_evrec)
                 _card._evidence_id = _evrec.evidence_id
     except Exception as _ledger_err:
+        try:
+            state.ledger_failures.append({
+                "error": f"{type(_ledger_err).__name__}: {_ledger_err}",
+            })
+        except Exception:
+            pass
         if debug_expander:
             debug_expander.write(f"⚠️ Evidence ledger unavailable (non-fatal): {_ledger_err}")
 
@@ -4055,7 +4171,20 @@ def get_contradiction_type_note(contradiction_type):
 
 
 def render_scenario_html(card) -> str:
-    if not (card.failure_actors or card.timing_window or card.causal_chain or card.third_order_effect):
+    has_scenario = bool(
+        card.failure_actors or card.timing_window
+        or card.causal_chain or card.third_order_effect
+    )
+    if not has_scenario:
+        if getattr(card, "_scenario_status", "") == "failed":
+            return (
+                '<div style="margin-top:1rem;padding-top:1rem;'
+                'border-top:1px dashed rgba(200,162,60,0.4);">'
+                '<strong>Scenario unavailable</strong><br/>'
+                'The scenario could not be generated or validated. '
+                'No scenario claims are available for this finding.'
+                '</div>'
+            )
         return ""
     parts = ['<div style="margin-top:1rem;padding-top:1rem;border-top:1px dashed rgba(200,162,60,0.4);">']
     parts.append('<strong>Failure Scenario</strong><br/>')
@@ -4372,12 +4501,26 @@ if st.button("🚀 Run Adversarial Analysis", type="primary", use_container_widt
                 all_res.append(parsed)
             if total:
                 prog.progress(10 + int((completed/total)*20))
-            if msg and debug_exp:
-                debug_exp.write(msg)
+            if msg:
+                run_state.pass1_failures.append({
+                    "chunk": c_idx, "error": str(msg),
+                })
+                if debug_exp:
+                    debug_exp.write(msg)
 
         if not all_res:
             run_state.sync_to_session_state()
-            status.error("No entities extracted.")
+            if run_state.pass1_failures:
+                status.error(
+                    "Pass 1 extraction failed. HorizonSeed could not evaluate "
+                    "this document; this is not a finding-free result."
+                )
+                st.warning(
+                    f"Extraction failed for {len(run_state.pass1_failures)} "
+                    "document chunk(s). Check the provider connection and retry."
+                )
+            else:
+                status.error("No entities extracted from the supplied document.")
             st.stop()
 
         elements = merge_extractions(all_res)
@@ -4410,13 +4553,47 @@ if st.button("🚀 Run Adversarial Analysis", type="primary", use_container_widt
 
         elapsed = time.time() - run_start
         if not insights:
-            status.error(f"No grounded insights found. ({elapsed:.0f}s)")
+            execution_failures = (
+                run_state.pass1_failures + run_state.pass2_failures
+                + run_state.judge_failures + run_state.scenario_failures
+            )
+            if execution_failures:
+                status.error(
+                    f"Analysis incomplete ({elapsed:.0f}s). HorizonSeed "
+                    "cannot treat this run as evidence that no findings exist."
+                )
+                st.warning(
+                    f"{len(execution_failures)} execution failure(s) occurred "
+                    "during extraction, detection, judging or scenario generation."
+                )
+            else:
+                status.error(f"No grounded insights found. ({elapsed:.0f}s)")
             st.stop()
 
         st.session_state['insights'] = insights
         st.session_state['doc_char_len'] = len(doc_text)
         prog.progress(100)
         status.success(f"✅ {len(insights)} verified insights generated in {elapsed:.0f}s ({run_state.call_count} API calls).")
+        execution_issues = {
+            "Pass 1 extraction": run_state.pass1_failures,
+            "Pass 2 detection": run_state.pass2_failures,
+            "Judge": run_state.judge_failures,
+            "Scenario": run_state.scenario_failures,
+            "Evidence ledger": run_state.ledger_failures,
+        }
+        execution_issues = {name: items for name, items in execution_issues.items() if items}
+        if execution_issues:
+            total_issues = sum(len(items) for items in execution_issues.values())
+            st.warning(
+                f"Analysis completed with {total_issues} execution issue(s). "
+                "Affected stages are incomplete; do not interpret them as "
+                "confirmed negative findings."
+            )
+            with st.expander("Execution diagnostics", expanded=False):
+                for stage_name, items in execution_issues.items():
+                    st.markdown(f"**{stage_name} ({len(items)})**")
+                    for item in items:
+                        st.write(item)
 
     except RuntimeError as e:
         run_state.sync_to_session_state()

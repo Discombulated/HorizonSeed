@@ -109,6 +109,12 @@ def run_case(row: dict, proposers: Optional[List[str]] = None) -> StageTrace:
     merged = merge_proposals(all_proposals)
     trace.record_stage("candidate_merge", n_candidates=len(merged),
                        total_raw=len(all_proposals))
+    # Discovery is measured before structural guards; guarded survival is
+    # measured afterward. Keeping both prevents the two stages being aliased.
+    discovery_hit = (
+        any(_proposal_matches_gold(p, gold_claim_a, gold_claim_b) for p in merged)
+        if gold_decision == "keep" else False
+    )
 
     # Apply structural guards (trajectory / dimension / scope). These reject
     # clearly-wrong candidates WITHOUT deciding a genuine contradiction.
@@ -126,14 +132,15 @@ def run_case(row: dict, proposers: Optional[List[str]] = None) -> StageTrace:
     merged = guarded
 
     if gold_decision == "keep":
-        hit = any(_proposal_matches_gold(p, gold_claim_a, gold_claim_b)
-                  for p in merged)
-        trace.set_candidate_recall(hit)
-        trace.set_semantic_recall(hit)
-        trace.set_evidence_recall(hit)
-        trace.record_final(kept=hit)
+        guarded_hit = any(
+            _proposal_matches_gold(p, gold_claim_a, gold_claim_b) for p in merged
+        )
+        trace.set_candidate_recall(discovery_hit)
+        trace.record_guarded_proposal_result(
+            kept=guarded_hit, discovery_hit=discovery_hit,
+        )
     else:
-        trace.record_final(kept=len(merged) > 0)
+        trace.record_guarded_proposal_result(kept=len(merged) > 0)
     return trace
 def run_experiment(gold_path: Path,
                    case_ids: Optional[List[str]] = None) -> Dict[str, Any]:
@@ -185,15 +192,13 @@ def print_scorecard(metrics: Dict[str, Any]) -> None:
     print(f"  Contradiction rec:{s['contradiction_discovery_recall']:.1%}  "
           f"(excl. delivery/external)"
           f"  {'OK' if s['contradiction_discovery_recall'] >= 0.90 else 'MISS'} (target >=90%)")
-    print(f"  Candidate prec:   {s['candidate_precision']:.1%}  "
-          f"{'OK' if s['candidate_precision'] >= 0.60 else 'MISS'} (no-false-proposal rate on hard negatives >=60%)")
+    print(f"  Hard-negative reject: {s['hard_negative_rejection_rate']:.1%}  "
+          f"{'OK' if s['hard_negative_rejection_rate'] >= 0.60 else 'MISS'} (target >=60%)")
     print()
-    print("  -- FINAL (end-to-end) --")
-    print(f"  Final precision:  {s['final_precision']:.1%}  "
-          f"{'OK' if s['final_precision'] >= 0.90 else 'MISS'} (target >=90%)")
-    print(f"  Final recall:     {s['final_recall']:.1%}  "
-          f"{'OK' if s['final_recall'] >= 0.75 else 'MISS'} (target >=75%)")
-    print(f"  F1:               {s['f1']:.1%}")
+    print("  -- GUARDED PROPOSAL LAYER (not end-to-end) --")
+    print(f"  Proposal precision: {s['guarded_proposal_precision']:.1%}")
+    print(f"  Proposal recall:    {s['guarded_proposal_recall']:.1%}")
+    print(f"  Proposal F1:        {s['guarded_proposal_f1']:.1%}")
     print("=" * 60)
     ps = metrics.get("proposer_stats", {})
     if ps:
@@ -206,7 +211,7 @@ def print_scorecard(metrics: Dict[str, Any]) -> None:
     print()
     print("  -- FALSE NEGATIVE DETAIL --")
     for t in metrics.get("trace_list", []):
-        if t.gold_decision == "keep" and not t.final_kept:
+        if t.gold_decision == "keep" and not t.guarded_proposal_kept:
             props = {p: t._proposer_counts.get(p, 0)
                      for p in [NUMERIC, LEXICAL, ENTITY]}
             print(f"  FN {t.case_id:15s}  props={props}")

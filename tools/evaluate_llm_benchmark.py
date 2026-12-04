@@ -77,8 +77,9 @@ def main():
         family = g.get("family", "")
         stype = g.get("source_type", "")
         evidence_ok = bool(p.get("evidence_quotes"))
+        status = "dry_run" if p.get("dry_run") else str(p.get("status", "unknown")).strip().lower()
         rows.append({
-            "case_id": cid, "gold_pos": gold_pos, "pred_pos": pred_pos,
+            "case_id": cid, "status": status, "gold_pos": gold_pos, "pred_pos": pred_pos,
             "pred_class": pred_class, "gold_class": gold_class,
             "family": family, "source_type": stype, "evidence_ok": evidence_ok,
             "tp": int(gold_pos and pred_pos),
@@ -86,6 +87,16 @@ def main():
             "fn": int(gold_pos and not pred_pos),
             "tn": int((not gold_pos) and not pred_pos),
         })
+
+    # Failed, timed-out and partial executions are not semantic negatives.
+    # Retain them in the report, but calculate quality metrics only on complete runs.
+    all_rows = rows
+    rows = [r for r in all_rows if r["status"] in {"success", "ok"}]
+    status_counts = Counter(r["status"] for r in all_rows)
+    unevaluable_cases = [
+        {"case_id": r["case_id"], "status": r["status"]}
+        for r in all_rows if r["status"] not in {"success", "ok"}
+    ]
 
     tp = sum(r["tp"] for r in rows)
     fp = sum(r["fp"] for r in rows)
@@ -105,9 +116,9 @@ def main():
             and (not r["pred_pos"] or r["pred_class"] != cls) for r in rows)
         class_metrics[cls] = {
             "tp": tp_c, "fp": fp_c, "fn": fn_c,
-            "precision": prf(tp_c, fp_c, fn_c)[0],
-            "recall": prf(tp_c, fp_c, fn_c)[1],
-            "f1": prf(tp_c, fp_c, fn_c)[2],
+            "precision": prf(tp_c, fp_c, fn_c)[0] if rows else None,
+            "recall": prf(tp_c, fp_c, fn_c)[1] if rows else None,
+            "f1": prf(tp_c, fp_c, fn_c)[2] if rows else None,
         }
 
     fp_by_class = defaultdict(Counter)
@@ -133,8 +144,10 @@ def main():
         }
 
     kept = [r for r in rows if r["pred_pos"]]
-    grounding = (sum(r["evidence_ok"] for r in kept)
-                 / max(len(kept), 1)) if kept else 0.0
+    quote_presence = (
+        sum(r["evidence_ok"] for r in kept) / len(kept)
+        if kept else None
+    )
 
     meta_by_pred = list(pred.values())
     total_calls = sum(int(p.get("api_calls", 0) or 0) for p in meta_by_pred)
@@ -144,19 +157,37 @@ def main():
             model_usage[m] += int(n)
 
     report = {
+        "evaluation_status": (
+            "no_evaluable_cases" if not rows else
+            "partial" if unevaluable_cases else "complete"
+        ),
         "cases": len(rows),
+        "gold_cases": len(all_rows),
+        "prediction_records": len(pred),
+        "status_counts": dict(sorted(status_counts.items())),
+        "unevaluable_cases": unevaluable_cases,
         "kept_predicted": len(kept),
         "gold_positives": sum(r["gold_pos"] for r in rows),
         "tp": tp, "fp": fp, "fn": fn, "tn": tn,
-        "precision": prec, "recall": rec, "f1": f1,
-        "finding_class_accuracy": round(
-            sum(r["pred_class"] == r["gold_class"] for r in rows)
-            / max(len(rows), 1), 4),
+        "precision": prec if rows else None,
+        "recall": rec if rows else None,
+        "f1": f1 if rows else None,
+        "finding_class_accuracy": (
+            round(sum(r["pred_class"] == r["gold_class"] for r in rows)
+                  / len(rows), 4) if rows else None
+        ),
         "by_finding_class": class_metrics,
         "fp_by_predicted_class": {k: dict(v) for k, v in sorted(fp_by_class.items())},
         "fp_by_gold_family": {k: dict(v) for k, v in sorted(fp_by_family.items())},
         "by_source_type": by_source,
-        "evidence_grounding_rate": round(grounding, 4),
+        "evidence_quote_presence_rate": (
+            round(quote_presence, 4) if quote_presence is not None else None
+        ),
+        "evidence_grounding_rate": None,
+        "evidence_grounding_note": (
+            "Not measured: a non-empty quote is not proof that the quote "
+            "matches the source document."
+        ),
         "missing_predictions": sorted(set(gold) - set(pred)),
         "extra_predictions": sorted(set(pred) - set(gold)),
         "api": {

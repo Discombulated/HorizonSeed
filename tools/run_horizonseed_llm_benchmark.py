@@ -60,6 +60,8 @@ def _install_streamlit_mock() -> dict:
         return tuple(mock.MagicMock() for _ in range(n))
 
     st.columns.side_effect = _columns
+    # Importing app.py must not simulate a user clicking its Run button.
+    st.button.return_value = False
     st.expander.return_value.__enter__.return_value = mock.MagicMock()
     st.expander.return_value.__exit__.return_value = None
     st.empty.return_value = mock.MagicMock()
@@ -132,6 +134,7 @@ def _snapshot_card(card) -> dict:
         "evidence_excerpt": evidence,
         "source_quote_a": getattr(card, "source_quote_a", ""),
         "source_quote_b": getattr(card, "source_quote_b", ""),
+        "scenario_status": getattr(card, "_scenario_status", "not_generated"),
     }
 
 
@@ -161,6 +164,8 @@ def predict_one(hz, counter, client, run_state, row, args, doc_text,
     """Run one benchmark case through Pass1 -> Pass2 -> judge."""
     t0 = time.time()
     all_res = []
+    pass1_errors = []
+    pass1_total_chunks = 0
     if progress is not None:
         progress.started("pass1")
 
@@ -170,21 +175,25 @@ def predict_one(hz, counter, client, run_state, row, args, doc_text,
         max_chars=args.max_chars, whole_doc_model=None, pass1_workers=1,
         discovery_trace=discovery_trace,
     ):
+        pass1_total_chunks = max(pass1_total_chunks, int(total or 0))
+        if msg:
+            pass1_errors.append({"chunk": c_idx, "error": str(msg)})
         if parsed:
             all_res.append(parsed)
 
     if progress is not None:
-        progress.completed("pass1", chunks=len(all_res))
+        progress.completed("pass1", chunks=len(all_res), failed_chunks=len(pass1_errors))
 
     if not all_res:
+        # No usable extraction is an execution failure, not a semantic reject.
         if progress is not None:
             progress.started("final")
-            progress.completed("final", n_findings=0)
+            progress.completed("final", n_findings=0, status="failed")
         if discovery_trace is not None:
-            discovery_trace.finish(status="completed", final_count=0, reason="no_pass1_results")
+            discovery_trace.finish(status="failed", final_count=0, reason="no_usable_pass1_results")
         return {
             "case_id": row["case_id"],
-            "decision": "reject",
+            "decision": "error",
             "n_findings": 0,
             "finding_class": "none",
             "predicted_findings": [],
@@ -194,7 +203,10 @@ def predict_one(hz, counter, client, run_state, row, args, doc_text,
                        "n_after_prefilter": 0, "n_grounded": 0, "n_verified": 0,
                        "n_internal": 0, "n_judged": 0, "n_after_final_gates": 0,
                        "n_after_dedup": 0, "n_final": 0},
-            "status": "success",
+            "status": "failed",
+            "execution": {"stage": "pass1", "total_chunks": pass1_total_chunks,
+                          "successful_chunks": 0, "failed_chunks": pass1_errors},
+            "error": "Pass 1 produced no usable extraction results",
             "prompt_chars": len(doc_text),
             "api_calls": run_state.call_count_total,
             "model_usage": counter.snapshot(),
@@ -257,7 +269,20 @@ def predict_one(hz, counter, client, run_state, row, args, doc_text,
         "discovered_claim_pairs": discovered,
         "evidence_quotes": quotes,
         "trace": trace,
-        "status": "success",
+        "status": ("partial" if pass1_errors or getattr(run_state, "judge_failures", [])
+                   or getattr(run_state, "pass2_failures", [])
+                   or getattr(run_state, "scenario_failures", [])
+                   or getattr(run_state, "ledger_failures", []) else "success"),
+        "execution": {
+            "stage": "complete",
+            "total_pass1_chunks": pass1_total_chunks,
+            "successful_pass1_chunks": len(all_res),
+            "failed_pass1_chunks": pass1_errors,
+            "judge_failures": getattr(run_state, "judge_failures", []),
+            "pass2_failures": getattr(run_state, "pass2_failures", []),
+            "scenario_failures": getattr(run_state, "scenario_failures", []),
+            "ledger_failures": getattr(run_state, "ledger_failures", []),
+        },
         "prompt_chars": len(doc_text),
         "extracted_numbers": len(elements.get("numbers", [])),
         "extracted_instruments": len(elements.get("policy_instruments", [])),
@@ -391,6 +416,9 @@ def _run_live_parent(args, rows, state_store) -> int:
             print(f"  [timeout] {rec['case_id']}: {rec['elapsed_s']:.1f}s", flush=True)
         elif status == "failed":
             print(f"  [failed] {rec['case_id']}: {rec.get('error', '')}", flush=True)
+        elif status == "partial":
+            print(f"  [partial] {rec['case_id']}: {rec.get('decision')} "
+                  f"({rec.get('n_findings', 0)} findings; execution incomplete)", flush=True)
         else:
             print(f"  [run] {rec['case_id']}: {rec.get('decision')} "
                   f"({rec.get('n_findings', 0)} findings)", flush=True)

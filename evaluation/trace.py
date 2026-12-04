@@ -10,7 +10,7 @@ Usage::
     trace = StageTrace(case_id="ANCHOR-003")
     trace.record_stage("numeric_proposer", n_proposals=1, detail={...})
     trace.record_stage("semantic_gate", passed=True)
-    trace.record_final(kept=True)
+    trace.record_guarded_proposal_result(kept=True)
     print(trace.to_dict())  # JSON-serialisable
 """
 from __future__ import annotations
@@ -26,11 +26,11 @@ class StageTrace:
         self.case_id = case_id
         self.gold_decision = gold_decision
         self.stages: Dict[str, Dict[str, Any]] = {}
-        self.final_kept: bool = False
+        self.guarded_proposal_kept: bool = False
         self._proposer_counts: Dict[str, int] = {}
         self._candidate_recall: bool = False  # did any proposer find the pair?
-        self._semantic_recall: bool = False    # did relation engine get it right?
-        self._evidence_recall: bool = False    # did evidence survive?
+        self._semantic_recall: Optional[bool] = None  # None means this experiment did not measure it
+        self._evidence_recall: Optional[bool] = None  # None means this experiment did not measure it
         self._error: Optional[str] = None
 
     def record_stage(self, stage_name: str, **kwargs: Any) -> None:
@@ -43,9 +43,9 @@ class StageTrace:
             "proposals": n_proposals, **extra,
         }
 
-    def record_final(self, kept: bool, **kwargs: Any) -> None:
-        self.final_kept = kept
-        self.stages["final"] = {"kept": kept, **kwargs}
+    def record_guarded_proposal_result(self, kept: bool, **kwargs: Any) -> None:
+        self.guarded_proposal_kept = kept
+        self.stages["guarded_proposal"] = {"kept": kept, **kwargs}
 
     def set_candidate_recall(self, hit: bool) -> None:
         self._candidate_recall = hit
@@ -69,7 +69,7 @@ class StageTrace:
             "candidate_recall": self._candidate_recall,
             "semantic_recall": self._semantic_recall,
             "evidence_recall": self._evidence_recall,
-            "final_kept": self.final_kept,
+            "guarded_proposal_kept": self.guarded_proposal_kept,
         }
         if self._error:
             d["error"] = self._error

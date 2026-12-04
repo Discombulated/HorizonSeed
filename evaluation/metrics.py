@@ -8,10 +8,10 @@ Introduces three diagnostic recall axes as specified in the v4 design doc:
    did we get it right? (measures the reasoning gate)
 3. **Evidence recall** — did the evidence/provenance survive to the final card?
    (measures grounding robustness)
-4. **Final recall** — the end-to-end metric (keep + gold_keep) that v2 used.
+4. **Guarded proposal recall/precision** — proposals that survive this experiment's structural guards; not full-engine end-to-end metrics.
 
-Also reports **candidate precision** = fraction of proposals that don't produce
-false-positive findings in a hard-negative set.
+Also reports **hard-negative rejection rate** = fraction of hard-negative cases
+correctly rejected by the structural proposal guards.
 
 Usage::
 
@@ -28,7 +28,7 @@ def compute_metrics(
     traces: List[StageTrace],
     gold_map: Dict[str, str],  # case_id -> "keep" | "reject"/"discard"
 ) -> Dict[str, Any]:
-    """Compute the four-type scorecard from a list of StageTrace objects."""
+    """Compute proposal-layer metrics; semantic and evidence stages are not run here."""
     def _is_keep(v: str) -> bool:
         return (v or "").lower() in {"keep", "positive", "found", "flag"}
     positives = [t for t in traces if _is_keep(gold_map.get(t.case_id, ""))]
@@ -51,36 +51,41 @@ def compute_metrics(
     cont_true = sum(1 for t in cont_pos if t._candidate_recall)
     cont_disc_recall = (cont_true / len(cont_pos)) if cont_pos else 0.0
 
-    # --- Semantic recall (among candidates that were discovered) ---
-    sem_true = sum(1 for t in positives if t._semantic_recall and t._candidate_recall)
-    sem_total = disc_true
-    semantic_recall = sem_true / sem_total if sem_total else 0.0
+    # --- Semantic recall (only cases explicitly adjudicated at this stage) ---
+    semantic_cases = [
+        t for t in positives
+        if t._candidate_recall and t._semantic_recall is not None
+    ]
+    sem_true = sum(1 for t in semantic_cases if t._semantic_recall is True)
+    semantic_recall = sem_true / len(semantic_cases) if semantic_cases else None
 
-    # --- Evidence recall (among semantically-correct) ---
-    ev_true = sum(1 for t in positives if t._evidence_recall and t._semantic_recall)
-    ev_total = sem_true
-    evidence_recall = ev_true / ev_total if ev_total else 0.0
+    # --- Evidence recall (only cases explicitly adjudicated at this stage) ---
+    evidence_cases = [
+        t for t in positives
+        if t._semantic_recall is True and t._evidence_recall is not None
+    ]
+    ev_true = sum(1 for t in evidence_cases if t._evidence_recall is True)
+    evidence_recall = ev_true / len(evidence_cases) if evidence_cases else None
 
-    # --- Final recall (standard) ---
-    final_tp = sum(1 for t in positives if t.final_kept)
-    final_recall = final_tp / disc_total if disc_total else 0.0
+    # This experiment stops at the guarded proposal layer. It does not run
+    # semantic relation adjudication, evidence adjudication or the full engine.
+    proposal_tp = sum(1 for t in positives if t.guarded_proposal_kept)
+    guarded_proposal_recall = proposal_tp / disc_total if disc_total else 0.0
+    all_kept = [t for t in traces if t.guarded_proposal_kept]
+    guarded_proposal_precision = proposal_tp / len(all_kept) if all_kept else 0.0
 
-    # --- Final precision (among all kept findings) ---
-    all_kept = [t for t in traces if t.final_kept]
-    final_precision = final_tp / len(all_kept) if all_kept else 0.0
-
-    # --- Candidate precision (hard negatives) ---
-    # A negative counts as a false candidate only if a candidate actually
-    # SURVIVED the structural guards and was forwarded downstream.  This
-    # measures the guarded proposal layer, not raw proposer firing.
-    neg_falsely_proposed = sum(1 for t in negatives if t.final_kept)
+    # Fraction of hard negatives correctly rejected by the proposal guards.
+    neg_falsely_proposed = sum(1 for t in negatives if t.guarded_proposal_kept)
     neg_total = len(negatives) if negatives else 0
-    candidate_precision = (neg_total - neg_falsely_proposed) / neg_total if neg_total else 0.0
+    hard_negative_rejection_rate = (
+        (neg_total - neg_falsely_proposed) / neg_total if neg_total else 0.0
+    )
 
-    # --- F1 ---
-    f1 = (2 * final_precision * final_recall
-          / (final_precision + final_recall)
-          if (final_precision + final_recall) > 0 else 0.0)
+    guarded_proposal_f1 = (
+        2 * guarded_proposal_precision * guarded_proposal_recall
+        / (guarded_proposal_precision + guarded_proposal_recall)
+        if (guarded_proposal_precision + guarded_proposal_recall) > 0 else 0.0
+    )
 
     # --- Per-proposer breakdown ---
     proposer_stats: Dict[str, Dict[str, Any]] = {}
@@ -106,12 +111,12 @@ def compute_metrics(
         "n_negatives": len(negatives),
         "discovery_recall": round(discovery_recall, 4),
         "contradiction_discovery_recall": round(cont_disc_recall, 4),
-        "semantic_recall": round(semantic_recall, 4),
-        "evidence_recall": round(evidence_recall, 4),
-        "final_recall": round(final_recall, 4),
-        "final_precision": round(final_precision, 4),
-        "candidate_precision": round(candidate_precision, 4),
-        "f1": round(f1, 4),
+        "semantic_recall": round(semantic_recall, 4) if semantic_recall is not None else None,
+        "evidence_recall": round(evidence_recall, 4) if evidence_recall is not None else None,
+        "guarded_proposal_recall": round(guarded_proposal_recall, 4),
+        "guarded_proposal_precision": round(guarded_proposal_precision, 4),
+        "guarded_proposal_f1": round(guarded_proposal_f1, 4),
+        "hard_negative_rejection_rate": round(hard_negative_rejection_rate, 4),
     }
 
     return {

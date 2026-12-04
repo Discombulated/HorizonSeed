@@ -36,8 +36,7 @@ OUT = Path(os.environ.get("HORIZONSEED_STAGE_OUT", REPO / "reports" / "stage_sco
 # paraphrasing around the finding, not reproducing it.
 MATCH_THRESHOLD = 0.5
 
-EVIDENCE_FIELDS = ("evidence_excerpt", "source_quote_a",
-                   "source_quote_b", "description")
+EVIDENCE_FIELDS = ("evidence_excerpt", "source_quote_a", "source_quote_b")
 
 
 def norm(s: str) -> str:
