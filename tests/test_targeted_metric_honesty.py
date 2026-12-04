@@ -16,3 +16,5 @@ def test_targeted_proposal_experiment_does_not_claim_semantic_or_evidence_recall
     assert "hard_negative_rejection_rate" in result["summary"]
     assert "final_precision" not in result["summary"]
     assert "final_recall" not in result["summary"]
+    assert trace.to_dict()["guarded_proposal_kept"] is True
+    assert "final_kept" not in trace.to_dict()
