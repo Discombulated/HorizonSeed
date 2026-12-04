@@ -1,6 +1,6 @@
-# Direct mandatory imports observed in the selected application/engine.
-# Unpinned by design: this is not a reproducibility lockfile.
+# Direct application dependencies.
+# Pin the OpenAI SDK and HTTPX transport together for reproducible runs.
 streamlit
-openai
-httpx
+openai==1.109.1
+httpx==0.28.1
 numpy
