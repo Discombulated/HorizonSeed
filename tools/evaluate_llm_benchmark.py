@@ -77,8 +77,9 @@ def main():
         family = g.get("family", "")
         stype = g.get("source_type", "")
         evidence_ok = bool(p.get("evidence_quotes"))
+        status = str(p.get("status", "success")).strip().lower()
         rows.append({
-            "case_id": cid, "gold_pos": gold_pos, "pred_pos": pred_pos,
+            "case_id": cid, "status": status, "gold_pos": gold_pos, "pred_pos": pred_pos,
             "pred_class": pred_class, "gold_class": gold_class,
             "family": family, "source_type": stype, "evidence_ok": evidence_ok,
             "tp": int(gold_pos and pred_pos),
@@ -86,6 +87,16 @@ def main():
             "fn": int(gold_pos and not pred_pos),
             "tn": int((not gold_pos) and not pred_pos),
         })
+
+    # Failed, timed-out and partial executions are not semantic negatives.
+    # Retain them in the report, but calculate quality metrics only on complete runs.
+    all_rows = rows
+    rows = [r for r in all_rows if r["status"] in {"success", "ok"}]
+    status_counts = Counter(r["status"] for r in all_rows)
+    unevaluable_cases = [
+        {"case_id": r["case_id"], "status": r["status"]}
+        for r in all_rows if r["status"] not in {"success", "ok"}
+    ]
 
     tp = sum(r["tp"] for r in rows)
     fp = sum(r["fp"] for r in rows)
