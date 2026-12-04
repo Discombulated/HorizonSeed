@@ -172,8 +172,6 @@ def run_experiment(gold_path: Path,
 
 def print_scorecard(metrics: Dict[str, Any]) -> None:
     s = metrics["summary"]
-    def pct(value):
-        return "N/A (not measured)" if value is None else f"{value:.1%}"
     print()
     print("=" * 60)
     print("  HORIZONSEED v4 - 34-CASE TARGETED EXPERIMENT RESULTS")
