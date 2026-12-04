@@ -37,6 +37,11 @@ def test_failed_and_partial_predictions_are_not_semantic_negatives(tmp_path):
     assert report["gold_cases"] == 2
     assert report["prediction_records"] == 2
     assert report["cases"] == 0
+    assert report["evaluation_status"] == "no_evaluable_cases"
+    assert report["precision"] is None
+    assert report["recall"] is None
+    assert report["f1"] is None
+    assert report["evidence_grounding_rate"] is None
     assert report["unevaluable_cases"] == [
         {"case_id": "POS-1", "status": "failed"},
         {"case_id": "POS-2", "status": "partial"},
@@ -81,3 +86,28 @@ def test_generated_description_cannot_stand_in_for_source_evidence(tmp_path):
     ], cwd=tmp_path, env=env, check=True, capture_output=True)
     totals = json.loads(output.read_text(encoding="utf-8"))["totals"]
     assert (totals["id_tp"], totals["id_fn"], totals["id_fp"]) == (0, 1, 1)
+
+
+
+def test_nonempty_quote_is_not_reported_as_verified_grounding(tmp_path):
+    gold = tmp_path / "gold.jsonl"
+    gold.write_text(json.dumps({
+        "case_id": "POS-1", "source_type": "synthetic",
+        "family": "fixture", "gold_decision": "keep",
+        "expected_finding_class": "contradiction",
+    }) + "\\n", encoding="utf-8")
+    predictions = tmp_path / "predictions.jsonl"
+    predictions.write_text(json.dumps({
+        "case_id": "POS-1", "decision": "keep",
+        "finding_class": "contradiction", "status": "success",
+        "evidence_quotes": ["A quote that has not been checked against the source."],
+    }) + "\\n", encoding="utf-8")
+    output = tmp_path / "scores.json"
+    subprocess.run([
+        sys.executable, "-B", str(ROOT / "tools" / "evaluate_llm_benchmark.py"),
+        "--gold", str(gold), "--predictions", str(predictions), "--out", str(output),
+    ], cwd=tmp_path, check=True, capture_output=True)
+    report = json.loads(output.read_text(encoding="utf-8"))
+    assert report["evaluation_status"] == "complete"
+    assert report["evidence_quote_presence_rate"] == 1.0
+    assert report["evidence_grounding_rate"] is None
