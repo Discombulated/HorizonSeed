@@ -12,6 +12,7 @@ from typing import Any, Dict, List, Optional
 import hashlib
 import json
 import os
+import threading
 
 
 @dataclass(frozen=True)
@@ -46,6 +47,11 @@ def make_document_evidence(document_id: str, quote: str, start: int = -1, end: i
 
 
 class EvidenceLedger:
+    # Streamlit can run several sessions in one process. Serialize the
+    # read-modify-write transaction so two sessions cannot erase each other's
+    # appended evidence records.
+    _write_lock = threading.RLock()
+
     def __init__(self, path: Optional[str] = None):
         self.path = path
         self.records: Dict[str, EvidenceRecord] = {}
@@ -54,6 +60,7 @@ class EvidenceLedger:
 
     def _load(self) -> None:
         if not os.path.exists(self.path):
+            self.records = {}
             return
         try:
             with open(self.path, "r", encoding="utf-8") as fh:
@@ -77,28 +84,35 @@ class EvidenceLedger:
             ) from exc
 
     def add(self, record: EvidenceRecord) -> EvidenceRecord:
-        self.records[record.evidence_id] = record
-        self.save()
+        with self._write_lock:
+            # Reload while holding the transaction lock; the instance may have
+            # been created before another Streamlit session appended a record.
+            self._load()
+            self.records[record.evidence_id] = record
+            self.save()
         return record
 
     def save(self) -> None:
         if not self.path:
             return
-        os.makedirs(os.path.dirname(self.path) or ".", exist_ok=True)
-        tmp = self.path + ".tmp"
-        with open(tmp, "w", encoding="utf-8") as fh:
-            json.dump([asdict(r) for r in self.records.values()], fh, indent=2, ensure_ascii=False)
-            fh.flush()
-            os.fsync(fh.fileno())
-        os.replace(tmp, self.path)
+        with self._write_lock:
+            os.makedirs(os.path.dirname(self.path) or ".", exist_ok=True)
+            tmp = self.path + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as fh:
+                json.dump([asdict(r) for r in self.records.values()], fh, indent=2, ensure_ascii=False)
+                fh.flush()
+                os.fsync(fh.fileno())
+            os.replace(tmp, self.path)
 
     def link_claim(self, evidence_id: str, claim_id: str, relation: str) -> None:
-        rec = self.records[evidence_id]
-        supports = list(rec.supports_claim_ids)
-        contradicts = list(rec.contradicts_claim_ids)
-        if relation == "supports" and claim_id not in supports:
-            supports.append(claim_id)
-        elif relation == "contradicts" and claim_id not in contradicts:
-            contradicts.append(claim_id)
-        self.records[evidence_id] = EvidenceRecord(**{**asdict(rec), "supports_claim_ids": supports, "contradicts_claim_ids": contradicts})
-        self.save()
+        with self._write_lock:
+            self._load()
+            rec = self.records[evidence_id]
+            supports = list(rec.supports_claim_ids)
+            contradicts = list(rec.contradicts_claim_ids)
+            if relation == "supports" and claim_id not in supports:
+                supports.append(claim_id)
+            elif relation == "contradicts" and claim_id not in contradicts:
+                contradicts.append(claim_id)
+            self.records[evidence_id] = EvidenceRecord(**{**asdict(rec), "supports_claim_ids": supports, "contradicts_claim_ids": contradicts})
+            self.save()
