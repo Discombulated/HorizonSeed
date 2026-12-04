@@ -416,6 +416,9 @@ def _run_live_parent(args, rows, state_store) -> int:
             print(f"  [timeout] {rec['case_id']}: {rec['elapsed_s']:.1f}s", flush=True)
         elif status == "failed":
             print(f"  [failed] {rec['case_id']}: {rec.get('error', '')}", flush=True)
+        elif status == "partial":
+            print(f"  [partial] {rec['case_id']}: {rec.get('decision')} "
+                  f"({rec.get('n_findings', 0)} findings; execution incomplete)", flush=True)
         else:
             print(f"  [run] {rec['case_id']}: {rec.get('decision')} "
                   f"({rec.get('n_findings', 0)} findings)", flush=True)
