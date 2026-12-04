@@ -10,3 +10,9 @@ def test_targeted_proposal_experiment_does_not_claim_semantic_or_evidence_recall
     assert result["summary"]["discovery_recall"] == 1.0
     assert result["summary"]["semantic_recall"] is None
     assert result["summary"]["evidence_recall"] is None
+    assert "guarded_proposal_precision" in result["summary"]
+    assert "guarded_proposal_recall" in result["summary"]
+    assert "guarded_proposal_f1" in result["summary"]
+    assert "hard_negative_rejection_rate" in result["summary"]
+    assert "final_precision" not in result["summary"]
+    assert "final_recall" not in result["summary"]
