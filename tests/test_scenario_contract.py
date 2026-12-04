@@ -47,3 +47,15 @@ def test_scenario_contract_accepts_complete_output():
     }
     assert app._scenario_payload_error(payload) is None
     assert app._scenario_payload_error({"failure_actors": []}) is not None
+
+
+
+def test_failed_scenario_is_visible_in_card_rendering():
+    app = _load_app()
+    card = SimpleNamespace(
+        failure_actors=[], timing_window="", causal_chain=[],
+        third_order_effect="", _scenario_status="failed",
+    )
+    rendered = app.render_scenario_html(card)
+    assert "Scenario unavailable" in rendered
+    assert "No scenario claims are available" in rendered
