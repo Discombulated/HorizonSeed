@@ -394,6 +394,7 @@ class ThreadSafeAPIState:
         self.judge_failures: list[dict] = []
         self.pass2_failures: list[dict] = []
         self.scenario_failures: list[dict] = []
+        self.ledger_failures: list[dict] = []
 
     def wait_for_slot(self):
         while True:
@@ -3994,6 +3995,12 @@ def run_pass2_adversarial(doc_text, elements, client, debug_expander, state, max
                 _ledger.add(_evrec)
                 _card._evidence_id = _evrec.evidence_id
     except Exception as _ledger_err:
+        try:
+            state.ledger_failures.append({
+                "error": f"{type(_ledger_err).__name__}: {_ledger_err}",
+            })
+        except Exception:
+            pass
         if debug_expander:
             debug_expander.write(f"⚠️ Evidence ledger unavailable (non-fatal): {_ledger_err}")
 
@@ -4548,6 +4555,7 @@ if st.button("🚀 Run Adversarial Analysis", type="primary", use_container_widt
             "Pass 2 detection": run_state.pass2_failures,
             "Judge": run_state.judge_failures,
             "Scenario": run_state.scenario_failures,
+            "Evidence ledger": run_state.ledger_failures,
         }
         execution_issues = {name: items for name, items in execution_issues.items() if items}
         if execution_issues:
