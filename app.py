@@ -4139,7 +4139,20 @@ def get_contradiction_type_note(contradiction_type):
 
 
 def render_scenario_html(card) -> str:
-    if not (card.failure_actors or card.timing_window or card.causal_chain or card.third_order_effect):
+    has_scenario = bool(
+        card.failure_actors or card.timing_window
+        or card.causal_chain or card.third_order_effect
+    )
+    if not has_scenario:
+        if getattr(card, "_scenario_status", "") == "failed":
+            return (
+                '<div style="margin-top:1rem;padding-top:1rem;'
+                'border-top:1px dashed rgba(200,162,60,0.4);">'
+                '<strong>Scenario unavailable</strong><br/>'
+                'The scenario could not be generated or validated. '
+                'No scenario claims are available for this finding.'
+                '</div>'
+            )
         return ""
     parts = ['<div style="margin-top:1rem;padding-top:1rem;border-top:1px dashed rgba(200,162,60,0.4);">']
     parts.append('<strong>Failure Scenario</strong><br/>')
