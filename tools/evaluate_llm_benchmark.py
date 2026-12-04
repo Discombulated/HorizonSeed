@@ -145,6 +145,9 @@ def main():
 
     report = {
         "cases": len(rows),
+        "received_cases": len(all_rows),
+        "status_counts": dict(sorted(status_counts.items())),
+        "unevaluable_cases": unevaluable_cases,
         "kept_predicted": len(kept),
         "gold_positives": sum(r["gold_pos"] for r in rows),
         "tp": tp, "fp": fp, "fn": fn, "tn": tn,
