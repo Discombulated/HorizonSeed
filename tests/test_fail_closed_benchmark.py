@@ -15,15 +15,15 @@ def test_failed_and_partial_predictions_are_not_semantic_negatives(tmp_path):
             "case_id": "POS-1", "source_type": "synthetic",
             "family": "fixture", "gold_decision": "keep",
             "expected_finding_class": "contradiction",
-        }) + "\\n",
+        }) + "\n",
         encoding="utf-8",
     )
     predictions = tmp_path / "predictions.jsonl"
     predictions.write_text(
-        "\\n".join([
+        "\n".join([
             json.dumps({"case_id": "POS-1", "decision": "error",
                         "finding_class": "none", "status": "failed"}),
-        ]) + "\\n",
+        ]) + "\n",
         encoding="utf-8",
     )
     output = tmp_path / "scores.json"
@@ -51,7 +51,7 @@ def test_generated_description_cannot_stand_in_for_source_evidence(tmp_path):
                 {"role": "availability", "start": 39, "end": len(doc_text)},
             ],
         }],
-    }) + "\\n", encoding="utf-8")
+    }) + "\n", encoding="utf-8")
     predictions = tmp_path / "predictions.jsonl"
     predictions.write_text(json.dumps({
         "case_id": "DEMO", "status": "success",
@@ -60,7 +60,7 @@ def test_generated_description_cannot_stand_in_for_source_evidence(tmp_path):
             "finding_class": "delivery_risk",
             "description": doc_text,
         }],
-    }) + "\\n", encoding="utf-8")
+    }) + "\n", encoding="utf-8")
     output = tmp_path / "scores.json"
     env = os.environ.copy()
     env.update(
