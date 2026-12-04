@@ -77,7 +77,7 @@ def main():
         family = g.get("family", "")
         stype = g.get("source_type", "")
         evidence_ok = bool(p.get("evidence_quotes"))
-        status = str(p.get("status", "success")).strip().lower()
+        status = "dry_run" if p.get("dry_run") else str(p.get("status", "success")).strip().lower()
         rows.append({
             "case_id": cid, "status": status, "gold_pos": gold_pos, "pred_pos": pred_pos,
             "pred_class": pred_class, "gold_class": gold_class,
@@ -156,7 +156,8 @@ def main():
 
     report = {
         "cases": len(rows),
-        "received_cases": len(all_rows),
+        "gold_cases": len(all_rows),
+        "prediction_records": len(pred),
         "status_counts": dict(sorted(status_counts.items())),
         "unevaluable_cases": unevaluable_cases,
         "kept_predicted": len(kept),
