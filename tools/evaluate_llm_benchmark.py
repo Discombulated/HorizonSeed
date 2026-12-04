@@ -155,6 +155,10 @@ def main():
             model_usage[m] += int(n)
 
     report = {
+        "evaluation_status": (
+            "no_evaluable_cases" if not rows else
+            "partial" if unevaluable_cases else "complete"
+        ),
         "cases": len(rows),
         "gold_cases": len(all_rows),
         "prediction_records": len(pred),
@@ -163,7 +167,9 @@ def main():
         "kept_predicted": len(kept),
         "gold_positives": sum(r["gold_pos"] for r in rows),
         "tp": tp, "fp": fp, "fn": fn, "tn": tn,
-        "precision": prec, "recall": rec, "f1": f1,
+        "precision": prec if rows else None,
+        "recall": rec if rows else None,
+        "f1": f1 if rows else None,
         "finding_class_accuracy": round(
             sum(r["pred_class"] == r["gold_class"] for r in rows)
             / max(len(rows), 1), 4),
@@ -171,7 +177,14 @@ def main():
         "fp_by_predicted_class": {k: dict(v) for k, v in sorted(fp_by_class.items())},
         "fp_by_gold_family": {k: dict(v) for k, v in sorted(fp_by_family.items())},
         "by_source_type": by_source,
-        "evidence_grounding_rate": round(grounding, 4),
+        "evidence_quote_presence_rate": (
+            round(quote_presence, 4) if quote_presence is not None else None
+        ),
+        "evidence_grounding_rate": None,
+        "evidence_grounding_note": (
+            "Not measured: a non-empty quote is not proof that the quote "
+            "matches the source document."
+        ),
         "missing_predictions": sorted(set(gold) - set(pred)),
         "extra_predictions": sorted(set(pred) - set(gold)),
         "api": {
