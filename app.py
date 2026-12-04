@@ -392,6 +392,7 @@ class ThreadSafeAPIState:
         # Keep provider/judge execution failures separate from numeric scores.
         self.judge_failures: list[dict] = []
         self.pass2_failures: list[dict] = []
+        self.scenario_failures: list[dict] = []
 
     def wait_for_slot(self):
         while True:
@@ -2198,7 +2199,49 @@ def rank_cards(client, cards, state, discovery_trace=None):
     return ordered
 
 
+def _scenario_payload_error(parsed):
+    """Return a contract error for incomplete or malformed scenario output."""
+    if not isinstance(parsed, dict):
+        return "response is not a JSON object"
+    actors = parsed.get("failure_actors")
+    timing = parsed.get("timing_window")
+    chain = parsed.get("causal_chain")
+    third_order = parsed.get("third_order_effect")
+    if not isinstance(actors, list) or not 2 <= len(actors) <= 4:
+        return "failure_actors must contain 2-4 named actors"
+    if not all(isinstance(x, str) and x.strip() for x in actors):
+        return "failure_actors must contain non-empty actor names"
+    if not isinstance(timing, str) or not timing.strip():
+        return "timing_window must be a non-empty string"
+    if not isinstance(chain, list) or not 3 <= len(chain) <= 5:
+        return "causal_chain must contain 3-5 steps"
+    if not all(isinstance(x, str) and x.strip() for x in chain):
+        return "causal_chain steps must be non-empty strings"
+    if not isinstance(third_order, str) or not third_order.strip():
+        return "third_order_effect must be a non-empty string"
+    return None
+
+
 def run_pass3_scenario(client, insight, state):
+    insight._scenario_status = "running"
+    insight._scenario_error = None
+
+    def _fail(reason):
+        insight._scenario_status = "failed"
+        insight._scenario_error = str(reason)
+        try:
+            failures = getattr(state, "scenario_failures", None)
+            if failures is None:
+                failures = []
+                setattr(state, "scenario_failures", failures)
+            failures.append({
+                "card_title": getattr(insight, "title", ""),
+                "error": str(reason),
+            })
+        except Exception:
+            pass
+        return False
+
     prompt = SCENARIO_PROMPT.format(
         title=insight.title,
         description=insight.description,
@@ -2208,15 +2251,18 @@ def run_pass3_scenario(client, insight, state):
         resp = make_api_call(client, SCENARIO_MODEL, prompt, TEMPERATURE_SCENARIO, MAX_TOKENS_SCENARIO, state)
         raw = _get_content(resp)
         parsed = extract_json_from_response(raw)
-        if isinstance(parsed, dict):
-            insight.failure_actors = parsed.get("failure_actors", [])
-            insight.timing_window = parsed.get("timing_window", "")
-            insight.causal_chain = parsed.get("causal_chain", [])
-            insight.third_order_effect = parsed.get("third_order_effect", "")
-            insight.scenario_raw = raw
+        contract_error = _scenario_payload_error(parsed)
+        if contract_error:
+            return _fail(contract_error)
+        insight.failure_actors = parsed["failure_actors"]
+        insight.timing_window = parsed["timing_window"]
+        insight.causal_chain = parsed["causal_chain"]
+        insight.third_order_effect = parsed["third_order_effect"]
+        insight.scenario_raw = raw
+        insight._scenario_status = "success"
         return True
-    except Exception:
-        return False
+    except Exception as exc:
+        return _fail(f"{type(exc).__name__}: {exc}")
 
 def run_pass1(text, client, model_name, debug_expander, state, max_chars=35000, retries=1,
               whole_doc_model=None, pass1_workers=1, discovery_trace=None):
@@ -3923,6 +3969,11 @@ def run_pass2_adversarial(doc_text, elements, client, debug_expander, state, max
             success = run_pass3_scenario(client, card, state)
             if success and debug_expander:
                 debug_expander.write(f"🎬 Scenario generated for {card.title}")
+            elif not success and debug_expander:
+                debug_expander.write(
+                    f"⚠️ Scenario generation failed for {card.title}: "
+                    f"{getattr(card, '_scenario_error', 'unknown error')}"
+                )
 
     if state.limit_exceeded.is_set():
         st.session_state['call_limit_warning'] = f"⚠️ Analysis truncated at {MAX_TOTAL_CALLS_PER_RUN} API calls."
