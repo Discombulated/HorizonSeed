@@ -144,8 +144,10 @@ def main():
         }
 
     kept = [r for r in rows if r["pred_pos"]]
-    grounding = (sum(r["evidence_ok"] for r in kept)
-                 / max(len(kept), 1)) if kept else 0.0
+    quote_presence = (
+        sum(r["evidence_ok"] for r in kept) / len(kept)
+        if kept else None
+    )
 
     meta_by_pred = list(pred.values())
     total_calls = sum(int(p.get("api_calls", 0) or 0) for p in meta_by_pred)
@@ -170,9 +172,10 @@ def main():
         "precision": prec if rows else None,
         "recall": rec if rows else None,
         "f1": f1 if rows else None,
-        "finding_class_accuracy": round(
-            sum(r["pred_class"] == r["gold_class"] for r in rows)
-            / max(len(rows), 1), 4),
+        "finding_class_accuracy": (
+            round(sum(r["pred_class"] == r["gold_class"] for r in rows)
+                  / len(rows), 4) if rows else None
+        ),
         "by_finding_class": class_metrics,
         "fp_by_predicted_class": {k: dict(v) for k, v in sorted(fp_by_class.items())},
         "fp_by_gold_family": {k: dict(v) for k, v in sorted(fp_by_family.items())},
