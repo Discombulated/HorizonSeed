@@ -1393,7 +1393,7 @@ def compute_verification_confidence(
                 and (getattr(insight, "source_quote_b", "") or "").strip()
             ),
             "semantic": {"passed": False, "strength": "none", "reason": ""},
-            "strict_numeric": {"passed": False, "strength": "none", "reason": ""},
+            "strict_numeric": {"passed": False, "strength": "none", "reason": "not_run_no_source"},
             "target_funding": {"passed": False, "strength": "none", "reason": ""},
         },
     }
