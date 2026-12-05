@@ -1,0 +1,104 @@
+import pytest
+
+from qualitative_relation import (
+    build_qualitative_relation_prompt,
+    validate_qualitative_relation_result,
+)
+
+
+QUOTE_A = "The government will not provide backfill for allied security shortfalls."
+QUOTE_B = "The government will provide backfill for allied security shortfalls."
+
+
+def _valid_result(**overrides):
+    result = {
+        "claim_a": "The government will not provide backfill for allied security shortfalls.",
+        "claim_b": "The government will provide backfill for allied security shortfalls.",
+        "quote_a_entails_claim_a": True,
+        "quote_b_entails_claim_b": True,
+        "support_span_a": QUOTE_A,
+        "support_span_b": QUOTE_B,
+        "same_actor": True,
+        "same_subject": True,
+        "same_scope": True,
+        "same_time": True,
+        "same_level": True,
+        "same_modality": True,
+        "relation": "contradiction",
+        "incompatibility": "The same government both commits and refuses to provide the same backfill.",
+    }
+    result.update(overrides)
+    return result
+
+
+def test_accepts_only_source_supported_aligned_qualitative_contradiction():
+    accepted, diagnostics = validate_qualitative_relation_result(
+        _valid_result(), QUOTE_A, QUOTE_B
+    )
+    assert accepted is True
+    assert diagnostics["reason"] == "qualitative_contradiction_verified"
+
+
+@pytest.mark.parametrize("relation", [
+    "compatible", "scope_difference", "temporal_change",
+    "priority_tradeoff", "insufficient_evidence",
+])
+def test_hard_negative_relations_never_pass(relation):
+    accepted, diagnostics = validate_qualitative_relation_result(
+        _valid_result(relation=relation, incompatibility=""), QUOTE_A, QUOTE_B
+    )
+    assert accepted is False
+    assert diagnostics["reason"] == "relation_" + relation
+
+
+def test_quote_presence_does_not_prove_claim_entailment_iran_proxy_mismatch():
+    quote_a = "The Iranian nuclear programme was obliterated."
+    quote_b = "Iranian proxies may rebuild devastated infrastructure and capabilities."
+    result = _valid_result(
+        claim_a="Iran's nuclear programme was obliterated.",
+        claim_b="Iran's nuclear programme is being rebuilt.",
+        support_span_a=quote_a,
+        support_span_b="",
+        quote_a_entails_claim_a=True,
+        quote_b_entails_claim_b=False,
+    )
+    accepted, diagnostics = validate_qualitative_relation_result(
+        result, quote_a, quote_b
+    )
+    assert accepted is False
+    assert diagnostics["reason"] == "quote_to_claim_entailment_failed"
+
+
+def test_rejects_non_verbatim_support_spans():
+    accepted, diagnostics = validate_qualitative_relation_result(
+        _valid_result(support_span_a="The government refuses backfill."),
+        QUOTE_A, QUOTE_B,
+    )
+    assert accepted is False
+    assert diagnostics["reason"] == "quote_to_claim_entailment_failed"
+
+
+def test_rejects_contradiction_when_comparison_dimensions_differ():
+    accepted, diagnostics = validate_qualitative_relation_result(
+        _valid_result(same_time=False), QUOTE_A, QUOTE_B
+    )
+    assert accepted is False
+    assert diagnostics["reason"] == "comparison_dimensions_not_aligned"
+
+
+def test_rejects_missing_incompatibility_condition():
+    accepted, diagnostics = validate_qualitative_relation_result(
+        _valid_result(incompatibility="too short"), QUOTE_A, QUOTE_B
+    )
+    assert accepted is False
+    assert diagnostics["reason"] == "missing_incompatibility_condition"
+
+
+def test_prompt_explicitly_warns_against_proxy_to_nuclear_programme_inference():
+    class Card:
+        title = "Nuclear programme contradiction"
+        description = "A claim about the nuclear programme and one about proxies."
+        why_dangerous = "Potential inconsistency."
+    prompt = build_qualitative_relation_prompt(Card(), QUOTE_A, QUOTE_B)
+    assert "proxies" in prompt
+    assert "Do not invent facts" in prompt
