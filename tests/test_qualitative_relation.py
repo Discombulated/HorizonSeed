@@ -102,3 +102,32 @@ def test_prompt_explicitly_warns_against_proxy_to_nuclear_programme_inference():
     prompt = build_qualitative_relation_prompt(Card(), QUOTE_A, QUOTE_B)
     assert "proxies" in prompt
     assert "Do not invent facts" in prompt
+
+
+# These are adjudication-class regression fixtures from the seven-candidate NDS
+# audit. The strings below are synthetic placeholders, not quotations from the
+# NDS; they test that the verifier's returned relation cannot bypass the gate.
+@pytest.mark.parametrize("candidate,relation,entails_b", [
+    ("Homeland defence vs hemisphere intervention", "compatible", True),
+    ("Deterrence vs denial defence", "compatible", True),
+    ("Peace through strength vs decisive operations", "compatible", True),
+    ("Iran nuclear programme vs proxy rebuilding", "insufficient_evidence", False),
+    ("Europe latent capacity vs NATO leadership", "insufficient_evidence", False),
+    ("No regime change vs nuclear programme operation", "compatible", True),
+    ("Peace through strength vs de-escalation", "compatible", True),
+])
+def test_audited_nds_hard_negative_classes_do_not_pass(candidate, relation, entails_b):
+    quote_a = "Synthetic source passage A supports its narrow proposition."
+    quote_b = "Synthetic source passage B supports its narrow proposition."
+    result = _valid_result(
+        claim_a=candidate + ": proposition A",
+        claim_b=candidate + ": proposition B",
+        quote_a_entails_claim_a=True,
+        quote_b_entails_claim_b=entails_b,
+        support_span_a=quote_a,
+        support_span_b=quote_b if entails_b else "",
+        relation=relation,
+        incompatibility="",
+    )
+    accepted, _ = validate_qualitative_relation_result(result, quote_a, quote_b)
+    assert accepted is False
