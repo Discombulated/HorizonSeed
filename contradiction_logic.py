@@ -2628,14 +2628,10 @@ def _cross_measurement_conflict(claim_text: str) -> bool:
 def _percentage_total_component_pair(text: str) -> bool:
     """Return True only when nearby source language explicitly relates a
     smaller percentage to a larger total (component/subset, not conflict)."""
-    matches = list(re.finditer(r"(?<![\\w.])(\\d+(?:\\.\\d+)?)\\s*%", text or "", re.IGNORECASE))
+    matches = list(re.finditer(r"(?<![\w.])(\d+(?:\.\d+)?)\s*%", text or "", re.IGNORECASE))
     subset_markers = (
         "core", "hard capabilities", "hard-capabilities", "military capabilities",
         "component", "subset", "portion", "share of", "part of",
-    )
-    total_markers = (
-        "total", "overall", "aggregate", "including", "comprising",
-        "of which", "made up of", "consists of",
     )
     for i, left in enumerate(matches):
         for right in matches[i + 1:]:
