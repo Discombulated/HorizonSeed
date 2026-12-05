@@ -2713,8 +2713,8 @@ def deterministic_finding_gate(insight: 'InsightCard', doc_text: str = "") -> Tu
                     continue
                 if left.get("year") != right.get("year"):
                     continue
-                left_context = claim_text[max(0, int(left.get("start", 0)) - 35):int(left.get("end", 0)) + 35]
-                right_context = claim_text[max(0, int(right.get("start", 0)) - 35):int(right.get("end", 0)) + 35]
+                left_context = claim_text[max(0, int(left.get("start", 0)) - 15):int(left.get("end", 0)) + 15]
+                right_context = claim_text[max(0, int(right.get("start", 0)) - 15):int(right.get("end", 0)) + 15]
                 left_terms = {w for w in re.findall(r"[a-z]{3,}", left_context.lower()) if w not in metric_stop}
                 right_terms = {w for w in re.findall(r"[a-z]{3,}", right_context.lower()) if w not in metric_stop}
                 if len(left_terms & right_terms) < 2:
