@@ -61,7 +61,7 @@ def main():
       elements=json.dumps(trimmed,ensure_ascii=False),domain_snippet="Focus on strategic overreach, capability gaps, escalation triggers, validation mismatches, and burden-sharing contradictions.",
       dependencies=json.dumps(el["dependencies"][:30],ensure_ascii=False),constraints=json.dumps(el["constraints"][:30],ensure_ascii=False),
       preconditions=json.dumps(el["preconditions"][:30],ensure_ascii=False),mandates=json.dumps(el["mandates"][:30],ensure_ascii=False))
-    a=GENERIC_PROMPT.format(document=text)
+    a=GENERIC_PROMPT.replace("{document}",text)
     client=OpenAI(base_url="https://integrate.api.nvidia.com/v1",api_key=key,timeout=240.0,max_retries=0)
     manifest={"experiment":"run27_frozen_six_call_prompt_comparison","source_run_id":47562524391,
       "source_sha256":th,"trace_sha256":trh,"document_chars":len(text),"pass1_response_count":len(parsed),
