@@ -2725,12 +2725,26 @@ def deterministic_finding_gate(insight: 'InsightCard', doc_text: str = "") -> Tu
                     "rate", "total", "overall", "reported", "figure", "figures",
                     "commitment", "commitments", "spending", "amount",
                 })
+                separators = list(re.finditer(
+                    r"[.!?;]|\\b(?:versus|vs\\.?|but|whereas|while|however)\\b",
+                    claim_text, re.IGNORECASE,
+                ))
+                def metric_clause(position, value_end):
+                    clause_start = max(
+                        (match.end() for match in separators if match.end() <= position),
+                        default=0,
+                    )
+                    clause_end = min(
+                        (match.start() for match in separators if match.start() >= value_end),
+                        default=len(claim_text),
+                    )
+                    return claim_text[clause_start:clause_end]
                 left_start = int(left.get("start", left.get("pos", 0)))
                 right_start = int(right.get("start", right.get("pos", 0)))
                 left_end = int(left.get("end", left_start))
                 right_end = int(right.get("end", right_start))
-                left_context = claim_text[max(0, left_start - 45):min(len(claim_text), left_end + 45)]
-                right_context = claim_text[max(0, right_start - 45):min(len(claim_text), right_end + 45)]
+                left_context = metric_clause(left_start, left_end)
+                right_context = metric_clause(right_start, right_end)
                 left_terms = {w for w in re.findall(r"[a-z]{3,}", left_context.lower()) if w not in metric_stop}
                 right_terms = {w for w in re.findall(r"[a-z]{3,}", right_context.lower()) if w not in metric_stop}
                 if len(left_terms & right_terms) < 2:
