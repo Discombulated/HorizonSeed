@@ -2706,13 +2706,13 @@ def deterministic_finding_gate(insight: 'InsightCard', doc_text: str = "") -> Tu
             "than", "over", "under", "by", "to", "of", "in", "on", "at",
             "percent", "per", "cent", "million", "billion", "trillion",
         }
+        claim_text = f"{insight.title} {insight.description} {insight.why_dangerous}"
         for i, left in enumerate(claims[:6]):
             for right in claims[i + 1:6]:
                 if left.get("dimension") != right.get("dimension"):
                     continue
                 if left.get("year") != right.get("year"):
                     continue
-                claim_text = f"{insight.title} {insight.description} {insight.why_dangerous}"
                 left_context = claim_text[max(0, int(left.get("start", 0)) - 35):int(left.get("end", 0)) + 35]
                 right_context = claim_text[max(0, int(right.get("start", 0)) - 35):int(right.get("end", 0)) + 35]
                 left_terms = {w for w in re.findall(r"[a-z]{3,}", left_context.lower()) if w not in metric_stop}
@@ -2726,7 +2726,6 @@ def deterministic_finding_gate(insight: 'InsightCard', doc_text: str = "") -> Tu
                         insight.finding_class = "contradiction"
                         insight.claim_relation = "unknown"
                         return "reject", "comparable numeric claims are within 4% reporting tolerance"
-
     insight.finding_class = classify_finding_class(insight)
     insight.claim_relation = "contradicts" if insight.finding_class == "contradiction" else "unknown"
     return "keep", "no deterministic hard rejection"
