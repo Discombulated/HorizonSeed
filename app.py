@@ -103,7 +103,10 @@ from evidence_ledger import EvidenceLedger, make_document_evidence
 from state_store import StateStore
 from discovery_trace import trace_call, trace_card, card_trace_id
 from contradiction_logic import CHUNK_OVERLAP
-from qualitative_relation import build_qualitative_relation_prompt, validate_qualitative_relation_result
+from qualitative_relation import (
+    build_qualitative_relation_prompt, validate_qualitative_relation_result,
+    find_normalized_source_span,
+)
 
 # Select the persistence namespace before any benchmark/headless runner imports
 # this module. Production remains the default; a benchmark process must set
@@ -2735,9 +2738,15 @@ def _verify_qualitative_relation(card, doc_text, client, state, debug_expander=N
     """Second-pass qualitative adjudication; abstains on any ambiguity or error."""
     quote_a = (getattr(card, "source_quote_a", "") or "").strip()
     quote_b = (getattr(card, "source_quote_b", "") or "").strip()
+    span_a = find_normalized_source_span(quote_a, doc_text or "")
+    span_b = find_normalized_source_span(quote_b, doc_text or "")
     if (len(quote_a) < 24 or len(quote_b) < 24 or quote_a == quote_b
-            or quote_a not in (doc_text or "") or quote_b not in (doc_text or "")):
-        return False, {"accepted": False, "reason": "quotes_not_distinct_verbatim_source_spans"}
+            or span_a is None or span_b is None):
+        return False, {"accepted": False, "reason": "quotes_not_distinct_source_spans",
+                       "source_span_a": span_a, "source_span_b": span_b}
+    if max(span_a[0], span_b[0]) < min(span_a[1], span_b[1]):
+        return False, {"accepted": False, "reason": "source_spans_overlap",
+                       "source_span_a": span_a, "source_span_b": span_b}
 
     try:
         prompt = build_qualitative_relation_prompt(card, quote_a, quote_b)
