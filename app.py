@@ -519,7 +519,7 @@ def _response_envelope_telemetry(response):
 def _model_extra_kwargs(model_name):
     """Return model-specific NVIDIA chat-template controls."""
     if model_name == KIMI_MODEL:
-        # Kimi K2.5 uses the thinking parameter for instant mode.
+        # Kimi K3.1 Pro uses the thinking parameter for non-thinking mode.
         return {"chat_template_kwargs": {"thinking": False}}
     return CONTRADICTION_EXTRA
 
@@ -1292,7 +1292,7 @@ Document excerpt:
 {text}
 """
 
-KIMI_MODEL = "moonshotai/kimi-k2.5"
+KIMI_MODEL = "moonshotai/kimi-k3.1-pro"
 
 # Strategy prompt-lookup keyed by strategy name -> {domain -> template}.
 _ADVERSARIAL_STRATEGY_PROMPTS = {
