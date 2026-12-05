@@ -131,3 +131,23 @@ def test_audited_nds_hard_negative_classes_do_not_pass(candidate, relation, enta
     )
     accepted, _ = validate_qualitative_relation_result(result, quote_a, quote_b)
     assert accepted is False
+
+
+def test_source_quote_matching_normalizes_pdf_typography_and_whitespace():
+    from qualitative_relation import find_normalized_source_span
+
+    source = "The Department will therefore prioritize\u00a0doing just that, including by defending America’s interests.\n"
+    quote = "The Department will therefore prioritize doing just that, including by defending America's interests."
+    span = find_normalized_source_span(quote, source)
+    assert span == (0, len(source.rstrip("\n")))
+
+
+def test_source_quote_matching_preserves_offsets_and_requires_full_contiguous_match():
+    from qualitative_relation import find_normalized_source_span
+
+    source = "prefix. “We will act—decisively.” suffix."
+    quote = '"We will act-decisively."'
+    span = find_normalized_source_span(quote, source)
+    assert span is not None
+    assert source[span[0]:span[1]] == "“We will act—decisively.”"
+    assert find_normalized_source_span("We will act tomorrow", source) is None
