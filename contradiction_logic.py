@@ -2718,7 +2718,7 @@ def deterministic_finding_gate(insight: 'InsightCard', doc_text: str = "") -> Tu
                 # Units and dimensions alone do not establish that two
                 # values measure the same construct. Compare local claim
                 # contexts around each number and require at least two shared,
-                # non-generic metric terms.
+                # non-generic metric terms within separate clauses.
                 metric_stop.update({
                     "national", "security", "policy", "government", "programme",
                     "program", "strategy", "plan", "target", "targets", "measure",
