@@ -251,3 +251,25 @@ class TestDualQuoteGrounding:
         quote = "The policy requires allies to do their part in collective defence."
         card = make_card(source_quote_a=quote, source_quote_b=quote)
         assert _has_dual_contradiction_grounding(card, quote) is False
+
+class TestNumericToleranceMeasurementBasis:
+    def test_does_not_compare_unrelated_percentages(self):
+        from contradiction_logic import deterministic_finding_gate
+        card = make_card(
+            title="5.0% of GDP defence spending versus 5.1% inflation rate",
+            description="These figures describe different policy measures.",
+            _evidence_excerpt="Defence spending is 5.0% of GDP. Inflation is 5.1%."
+        )
+        decision, reason = deterministic_finding_gate(card, card._evidence_excerpt)
+        assert not (decision == "reject" and "4%" in reason)
+
+    def test_still_applies_tolerance_to_same_measure(self):
+        from contradiction_logic import deterministic_finding_gate
+        card = make_card(
+            title="Defence spending is 5.0% of GDP versus 5.1% of GDP",
+            description="The same defence spending measure is reported twice.",
+            _evidence_excerpt="Defence spending is 5.0% of GDP. Defence spending is 5.1% of GDP."
+        )
+        decision, reason = deterministic_finding_gate(card, card._evidence_excerpt)
+        assert decision == "reject"
+        assert "4%" in reason
