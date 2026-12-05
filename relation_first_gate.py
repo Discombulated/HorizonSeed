@@ -98,6 +98,15 @@ def relation_first_gate(
     source_text: str = "",
 ) -> RelationGateResult:
     """Return whether a typed proposal is eligible for contradiction verification."""
+    # Numbered policy headings are labels, not quantitative propositions.
+    # Comparing "Line of Effort 1" with "Line of Effort 4" is a category error.
+    heading_a = _norm(claim_a.source_quote)
+    heading_b = _norm(claim_b.source_quote)
+    ordinal_heading = re.compile(r"^(?:line of effort|pillar|strategic objective|objective)\s+\d+\s*[:.-]")
+    if ordinal_heading.search(heading_a) and ordinal_heading.search(heading_b):
+        return RelationGateResult(False, "unknown",
+            "numbered section labels are not comparable quantities", "ordinal_heading_labels")
+
     # Scope incompatibility is a hard precondition failure. The underlying
     # claim_graph intentionally keeps this conservative because some callers
     # may need to reason about scope separately; this proposal gate is stricter.

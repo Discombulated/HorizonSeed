@@ -28,7 +28,7 @@ from contradiction_logic import (
     _numeric_claims_grounded,
     _pair_up,
 )
-from gates import should_filter_agent_attribution
+from gates import should_filter_agent_attribution, _has_dual_contradiction_grounding
 
 
 def make_card(**overrides):
@@ -222,3 +222,32 @@ class TestAgentAttributionFilter:
             finding_class="external_critique",
         )
         assert should_filter_agent_attribution(card) is False
+
+
+class TestDualQuoteGrounding:
+    def test_accepts_two_distinct_verbatim_source_quotes(self):
+        source = (
+            "We will insist that allies and partners do their part and lend them a "
+            "helping hand when they do step up. Nor will we make up for allied "
+            "security shortfalls from their leaders' own irresponsible choices."
+        )
+        card = make_card(
+            title="Burden-sharing versus no subsidization",
+            description="The two commitments may create an implementation tension.",
+            source_quote_a="We will insist that allies and partners do their part and lend them a helping hand when they do step up.",
+            source_quote_b="Nor will we make up for allied security shortfalls from their leaders' own irresponsible choices.",
+        )
+        assert _has_dual_contradiction_grounding(card, source) is True
+
+    def test_rejects_when_either_quote_is_not_in_source(self):
+        source = "The policy requires allies to do their part."
+        card = make_card(
+            source_quote_a="The policy requires allies to do their part.",
+            source_quote_b="The United States guarantees unlimited support to every ally.",
+        )
+        assert _has_dual_contradiction_grounding(card, source) is False
+
+    def test_rejects_duplicate_quote_as_two_sided_evidence(self):
+        quote = "The policy requires allies to do their part in collective defence."
+        card = make_card(source_quote_a=quote, source_quote_b=quote)
+        assert _has_dual_contradiction_grounding(card, quote) is False
