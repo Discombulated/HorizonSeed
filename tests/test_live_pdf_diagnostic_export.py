@@ -1,7 +1,7 @@
 from pathlib import Path
 from types import SimpleNamespace
 
-from tools.run_horizonseed_pdf import export_run_diagnostics
+from tools.run_diagnostics import export_run_diagnostics
 
 
 def test_export_run_diagnostics_copies_trace_files(tmp_path):
