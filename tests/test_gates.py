@@ -273,3 +273,58 @@ class TestNumericToleranceMeasurementBasis:
         decision, reason = deterministic_finding_gate(card, card._evidence_excerpt)
         assert decision == "reject"
         assert "4%" in reason
+
+
+class TestPercentageComponentReconciliation:
+    def _card(self, title, evidence):
+        return make_card(
+            title=title,
+            description="These figures are described as related percentages.",
+            why_dangerous="The two commitments may appear inconsistent.",
+            _evidence_excerpt=evidence,
+        )
+
+    def test_core_component_inside_total_is_not_a_contradiction(self):
+        from contradiction_logic import deterministic_finding_gate
+        evidence = (
+            "The commitment is 5% of GDP in total, including 3.5% for core defence."
+        )
+        card = self._card("5% total versus 3.5% core defence", evidence)
+        decision, reason = deterministic_finding_gate(card, evidence)
+        assert decision == "reject"
+        assert "subset" in reason
+
+    def test_hard_capabilities_are_subset_of_total(self):
+        from contradiction_logic import deterministic_finding_gate
+        evidence = (
+            "The 5% total comprises 3.5% for hard military capabilities "
+            "and 1.5% for wider security-related spending."
+        )
+        card = self._card("5% total versus 3.5% hard capabilities", evidence)
+        decision, reason = deterministic_finding_gate(card, evidence)
+        assert decision == "reject"
+        assert "subset" in reason
+
+    def test_unrelated_percentage_measures_are_not_reconciled_as_subset(self):
+        from contradiction_logic import deterministic_finding_gate
+        evidence = (
+            "Core defence spending is 3.5% of GDP. Inflation is 5%."
+        )
+        card = self._card("3.5% core defence versus 5% inflation", evidence)
+        decision, reason = deterministic_finding_gate(card, evidence)
+        assert not (decision == "reject" and "subset" in reason)
+
+
+class TestStrictDualQuoteGrounding:
+    def test_one_verbatim_quote_and_one_numeric_paraphrase_is_not_dual_grounding(self):
+        source = (
+            "The total commitment is 5% of GDP. Core military capabilities "
+            "will receive 3.5% of GDP within that total."
+        )
+        card = make_card(
+            title="5% total versus 3.5% core military capabilities",
+            description="The figures are inconsistent.",
+            source_quote_a="The total commitment is 5% of GDP.",
+            source_quote_b="Military capabilities receive three point five percent.",
+        )
+        assert _has_dual_contradiction_grounding(card, source) is False
