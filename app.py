@@ -103,6 +103,7 @@ from evidence_ledger import EvidenceLedger, make_document_evidence
 from state_store import StateStore
 from discovery_trace import trace_call, trace_card, card_trace_id
 from contradiction_logic import CHUNK_OVERLAP
+from qualitative_relation import build_qualitative_relation_prompt, validate_qualitative_relation_result
 
 # Select the persistence namespace before any benchmark/headless runner imports
 # this module. Production remains the default; a benchmark process must set
@@ -2730,6 +2731,38 @@ def _ground_card(card, elements, doc_text, doc_claims_index, debug_expander=None
 # ============================================================
 
 
+def _verify_qualitative_relation(card, doc_text, client, state, debug_expander=None):
+    """Second-pass qualitative adjudication; abstains on any ambiguity or error."""
+    quote_a = (getattr(card, "source_quote_a", "") or "").strip()
+    quote_b = (getattr(card, "source_quote_b", "") or "").strip()
+    if (len(quote_a) < 24 or len(quote_b) < 24 or quote_a == quote_b
+            or quote_a not in (doc_text or "") or quote_b not in (doc_text or "")):
+        return False, {"accepted": False, "reason": "quotes_not_distinct_verbatim_source_spans"}
+
+    try:
+        prompt = build_qualitative_relation_prompt(card, quote_a, quote_b)
+        response = make_api_call(
+            client, JUDGE_MODEL, prompt, 0.0, 1100, state,
+            max_retries=2, use_json_mode=True,
+        )
+        parsed = extract_json_from_response(_get_content(response))
+        accepted, diagnostics = validate_qualitative_relation_result(
+            parsed, quote_a, quote_b
+        )
+        return accepted, diagnostics
+    except Exception as exc:
+        if debug_expander:
+            debug_expander.write(
+                f"Qualitative relation verifier abstained for '{card.title}': "
+                f"{type(exc).__name__}"
+            )
+        return False, {
+            "accepted": False,
+            "reason": "qualitative_verifier_error",
+            "error_type": type(exc).__name__,
+        }
+
+
 def run_pass2_adversarial(doc_text, elements, client, debug_expander, state, max_chars=35000, max_insights=12, target_chunks=PASS2_TARGET_CHUNKS_DEFAULT, thorough=False, max_workers=1, swarm_enabled=True, memory_path=None, doc_id="", trace=None, state_store=None,
               discovery_trace=None):
     store = state_store or APP_STATE_STORE
@@ -3335,6 +3368,30 @@ def run_pass2_adversarial(doc_text, elements, client, debug_expander, state, max
         passed, strength, evidence_excerpt = _safe_verify_mechanism(
             card, elements, card.source_chunk, doc_text, doc_claims_index, debug_expander
         )
+        qualitative_diagnostics = None
+        qualitative_passed = False
+        # Numeric/mechanism verification remains authoritative when it passes.
+        # Only numeric-unverified cards with two distinct verbatim quotes enter
+        # this separate qualitative claim-entailment and relation stage.
+        if not passed and len(extract_number_claims(
+                f"{card.title} {card.description} {card.why_dangerous}")) < 2:
+            qualitative_passed, qualitative_diagnostics = _verify_qualitative_relation(
+                card, doc_text, client, state, debug_expander
+            )
+            card._verification_evidence = dict(
+                getattr(card, "_verification_evidence", {}) or {}
+            )
+            card._verification_evidence["qualitative_relation"] = qualitative_diagnostics
+            if qualitative_passed:
+                passed = True
+                strength = "verified_moderate"
+                evidence_excerpt = (
+                    "CLAIM A (source quote):\n" + card.source_quote_a.strip()
+                    + "\n\nCLAIM B (source quote):\n" + card.source_quote_b.strip()
+                )
+                card._verification_confidence = max(
+                    float(getattr(card, "_verification_confidence", 0.0) or 0.0), 0.35
+                )
         # Accept a card if it passed full verification, OR if its mechanism
         # verification confidence is at/above the weak floor even without a
         # verbatim excerpt. gpt-oss frequently cites quotes that aren't exact
@@ -3355,7 +3412,7 @@ def run_pass2_adversarial(doc_text, elements, client, debug_expander, state, max
             if _has_structural_claims and _structural_evidence_valid(evidence_excerpt, card):
                 # Proposer-born card with structurally verified evidence — keep as-is.
                 pass
-            elif not (evidence_excerpt and _evidence_has_title_entities(evidence_excerpt, card)):
+            elif not qualitative_passed and not (evidence_excerpt and _evidence_has_title_entities(evidence_excerpt, card)):
                 evidence_excerpt = ""
                 strength = "heuristic_weak"
                 if debug_expander:
@@ -3365,9 +3422,11 @@ def run_pass2_adversarial(doc_text, elements, client, debug_expander, state, max
             card._evidence_excerpt = evidence_excerpt
             verified_cards.append(card)
             trace_card(_dt, "mechanism_verification", card, status="kept",
-                       reason="mechanism_passed" if passed else "weak_confidence_floor",
+                       reason=("qualitative_relation_verified" if qualitative_passed else
+                               "mechanism_passed" if passed else "weak_confidence_floor"),
                        extra={"passed": passed, "strength": strength,
                               "verification_confidence": _vc,
+                              "qualitative_relation": qualitative_diagnostics,
                               "verification_evidence": getattr(card, "_verification_evidence", {})})
         else:
             trace_card(_dt, "mechanism_verification", card, status="rejected",
