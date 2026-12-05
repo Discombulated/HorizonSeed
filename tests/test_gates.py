@@ -28,6 +28,7 @@ from contradiction_logic import (
     _numeric_claims_grounded,
     _pair_up,
 )
+from gates import should_filter_agent_attribution
 
 
 def make_card(**overrides):
@@ -194,3 +195,30 @@ class TestPairUp:
 
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-v"]))
+
+
+class TestAgentAttributionFilter:
+    def test_internal_finding_with_source_attribution_is_preserved(self):
+        card = make_card(
+            title="Strategy dependency",
+            description="According to the strategy, allies must assume primary responsibility.",
+            finding_class="contradiction",
+            _contradiction_type="internal",
+        )
+        assert should_filter_agent_attribution(card) is False
+
+    def test_external_critique_with_attribution_is_filtered(self):
+        card = make_card(
+            title="External assessment",
+            description="According to independent research, the policy is underfunded.",
+            finding_class="external_critique",
+        )
+        assert should_filter_agent_attribution(card) is True
+
+    def test_external_critique_without_attribution_is_not_filtered(self):
+        card = make_card(
+            title="External assessment",
+            description="The policy lacks a funded implementation mechanism.",
+            finding_class="external_critique",
+        )
+        assert should_filter_agent_attribution(card) is False

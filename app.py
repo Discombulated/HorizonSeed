@@ -74,7 +74,7 @@ from gates import (
     apply_final_gates, _entity_is_blocked, _has_direct_doc_grounding,
     _has_dual_contradiction_grounding, _has_agent_attribution,
     _numeric_role_consistent, _is_scope_breakdown_card, _strip_prose,
-    _looks_self_reconciled, _cross_topic_orphan_card, _card_claims_year_mismatched,
+    should_filter_agent_attribution, _looks_self_reconciled, _cross_topic_orphan_card, _card_claims_year_mismatched,
     classify_non_contradiction_family,
 )
 
@@ -3791,7 +3791,7 @@ def run_pass2_adversarial(doc_text, elements, client, debug_expander, state, max
     _before_agent_filter = list(judged_internal)
     judged_internal = []
     for c in _before_agent_filter:
-        rejected = _has_agent_attribution(c)
+        rejected = should_filter_agent_attribution(c)
         trace_card(_dt, "post_judge_agent_filter", c, status="rejected" if rejected else "kept",
                    reason="agent_attribution" if rejected else "no_agent_attribution")
         if not rejected:
@@ -3800,7 +3800,14 @@ def run_pass2_adversarial(doc_text, elements, client, debug_expander, state, max
     if debug_expander and agent_filtered_count:
         debug_expander.write(f"🚫 Filtered agent attribution (external critique): {agent_filtered_count} cards")
     if trace is not None:
-        trace["n_judged"] = len(judged_internal)
+        # Distinguish judge submissions from cards surviving downstream filters.
+        # The old n_judged value counted only post-attribution survivors and
+        # therefore reported zero even when the judge had evaluated candidates.
+        trace["n_judged"] = len(judge_queue)
+        trace["n_judge_submitted"] = len(judge_queue)
+        trace["n_judge_accepted_before_attribution_filter"] = len(_before_agent_filter)
+        trace["n_agent_attribution_filtered"] = agent_filtered_count
+        trace["n_after_agent_attribution_filter"] = len(judged_internal)
 
     final_cards = []
     tracker = RecurrenceTracker(

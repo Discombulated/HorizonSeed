@@ -27,6 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TOOLS = ROOT / "tools"
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(TOOLS))
+from run_diagnostics import export_run_diagnostics
 
 
 def main() -> int:
@@ -126,6 +127,7 @@ def main() -> int:
             trace.finish(status="failed", final_count=0,
                          reason=f"uncaught_exception:{type(exc).__name__}")
 
+    record["diagnostic_artifacts"] = export_run_diagnostics(state_store, args.out_dir)
     record["run_metadata"] = {
         "input_file": args.pdf.name,
         "input_bytes": args.pdf.stat().st_size,
