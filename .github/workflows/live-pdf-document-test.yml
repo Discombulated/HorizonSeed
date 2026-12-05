@@ -22,20 +22,94 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  live-document-run:
+  kimi-api-smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 5
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned API client
+        run: python -m pip install "openai==1.109.1" "httpx==0.28.1"
+      - name: Smoke test NVIDIA Kimi K3.1 Pro API access
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+        run: |
+          python - <<'PY'
+          import os
+          import sys
+          from openai import OpenAI
+
+          key = os.environ.get("NVIDIA_API_KEY", "").strip()
+          if not key:
+              raise SystemExit("NVIDIA_API_KEY secret is missing")
+          client = OpenAI(
+              base_url="https://integrate.api.nvidia.com/v1",
+              api_key=key,
+              timeout=45.0,
+              max_retries=0,
+          )
+          try:
+              response = client.chat.completions.create(
+                  model="moonshotai/kimi-k3.1-pro",
+                  messages=[{"role": "user", "content": "Reply with exactly: HORIZONSEED_API_SMOKE_OK"}],
+                  max_tokens=64,
+                  temperature=0,
+                  extra_body={"chat_template_kwargs": {"thinking": False}},
+              )
+              choice = response.choices[0]
+              content = (choice.message.content or "").strip()
+              if not content:
+                  raise SystemExit(
+                      f"API returned an empty message; finish_reason={choice.finish_reason!r}"
+                  )
+              print("Kimi K3.1 Pro API smoke test passed.")
+              print(f"finish_reason={choice.finish_reason!r}")
+              print(f"response_chars={len(content)}")
+          except Exception as exc:
+              print(f"Kimi K3.1 Pro API smoke test failed: {type(exc).__name__}")
+              print(str(exc)[:1200])
+              sys.exit(1)
+          PY
+
+  offline-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: kimi-api-smoke
     steps:
       - name: Check out selected workflow ref
         uses: actions/checkout@v4
         with:
           ref: ${{ github.ref }}
-
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --no-cache-dir -r requirements-test.txt
+          python -m pip check
+      - name: Run complete offline test suite
+        env:
+          PYTHONUTF8: "1"
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m pytest -q
 
+  live-document-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    needs: offline-tests
+    steps:
+      - name: Check out selected workflow ref
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - name: Install PDF and Python dependencies
         run: |
           sudo apt-get update
@@ -48,7 +122,6 @@ jobs:
           print(f"[dependency] openai={version('openai')}")
           print(f"[dependency] httpx={version('httpx')}")
           PY
-
       - name: Validate committed NDS PDF
         run: |
           python - <<'PY'
@@ -65,7 +138,6 @@ jobs:
               raise SystemExit(f"File is not a valid PDF (header={header!r})")
           print(f"Using committed PDF: {path} ({size} bytes)")
           PY
-
       - name: Run HorizonSeed live PDF pipeline
         env:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
@@ -74,15 +146,14 @@ jobs:
           HORIZONSEED_BENCHMARK_DISCOVERY_TRACE: "1"
           HORIZONSEED_RED_TEAM_MODEL: ${{ inputs.red_team_model }}
         run: |
-          python tools/run_horizonseed_pdf.py \
-            --pdf data/2026-national-defense-strategyHorizon.pdf \
-            --out-dir live-output \
-            --document-id "${{ github.event.inputs.document_id || 'NDS-2026-LIVE' }}" \
-            --max-chars 20000 \
-            --max-insights 12 \
-            --target-chunks 2 \
+          python tools/run_horizonseed_pdf.py \\
+            --pdf data/2026-national-defense-strategyHorizon.pdf \\
+            --out-dir live-output \\
+            --document-id "${{ github.event.inputs.document_id || 'NDS-2026-LIVE' }}" \\
+            --max-chars 20000 \\
+            --max-insights 12 \\
+            --target-chunks 2 \\
             --max-workers 1 --swarm
-
       - name: Upload private run artifacts
         if: always()
         uses: actions/upload-artifact@v4
