@@ -402,11 +402,18 @@ def proposal_to_insight_card(
         _gate = RelationGateResult(False, "unknown", _reason, _rule)
     elif not claim_a.comparable or not claim_b.comparable:
         from relation_first_gate import RelationGateResult
-        _gate = RelationGateResult(
-            False, "unknown",
-            "this numeric proposal has no two comparable measured quantities",
-            "non_numeric_pair_not_eligible",
-        )
+        if prop.proposer == "numeric_structural":
+            _gate = RelationGateResult(
+                False, "unknown",
+                "numeric proposal contains structural labels rather than two comparable measured quantities",
+                "noncomparable_numeric_role",
+            )
+        else:
+            _gate = RelationGateResult(
+                False, "unknown",
+                "non-numeric proposer pair is not eligible for the numeric contradiction gate",
+                "non_numeric_pair_not_eligible",
+            )
     else:
         _gate = proposal_is_contradiction_eligible(claim_a, claim_b, prop.evidence_text)
     normalized = {"claim_a": asdict(claim_a), "claim_b": asdict(claim_b),
