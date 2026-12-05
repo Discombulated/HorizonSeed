@@ -13,7 +13,6 @@ import os
 import subprocess
 import sys
 import time
-import shutil
 import uuid
 from collections import OrderedDict
 from pathlib import Path
@@ -28,26 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TOOLS = ROOT / "tools"
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(TOOLS))
-
-
-def export_run_diagnostics(state_store, out_dir: Path) -> dict[str, str]:
-    """Copy per-run traces into the uploaded artifact directory.
-
-    The benchmark StateStore lives outside --out-dir. Without this export,
-    discovery_trace.jsonl is silently omitted from the GitHub artifact, making
-    a zero-finding run impossible to diagnose at candidate/gate level.
-    """
-    exported = {}
-    for label, source in (
-        ("discovery_trace", state_store.discovery_trace_path),
-        ("stage_trace", state_store.stage_trace_path),
-    ):
-        source = Path(source)
-        if source.is_file():
-            destination = out_dir / source.name
-            shutil.copy2(source, destination)
-            exported[label] = destination.name
-    return exported
+from run_diagnostics import export_run_diagnostics
 
 
 def main() -> int:
