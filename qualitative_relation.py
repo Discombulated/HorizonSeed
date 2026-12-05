@@ -57,11 +57,48 @@ def _normalize_with_offsets(text):
 
 
 def find_normalized_source_span(quote, source_text):
-    """Return original-source [start, end) offsets for a typography-normalized quote."""
+    """Return original-source offsets after typography and known PDF-furniture cleanup.
+
+    Only repeated classification stamps are ignored. No arbitrary token deletion,
+    edit-distance threshold, or paraphrase matching is permitted.
+    """
     normalized_quote, _ = _normalize_with_offsets(quote)
-    normalized_source, offsets = _normalize_with_offsets(source_text)
     if not normalized_quote:
         return None
+
+    source = source_text or ""
+    furniture = [
+        (m.start(), m.end())
+        for m in re.finditer(
+            r"\\bUNCLASSIFIED(?:\\s+UNCLASSIFIED)+\\b",
+            source,
+            re.IGNORECASE,
+        )
+    ]
+    chars = []
+    offsets = []
+    ignored = iter(furniture)
+    current = next(ignored, None)
+    for index, original in enumerate(source):
+        while current and index >= current[1]:
+            current = next(ignored, None)
+        if current and current[0] <= index < current[1]:
+            continue
+        expanded = unicodedata.normalize(
+            "NFKC", original.translate(_TRANSLATION)
+        ).casefold()
+        for char in expanded:
+            if char.isspace():
+                char = " "
+            if char == " " and chars and chars[-1] == " ":
+                continue
+            chars.append(char)
+            offsets.append(index)
+    normalized_source = "".join(chars).strip()
+    # Keep the offset array aligned with the trimmed normalized source.
+    leading = len("".join(chars)) - len("".join(chars).lstrip())
+    trailing = len("".join(chars).rstrip())
+    offsets = offsets[leading:trailing]
     position = normalized_source.find(normalized_quote)
     if position < 0:
         return None
