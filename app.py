@@ -3366,11 +3366,15 @@ def run_pass2_adversarial(doc_text, elements, client, debug_expander, state, max
             verified_cards.append(card)
             trace_card(_dt, "mechanism_verification", card, status="kept",
                        reason="mechanism_passed" if passed else "weak_confidence_floor",
-                       extra={"passed": passed, "strength": strength, "verification_confidence": _vc})
+                       extra={"passed": passed, "strength": strength,
+                              "verification_confidence": _vc,
+                              "verification_evidence": getattr(card, "_verification_evidence", {})})
         else:
             trace_card(_dt, "mechanism_verification", card, status="rejected",
                        reason="mechanism_failed_below_weak_floor",
-                       extra={"passed": passed, "strength": strength, "verification_confidence": _vc})
+                       extra={"passed": passed, "strength": strength,
+                              "verification_confidence": _vc,
+                              "verification_evidence": getattr(card, "_verification_evidence", {})})
             if debug_expander and (card._structural_claim_a or card._structural_claim_b):
                 debug_expander.write(f"🚫 Structural evidence failed final check: {card.title} (confidence={getattr(card, '_verification_confidence', 0):.2f})")
 
