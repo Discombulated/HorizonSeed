@@ -41,6 +41,10 @@ def main() -> int:
     ap.add_argument("--target-chunks", type=int, default=2)
     ap.add_argument("--max-workers", type=int, default=1)
     ap.add_argument("--thorough", action="store_true")
+    ap.add_argument(
+        "--swarm", action="store_true",
+        help="Enable independent detector agents, including the configured red-team model",
+    )
     args = ap.parse_args()
 
     if not os.environ.get("NVIDIA_API_KEY", "").strip():
@@ -97,7 +101,7 @@ def main() -> int:
         target_chunks=args.target_chunks,
         thorough=args.thorough,
         max_workers=args.max_workers,
-        swarm=False,
+        swarm=args.swarm,
     )
     row = {"case_id": args.document_id}
     try:
@@ -129,6 +133,9 @@ def main() -> int:
         "started_unix": started,
         "elapsed_seconds": round(time.time() - started, 2),
         "judge_model_resolved": judge_model,
+        "red_team_model": hz.RED_TEAM_MODEL if args.swarm else None,
+        "red_team_temperature": hz.RED_TEAM_TEMPERATURE if args.swarm else None,
+        "swarm_enabled": args.swarm,
         "api_calls_total": run_state.call_count_total,
         "model_usage": counter.snapshot(),
         "state_namespace": run_id,

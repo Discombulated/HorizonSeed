@@ -6,7 +6,12 @@ on:
       document_id:
         description: "Short identifier recorded in the run output"
         required: false
-        default: "NDS-2026-LIVE"
+        default: "NDS-2026-NEMOTRON-REDTEAM"
+        type: string
+      red_team_model:
+        description: "Independent NVIDIA Nemotron red-team detector model"
+        required: false
+        default: "nvidia/nemotron-3.5-super-vl-120b-a12b"
         type: string
 
 permissions:
@@ -17,20 +22,140 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  live-document-run:
+  nemotron-api-smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 8
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned API client
+        run: python -m pip install "openai==1.109.1" "httpx==0.28.1"
+      - name: Smoke test NVIDIA Nemotron 3.5 Super API access
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+        run: |
+          python - <<'PY'
+          import os
+          import sys
+          import time
+          from openai import (
+              APIConnectionError,
+              APIStatusError,
+              APITimeoutError,
+              OpenAI,
+          )
+
+          key = os.environ.get("NVIDIA_API_KEY", "").strip()
+          if not key:
+              raise SystemExit("NVIDIA_API_KEY secret is missing")
+
+          client = OpenAI(
+              base_url="https://integrate.api.nvidia.com/v1",
+              api_key=key,
+              timeout=45.0,
+              max_retries=0,
+          )
+          transient_statuses = {408, 409, 429, 500, 502, 503, 504, 529}
+          max_attempts = 4
+
+          for attempt in range(1, max_attempts + 1):
+              try:
+                  response = client.chat.completions.create(
+                      model="nvidia/nemotron-3.5-super-vl-120b-a12b",
+                      messages=[{"role": "user", "content": "Reply with exactly: HORIZONSEED_API_SMOKE_OK"}],
+                      max_tokens=1024,
+                      temperature=0,
+                  )
+                  choice = response.choices[0]
+                  content = (choice.message.content or "").strip()
+                  if not content:
+                      raise SystemExit(
+                          f"API returned an empty message; finish_reason={choice.finish_reason!r}"
+                      )
+                  print("NVIDIA Nemotron 3.5 Super API smoke test passed.")
+                  print(f"attempt={attempt}/{max_attempts}")
+                  print(f"finish_reason={choice.finish_reason!r}")
+                  print(f"response_chars={len(content)}")
+                  sys.exit(0)
+              except APIStatusError as exc:
+                  status = exc.status_code
+                  if status not in transient_statuses or attempt == max_attempts:
+                      print(
+                          f"Non-retryable or exhausted NVIDIA API error: "
+                          f"status={status}, attempt={attempt}/{max_attempts}"
+                      )
+                      print(str(exc)[:1200])
+                      sys.exit(1)
+                  retry_after = None
+                  if exc.response is not None:
+                      raw_retry_after = exc.response.headers.get("retry-after")
+                      try:
+                          retry_after = float(raw_retry_after) if raw_retry_after else None
+                      except (TypeError, ValueError):
+                          retry_after = None
+                  delay = min(60, max(retry_after or 0, 10 * (2 ** (attempt - 1))))
+                  print(
+                      f"Transient NVIDIA API status {status}; "
+                      f"retrying in {delay}s (attempt {attempt}/{max_attempts})."
+                  )
+                  time.sleep(delay)
+              except (APITimeoutError, APIConnectionError) as exc:
+                  if attempt == max_attempts:
+                      print(
+                          f"Connection/timeout retries exhausted at "
+                          f"attempt {attempt}/{max_attempts}: {type(exc).__name__}"
+                      )
+                      print(str(exc)[:1200])
+                      sys.exit(1)
+                  delay = min(60, 10 * (2 ** (attempt - 1)))
+                  print(
+                      f"Transient connection error {type(exc).__name__}; "
+                      f"retrying in {delay}s (attempt {attempt}/{max_attempts})."
+                  )
+                  time.sleep(delay)
+
+          raise SystemExit("NVIDIA Nemotron API smoke test exhausted retries")
+          PY
+
+  offline-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: nemotron-api-smoke
     steps:
       - name: Check out selected workflow ref
         uses: actions/checkout@v4
         with:
           ref: ${{ github.ref }}
-
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --no-cache-dir -r requirements-test.txt
+          python -m pip check
+      - name: Run complete offline test suite
+        env:
+          PYTHONUTF8: "1"
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m pytest -q
 
+  live-document-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    needs: offline-tests
+    steps:
+      - name: Check out selected workflow ref
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - name: Install PDF and Python dependencies
         run: |
           sudo apt-get update
@@ -43,7 +168,6 @@ jobs:
           print(f"[dependency] openai={version('openai')}")
           print(f"[dependency] httpx={version('httpx')}")
           PY
-
       - name: Validate committed NDS PDF
         run: |
           python - <<'PY'
@@ -60,13 +184,13 @@ jobs:
               raise SystemExit(f"File is not a valid PDF (header={header!r})")
           print(f"Using committed PDF: {path} ({size} bytes)")
           PY
-
       - name: Run HorizonSeed live PDF pipeline
         env:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
           PYTHONUTF8: "1"
           PYTHONDONTWRITEBYTECODE: "1"
           HORIZONSEED_BENCHMARK_DISCOVERY_TRACE: "1"
+          HORIZONSEED_RED_TEAM_MODEL: ${{ inputs.red_team_model }}
         run: |
           python tools/run_horizonseed_pdf.py \
             --pdf data/2026-national-defense-strategyHorizon.pdf \
@@ -75,8 +199,7 @@ jobs:
             --max-chars 20000 \
             --max-insights 12 \
             --target-chunks 2 \
-            --max-workers 1
-
+            --max-workers 1 --swarm
       - name: Upload private run artifacts
         if: always()
         uses: actions/upload-artifact@v4

@@ -485,14 +485,51 @@ def _get_content(resp) -> str:
         return resp.choices[0].message.content or ""
     if hasattr(resp, 'message'):
         return resp.message.content or ""
+    if isinstance(resp, dict):
+        choices = resp.get("choices") or []
+        if choices:
+            message = choices[0].get("message") or {}
+            return message.get("content") or ""
     return str(resp) or ""
+
+
+def _response_envelope_telemetry(response):
+    """Preserve the provider response envelope for verifier diagnostics."""
+    def _plain(value):
+        if value is None or isinstance(value, (str, int, float, bool)):
+            return value
+        if isinstance(value, dict):
+            return {str(k): _plain(v) for k, v in value.items()}
+        if isinstance(value, (list, tuple)):
+            return [_plain(v) for v in value]
+        if hasattr(value, "model_dump"):
+            try:
+                return _plain(value.model_dump(mode="json"))
+            except TypeError:
+                return _plain(value.model_dump())
+        if hasattr(value, "__dict__"):
+            return {str(k): _plain(v) for k, v in vars(value).items()
+                    if not str(k).startswith("_")}
+        return str(value)
+
+    envelope = _plain(response)
+    return envelope if isinstance(envelope, dict) else {"raw_response": envelope}
+
+
+def _model_extra_kwargs(model_name):
+    """Return model-specific inference controls for supported providers."""
+    if model_name == MISTRAL_MODEL:
+        # NVIDIA's Mistral Large 4 endpoint supports explicit reasoning effort.
+        return {"reasoning_effort": "medium"}
+    return CONTRADICTION_EXTRA
 
 def make_api_call(client, model_name, prompt, temperature, max_tokens, state: 'ThreadSafeAPIState',
                    # PRIORITY-4 FIX: restore resilient retries.
                    # Regression reduced this default, making transient 429/503/timeout
                    # failures fatal and destabilizing the judge pipeline.
                    max_retries=4, max_total_calls=MAX_TOTAL_CALLS_PER_RUN, use_json_mode=False,
-                   extra_kwargs=None, api_key: str | None = None):
+                   extra_kwargs=None, api_key: str | None = None,
+                   request_timeout: float | None = None):
     # Resolve the API key: prefer the explicitly supplied key, then the key
     # baked into the client object, then the process environment.  Never fall
     # back to a mutable process-global variable.
@@ -528,7 +565,7 @@ def make_api_call(client, model_name, prompt, temperature, max_tokens, state: 'T
             )
             if local_json_mode:
                 kwargs["response_format"] = {"type": "json_object"}
-            # Model-specific extra controls (e.g. DeepSeek-V4 reasoning-effort).
+            # Model-specific extra controls (e.g. Mistral reasoning-effort).
             # Merged AFTER the standard fields so a caller can't clobber model/
             # messages/temperature. Default None -> behaviour identical to before.
             if extra_kwargs:
@@ -544,7 +581,11 @@ def make_api_call(client, model_name, prompt, temperature, max_tokens, state: 'T
                         kwargs[_k] = _v
                 if extra_body:
                     kwargs["extra_body"] = extra_body
-            resp = effective_client.chat.completions.create(**kwargs)
+            request_client = (
+                effective_client.with_options(timeout=request_timeout)
+                if request_timeout is not None else effective_client
+            )
+            resp = request_client.chat.completions.create(**kwargs)
             duration = time.time() - call_started
             state.record_duration(duration)
             state.set_cached(key, resp)
@@ -1256,6 +1297,8 @@ Document excerpt:
 {text}
 """
 
+MISTRAL_MODEL = "mistralai/mistral-large-4-1t-a52b"
+
 # Strategy prompt-lookup keyed by strategy name -> {domain -> template}.
 _ADVERSARIAL_STRATEGY_PROMPTS = {
     "critical-analyst": ADVERSARIAL_PROMPTS,           # reuse the existing domain-aware prompt set
@@ -1265,14 +1308,20 @@ _ADVERSARIAL_STRATEGY_PROMPTS = {
 
 # The default swarm: independent detector identities.
 #   critical-analyst : the proven OpenAI generator, existing prompt, temp 0.3
-#   red-team         : NVIDIA nemotron (different lab, larger), red-team prompt, temp 0.0
+#   red-team         : Mistral Large 4 (different lab), bounded red-team prompt, temp 0.0
 #   skeptical-auditor: OpenAI generator, skeptical-auditor prompt, temp 0.5 (distinct strategy)
 DETECTOR_SWARM_ENABLED_DEFAULT = True
 SKEPTICAL_AUDITOR_MODEL = "nvidia/nemotron-3.5-lightning-30b-a3b"
-RED_TEAM_MODEL = os.environ.get("HORIZONSEED_RED_TEAM_MODEL", JUDGE_MODEL)
+_RED_TEAM_MODEL_OVERRIDE = os.environ.get("HORIZONSEED_RED_TEAM_MODEL", "").strip()
+RED_TEAM_MODEL = _RED_TEAM_MODEL_OVERRIDE or JUDGE_MODEL
+_RED_TEAM_TEMPERATURE_OVERRIDE = os.environ.get("HORIZONSEED_RED_TEAM_TEMPERATURE", "").strip()
+RED_TEAM_TEMPERATURE = (
+    float(_RED_TEAM_TEMPERATURE_OVERRIDE) if _RED_TEAM_TEMPERATURE_OVERRIDE
+    else 0.0
+)
 DETECTOR_SWARM = [
     {"id": "critical-analyst", "model": CONTRADICTION_MODEL, "strategy": "critical-analyst", "temperature": 0.3, "label": "Critical Analyst"},
-    {"id": "red-team", "model": RED_TEAM_MODEL, "strategy": "red-team", "temperature": 0.0, "label": "Red Team"},
+    {"id": "red-team", "model": RED_TEAM_MODEL, "strategy": "red-team", "temperature": RED_TEAM_TEMPERATURE, "label": "Red Team"},
     {"id": "skeptical-auditor", "model": SKEPTICAL_AUDITOR_MODEL, "strategy": "skeptical-auditor", "temperature": 0.4, "label": "Skeptical Auditor"},
 ]
 
@@ -2753,13 +2802,18 @@ def _verify_qualitative_relation(card, doc_text, client, state, debug_expander=N
         response = make_api_call(
             client, JUDGE_MODEL, prompt, 0.0, 1100, state,
             max_retries=2, use_json_mode=True,
+            extra_kwargs=CONTRADICTION_EXTRA,
         )
         raw_content = _get_content(response)
         parsed = extract_json_from_response(raw_content)
-        accepted, diagnostics = validate_qualitative_relation_result(
-            parsed, quote_a, quote_b
+        response_envelope = _response_envelope_telemetry(response)
+        response_choices = response_envelope.get("choices") or []
+        finish_reason = (
+            response_choices[0].get("finish_reason")
+            if response_choices and isinstance(response_choices[0], dict)
+            else None
         )
-        diagnostics["response_diagnostics"] = {
+        response_diagnostics = {
             "parsed_type": type(parsed).__name__,
             "raw_content_type": type(raw_content).__name__,
             "raw_content_length": len(raw_content) if isinstance(raw_content, str) else None,
@@ -2768,7 +2822,25 @@ def _verify_qualitative_relation(card, doc_text, client, state, debug_expander=N
                 and not isinstance(parsed, dict) else None
             ),
             "parsed_keys": sorted(parsed.keys()) if isinstance(parsed, dict) else None,
+            "finish_reason": finish_reason,
+            "response_envelope": response_envelope,
         }
+        # A length stop with no usable structured payload is an execution
+        # shortfall, not evidence that the candidate's claims are compatible.
+        if finish_reason == "length" and (
+            not raw_content.strip() or not isinstance(parsed, dict)
+        ):
+            return False, {
+                "accepted": False,
+                "reason": "model_response_incomplete",
+                "execution_status": "incomplete",
+                "failure_class": "truncated_model_response",
+                "response_diagnostics": response_diagnostics,
+            }
+        accepted, diagnostics = validate_qualitative_relation_result(
+            parsed, quote_a, quote_b
+        )
+        diagnostics["response_diagnostics"] = response_diagnostics
         return accepted, diagnostics
     except Exception as exc:
         if debug_expander:
@@ -3088,8 +3160,24 @@ def run_pass2_adversarial(doc_text, elements, client, debug_expander, state, max
             preconditions=preconditions,
             mandates=mandates,
         )
-        completion = make_api_call(client, _agent_model, formatted, _agent_temp, MAX_TOKENS_ADVERSARIAL, state, use_json_mode=True,
-                                    extra_kwargs=CONTRADICTION_EXTRA)
+        if agent.get("id") == "red-team" and _agent_model == MISTRAL_MODEL:
+            # Bound the free-endpoint red-team request independently. Run 19
+            # showed five 120s x 4-attempt timeouts, consuming ~44 minutes.
+            # Low reasoning + a smaller output cap + two 60s attempts keeps
+            # this optional detector from stalling the entire analysis.
+            completion = make_api_call(
+                client, _agent_model, formatted, _agent_temp, 2048, state,
+                use_json_mode=True,
+                extra_kwargs=_model_extra_kwargs(_agent_model),
+                max_retries=2,
+                request_timeout=60.0,
+            )
+        else:
+            completion = make_api_call(
+                client, _agent_model, formatted, _agent_temp,
+                MAX_TOKENS_ADVERSARIAL, state, use_json_mode=True,
+                extra_kwargs=_model_extra_kwargs(_agent_model),
+            )
         raw = _get_content(completion)
         trace_call(_dt, "record", "pass2_response", data={
             "chunk_id": f"pass2:{idx}", "agent_id": agent["id"], "model": _agent_model,
@@ -3110,8 +3198,20 @@ def run_pass2_adversarial(doc_text, elements, client, debug_expander, state, max
                 parsed = parsed["insights"]
         except (ParsingError, KeyError, TypeError, ValueError, json.JSONDecodeError):
             retry_prompt = formatted + "\n\nCRITICAL: Return ONLY the JSON object {\"insights\": [...]}. No reasoning, no prose, no markdown. If none found, return exactly {\"insights\": []}."
-            completion2 = make_api_call(client, _agent_model, retry_prompt, 0.0, MAX_TOKENS_ADVERSARIAL, state, use_json_mode=True,
-                                        extra_kwargs=CONTRADICTION_EXTRA)
+            if agent.get("id") == "red-team" and _agent_model == MISTRAL_MODEL:
+                completion2 = make_api_call(
+                    client, _agent_model, retry_prompt, 0.0, 2048, state,
+                    use_json_mode=True,
+                    extra_kwargs=_model_extra_kwargs(_agent_model),
+                    max_retries=2,
+                    request_timeout=60.0,
+                )
+            else:
+                completion2 = make_api_call(
+                    client, _agent_model, retry_prompt, 0.0,
+                    MAX_TOKENS_ADVERSARIAL, state, use_json_mode=True,
+                    extra_kwargs=_model_extra_kwargs(_agent_model),
+                )
             raw2 = _get_content(completion2)
             trace_call(_dt, "record", "pass2_response", data={
                 "chunk_id": f"pass2:{idx}", "agent_id": agent["id"], "model": _agent_model,
@@ -3378,6 +3478,7 @@ def run_pass2_adversarial(doc_text, elements, client, debug_expander, state, max
         debug_expander.write(f"📊 Grounding: {len(grounded)}/{len(all_raw_cards)} passed")
 
     verified_cards = []
+    verification_incomplete = []
     for card in grounded:
         # A signal proposal is a hypothesis, not proof. Reassert its source
         # contract before granting class-specific verification treatment.
@@ -3407,6 +3508,28 @@ def run_pass2_adversarial(doc_text, elements, client, debug_expander, state, max
                 getattr(card, "_verification_evidence", {}) or {}
             )
             card._verification_evidence["qualitative_relation"] = qualitative_diagnostics
+            if (
+                not qualitative_passed
+                and isinstance(qualitative_diagnostics, dict)
+                and qualitative_diagnostics.get("execution_status") == "incomplete"
+            ):
+                verification_incomplete.append(card)
+                trace_card(
+                    _dt, "mechanism_verification", card, status="incomplete",
+                    reason=qualitative_diagnostics.get("reason", "model_response_incomplete"),
+                    extra={"qualitative_relation": qualitative_diagnostics},
+                )
+                state.judge_failures.append({
+                    "stage": "qualitative_relation_verifier",
+                    "candidate_title": card.title,
+                    "model": JUDGE_MODEL,
+                    "failure_class": qualitative_diagnostics.get("failure_class"),
+                    "finish_reason": (
+                        qualitative_diagnostics.get("response_diagnostics", {})
+                        .get("finish_reason")
+                    ),
+                })
+                continue
             if qualitative_passed:
                 passed = True
                 strength = "verified_moderate"
@@ -3481,6 +3604,7 @@ def run_pass2_adversarial(doc_text, elements, client, debug_expander, state, max
 
     if trace is not None:
         trace["n_verified"] = len(verified_cards)
+        trace["n_verification_incomplete"] = len(verification_incomplete)
     if debug_expander:
         debug_expander.write(f"🔬 Mechanism Check: {len(verified_cards)} verified/heuristic")
 
