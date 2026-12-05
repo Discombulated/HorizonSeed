@@ -2754,10 +2754,21 @@ def _verify_qualitative_relation(card, doc_text, client, state, debug_expander=N
             client, JUDGE_MODEL, prompt, 0.0, 1100, state,
             max_retries=2, use_json_mode=True,
         )
-        parsed = extract_json_from_response(_get_content(response))
+        raw_content = _get_content(response)
+        parsed = extract_json_from_response(raw_content)
         accepted, diagnostics = validate_qualitative_relation_result(
             parsed, quote_a, quote_b
         )
+        diagnostics["response_diagnostics"] = {
+            "parsed_type": type(parsed).__name__,
+            "raw_content_type": type(raw_content).__name__,
+            "raw_content_length": len(raw_content) if isinstance(raw_content, str) else None,
+            "raw_content_preview": (
+                raw_content[:1200] if isinstance(raw_content, str)
+                and not isinstance(parsed, dict) else None
+            ),
+            "parsed_keys": sorted(parsed.keys()) if isinstance(parsed, dict) else None,
+        }
         return accepted, diagnostics
     except Exception as exc:
         if debug_expander:
@@ -2963,8 +2974,6 @@ def run_pass2_adversarial(doc_text, elements, client, debug_expander, state, max
         from candidate_merge import propose_and_filter, proposal_to_insight_card
 
         # ---- V4.2: record natural proposer boundaries in the permanent trace ----
-        _record_stage("llm_extraction", count=len(all_raw_cards))
-
         _v4_proposals, _v4_counts = propose_and_filter(
             doc_text, doc_id=doc_id if doc_id else "doc",
             discovery_trace=_dt,
@@ -3253,6 +3262,13 @@ def run_pass2_adversarial(doc_text, elements, client, debug_expander, state, max
                     _agent_lbl = agent.get("label", _agent_id or "?")
                     debug_expander.write(f"⚠️ Chunk {idx} [{_agent_lbl}] failed: {type(e).__name__}: {e!r}")
                     debug_expander.write(traceback.format_exc())
+
+    _record_stage(
+        "llm_extraction",
+        count=sum(1 for card in all_raw_cards
+                  if getattr(card, "candidate_origin", "") == "llm"),
+        total_cards=len(all_raw_cards),
+    )
 
     if not all_raw_cards:
         return []
