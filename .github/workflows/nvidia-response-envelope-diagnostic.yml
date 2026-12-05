@@ -2,6 +2,12 @@ name: NVIDIA response envelope diagnostic
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - diagnostic/nvidia-response-envelope
+    paths:
+      - ".github/workflows/nvidia-response-envelope-diagnostic.yml"
+      - "tools/diagnose_nvidia_response_envelope.py"
 
 permissions:
   contents: read
