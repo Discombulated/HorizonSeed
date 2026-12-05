@@ -6,12 +6,12 @@ on:
       document_id:
         description: "Short identifier recorded in the run output"
         required: false
-        default: "NDS-2026-KIMI-REDTEAM"
+        default: "NDS-2026-KIMI-K3.1-PRO-REDTEAM"
         type: string
       red_team_model:
         description: "Independent red-team detector model; use a Nemotron ID for the baseline comparison"
         required: false
-        default: "moonshotai/kimi-k2.5"
+        default: "moonshotai/kimi-k3.1-pro"
         type: string
 
 permissions:
