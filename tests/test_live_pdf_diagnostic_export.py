@@ -12,8 +12,8 @@ def test_export_run_diagnostics_copies_trace_files(tmp_path):
 
     discovery = state_root / "discovery_trace.jsonl"
     stage = state_root / "stage_trace.jsonl"
-    discovery.write_text('{"stage":"candidate","status":"kept"}\\n', encoding="utf-8")
-    stage.write_text('{"stage":"judge","count":1}\\n', encoding="utf-8")
+    discovery.write_text('{"stage":"candidate","status":"kept"}\n', encoding="utf-8")
+    stage.write_text('{"stage":"judge","count":1}\n', encoding="utf-8")
 
     store = SimpleNamespace(
         discovery_trace_path=discovery,
