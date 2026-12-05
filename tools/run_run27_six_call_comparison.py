@@ -65,13 +65,13 @@ def main():
     client=OpenAI(base_url="https://integrate.api.nvidia.com/v1",api_key=key,timeout=240.0,max_retries=0)
     manifest={"experiment":"run27_frozen_six_call_prompt_comparison","source_run_id":47562524391,
       "source_sha256":th,"trace_sha256":trh,"document_chars":len(text),"pass1_response_count":len(parsed),
-      "model":model,"temperature":0.0,"max_output_tokens":MAX_TOKENS,"repeats_per_arm":3,
+      "model":model,"temperature":0.0,"top_p":"provider default (omitted, matching app.py)","seed":"not set (no seed parameter in app.py call)","max_output_tokens":MAX_TOKENS,"repeats_per_arm":3,
       "planned_calls":6,"scoring_note":"Class mapping is in experiment-notes.md. Exact quote-overlap scoring requires the private nds_gold_set.json; it is not present in this artifact."}
     calls=[]
     for arm,prompt in [("A_generic_four_class",a),("B_exact_pass2",b)]:
       for repeat in range(1,4):
         started=time.time()
-        item={"arm":arm,"repeat":repeat,"model":model,"temperature":0.0,"max_tokens":MAX_TOKENS,
+        item={"arm":arm,"repeat":repeat,"model":model,"temperature":0.0,"top_p":None,"top_p_sent":False,"seed":None,"seed_sent":False,"max_tokens":MAX_TOKENS,
           "prompt_sha256":hashlib.sha256(prompt.encode()).hexdigest(),"prompt_chars":len(prompt),"started_at_unix":started}
         try:
           r=client.chat.completions.create(model=model,messages=[{"role":"user","content":prompt}],
