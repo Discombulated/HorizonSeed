@@ -520,7 +520,7 @@ def _model_extra_kwargs(model_name):
     """Return model-specific inference controls for supported providers."""
     if model_name == MISTRAL_MODEL:
         # NVIDIA's Mistral Large 4 endpoint supports explicit reasoning effort.
-        return {"reasoning_effort": "low"}
+        return {"reasoning_effort": "medium"}
     return CONTRADICTION_EXTRA
 
 def make_api_call(client, model_name, prompt, temperature, max_tokens, state: 'ThreadSafeAPIState',
