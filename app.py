@@ -153,100 +153,35 @@ if st.query_params.get("health") == "true":
 
 NVIDIA_BASE_URL = "https://integrate.api.nvidia.com/v1"
 
-# Extraction model = openai/gpt-oss-20b (2026-08-27, verified).
-# lightning-30b TIMED OUT (>120s) on the extraction prompt -> made_api_call hung.
-# nemotron-3-nano-30b-a3b was fast (~23s) but emitted CHAIN-OF-THOUGHT ("Let's
-# identify...") instead of clean JSON -> 0 parsed items. gpt-oss-20b with
-# reasoning_effort:"low" + enable_thinking:False returns CLEAN ```json in ~18s
-# with full extraction (policy_instruments/actors/numbers/etc all populated).
-# Same family as Pass 2 (gpt-oss-120b) so behavior is proven on this endpoint.
-DEFAULT_EXTRACTION_MODEL = "openai/gpt-oss-20b"
-CONTRADICTION_MODEL = "openai/gpt-oss-20b"
-# Swapped from gpt-oss-120b (2026-08-29): at the 40-RPM free tier gpt-oss-120b
-# intermittently HANGS on the adversarial Pass-2 call (calls stall 100s+ and the
-# cascade never completes in a test window), so the engine produced 0 cards on
-# larger docs. gpt-oss-20b is the model already proven reliable for Pass 1
-# (~18-24s, clean JSON) and serves classifier/anchor/memo — unifying all LLM
-# roles on one fast, reliable model makes the full pipeline COMPLETE. It still
-# emits valid structured contradictions; richness is slightly lower than 120b but
-# the pipeline actually finishes, which is the hard requirement for showcasing.
-CONTRADICTION_EXTRA = {"reasoning_effort": "low", "chat_template_kwargs": {"enable_thinking": False}}
-MEMO_MODEL = "openai/gpt-oss-20b"
-CLASSIFIER_MODEL = "openai/gpt-oss-20b"
-CONTRADICTION_TYPE_MODEL = "openai/gpt-oss-20b"
+# Primary extraction and analysis model: NVIDIA Nemotron 3.5 Super VL.
+# NVIDIA currently lists free endpoints for Super VL and Lightning. Model
+# compatibility is covered by regression tests; live access remains account- and
+# capacity-dependent.
+DEFAULT_EXTRACTION_MODEL = "nvidia/nemotron-3.5-super-vl-120b-a12b"
+CONTRADICTION_MODEL = "nvidia/nemotron-3.5-super-vl-120b-a12b"
+CONTRADICTION_EXTRA = {"chat_template_kwargs": {"enable_thinking": False}}
+MEMO_MODEL = "nvidia/nemotron-3.5-lightning-30b-a3b"
+CLASSIFIER_MODEL = "nvidia/nemotron-3.5-lightning-30b-a3b"
+CONTRADICTION_TYPE_MODEL = "nvidia/nemotron-3.5-lightning-30b-a3b"
 
-# Whole-doc Pass 1 single-call token budget. DeepSeek-V4-Flash-0731 has a
-# 1M-token context (990k char budget), so one call can extract from an ENTIRE
-# document. Larger than the chunked MAX_TOKENS_STANDARD because a whole-doc
-# extraction payload is bigger; still modest so a single bad call can't blow
-# the 350-call run budget on its own.
+# Bound whole-document response size to keep API use predictable.
 PASS1_WHOLE_DOC_MAX_TOKENS = 8192
+WHOLE_DOC_EXTRACTION_MODEL = "nvidia/nemotron-3.5-super-vl-120b-a12b"
 
-# ---- Whole-document single-call extraction model (Option A, B-track) ----
-# DeepSeek-V4-Flash-0731 (the original candidate) returns 404 on this tier
-# (confirmed live 2026-08 + catalog probe), so it's dead. Replaced with
-# openai/gpt-oss-20b: 131k context, MoE (~3.6B active), structured-output
-# native, and the SAME family as the proven Pass 2 engine (gpt-oss-120b) —
-# so enable_thinking:False / JSON-mode behavior is already demonstrated on
-# this endpoint. 131k context lets it ingest a full doc in ONE call, giving
-# the Option-A single-call speed win without the DeepSeek 404 risk.
-WHOLE_DOC_EXTRACTION_MODEL = "openai/gpt-oss-20b"
+# Lightning is the primary judge; Super VL is the structured-output fallback.
+JUDGE_MODEL = "nvidia/nemotron-3.5-lightning-30b-a3b"
+SCENARIO_MODEL = "nvidia/nemotron-3.5-super-vl-120b-a12b"
+JUDGE_MODEL_ALT = "nvidia/nemotron-3.5-super-vl-120b-a12b"
 
-# ---- DeepSeek-V4-Flash-0731 definition (MUST precede JUDGE_MODEL) ----
-# RETIRED for extraction: 404 on this NVIDIA tier. Kept ONLY because the judge
-# probe still references it as an alt fallback target; it will 404 there too
-# (silent 0.00 via the judge's except -> 0.0, same as before). Safe to remove
-# once the judge ALT is repointed, but left harmless for now.
-DEEPSEEK_V4_FLASH = "nvidia/deepseek-v4-flash-0731"
-
-JUDGE_MODEL = "nvidia/nemotron-3-super-120b-a12b"  # Independent judge from the OpenAI generator.
-SCENARIO_MODEL = "openai/gpt-oss-20b"
-
-# ---- ALT judge fallback (Fix: resolve_judge_model actually falls back now) ----
-# DeepSeek-V4-Flash-0731 404s on this account for chat completions the same as
-# it does for extraction, so it is NOT a safe alt (it would just fail again,
-# silently, inside the judge's except -> 0.0 path). Nemotron-3-Ultra (550B) is
-# a genuinely different, larger model in the same reachable family as the
-# active judge, so it's used as the ALT here instead of the dead DeepSeek id.
-JUDGE_MODEL_ALT = "nvidia/nemotron-3-ultra-550b-a55b"
-
-# ---- Graded LLM grader (silver-standard calibration source) ----
-# gemma-4-31b-it (Google, 31B) grades each card on a FIXED cross-domain rubric
-# and returns RATE: N.N (1-10, half-points). It is an INDEPENDENT publisher from
-# the OpenAI generator (gpt-oss-120b) and the NVIDIA binary gate (nemotron-120b)
-# -> no self-preference: the grader never grades its own generated output. Its
-# graded (not binary) output gives the isotonic curve real signal to rank on.
-# (judge_raw, llm_grade) pairs auto-accumulate in a persistent store and the
-# curve self-refits -- NO hand labels, NO per-domain maintenance. Free NVIDIA
-# NIM trial endpoint.
-GRADER_MODEL = "nvidia/nemotron-3-nano-30b-a3b"  # RESTORED independent grader (2026-08-29): the silver-standard grader must be a DIFFERENT lab from the OpenAI generator for honest ranking. Google/gemma-4-31b-it was the original choice but HANGS (120s timeout) at this free tier, so nemotron-3-nano-30b (NVIDIA) fills the role — it returned "RATE: 9.5" in 1.5s on live probe, clean and independent of OpenAI.
+# Separate grading pass. Scores remain heuristic calibration signals, not truth.
+GRADER_MODEL = "nvidia/nemotron-3.5-lightning-30b-a3b"
 GRADER_TEMPERATURE = 0.0
 GRADER_MAX_TOKENS = 1024
 
-# ---- DeepSeek-V4-Flash-0731 is now the ALT judge (under investigation) ----
-# It was the ACTIVE judge but returned 0.00 on ALL 16 real-doc cards in the
-# 05:04 run (scale drift / non-thinking kwarg issue). Reverted to 120B active
-# for output; DeepSeek kept as ALT for A/B comparison. The scale-robust parser
-# (judge_card_quality) now handles a 0-10 reply, and active_raw is logged so
-# the next run shows exactly what DeepSeek returned.
-
 MODEL_CONTEXT_CHAR_BUDGET = {
-    "nvidia/nemotron-3.5-lightning-30b-a3b": 100000,
-    "nvidia/nemotron-3-ultra-550b-a55b": 131000,
-    "nvidia/nemotron-3-super-120b-a12b": 131000,
-    # DeepSeek-V4-Flash-0731 has a 1,000,000-token context window; budget under
-    # it to leave headroom. Only used if JUDGE_MODEL is flipped to this id.
-    "nvidia/deepseek-v4-flash-0731": 990000,
-    # Fix (this pass): openai/gpt-oss-20b is now DEFAULT_EXTRACTION_MODEL,
-    # CONTRADICTION_MODEL, CLASSIFIER_MODEL, SCENARIO_MODEL, and
-    # WHOLE_DOC_EXTRACTION_MODEL, but had NO entry here, so every one of those
-    # roles silently fell through to the generic 80,000-char default via
-    # get_grounding_budget(). That capped whole-doc single-call extraction well
-    # below the model's real ~131k-token context and mis-sized the Pass 1
-    # chunk-size slider ceiling. gpt-oss-20b's published context is 131,072
-    # tokens; budget in CHARACTERS with headroom (~3.4 chars/token average for
-    # policy prose) similar to the other 131k-context entries above.
-    "openai/gpt-oss-20b": 131000,
+    "nvidia/nemotron-3.5-super-vl-120b-a12b": 900000,
+    "nvidia/nemotron-3.5-lightning-30b-a3b": 900000,
+    "nvidia/nemotron-3-ultra-550b-a55b": 900000,
 }
 
 NVIDIA_RPM_LIMIT = 40
@@ -2324,7 +2259,7 @@ def run_pass1(text, client, model_name, debug_expander, state, max_chars=35000, 
             _wd_resp = make_api_call(
                 client, whole_doc_model, _wd_prompt, TEMPERATURE_PASS1,
                 PASS1_WHOLE_DOC_MAX_TOKENS, state, use_json_mode=True,
-                extra_kwargs={"reasoning_effort": "low"},
+                extra_kwargs={"chat_template_kwargs": {"enable_thinking": False}},
             )
             _wd_content = _get_content(_wd_resp)
             _wd_raw = _strip_prose(_wd_content)
@@ -2391,7 +2326,7 @@ def run_pass1(text, client, model_name, debug_expander, state, max_chars=35000, 
                 completion = make_api_call(
                     client, model_name, prompt, TEMPERATURE_PASS1, MAX_TOKENS_STANDARD,
                     state, use_json_mode=True,
-                    extra_kwargs={"reasoning_effort": "low"},
+                    extra_kwargs={"chat_template_kwargs": {"enable_thinking": False}},
                 )
                 raw = _get_content(completion)
                 parsed = extract_json_from_response(raw)
