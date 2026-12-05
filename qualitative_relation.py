@@ -5,6 +5,8 @@ adjudication. It does not itself infer entailment or contradiction.
 """
 
 import json
+import re
+import unicodedata
 
 RELATIONS = {
     "contradiction",
@@ -23,6 +25,48 @@ SAME_DIMENSIONS = (
     "same_level",
     "same_modality",
 )
+
+_TRANSLATION = str.maketrans({
+    "’": "'", "‘": "'", "ʼ": "'", "＇": "'",
+    "“": '"', "”": '"', "„": '"',
+    "–": "-", "—": "-", "‑": "-", "−": "-", "‐": "-",
+    " ": " ", "\u2009": " ", "\u202f": " ",
+})
+
+
+def _normalize_with_offsets(text):
+    """Normalize typography/spacing while mapping normalized chars to source offsets."""
+    chars = []
+    offsets = []
+    for index, original in enumerate(text or ""):
+        expanded = unicodedata.normalize("NFKC", original.translate(_TRANSLATION)).casefold()
+        for char in expanded:
+            if char.isspace():
+                char = " "
+            if char == " " and chars and chars[-1] == " ":
+                continue
+            chars.append(char)
+            offsets.append(index)
+    while chars and chars[0] == " ":
+        chars.pop(0)
+        offsets.pop(0)
+    while chars and chars[-1] == " ":
+        chars.pop()
+        offsets.pop()
+    return "".join(chars), offsets
+
+
+def find_normalized_source_span(quote, source_text):
+    """Return original-source [start, end) offsets for a typography-normalized quote."""
+    normalized_quote, _ = _normalize_with_offsets(quote)
+    normalized_source, offsets = _normalize_with_offsets(source_text)
+    if not normalized_quote:
+        return None
+    position = normalized_source.find(normalized_quote)
+    if position < 0:
+        return None
+    end_position = position + len(normalized_quote) - 1
+    return offsets[position], offsets[end_position] + 1
 
 
 def build_qualitative_relation_prompt(card, quote_a, quote_b):
