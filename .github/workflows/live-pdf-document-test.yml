@@ -65,8 +65,9 @@ jobs:
                   response = client.chat.completions.create(
                       model="nvidia/nemotron-3.5-super-vl-120b-a12b",
                       messages=[{"role": "user", "content": "Reply with exactly: HORIZONSEED_API_SMOKE_OK"}],
-                      max_tokens=64,
+                      max_tokens=128,
                       temperature=0,
+                      chat_template_kwargs={"enable_thinking": False},
                   )
                   choice = response.choices[0]
                   content = (choice.message.content or "").strip()
