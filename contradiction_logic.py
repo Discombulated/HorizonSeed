@@ -2625,6 +2625,37 @@ def _cross_measurement_conflict(claim_text: str) -> bool:
     return any(a in t and b in t for a, b in pairs)
 
 
+def _percentage_total_component_pair(text: str) -> bool:
+    """Return True only when nearby source language explicitly relates a
+    smaller percentage to a larger total (component/subset, not conflict)."""
+    matches = list(re.finditer(r"(?<![\\w.])(\\d+(?:\\.\\d+)?)\\s*%", text or "", re.IGNORECASE))
+    subset_markers = (
+        "core", "hard capabilities", "hard-capabilities", "military capabilities",
+        "component", "subset", "portion", "share of", "part of",
+    )
+    total_markers = (
+        "total", "overall", "aggregate", "including", "comprising",
+        "of which", "made up of", "consists of",
+    )
+    for i, left in enumerate(matches):
+        for right in matches[i + 1:]:
+            lv, rv = float(left.group(1)), float(right.group(1))
+            if lv == rv or min(lv, rv) <= 0:
+                continue
+            smaller, larger = (left, right) if lv < rv else (right, left)
+            # Keep contexts local to each number. A generic "total" elsewhere
+            # in a long document must not turn unrelated measures into a subset.
+            small_ctx = text[max(0, smaller.start() - 90):smaller.end() + 90].casefold()
+            large_ctx = text[max(0, larger.start() - 90):larger.end() + 90].casefold()
+            if (any(m in small_ctx for m in subset_markers)
+                    and any(m in large_ctx for m in total_markers)):
+                return True
+            if (any(m in large_ctx for m in subset_markers)
+                    and any(m in small_ctx for m in total_markers)):
+                return True
+    return False
+
+
 def _precondition_dependency_language(claim_text: str) -> bool:
     t = claim_text.lower()
     return any(k in t for k in (
@@ -2645,6 +2676,14 @@ def deterministic_finding_gate(insight: 'InsightCard', doc_text: str = "") -> Tu
     claims = _text_claim_numbers(insight)
     ev = getattr(insight, "_evidence_excerpt", "") or ""
     combined = f"{insight.title} {insight.description} {insight.why_dangerous} {ev}"
+
+    # A named component/subset and its stated aggregate are compatible.
+    # This guard runs before generic dimension/tolerance checks so 3.5% core
+    # capabilities inside a 5% total cannot be promoted as a contradiction.
+    if _percentage_total_component_pair(combined):
+        insight.finding_class = "external_critique"
+        insight.claim_relation = "subset_of"
+        return "reject", "percentage component is a subset of the stated total"
 
     # Target-vs-funding is never a logical contradiction. It is a delivery relationship,
     # but we only keep it when the SOURCE evidence itself establishes insufficiency.
