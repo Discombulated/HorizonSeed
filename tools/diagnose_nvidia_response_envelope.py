@@ -55,6 +55,8 @@ CASES = [
     {"model": LIGHTNING, "json_mode": True, "max_tokens": 2200, "label": "Lightning_double_budget"},
     {"model": LIGHTNING, "json_mode": False, "max_tokens": 1100, "label": "Lightning_standard_mode"},
     {"model": SUPER, "json_mode": True, "max_tokens": 1100, "label": "Super_JSON_comparator"},
+    {"model": LIGHTNING, "json_mode": True, "max_tokens": 1100, "label": "Lightning_thinking_disabled", "extra_body": {"chat_template_kwargs": {"enable_thinking": False}}},
+    {"model": SUPER, "json_mode": True, "max_tokens": 1100, "label": "Super_thinking_disabled", "extra_body": {"chat_template_kwargs": {"enable_thinking": False}}},
 ]
 
 
@@ -157,6 +159,8 @@ def main():
             }
             if case["json_mode"]:
                 kwargs["response_format"] = {"type": "json_object"}
+            if case.get("extra_body"):
+                kwargs["extra_body"] = case["extra_body"]
             response = client.chat.completions.create(**kwargs)
             result = inspect_response(response, case, time.monotonic() - started)
         except Exception as exc:
