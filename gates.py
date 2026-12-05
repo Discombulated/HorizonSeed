@@ -209,7 +209,7 @@ def _normalize_source_quote(text: str) -> str:
     """Normalize typography and whitespace only; never paraphrase evidence."""
     value = unicodedata.normalize("NFKC", str(text or "")).casefold()
     value = value.translate(str.maketrans({"’": "'", "‘": "'", "“": '"', "”": '"', "–": "-", "—": "-", "‑": "-"}))
-    return re.sub(r"\\s+", " ", value).strip()
+    return re.sub(r"\s+", " ", value).strip()
 
 
 def _quote_is_verbatim(quote: str, doc_text: str) -> bool:
