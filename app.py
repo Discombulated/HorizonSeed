@@ -3392,6 +3392,7 @@ def run_pass2_adversarial(doc_text, elements, client, debug_expander, state, max
                 card._verification_confidence = max(
                     float(getattr(card, "_verification_confidence", 0.0) or 0.0), 0.35
                 )
+                card.claim_relation = "contradiction"
         # Accept a card if it passed full verification, OR if its mechanism
         # verification confidence is at/above the weak floor even without a
         # verbatim excerpt. gpt-oss frequently cites quotes that aren't exact
