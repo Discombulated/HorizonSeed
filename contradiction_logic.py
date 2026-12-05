@@ -2726,7 +2726,7 @@ def deterministic_finding_gate(insight: 'InsightCard', doc_text: str = "") -> Tu
                     "commitment", "commitments", "spending", "amount",
                 })
                 separators = list(re.finditer(
-                    r"[.!?;]|\\b(?:versus|vs\\.?|but|whereas|while|however)\\b",
+                    r"[.!?;]|\b(?:versus|vs\.?|but|whereas|while|however)\b",
                     claim_text, re.IGNORECASE,
                 ))
                 def metric_clause(position, value_end):
