@@ -1,0 +1,46 @@
+name: NVIDIA response envelope diagnostic
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: horizonseed-nvidia-response-diagnostic
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out selected diagnostic ref
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install diagnostic dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "openai>=1.0.0" "httpx>=0.24.0"
+
+      - name: Probe both Nemotron models in JSON and standard modes
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          PYTHONUTF8: "1"
+        run: python tools/diagnose_nvidia_response_envelope.py
+
+      - name: Upload diagnostic result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nvidia-response-envelope-${{ github.run_id }}
+          path: nvidia-diagnostic-results.json
+          if-no-files-found: warn
+          retention-days: 7
