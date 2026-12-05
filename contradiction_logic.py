@@ -1384,8 +1384,30 @@ def compute_verification_confidence(
         "mechanism_support": 0.0,
         "modality_penalty": 0.0,
         "details": [],
+        # Diagnostic telemetry only. These fields explain which verifier
+        # families were applicable; they do not change acceptance thresholds.
+        "diagnostics": {
+            "claim_numeric_count": len(extract_number_claims(claim_text)),
+            "dedicated_quote_fields_present": bool(
+                (getattr(insight, "source_quote_a", "") or "").strip()
+                and (getattr(insight, "source_quote_b", "") or "").strip()
+            ),
+            "semantic": {"passed": False, "strength": "none", "reason": ""},
+            "strict_numeric": {"passed": False, "strength": "none", "reason": ""},
+            "target_funding": {"passed": False, "strength": "none", "reason": ""},
+        },
     }
     semantic_passed, semantic_strength = _verify_semantic(insight, elements)
+    evidence["diagnostics"]["semantic"] = {
+        "passed": bool(semantic_passed),
+        "strength": semantic_strength,
+        "reason": (
+            "semantic_check_passed" if semantic_passed else
+            "fewer_than_two_numeric_claims"
+            if evidence["diagnostics"]["claim_numeric_count"] < 2 else
+            "no_numeric_semantic_conflict"
+        ),
+    }
     is_internal = getattr(insight, "_contradiction_type", "") in (
         "internal", "internal_structural")
     if semantic_passed:
@@ -1404,6 +1426,16 @@ def compute_verification_confidence(
         verbatim_passed, verbatim_strength, verbatim_excerpt = _verify_strict(
             insight, elements, evidence_source, doc_claims_index=doc_claims_index
         )
+        evidence["diagnostics"]["strict_numeric"] = {
+            "passed": bool(verbatim_passed),
+            "strength": verbatim_strength,
+            "reason": (
+                "strict_numeric_check_passed" if verbatim_passed else
+                "fewer_than_two_numeric_claims"
+                if evidence["diagnostics"]["claim_numeric_count"] < 2 else
+                "no_source_grounded_comparable_numeric_pair"
+            ),
+        }
         if verbatim_passed:
             modality_weights = {"hard": 1.0, "mixed": 0.6, "soft": 0.3, "unknown": 0.5}
             modality_weight = modality_weights.get(insight._modality, 0.5)
@@ -1424,6 +1456,19 @@ def compute_verification_confidence(
     mechanism_passed, mechanism_strength, mechanism_excerpt = _verify_mechanism_cross(
         insight, elements, evidence_source, doc_claims_index
     )
+    target_funding_pattern = bool(
+        has_target_funding_conflict(insight._evidence_excerpt or "", claim_text)
+        or has_target_funding_conflict(evidence_source, claim_text)
+    )
+    evidence["diagnostics"]["target_funding"] = {
+        "passed": bool(mechanism_passed),
+        "strength": mechanism_strength or "none",
+        "reason": (
+            "target_funding_check_passed" if mechanism_passed else
+            "target_funding_pattern_not_found" if not target_funding_pattern else
+            "target_funding_evidence_not_reconstructed"
+        ),
+    }
     if mechanism_passed:
         modality_weights = {"hard": 1.0, "mixed": 0.6, "soft": 0.3, "unknown": 0.5}
         weight = modality_weights.get(insight._modality, 0.5)
