@@ -146,13 +146,13 @@ jobs:
           HORIZONSEED_BENCHMARK_DISCOVERY_TRACE: "1"
           HORIZONSEED_RED_TEAM_MODEL: ${{ inputs.red_team_model }}
         run: |
-          python tools/run_horizonseed_pdf.py \\
-            --pdf data/2026-national-defense-strategyHorizon.pdf \\
-            --out-dir live-output \\
-            --document-id "${{ github.event.inputs.document_id || 'NDS-2026-LIVE' }}" \\
-            --max-chars 20000 \\
-            --max-insights 12 \\
-            --target-chunks 2 \\
+          python tools/run_horizonseed_pdf.py \
+            --pdf data/2026-national-defense-strategyHorizon.pdf \
+            --out-dir live-output \
+            --document-id "${{ github.event.inputs.document_id || 'NDS-2026-LIVE' }}" \
+            --max-chars 20000 \
+            --max-insights 12 \
+            --target-chunks 2 \
             --max-workers 1 --swarm
       - name: Upload private run artifacts
         if: always()
