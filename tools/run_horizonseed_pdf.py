@@ -27,6 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TOOLS = ROOT / "tools"
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(TOOLS))
+from pdf_text_extraction import extract_pdf_text
 
 
 def main() -> int:
@@ -48,28 +49,18 @@ def main() -> int:
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
     text_path = args.out_dir / "source-extracted.txt"
-    txt = subprocess.run(
-        ["pdftotext", "-layout", str(args.pdf), str(text_path)],
-        check=True, capture_output=True, text=True, timeout=180,
-    )
-    document_text = text_path.read_text(encoding="utf-8", errors="replace")
+    extraction = extract_pdf_text(args.pdf, text_path)
+    document_text = extraction["document_text"]
+    pages = extraction["pdf_pages"]
     if len(document_text.strip()) < 500:
         raise SystemExit(
-            "PDF text extraction produced fewer than 500 non-whitespace characters; "
-            "the file may be scanned or image-only. No live model run was started."
+            "PDF text extraction plus OCR produced fewer than 500 non-whitespace "
+            "characters; no live model run was started."
         )
-
-    info = subprocess.run(
-        ["pdfinfo", str(args.pdf)], check=True, capture_output=True,
-        text=True, timeout=30,
-    ).stdout
-    pages = None
-    for line in info.splitlines():
-        if line.startswith("Pages:"):
-            try:
-                pages = int(line.split(":", 1)[1].strip())
-            except ValueError:
-                pass
+    print(
+        f"[input] OCR fallback pages: {extraction['ocr_pages'] or 'none'}",
+        flush=True,
+    )
 
     # Import the existing live benchmark harness only for its tested Streamlit
     # shim, serialization and prediction function. The source text is supplied
@@ -131,6 +122,8 @@ def main() -> int:
         "input_bytes": args.pdf.stat().st_size,
         "pdf_pages": pages,
         "extracted_text_characters": len(document_text),
+        "ocr_pages": extraction["ocr_pages"],
+        "page_character_counts": extraction["page_character_counts"],
         "started_unix": started,
         "elapsed_seconds": round(time.time() - started, 2),
         "judge_model_resolved": judge_model,
@@ -138,7 +131,7 @@ def main() -> int:
         "model_usage": counter.snapshot(),
         "state_namespace": run_id,
         "pipeline": "Pass 1 extraction -> Pass 2 adversarial detection/classification/judge/gates",
-        "input_method": "PDF text extracted with pdftotext -layout; extracted text passed directly to HorizonSeed",
+        "input_method": "Page-aware pdftotext extraction with Tesseract OCR fallback for sparse/image-only pages; extracted text passed directly to HorizonSeed",
     }
     raw = json.dumps(record, ensure_ascii=False, indent=2)
     json_path = args.out_dir / "horizonseed-raw-output.json"
