@@ -140,7 +140,7 @@ def main():
                     "model": model,
                     "messages": [{"role": "user", "content": PROMPT}],
                     "temperature": 0,
-                    "max_tokens": 160,
+                    "max_tokens": 1100,
                 }
                 if json_mode:
                     kwargs["response_format"] = {"type": "json_object"}
