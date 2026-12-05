@@ -340,6 +340,36 @@ def _record_trace(discovery_trace, stage, item, *, status="observed", reason="",
         pass
 
 
+def _proposal_shape_rejection(prop: CandidateProposal):
+    """Classify obvious source-shape noise before numeric relation inference."""
+    a_start, a_end = prop.claim_a_span
+    b_start, b_end = prop.claim_b_span
+    if max(a_start, b_start) < min(a_end, b_end):
+        return ("overlapping_source_spans",
+                "candidate spans overlap; the pair does not contain two independent source passages")
+
+    def heading_key(value):
+        text = _re.sub(r"^\s*(?:line of effort\s+\d+\s*[:.-]?\s*)", "", str(value or ""), flags=_re.I)
+        text = _re.sub(r"^\s*\d+[.)]\s*", "", text)
+        return _re.sub(r"[^a-z0-9]+", " ", text.casefold()).strip()
+
+    raw_a, raw_b = str(prop.claim_a_text or ""), str(prop.claim_b_text or "")
+    key_a, key_b = heading_key(raw_a), heading_key(raw_b)
+    heading_like = lambda value: (
+        bool(_re.match(r"^\s*(?:line of effort\s+\d+|\d+[.)])", value, _re.I))
+        or (value.strip().isupper() and len(value.split()) >= 3)
+    )
+    if key_a and key_a == key_b and (heading_like(raw_a) or heading_like(raw_b)):
+        return ("duplicate_heading",
+                "both spans express the same heading after numbering and typography normalization")
+
+    ordinal = _re.compile(r"^\s*(?:line of effort|pillar|strategic objective|objective)\s+\d+\s*[:.-]", _re.I)
+    if ordinal.search(raw_a) and ordinal.search(raw_b):
+        return ("structural_label_pair",
+                "numbered structural labels are categories, not measured quantities")
+    return None
+
+
 def proposal_to_insight_card(
     prop: CandidateProposal, discovery_trace=None,
 ) -> "InsightCard":
@@ -365,9 +395,18 @@ def proposal_to_insight_card(
     trace_call(discovery_trace, "record_claim", "typed_claim_a", claim_a, extra={"proposal_id": prop.proposal_id})
     trace_call(discovery_trace, "record_claim", "typed_claim_b", claim_b, extra={"proposal_id": prop.proposal_id})
 
-    if not claim_a.comparable or not claim_b.comparable:
+    shape_rejection = _proposal_shape_rejection(prop)
+    if shape_rejection:
         from relation_first_gate import RelationGateResult
-        _gate = RelationGateResult(False, "unknown", "both sides require source-grounded comparable quantities", "noncomparable_numeric_role")
+        _rule, _reason = shape_rejection
+        _gate = RelationGateResult(False, "unknown", _reason, _rule)
+    elif not claim_a.comparable or not claim_b.comparable:
+        from relation_first_gate import RelationGateResult
+        _gate = RelationGateResult(
+            False, "unknown",
+            "this numeric proposal has no two comparable measured quantities",
+            "non_numeric_pair_not_eligible",
+        )
     else:
         _gate = proposal_is_contradiction_eligible(claim_a, claim_b, prop.evidence_text)
     normalized = {"claim_a": asdict(claim_a), "claim_b": asdict(claim_b),
