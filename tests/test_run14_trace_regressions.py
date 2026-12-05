@@ -86,8 +86,8 @@ def test_relation_gate_diagnostics_identify_different_structural_labels():
 
 def test_run14_nds_page_furniture_is_removed_for_grounding():
     source = (
-        "It is neither America’s duty nor in\\n\\nUNCLASSIFIED\\n\\n"
-        "UNCLASSIFIED\\n\\nour nation’s interest to act everywhere on our own."
+        "It is neither America’s duty nor in\n\nUNCLASSIFIED\n\n"
+        "UNCLASSIFIED\n\nour nation’s interest to act everywhere on our own."
     )
     quote = (
         "It is neither America’s duty nor in our nation’s interest "
