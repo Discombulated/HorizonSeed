@@ -35,11 +35,16 @@ jobs:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
           PYTHONUTF8: "1"
         run: python tools/run_run27_six_call_comparison.py
-      - name: Upload prompts and raw responses
+      - name: Audit gold quote overlap against full document
+        if: always() && hashFiles('run27-six-call-comparison.json') != ''
+        run: python tools/score_run27_gold_quotes.py
+      - name: Upload prompts, raw responses and gold audit
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: horizonseed-run27-six-call-comparison-${{ github.run_id }}
-          path: run27-six-call-comparison.json
+          path: |
+            run27-six-call-comparison.json
+            run27-gold-quote-audit.json
           if-no-files-found: warn
           retention-days: 14
