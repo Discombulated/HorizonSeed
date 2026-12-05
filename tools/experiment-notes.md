@@ -35,3 +35,29 @@
 ## Run-to-run comparison still required
 Run #26 and Run #27 used identical extracted-text hashes and identical app.py blob SHA. Their traces diverged from Pass 1 onward (226 vs 181 extraction events; 47 vs 41 created cards; 37 vs 34 API calls; 2 vs 0 final findings). The traces do not record per-call temperature, top_p, seed, finish reason or usage. The code default for the red-team detector is temperature 0.0, but the historical run-specific environment override is not recorded, so the effective historical value cannot be proven from the trace alone.
 Compare Run #26 and Run #27 trace prompt hashes, model settings, input hashes, API finish reasons/usage, and candidate-stage outcomes. Identical app.py blobs alone do not establish identical runtime requests.
+
+
+## Semantic adjudication implementation
+The audit script now performs a separate, blinded structured adjudication using
+`nvidia/nemotron-3.5-lightning-30b-a3b` at temperature 0.0. Generation prompts
+do not receive the gold set. Each generated finding is adjudicated independently
+against G1-G4 and N1-N2. Only explicit source-evidence fields are considered;
+candidate quotations must also occur in the full normalized extracted document.
+Title/description/rationale echoes cannot satisfy the evidence requirement.
+
+The judge returns item-level hit/miss/false-positive/ambiguous decisions,
+confidence, matched gold evidence, matched candidate quotations and rationale.
+A claimed hit is downgraded to ambiguous unless at least two distinct gold
+quotes and two distinct source-grounded candidate quotes are identified.
+Arm B is scored only against G1 under strict contradiction semantics; G2-G4
+are marked not eligible, not misses. Arm A is eligible for all four classes.
+Negative-control matches are counted as false positives. Precision is reported
+with lower/upper bounds so ambiguous findings are not silently discarded.
+Raw judge prompts' hashes, responses, parsed decisions, model and timing are
+retained in the artifact.
+
+This is automated semantic adjudication, not ground truth. The judge can be
+wrong; ambiguous cases and raw evidence remain reviewable. The experiment
+tests detector prompts on a frozen full document and does not establish
+whole-pipeline stability, because Pass 1 and other production stages are not
+repeated in this harness.
