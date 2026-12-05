@@ -217,6 +217,18 @@ def _has_agent_attribution(card) -> bool:
     return any(m in text for m in _AGENT_ATTRIBUTION_MARKERS)
 
 
+def should_filter_agent_attribution(card) -> bool:
+    """Only suppress attributed prose when the card is an external critique.
+
+    Internal contradictions are grounded in what the document itself says;
+    phrases such as "according to the strategy" are normal source attribution,
+    not evidence that the finding is an external critique.
+    """
+    if getattr(card, "finding_class", "contradiction") != "external_critique":
+        return False
+    return _has_agent_attribution(card)
+
+
 def _numeric_role_consistent(card) -> bool:
     claims = extract_number_claims(
         f"{card.title} {card.description} {card.why_dangerous}")
