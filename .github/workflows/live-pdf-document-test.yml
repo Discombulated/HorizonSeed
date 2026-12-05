@@ -24,7 +24,7 @@ concurrency:
 jobs:
   kimi-api-smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -39,38 +39,85 @@ jobs:
           python - <<'PY'
           import os
           import sys
-          from openai import OpenAI
+          import time
+          from openai import (
+              APIConnectionError,
+              APIStatusError,
+              APITimeoutError,
+              OpenAI,
+          )
 
           key = os.environ.get("NVIDIA_API_KEY", "").strip()
           if not key:
               raise SystemExit("NVIDIA_API_KEY secret is missing")
+
           client = OpenAI(
               base_url="https://integrate.api.nvidia.com/v1",
               api_key=key,
               timeout=45.0,
               max_retries=0,
           )
-          try:
-              response = client.chat.completions.create(
-                  model="moonshotai/kimi-k3.1-pro",
-                  messages=[{"role": "user", "content": "Reply with exactly: HORIZONSEED_API_SMOKE_OK"}],
-                  max_tokens=64,
-                  temperature=0,
-                  extra_body={"chat_template_kwargs": {"thinking": False}},
-              )
-              choice = response.choices[0]
-              content = (choice.message.content or "").strip()
-              if not content:
-                  raise SystemExit(
-                      f"API returned an empty message; finish_reason={choice.finish_reason!r}"
+          transient_statuses = {408, 409, 429, 500, 502, 503, 504, 529}
+          max_attempts = 4
+
+          for attempt in range(1, max_attempts + 1):
+              try:
+                  response = client.chat.completions.create(
+                      model="moonshotai/kimi-k3.1-pro",
+                      messages=[{"role": "user", "content": "Reply with exactly: HORIZONSEED_API_SMOKE_OK"}],
+                      max_tokens=64,
+                      temperature=0,
+                      extra_body={"chat_template_kwargs": {"thinking": False}},
                   )
-              print("Kimi K3.1 Pro API smoke test passed.")
-              print(f"finish_reason={choice.finish_reason!r}")
-              print(f"response_chars={len(content)}")
-          except Exception as exc:
-              print(f"Kimi K3.1 Pro API smoke test failed: {type(exc).__name__}")
-              print(str(exc)[:1200])
-              sys.exit(1)
+                  choice = response.choices[0]
+                  content = (choice.message.content or "").strip()
+                  if not content:
+                      raise SystemExit(
+                          f"API returned an empty message; finish_reason={choice.finish_reason!r}"
+                      )
+                  print("Kimi K3.1 Pro API smoke test passed.")
+                  print(f"attempt={attempt}/{max_attempts}")
+                  print(f"finish_reason={choice.finish_reason!r}")
+                  print(f"response_chars={len(content)}")
+                  sys.exit(0)
+              except APIStatusError as exc:
+                  status = exc.status_code
+                  if status not in transient_statuses or attempt == max_attempts:
+                      print(
+                          f"Non-retryable or exhausted NVIDIA API error: "
+                          f"status={status}, attempt={attempt}/{max_attempts}"
+                      )
+                      print(str(exc)[:1200])
+                      sys.exit(1)
+                  retry_after = None
+                  if exc.response is not None:
+                      raw_retry_after = exc.response.headers.get("retry-after")
+                      try:
+                          retry_after = float(raw_retry_after) if raw_retry_after else None
+                      except (TypeError, ValueError):
+                          retry_after = None
+                  delay = min(60, max(retry_after or 0, 10 * (2 ** (attempt - 1))))
+                  print(
+                      f"Transient NVIDIA API status {status}; "
+                      f"retrying in {delay}s (attempt {attempt}/{max_attempts})."
+                  )
+                  time.sleep(delay)
+              except (APITimeoutError, APIConnectionError) as exc:
+                  if attempt == max_attempts:
+                      print(
+                          f"Connection/timeout retries exhausted at "
+                          f"attempt {attempt}/{max_attempts}: {type(exc).__name__}"
+                      )
+                      print(str(exc)[:1200])
+                      sys.exit(1)
+                  delay = min(60, 10 * (2 ** (attempt - 1)))
+                  print(
+                      f"Transient connection error {type(exc).__name__}; "
+                      f"retrying in {delay}s (attempt {attempt}/{max_attempts})."
+                  )
+                  time.sleep(delay)
+
+          raise SystemExit("Kimi K3.1 Pro smoke test exhausted retries")
           PY
 
   offline-tests:
