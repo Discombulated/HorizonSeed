@@ -82,3 +82,29 @@ def test_relation_gate_diagnostics_identify_different_structural_labels():
     rejection = _proposal_shape_rejection(prop)
     assert rejection is not None
     assert rejection[0] == "structural_label_pair"
+
+
+def test_run14_nds_page_furniture_is_removed_for_grounding():
+    source = (
+        "It is neither America’s duty nor in\\n\\nUNCLASSIFIED\\n\\n"
+        "UNCLASSIFIED\\n\\nour nation’s interest to act everywhere on our own."
+    )
+    quote = (
+        "It is neither America’s duty nor in our nation’s interest "
+        "to act everywhere on our own."
+    )
+    assert find_normalized_source_span(quote, source) is not None
+
+
+def test_run14_specific_ocr_duplication_is_normalized_without_fuzzy_matching():
+    source = (
+        "But if our partners cannot or will do not do their part, "
+        "then we will be prepared to act decisively on our own."
+    )
+    quote = (
+        "But if our partners cannot or will not do their part, "
+        "then we will be prepared to act decisively on our own."
+    )
+    assert find_normalized_source_span(quote, source) is not None
+    fabricated = quote.replace("will not do", "will always do")
+    assert find_normalized_source_span(fabricated, source) is None
