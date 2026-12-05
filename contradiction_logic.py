@@ -2729,7 +2729,7 @@ def deterministic_finding_gate(insight: 'InsightCard', doc_text: str = "") -> Tu
                     if hi > 0 and (hi - lo) / hi <= 0.04:
                         insight.finding_class = "contradiction"
                         insight.claim_relation = "unknown"
-                        return "reject", "comparable numeric claims are within 4% reporting tolerance"
+                        return "reject", "numeric difference is within 4% tolerance for comparable claims"
     insight.finding_class = classify_finding_class(insight)
     insight.claim_relation = "contradicts" if insight.finding_class == "contradiction" else "unknown"
     return "keep", "no deterministic hard rejection"
