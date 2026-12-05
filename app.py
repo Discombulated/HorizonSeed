@@ -565,7 +565,7 @@ def make_api_call(client, model_name, prompt, temperature, max_tokens, state: 'T
             )
             if local_json_mode:
                 kwargs["response_format"] = {"type": "json_object"}
-            # Model-specific extra controls (e.g. DeepSeek-V4 reasoning-effort).
+            # Model-specific extra controls (e.g. Mistral reasoning-effort).
             # Merged AFTER the standard fields so a caller can't clobber model/
             # messages/temperature. Default None -> behaviour identical to before.
             if extra_kwargs:
@@ -1308,7 +1308,7 @@ _ADVERSARIAL_STRATEGY_PROMPTS = {
 
 # The default swarm: independent detector identities.
 #   critical-analyst : the proven OpenAI generator, existing prompt, temp 0.3
-#   red-team         : NVIDIA nemotron (different lab, larger), red-team prompt, temp 0.0
+#   red-team         : Mistral Large 4 (different lab), bounded red-team prompt, temp 0.0
 #   skeptical-auditor: OpenAI generator, skeptical-auditor prompt, temp 0.5 (distinct strategy)
 DETECTOR_SWARM_ENABLED_DEFAULT = True
 SKEPTICAL_AUDITOR_MODEL = "nvidia/nemotron-3.5-lightning-30b-a3b"
@@ -3198,8 +3198,20 @@ def run_pass2_adversarial(doc_text, elements, client, debug_expander, state, max
                 parsed = parsed["insights"]
         except (ParsingError, KeyError, TypeError, ValueError, json.JSONDecodeError):
             retry_prompt = formatted + "\n\nCRITICAL: Return ONLY the JSON object {\"insights\": [...]}. No reasoning, no prose, no markdown. If none found, return exactly {\"insights\": []}."
-            completion2 = make_api_call(client, _agent_model, retry_prompt, 0.0, MAX_TOKENS_ADVERSARIAL, state, use_json_mode=True,
-                                        extra_kwargs=CONTRADICTION_EXTRA)
+            if agent.get("id") == "red-team" and _agent_model == MISTRAL_MODEL:
+                completion2 = make_api_call(
+                    client, _agent_model, retry_prompt, 0.0, 2048, state,
+                    use_json_mode=True,
+                    extra_kwargs=_model_extra_kwargs(_agent_model),
+                    max_retries=2,
+                    request_timeout=60.0,
+                )
+            else:
+                completion2 = make_api_call(
+                    client, _agent_model, retry_prompt, 0.0,
+                    MAX_TOKENS_ADVERSARIAL, state, use_json_mode=True,
+                    extra_kwargs=_model_extra_kwargs(_agent_model),
+                )
             raw2 = _get_content(completion2)
             trace_call(_dt, "record", "pass2_response", data={
                 "chunk_id": f"pass2:{idx}", "agent_id": agent["id"], "model": _agent_model,
