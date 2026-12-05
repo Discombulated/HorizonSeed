@@ -34,7 +34,7 @@ jobs:
       - name: Install PDF and Python dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y poppler-utils
+          sudo apt-get install -y poppler-utils tesseract-ocr
           python -m pip install --upgrade pip
           python -m pip install --no-cache-dir -r requirements-test.txt reportlab
           python -m pip check
