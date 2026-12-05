@@ -155,8 +155,21 @@ def main() -> int:
     print(f"[result] API calls={run_state.call_count_total}", flush=True)
     print(f"[artifact] {json_path.name}", flush=True)
     print(f"[artifact] {pdf_path.name}", flush=True)
-    # A completed pipeline can still be partial/failed; preserve its output
-    # and let the artifact report the real status.
+    # Preserve diagnostic artifacts, but never let a caught analysis exception
+    # produce a green Actions run. A valid zero-finding analysis is still a
+    # successful execution; analytical quality is evaluated separately.
+    execution = record.get("execution") or {}
+    failed_stages = [
+        key for key in ("failed_pass1_chunks", "judge_failures", "pass2_failures",
+                        "scenario_failures", "ledger_failures")
+        if execution.get(key)
+    ]
+    if record.get("status") != "success" or failed_stages:
+        print(
+            f"[result] pipeline failure: status={record.get('status')}; failed_stages={failed_stages}",
+            file=sys.stderr, flush=True,
+        )
+        return 1
     return 0
 
 
