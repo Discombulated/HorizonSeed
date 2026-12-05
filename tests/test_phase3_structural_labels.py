@@ -56,3 +56,5 @@ def test_year_like_counts_and_explicit_units_remain_quantities():
 def test_attached_multiplier_suffix_is_a_quantity():
     assert role("The programme delivers 3x capacity.", "3") == "quantity"
     assert role("The system provides 2.5x throughput.", "2.5") == "quantity"
+
+# Keep this regression file in the selected offline CI suite.
