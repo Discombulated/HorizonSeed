@@ -520,7 +520,7 @@ def _model_extra_kwargs(model_name):
     """Return model-specific inference controls for supported providers."""
     if model_name == MISTRAL_MODEL:
         # NVIDIA's Mistral Large 4 endpoint supports explicit reasoning effort.
-        return {"reasoning_effort": "high"}
+        return {"reasoning_effort": "low"}
     return CONTRADICTION_EXTRA
 
 def make_api_call(client, model_name, prompt, temperature, max_tokens, state: 'ThreadSafeAPIState',
@@ -528,7 +528,8 @@ def make_api_call(client, model_name, prompt, temperature, max_tokens, state: 'T
                    # Regression reduced this default, making transient 429/503/timeout
                    # failures fatal and destabilizing the judge pipeline.
                    max_retries=4, max_total_calls=MAX_TOTAL_CALLS_PER_RUN, use_json_mode=False,
-                   extra_kwargs=None, api_key: str | None = None):
+                   extra_kwargs=None, api_key: str | None = None,
+                   request_timeout: float | None = None):
     # Resolve the API key: prefer the explicitly supplied key, then the key
     # baked into the client object, then the process environment.  Never fall
     # back to a mutable process-global variable.
@@ -580,7 +581,11 @@ def make_api_call(client, model_name, prompt, temperature, max_tokens, state: 'T
                         kwargs[_k] = _v
                 if extra_body:
                     kwargs["extra_body"] = extra_body
-            resp = effective_client.chat.completions.create(**kwargs)
+            request_client = (
+                effective_client.with_options(timeout=request_timeout)
+                if request_timeout is not None else effective_client
+            )
+            resp = request_client.chat.completions.create(**kwargs)
             duration = time.time() - call_started
             state.record_duration(duration)
             state.set_cached(key, resp)
@@ -3155,8 +3160,24 @@ def run_pass2_adversarial(doc_text, elements, client, debug_expander, state, max
             preconditions=preconditions,
             mandates=mandates,
         )
-        completion = make_api_call(client, _agent_model, formatted, _agent_temp, MAX_TOKENS_ADVERSARIAL, state, use_json_mode=True,
-                                    extra_kwargs=_model_extra_kwargs(_agent_model))
+        if agent.get("id") == "red-team" and _agent_model == MISTRAL_MODEL:
+            # Bound the free-endpoint red-team request independently. Run 19
+            # showed five 120s x 4-attempt timeouts, consuming ~44 minutes.
+            # Low reasoning + a smaller output cap + two 60s attempts keeps
+            # this optional detector from stalling the entire analysis.
+            completion = make_api_call(
+                client, _agent_model, formatted, _agent_temp, 2048, state,
+                use_json_mode=True,
+                extra_kwargs=_model_extra_kwargs(_agent_model),
+                max_retries=2,
+                request_timeout=60.0,
+            )
+        else:
+            completion = make_api_call(
+                client, _agent_model, formatted, _agent_temp,
+                MAX_TOKENS_ADVERSARIAL, state, use_json_mode=True,
+                extra_kwargs=_model_extra_kwargs(_agent_model),
+            )
         raw = _get_content(completion)
         trace_call(_dt, "record", "pass2_response", data={
             "chunk_id": f"pass2:{idx}", "agent_id": agent["id"], "model": _agent_model,
