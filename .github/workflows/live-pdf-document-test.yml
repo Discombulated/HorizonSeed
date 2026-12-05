@@ -6,12 +6,12 @@ on:
       document_id:
         description: "Short identifier recorded in the run output"
         required: false
-        default: "NDS-2026-KIMI-K3.1-PRO-REDTEAM"
+        default: "NDS-2026-MISTRAL-LARGE-4-REDTEAM"
         type: string
       red_team_model:
         description: "Independent red-team detector model; use a Nemotron ID for the baseline comparison"
         required: false
-        default: "moonshotai/kimi-k3.1-pro"
+        default: "mistralai/mistral-large-4-1t-a52b"
         type: string
 
 permissions:
@@ -22,7 +22,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  kimi-api-smoke:
+  mistral-api-smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -32,7 +32,7 @@ jobs:
           python-version: "3.12"
       - name: Install pinned API client
         run: python -m pip install "openai==1.109.1" "httpx==0.28.1"
-      - name: Smoke test NVIDIA Kimi K3.1 Pro API access
+      - name: Smoke test NVIDIA Mistral Large 4 API access
         env:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
         run: |
@@ -63,11 +63,11 @@ jobs:
           for attempt in range(1, max_attempts + 1):
               try:
                   response = client.chat.completions.create(
-                      model="moonshotai/kimi-k3.1-pro",
+                      model="mistralai/mistral-large-4-1t-a52b",
                       messages=[{"role": "user", "content": "Reply with exactly: HORIZONSEED_API_SMOKE_OK"}],
                       max_tokens=64,
                       temperature=0,
-                      extra_body={"chat_template_kwargs": {"thinking": False}},
+                      reasoning_effort="high",
                   )
                   choice = response.choices[0]
                   content = (choice.message.content or "").strip()
@@ -75,7 +75,7 @@ jobs:
                       raise SystemExit(
                           f"API returned an empty message; finish_reason={choice.finish_reason!r}"
                       )
-                  print("Kimi K3.1 Pro API smoke test passed.")
+                  print("Mistral Large 4 API smoke test passed.")
                   print(f"attempt={attempt}/{max_attempts}")
                   print(f"finish_reason={choice.finish_reason!r}")
                   print(f"response_chars={len(content)}")
@@ -117,13 +117,13 @@ jobs:
                   )
                   time.sleep(delay)
 
-          raise SystemExit("Kimi K3.1 Pro smoke test exhausted retries")
+          raise SystemExit("Mistral Large 4 smoke test exhausted retries")
           PY
 
   offline-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    needs: kimi-api-smoke
+    needs: mistral-api-smoke
     steps:
       - name: Check out selected workflow ref
         uses: actions/checkout@v4
