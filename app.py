@@ -517,10 +517,10 @@ def _response_envelope_telemetry(response):
 
 
 def _model_extra_kwargs(model_name):
-    """Return model-specific NVIDIA chat-template controls."""
-    if model_name == KIMI_MODEL:
-        # Kimi K3.1 Pro uses the thinking parameter for non-thinking mode.
-        return {"chat_template_kwargs": {"thinking": False}}
+    """Return model-specific inference controls for supported providers."""
+    if model_name == MISTRAL_MODEL:
+        # NVIDIA's Mistral Large 4 endpoint supports explicit reasoning effort.
+        return {"reasoning_effort": "high"}
     return CONTRADICTION_EXTRA
 
 def make_api_call(client, model_name, prompt, temperature, max_tokens, state: 'ThreadSafeAPIState',
@@ -1292,7 +1292,7 @@ Document excerpt:
 {text}
 """
 
-KIMI_MODEL = "moonshotai/kimi-k3.1-pro"
+MISTRAL_MODEL = "mistralai/mistral-large-4-1t-a52b"
 
 # Strategy prompt-lookup keyed by strategy name -> {domain -> template}.
 _ADVERSARIAL_STRATEGY_PROMPTS = {
@@ -1312,7 +1312,7 @@ RED_TEAM_MODEL = _RED_TEAM_MODEL_OVERRIDE or JUDGE_MODEL
 _RED_TEAM_TEMPERATURE_OVERRIDE = os.environ.get("HORIZONSEED_RED_TEAM_TEMPERATURE", "").strip()
 RED_TEAM_TEMPERATURE = (
     float(_RED_TEAM_TEMPERATURE_OVERRIDE) if _RED_TEAM_TEMPERATURE_OVERRIDE
-    else (0.6 if RED_TEAM_MODEL == KIMI_MODEL else 0.0)
+    else 0.0
 )
 DETECTOR_SWARM = [
     {"id": "critical-analyst", "model": CONTRADICTION_MODEL, "strategy": "critical-analyst", "temperature": 0.3, "label": "Critical Analyst"},
