@@ -7,6 +7,7 @@ function of (card, evidence, config) — no st.* calls, no session state.
 Dependencies are strictly one-way: gates -> contradiction_logic.
 """
 import re
+import unicodedata
 from typing import Optional, Set
 
 from contradiction_logic import (
@@ -204,7 +205,28 @@ def _has_direct_doc_grounding(card, doc_text):
     return sum(1 for c in claims[:4] if _verbatim_positions(c["raw"], doc_text)) >= 2
 
 
+def _normalize_source_quote(text: str) -> str:
+    """Normalize typography and whitespace only; never paraphrase evidence."""
+    value = unicodedata.normalize("NFKC", str(text or "")).casefold()
+    value = value.translate(str.maketrans({"’": "'", "‘": "'", "“": '"', "”": '"', "–": "-", "—": "-", "‑": "-"}))
+    return re.sub(r"\\s+", " ", value).strip()
+
+
+def _quote_is_verbatim(quote: str, doc_text: str) -> bool:
+    """Require a substantive source quote to occur in the supplied document."""
+    normalized_quote = _normalize_source_quote(quote)
+    return len(normalized_quote) >= 24 and normalized_quote in _normalize_source_quote(doc_text)
+
+
 def _has_dual_contradiction_grounding(card, doc_text) -> bool:
+    # The previous gate ignored the two dedicated source-quote fields and only
+    # checked numbers or a small antonym vocabulary. That discarded prose-only
+    # contradictions even when both quoted passages were verbatim.
+    quote_a = getattr(card, "source_quote_a", "") or ""
+    quote_b = getattr(card, "source_quote_b", "") or ""
+    if (_quote_is_verbatim(quote_a, doc_text) and _quote_is_verbatim(quote_b, doc_text)
+            and _normalize_source_quote(quote_a) != _normalize_source_quote(quote_b)):
+        return True
     claim_text = f"{card.title} {card.description} {card.why_dangerous}"
     claims = extract_number_claims(claim_text)
     if len(claims) < 2:
