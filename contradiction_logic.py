@@ -2646,12 +2646,17 @@ def _percentage_total_component_pair(text: str) -> bool:
             # Keep contexts local to each number. A generic "total" elsewhere
             # in a long document must not turn unrelated measures into a subset.
             small_ctx = text[max(0, smaller.start() - 90):smaller.end() + 90].casefold()
-            large_ctx = text[max(0, larger.start() - 90):larger.end() + 90].casefold()
+            between = text[min(left.end(), right.end()):max(left.start(), right.start())].casefold()
+            # Require an explicit grammatical scope relation between the
+            # figures. Nearby words like "core" and "total" in separate
+            # sentences are not enough to establish a subset.
+            relationship_markers = (
+                "including", "comprising", "comprises", "of which",
+                "made up of", "consists of", "within that total",
+                "part of", "subset of",
+            )
             if (any(m in small_ctx for m in subset_markers)
-                    and any(m in large_ctx for m in total_markers)):
-                return True
-            if (any(m in large_ctx for m in subset_markers)
-                    and any(m in small_ctx for m in total_markers)):
+                    and any(m in between for m in relationship_markers)):
                 return True
     return False
 
