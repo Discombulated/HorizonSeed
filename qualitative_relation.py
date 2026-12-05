@@ -75,6 +75,13 @@ def find_normalized_source_span(quote, source_text):
             re.IGNORECASE,
         )
     ]
+    # The run-14 NDS extraction contains the OCR duplication "will do not
+    # do their part". Remove only the inserted "do" in this exact token
+    # sequence; do not apply general fuzzy/edit-distance quote matching.
+    for match in re.finditer(r"\bwill\s+(do)(?=\s+not\s+do\b)", source, re.I):
+        start = match.start(1)
+        furniture.append((start, start + len(match.group(1))))
+    furniture.sort()
     chars = []
     offsets = []
     ignored = iter(furniture)
