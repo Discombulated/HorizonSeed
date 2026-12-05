@@ -70,7 +70,7 @@ def find_normalized_source_span(quote, source_text):
     furniture = [
         (m.start(), m.end())
         for m in re.finditer(
-            r"\\bUNCLASSIFIED(?:\\s+UNCLASSIFIED)+\\b",
+            r"\bUNCLASSIFIED(?:\s+UNCLASSIFIED)+\b",
             source,
             re.IGNORECASE,
         )
