@@ -37,7 +37,7 @@ def _label_pattern(labels: str) -> re.Pattern:
 _LABELS = (
     ("section_reference", _label_pattern(
         r"sections?|secs?|chapters?|articles?|clauses?|appendi(?:x|ces)|"
-        r"figures?|figs?|tables?|pages?|pp?")),
+        r"figures?|figs?|tables?|pages?|pp?|lines?\s+of\s+effort")),
     ("paragraph_index", _label_pattern(r"paragraphs?|paras?")),
     ("bibliography_index", _label_pattern(r"bibliography|references?|refs?")),
     ("citation_index", _label_pattern(r"citations?")),
