@@ -2,7 +2,7 @@
 from contradiction_logic import InsightCard, deterministic_finding_gate
 
 def card(title, evidence):
-    return InsightCard(title=title, description="The two reported values are close in magnitude.",
+    return InsightCard(title=title, real_world_anchor="", description="The two reported values are close in magnitude.",
         why_dangerous="A small numeric difference should only be dismissed for the same measure.",
         signal_type="value_tension", _evidence_excerpt=evidence, _confidence_score=70.0)
 

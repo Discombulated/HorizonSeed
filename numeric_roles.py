@@ -127,7 +127,7 @@ def classify_numeric_role(text: str, start: int, end: int) -> str:
             r"initiatives?|missions?|tasks?|workstreams?|plans?|strategies?|"
             r"roadmaps?|agendas?|frameworks?|programmes?|programs?|"
             r"milestones?|commitments?|deadlines?)\b",
-            right[:56], re.IGNORECASE,
+            re.split(r"[.!?;\\n]", right, maxsplit=1)[0][:48], re.IGNORECASE,
         ):
             return "date"
         # Counts may follow temporal prepositions: "in 1900 households".
