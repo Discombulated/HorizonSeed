@@ -1,0 +1,53 @@
+name: Isolated Mistral workload benchmark
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: horizonseed-mistral-isolated-benchmark
+  cancel-in-progress: false
+
+jobs:
+  isolated-mistral-benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out benchmark branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PDF and pinned API dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils
+          python -m pip install --upgrade pip
+          python -m pip install "openai==1.109.1" "httpx==0.28.1"
+      - name: Validate benchmark input
+        run: |
+          test -s data/2026-national-defense-strategyHorizon.pdf
+          python - <<'PY'
+          from pathlib import Path
+          p = Path("data/2026-national-defense-strategyHorizon.pdf")
+          assert p.read_bytes()[:5] == b"%PDF-"
+          print(f"NDS input validated: {p.stat().st_size} bytes")
+          PY
+      - name: Run isolated sequential workload benchmark
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          PYTHONUTF8: "1"
+        run: python tools/benchmark_mistral_isolated.py
+      - name: Upload benchmark results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mistral-isolated-benchmark-${{ github.run_id }}
+          path: mistral-isolated-benchmark/
+          if-no-files-found: warn
+          retention-days: 7
