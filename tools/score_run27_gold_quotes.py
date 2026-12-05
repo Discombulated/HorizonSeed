@@ -244,24 +244,25 @@ def main():
     precision = []
     for arm in arms:
         rows = [c for c in repeat_rows if c["arm"] == arm]
-        tp = fp = amb = 0
+        tp = fp = amb = unscored = 0
         for c in rows:
             for f in c["findings"]:
-                statuses = [d.get("status_for_scoring") for d in f.get("decisions", [])
-                            if d.get("eligibility") == "eligible"]
-                if "hit" in statuses:
+                if f.get("judge_status") != "completed":
+                    unscored += 1
+                elif f.get("overall_assessment") == "valid_finding":
                     tp += 1
-                elif "false_positive" in statuses:
+                elif f.get("overall_assessment") == "unsupported_finding":
                     fp += 1
-                elif "ambiguous" in statuses:
+                else:
                     amb += 1
         denom = tp + fp + amb
-        precision.append({"arm": arm, "true_positive_findings": tp,
-                          "negative_control_false_positive_findings": fp,
-                          "ambiguous_findings": amb,
+        precision.append({"arm": arm, "judge_valid_findings_including_novel": tp,
+                          "unsupported_findings": fp, "ambiguous_findings": amb,
+                          "unscored_findings": unscored,
                           "precision_lower_bound": round(tp/denom, 4) if denom else None,
                           "precision_upper_bound": round((tp+amb)/denom, 4) if denom else None,
-                          "denominator": denom})
+                          "denominator": denom,
+                          "definition": "independent judge overall validity, not gold-set-only precision"})
     result = {
         "source": goldset.get("source"), "experiment": experiment.get("manifest", {}),
         "judge": {"model": args.judge_model, "temperature": 0.0,
@@ -274,7 +275,7 @@ def main():
         "limitations": [
             "Only explicit candidate source-evidence fields are eligible; title/rationale echoes do not count.",
             "Candidate evidence quotes must occur in the full extracted source text after normalization.",
-            "The independent judge can still make semantic errors; raw prompts/responses and rationales are retained.",
+            "The independent judge can still make semantic errors; raw prompts/responses and rationales are retained. Overall precision bounds use its finding-level valid/unsupported/ambiguous assessment, including genuinely novel findings, rather than treating every non-gold finding as false.",
             "Arm B strict evaluation includes G1 only. G2-G4 are reported not eligible, not as misses.",
             "A candidate matching a negative control is counted as a false positive; ambiguous findings remain in precision bounds.",
             "This is a detector prompt diagnostic, not a full-pipeline stability estimate."
