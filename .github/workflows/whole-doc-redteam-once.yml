@@ -1,0 +1,50 @@
+name: Run 27 six-call prompt comparison
+
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: horizonseed-run27-six-call-comparison
+  cancel-in-progress: false
+
+jobs:
+  compare-prompts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out selected diagnostic ref
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download frozen Run 27 artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download 47562524391 --repo Discombulated/HorizonSeed --name horizonseed-live-pdf-47562524391 --dir run27
+      - name: Install pinned API client
+        run: python -m pip install "openai==1.109.1" "httpx==0.28.1"
+      - name: Execute six sequential calls
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          PYTHONUTF8: "1"
+        run: python tools/run_run27_six_call_comparison.py
+      - name: Blind semantic adjudication against gold set
+        if: always() && hashFiles('run27-six-call-comparison.json') != ''
+        run: python tools/score_run27_gold_quotes.py
+      - name: Upload prompts, raw responses and gold audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: horizonseed-run27-six-call-comparison-${{ github.run_id }}
+          path: |
+            run27-six-call-comparison.json
+            run27-gold-semantic-audit.json
+          if-no-files-found: warn
+          retention-days: 14
