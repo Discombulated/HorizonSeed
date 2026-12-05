@@ -308,7 +308,7 @@ class TestPercentageComponentReconciliation:
     def test_unrelated_percentage_measures_are_not_reconciled_as_subset(self):
         from contradiction_logic import deterministic_finding_gate
         evidence = (
-            "Core defence spending is 3.5% of GDP. Inflation is 5%."
+            "Core defence spending is 3.5% of GDP. Total inflation is 5%."
         )
         card = self._card("3.5% core defence versus 5% inflation", evidence)
         decision, reason = deterministic_finding_gate(card, evidence)
