@@ -16,10 +16,10 @@ def test_ocr_fallback_runs_only_for_sparse_pages(tmp_path):
     def fake_run(cmd, **kwargs):
         calls.append(cmd[0])
         if cmd[0] == "pdftotext":
-            text = "PAGE ONE HAS REAL TEXT " + "x" * 50 + "\\f\\fPAGE THREE HAS REAL TEXT " + "x" * 50
+            text = "PAGE ONE HAS REAL TEXT " + "x" * 50 + "\f\fPAGE THREE HAS REAL TEXT " + "x" * 50
             return subprocess.CompletedProcess(cmd, 0, stdout=text, stderr="")
         if cmd[0] == "pdfinfo":
-            return subprocess.CompletedProcess(cmd, 0, stdout="Pages:          3\\n", stderr="")
+            return subprocess.CompletedProcess(cmd, 0, stdout="Pages:          3\n", stderr="")
         if cmd[0] == "pdftoppm":
             Path(cmd[-1] + ".png").write_bytes(b"image")
             return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
@@ -44,9 +44,9 @@ def test_no_ocr_when_all_pages_have_sufficient_text(tmp_path):
 
     def fake_run(cmd, **kwargs):
         if cmd[0] == "pdftotext":
-            return subprocess.CompletedProcess(cmd, 0, stdout=page + "\\f" + page, stderr="")
+            return subprocess.CompletedProcess(cmd, 0, stdout=page + "\f" + page, stderr="")
         if cmd[0] == "pdfinfo":
-            return subprocess.CompletedProcess(cmd, 0, stdout="Pages: 2\\n", stderr="")
+            return subprocess.CompletedProcess(cmd, 0, stdout="Pages: 2\n", stderr="")
         raise AssertionError(f"OCR should not run: {cmd}")
 
     with patch("pdf_text_extraction.subprocess.run", side_effect=fake_run):
