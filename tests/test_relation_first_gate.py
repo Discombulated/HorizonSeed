@@ -81,3 +81,12 @@ def test_non_overlapping_time_is_not_contradiction():
     result = relation_first_gate(a, b)
     assert result.allowed is False
     assert result.relation != "contradicts"
+
+def test_numbered_line_of_effort_headings_are_not_numeric_contradictions():
+    a = claim("line effort", "value", 1, "count",
+              quote="Line of Effort 1: Defend the U.S. Homeland")
+    b = claim("line effort", "value", 4, "count",
+              quote="Line of Effort 4: Supercharge the U.S. Defense Industrial Base")
+    result = relation_first_gate(a, b)
+    assert result.allowed is False
+    assert result.rule == "ordinal_heading_labels"
