@@ -1,10 +1,8 @@
 name: HS temporary full offline validation
 on:
-  push:
+  pull_request:
     branches:
-      - fix/structural-label-year-numeric-gates
-    paths:
-      - .github/workflows/hs-temporary-full-offline.yml
+      - main
 jobs:
   full-offline:
     runs-on: ubuntu-latest
