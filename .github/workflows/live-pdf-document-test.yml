@@ -6,7 +6,12 @@ on:
       document_id:
         description: "Short identifier recorded in the run output"
         required: false
-        default: "NDS-2026-LIVE"
+        default: "NDS-2026-KIMI-REDTEAM"
+        type: string
+      red_team_model:
+        description: "Independent red-team detector model; use a Nemotron ID for the baseline comparison"
+        required: false
+        default: "moonshotai/kimi-k2.5"
         type: string
 
 permissions:
@@ -67,6 +72,7 @@ jobs:
           PYTHONUTF8: "1"
           PYTHONDONTWRITEBYTECODE: "1"
           HORIZONSEED_BENCHMARK_DISCOVERY_TRACE: "1"
+          HORIZONSEED_RED_TEAM_MODEL: ${{ inputs.red_team_model }}
         run: |
           python tools/run_horizonseed_pdf.py \
             --pdf data/2026-national-defense-strategyHorizon.pdf \
@@ -75,7 +81,7 @@ jobs:
             --max-chars 20000 \
             --max-insights 12 \
             --target-chunks 2 \
-            --max-workers 1
+            --max-workers 1 --swarm
 
       - name: Upload private run artifacts
         if: always()
