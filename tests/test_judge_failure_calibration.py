@@ -135,10 +135,10 @@ def test_qualitative_verifier_disables_thinking_and_classifies_truncation(monkey
     assert envelope["usage"]["completion_tokens"] == 1100
 
 
-def test_kimi_red_team_uses_nvidia_kimi_instant_template(monkeypatch):
+def test_kimi_k31_pro_red_team_uses_nvidia_template(monkeypatch):
     app = _load_app()
 
-    assert app.KIMI_MODEL == "moonshotai/kimi-k2.5"
+    assert app.KIMI_MODEL == "moonshotai/kimi-k3.1-pro"
     assert app._model_extra_kwargs(app.KIMI_MODEL) == {
         "chat_template_kwargs": {"thinking": False}
     }
