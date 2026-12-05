@@ -139,5 +139,5 @@ def test_mistral_large_4_red_team_uses_reasoning_effort(monkeypatch):
     app = _load_app()
 
     assert app.MISTRAL_MODEL == "mistralai/mistral-large-4-1t-a52b"
-    assert app._model_extra_kwargs(app.MISTRAL_MODEL) == {"reasoning_effort": "high"}
+    assert app._model_extra_kwargs(app.MISTRAL_MODEL) == {"reasoning_effort": "low"}
     assert app._model_extra_kwargs(app.JUDGE_MODEL) == app.CONTRADICTION_EXTRA
