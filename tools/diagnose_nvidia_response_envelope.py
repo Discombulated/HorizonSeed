@@ -8,9 +8,14 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
+import sys
 
 import httpx
 from openai import OpenAI
+
+# When executed by path, Python puts tools/ rather than the repository root on sys.path.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 from qualitative_relation import (
     build_qualitative_relation_prompt,
     validate_qualitative_relation_result,
