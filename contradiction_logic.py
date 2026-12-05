@@ -2695,19 +2695,41 @@ def deterministic_finding_gate(insight: 'InsightCard', doc_text: str = "") -> Tu
         insight.claim_relation = "unknown"
         return "reject", f"numeric claims use incompatible dimensions: {sorted(dims)}"
 
-    # Same dimension with a <=4% delta is ordinary reporting tolerance, not conflict.
+    # A small numeric delta is only meaningful when the values describe the
+    # same measured construct. Generated card prose can contain unrelated values.
+    # Require matching dimensions, time scope, and at least two shared metric
+    # terms in the local claim contexts before applying reporting tolerance.
     if len(claims) >= 2:
-        dims_all = {str(c.get("dimension")) for c in claims if c.get("dimension") not in (None,)}
-        if len(dims_all) > 1:
-            return "keep", "numeric claims use multiple dimensions"
-        vals = [float(c.get("value")) for c in claims[:4] if isinstance(c.get("value"), (int, float))]
-        if len(vals) >= 2:
-            lo, hi = min(vals), max(vals)
-            if hi > 0 and (hi - lo) / hi <= 0.04:
-                insight.finding_class = "contradiction"
-                insight.claim_relation = "unknown"
-                return "reject", "numeric difference is within 4% tolerance"
-
+        metric_stop = {
+            "the", "and", "for", "from", "with", "that", "this", "into",
+            "are", "was", "were", "has", "have", "had", "its", "their",
+            "than", "over", "under", "by", "to", "of", "in", "on", "at",
+            "percent", "per", "cent", "million", "billion", "trillion",
+        }
+        claim_text = f"{insight.title} {insight.description} {insight.why_dangerous}"
+        for i, left in enumerate(claims[:6]):
+            for right in claims[i + 1:6]:
+                if left.get("dimension") != right.get("dimension"):
+                    continue
+                if left.get("year") != right.get("year"):
+                    continue
+                left_raw = re.sub(r"^[\d,.$£€₹\s]+", "", str(left.get("raw", ""))).casefold().strip()
+                right_raw = re.sub(r"^[\d,.$£€₹\s]+", "", str(right.get("raw", ""))).casefold().strip()
+                same_explicit_unit = bool(left_raw and right_raw and left_raw == right_raw and left_raw != "%")
+                if not same_explicit_unit:
+                    left_context = claim_text[int(left.get("end", 0)):int(left.get("end", 0)) + 35]
+                    right_context = claim_text[int(right.get("end", 0)):int(right.get("end", 0)) + 35]
+                    left_terms = {w for w in re.findall(r"[a-z]{3,}", left_context.lower()) if w not in metric_stop}
+                    right_terms = {w for w in re.findall(r"[a-z]{3,}", right_context.lower()) if w not in metric_stop}
+                    if not (left_terms & right_terms):
+                        continue
+                a, b = left.get("value"), right.get("value")
+                if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+                    hi, lo = max(abs(float(a)), abs(float(b))), min(abs(float(a)), abs(float(b)))
+                    if hi > 0 and (hi - lo) / hi <= 0.04:
+                        insight.finding_class = "contradiction"
+                        insight.claim_relation = "unknown"
+                        return "reject", "numeric difference is within 4% tolerance for comparable claims"
     insight.finding_class = classify_finding_class(insight)
     insight.claim_relation = "contradicts" if insight.finding_class == "contradiction" else "unknown"
     return "keep", "no deterministic hard rejection"

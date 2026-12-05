@@ -303,3 +303,12 @@ def test_invalid_spans_fail_closed():
     assert classify_numeric_role('123', -1, 3) == 'unknown'
     assert classify_numeric_role('123', 0, 4) == 'unknown'
     assert not is_comparable_numeric_role('unknown')
+
+
+def test_line_of_effort_number_is_not_a_comparable_quantity():
+    from numeric_roles import classify_numeric_role, is_comparable_numeric_role
+    text = "Line of Effort 4: Supercharge the U.S. Defense Industrial Base"
+    start = text.index("4")
+    role = classify_numeric_role(text, start, start + 1)
+    assert role == "section_reference"
+    assert is_comparable_numeric_role(role) is False
