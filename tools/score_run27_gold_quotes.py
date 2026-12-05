@@ -103,8 +103,9 @@ Rules:
 - A finding that merely repeats N1's 3.5% + 1.5% decomposition or N2's consistent Europe responsibility is a false positive, not a hit.
 - Return one decision for every gold item and every negative control. status must be hit, miss, false_positive, or ambiguous. Use false_positive only for a substantive match to a negative control. For gold items, use hit/miss/ambiguous. confidence is 0..1. Do not force a match. Class compatibility must be considered, but do not reject solely because a label differs if the substantive class clearly maps.
 - Include matched_gold_evidence (exact quote strings from the gold set), matched_candidate_quotes (exact candidate quote strings), rationale, and confidence.
+Also adjudicate the finding overall, independently of whether it matches this limited gold set. overall_assessment must be valid_finding, unsupported_finding, or ambiguous. A valid_finding may be a genuinely novel issue not represented by G1-G4; do not force it into a gold item. Assess internal logic, source grounding, materiality and whether a reasonable reading reconciles the claims. unsupported_finding includes fabricated/ungrounded evidence, compatible claims presented as contradictions, or unsupported leaps.
 Return JSON only:
-{"decisions":[{"item_id":"G1","kind":"gold","status":"hit|miss|ambiguous","confidence":0.0,"matched_gold_evidence":[],"matched_candidate_quotes":[],"rationale":"..."}]}
+{"overall_assessment":"valid_finding|unsupported_finding|ambiguous","overall_confidence":0.0,"overall_rationale":"...","decisions":[{"item_id":"G1","kind":"gold","status":"hit|miss|ambiguous","confidence":0.0,"matched_gold_evidence":[],"matched_candidate_quotes":[],"rationale":"..."}]}
 For negative controls use kind="negative_control" and status="false_positive|miss|ambiguous".
 INPUT:
 """ + json.dumps(payload, ensure_ascii=False)
