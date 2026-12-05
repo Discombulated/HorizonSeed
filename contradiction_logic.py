@@ -2715,14 +2715,26 @@ def deterministic_finding_gate(insight: 'InsightCard', doc_text: str = "") -> Tu
                     continue
                 left_raw = re.sub(r"^[\d,.$£€₹\s]+", "", str(left.get("raw", ""))).casefold().strip()
                 right_raw = re.sub(r"^[\d,.$£€₹\s]+", "", str(right.get("raw", ""))).casefold().strip()
-                same_explicit_unit = bool(left_raw and right_raw and left_raw == right_raw and left_raw != "%")
-                if not same_explicit_unit:
-                    left_context = claim_text[int(left.get("end", 0)):int(left.get("end", 0)) + 35]
-                    right_context = claim_text[int(right.get("end", 0)):int(right.get("end", 0)) + 35]
-                    left_terms = {w for w in re.findall(r"[a-z]{3,}", left_context.lower()) if w not in metric_stop}
-                    right_terms = {w for w in re.findall(r"[a-z]{3,}", right_context.lower()) if w not in metric_stop}
-                    if not (left_terms & right_terms):
-                        continue
+                # Units and dimensions alone do not establish that two
+                # values measure the same construct. Compare local claim
+                # contexts around each number and require at least two shared,
+                # non-generic metric terms.
+                metric_stop.update({
+                    "national", "security", "policy", "government", "programme",
+                    "program", "strategy", "plan", "target", "targets", "measure",
+                    "rate", "total", "overall", "reported", "figure", "figures",
+                    "commitment", "commitments", "spending", "amount",
+                })
+                left_start = int(left.get("start", left.get("pos", 0)))
+                right_start = int(right.get("start", right.get("pos", 0)))
+                left_end = int(left.get("end", left_start))
+                right_end = int(right.get("end", right_start))
+                left_context = claim_text[max(0, left_start - 45):min(len(claim_text), left_end + 45)]
+                right_context = claim_text[max(0, right_start - 45):min(len(claim_text), right_end + 45)]
+                left_terms = {w for w in re.findall(r"[a-z]{3,}", left_context.lower()) if w not in metric_stop}
+                right_terms = {w for w in re.findall(r"[a-z]{3,}", right_context.lower()) if w not in metric_stop}
+                if len(left_terms & right_terms) < 2:
+                    continue
                 a, b = left.get("value"), right.get("value")
                 if isinstance(a, (int, float)) and isinstance(b, (int, float)):
                     hi, lo = max(abs(float(a)), abs(float(b))), min(abs(float(a)), abs(float(b)))

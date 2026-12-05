@@ -37,7 +37,7 @@ def _label_pattern(labels: str) -> re.Pattern:
 _LABELS = (
     ("section_reference", _label_pattern(
         r"sections?|secs?|chapters?|articles?|clauses?|appendi(?:x|ces)|"
-        r"figures?|figs?|tables?|pages?|pp?|lines?\s+of\s+effort")),
+        r"figures?|figs?|tables?|pages?|pp?|annex(?:es)?|lines?\s+of\s+effort")),
     ("paragraph_index", _label_pattern(r"paragraphs?|paras?")),
     ("bibliography_index", _label_pattern(r"bibliography|references?|refs?")),
     ("citation_index", _label_pattern(r"citations?")),
@@ -45,7 +45,7 @@ _LABELS = (
     ("categorical", _label_pattern(
         r"scopes?|tiers?|levels?|modules?|priorit(?:y|ies)|phases?|stages?|"
         r"types?|class(?:es)?|categor(?:y|ies)|grades?|bands?|groups?|"
-        r"options?|scenarios?|cases?")),
+        r"options?|scenarios?|cases?|pillars?|objectives?|goals?|focus\s+areas?|initiatives?|missions?|tasks?|workstreams?")),
     ("identifier", _label_pattern(
         r"ISO|IEC|ISBN|ISSN|RFC|IDs?|identifiers?|codes?|models?|routes?|"
         r"patents?|serials?|tickets?")),
@@ -62,7 +62,7 @@ _EXPLICIT_QUANTITY = re.compile(
 _UNITS = re.compile(
     r"\s*(?:%|percent\b|per\s+cent\b|kg\b|g\b|km\b|cm\b|mm\b|m\b|"
     r"(?:million|billion|trillion|thousand|crores?|lakhs?|bn|tn|k|b|yen)\b|"
-    r"(?:[kmg]?w)(?:h)?\b|(?:ml|litres?|liters?|metres?|meters?|"
+    r"(?:[kmg]?w)(?:h)?\b|(?:x\b|ml|litres?|liters?|metres?|meters?|"
     r"hectares?|tonnes?|tons?|degrees?)\b)", re.IGNORECASE,
 )
 
@@ -120,6 +120,16 @@ def classify_numeric_role(text: str, start: int, end: int) -> str:
 
     digits = digit.group()
     if re.fullmatch(r"\d{4}", digits) and 1900 <= int(digits) <= 2099:
+        # A year modifying a policy milestone or structural noun is temporal,
+        # even when it follows a temporal preposition ("by 2030 targets").
+        if re.search(
+            r"\b(?:targets?|pillars?|objectives?|goals?|focus\s+areas?|"
+            r"initiatives?|missions?|tasks?|workstreams?|plans?|strategies?|"
+            r"roadmaps?|agendas?|frameworks?|programmes?|programs?|"
+            r"milestones?|commitments?|deadlines?)\b",
+            right[:56], re.IGNORECASE,
+        ):
+            return "date"
         # Counts may follow temporal prepositions: "in 1900 households".
         noun = re.match(r"[ \t]+([A-Za-z]+)\b", right)
         counted = noun and (
