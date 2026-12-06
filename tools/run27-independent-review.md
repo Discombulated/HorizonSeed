@@ -41,3 +41,19 @@ The exact candidate quote must be checked against the canonical extraction befor
 
 ## Follow-up experiment
 A separate one-call G1 two-passage probe is prepared. It uses only the printed-page-2 and printed-page-5 source passages, the frozen Run #27 red-team model, temperature 0, and a single request. It is not a cross-chunk architecture proposal and does not alter production.
+
+
+## Follow-up source-quote audit: A7
+The uploaded PDF's PyMuPDF text layer confirms both gold G3 evidence phrases exist in the document:
+- The simultaneous-major-wars passage is a contiguous source span on printed page 3 (PDF page 11).
+- The gold phrase `together we can generate more than enough forces to deter potential opponents, including if they act concurrently` is a contiguous source span on printed page 14 (PDF page 22).
+
+However, A7's actual `source_quote_b` is a longer stitched quotation beginning `Taken together, our alliance network is far wealthier...` and extending through `As a result...`. That full candidate quote does **not** occur as one contiguous normalized span in the canonical `source-extracted.txt` or in the PDF's page-aware text extraction: the photograph caption interrupts the sentence on printed page 13 before its continuation on page 14.
+
+Therefore:
+- The underlying gold G3 phrase is present in the source.
+- A7's first quote is verbatim.
+- A7's second submitted quote is not verbatim as submitted.
+- Under the existing strict candidate-grounding rule, A7 is **DISPUTED, not yet a confirmed strict G3 hit**. Do not repair the candidate quote post hoc by trimming it to the matching substring. The gold quote and the candidate's submitted evidence are separate objects.
+
+This is a concrete example of why the source-quote audit must precede strict gold scoring.
