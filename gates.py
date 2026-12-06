@@ -233,11 +233,11 @@ def _quote_is_verbatim(quote: str, doc_text: str) -> bool:
     # Normalize only the known OCR duplication documented for the NDS source.
     quote_variants = {
         raw_quote,
-        re.sub(r"\\bwill\\s+do(?=\\s+not\\s+do\\b)", "will", raw_quote, flags=re.IGNORECASE),
+        re.sub(r"\bwill\s+do(?=\s+not\s+do\b)", "will", raw_quote, flags=re.IGNORECASE),
     }
     for variant in quote_variants:
         # Sentence-final punctuation is not part of the substantive quotation.
-        variant = re.sub(r"[\\s.,;:!?]+$", "", variant)
+        variant = re.sub(r"[\s.,;:!?]+$", "", variant)
         if len(_normalize_source_quote(variant)) >= 24:
             if find_normalized_source_span(variant, doc_text) is not None:
                 return True
