@@ -1,5 +1,5 @@
 {
-  "source": "claude_gold_set_v1",
+  "source": "claude_gold_set_v1.1",
   "document": "2026 National Defense Strategy (Department of War, released 23 Jan 2026)",
   "page_convention": "page_printed = number printed in the page footer. pdf_page = PDF index; for body pages pdf_page = page_printed + 8. The signed memo is PDF pages 5-6 and has no printed number. Normalise curly quotes and whitespace before matching quotes. Verify the memo pages have a text layer (len(page.get_text())) before running.",
   "scoring": "A gold item counts as found if a final finding cites at least 2 of its evidence quotes (after normalisation) and states the same tension. Report recall over gold items and precision over final findings. Any finding matching a negative control is a false positive.",
@@ -14,7 +14,7 @@
         {"page_printed": null, "pdf_page": 5, "quote": "most powerful military that this world has ever seen"},
         {"page_printed": null, "pdf_page": 6, "quote": "restore the warrior ethos and rebuild the Joint Force"},
         {"page_printed": 2, "pdf_page": 10, "quote": "has rebuilt the American military"},
-        {"page_printed": 2, "pdf_page": 10, "quote": "readiness and delaying modernization"},
+        {"page_printed": 2, "pdf_page": 10, "quote": "eroding our military’s readiness"},
         {"page_printed": 5, "pdf_page": 13, "quote": "premier arsenal"}
       ]
     },
