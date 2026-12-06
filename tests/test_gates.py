@@ -340,7 +340,7 @@ class TestPdfAwareDualQuoteGrounding:
             "and operations against targets anywhere in the world, including directly "
             "from the U.S. Homeland, as America’s servicemembers demonstrated."
         )
-        source = source.replace("the Joint Force always", "the Joint Force\\n always")
+        source = source.replace("the Joint Force always", "the Joint Force\n always")
         card = make_card(
             source_quote_a="as the NSS directs, we will build, posture, and sustain a strong denial defense along the FIC.",
             source_quote_b=(
@@ -354,12 +354,12 @@ class TestPdfAwareDualQuoteGrounding:
 
     def test_accepts_known_nds_ocr_duplicate_without_fuzzy_matching(self):
         source = (
-            "But if our partners cannot or will\\n"
+            "But if our partners cannot or will\n"
             "do not do their part, then we will be prepared to act decisively on our own."
         )
         card = make_card(
             source_quote_a=(
-                "But if our partners cannot or will do not do their part, "
+            "But if our partners cannot or will\n"
                 "then we will be prepared to act decisively on our own."
             ),
             source_quote_b=(
