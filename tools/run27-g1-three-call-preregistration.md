@@ -17,7 +17,7 @@ Does pairing the two preselected NDS passages allow the frozen red-team model to
 ## Pre-registered expectation
 At least **1 of 3** calls produces a G1-type tension.
 
-A positive call requires `finding=true`, a non-`none` finding class, and two distinct source-quote fields. Each quote must be an exact contiguous normalized span within one of the two supplied passages. A positive model label with a missing, duplicate, stitched, or unsupported quote will not count as a grounded positive.
+A positive call requires `finding=true`, a `contradiction` or `structural_tension` class, and two distinct source-quote fields. Each quote must be an exact contiguous normalized span within one of the two supplied passages. A positive model label with a missing, duplicate, stitched, or unsupported quote will not count as a grounded positive.
 
 ## Decision rule
 - **0/3 grounded positives:** G1 is not counted as a detector failure or a missed strict gold item. Relabel G1 as **arguable**, because “strongest now” and “rebuilding to stay ahead” can be compatible. Do not count G1 as a miss.
