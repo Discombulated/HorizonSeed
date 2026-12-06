@@ -43,6 +43,15 @@ def quote_is_grounded(quote):
     )
 
 
+def grounded_quote_pair(quote_a, quote_b):
+    return (
+        bool(quote_a and quote_b)
+        and normalize_quote(quote_a) != normalize_quote(quote_b)
+        and quote_is_grounded(quote_a)
+        and quote_is_grounded(quote_b)
+    )
+
+
 PROMPT = """You are an adversarial policy-analysis detector. Assess ONLY whether the supplied two source passages establish an internal contradiction in the document's own claims. Do not use outside facts. Distinguish a genuine contradiction from an aspiration, temporal distinction, ordinary modernization effort, or compatible claim. Do not infer that rebuilding proves current weakness unless the text supports that inference. Do not force a finding.
 
 Return JSON only:
@@ -100,6 +109,7 @@ def main():
         grounded_a = quote_is_grounded(quote_a)
         grounded_b = quote_is_grounded(quote_b)
         distinct_quotes = bool(quote_a and quote_b) and normalize_quote(quote_a) != normalize_quote(quote_b)
+        grounded_pair = grounded_quote_pair(quote_a, quote_b)
         calls.append({
             "repeat": repeat,
             "model": MODEL,
@@ -114,7 +124,7 @@ def main():
                 "source_quote_a_exact_in_supplied_passage": grounded_a,
                 "source_quote_b_exact_in_supplied_passage": grounded_b,
                 "two_distinct_quotes": distinct_quotes,
-                "grounded_positive": grounded_a and grounded_b and distinct_quotes,
+                "grounded_positive": grounded_pair,
             },
             "parse_error": parse_error,
             "elapsed_seconds": round(time.time() - started, 3),
