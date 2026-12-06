@@ -87,11 +87,11 @@ def test_no_ocr_when_all_pages_have_sufficient_text(tmp_path):
 
 
 
-def test_nds_caption_interleave_and_quote_regressions():
+def test_nds_caption_interleave_and_quote_regressions(tmp_path):
     repo_pdf = Path(__file__).resolve().parents[1] / "data" / "2026-national-defense-strategyHorizon.pdf"
     if not repo_pdf.is_file():
         return
-    result = extract_pdf_text(repo_pdf, repo_pdf.parent / "_test-cleaned-source.txt")
+    result = extract_pdf_text(repo_pdf, tmp_path / "source-extracted.txt")
     cleaned = result["document_text"]
     normalized = " ".join(cleaned.split())
 
@@ -105,4 +105,3 @@ def test_nds_caption_interleave_and_quote_regressions():
 
     # Iran: the source wording remains intact, not synthesized by OCR or matcher.
     assert "it appears intent on reconstituting its conventional military forces" in normalized
-    (repo_pdf.parent / "_test-cleaned-source.txt").unlink(missing_ok=True)
