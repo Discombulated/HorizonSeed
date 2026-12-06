@@ -171,3 +171,31 @@ The three-call probe and adjudication-only workflows are prepared but have **not
 - `tools/nds_gold_set.json` is now prospective v1.2. It restores G1 evidence quote 4 to the original `readiness and delaying modernization` phrase because the cleaned block extraction makes it contiguous again.
 - This is not a matcher change: normalization remains whitespace/typography normalization only, with exact contiguous source-span matching. The two-distinct-evidence threshold is unchanged.
 - The frozen historical strict tally remains 0/4 in each Arm A repeat. The new extraction is not used to retroactively upgrade A7 or any Run #27 candidate.
+
+
+## Corrected extraction coverage and quote-cause audit (supersedes earlier ledger)
+
+The earlier 9/8/8 cause counts are withdrawn. They treated capitalization, terminal punctuation and some caption-interleaved quotes as model fabrication. The revised mechanical audit is recorded in `tools/run27-extraction-quote-audit.md`, and the reproducible classifier is `tools/audit_run27_quote_causes.py`.
+
+The matching rule is case-insensitive exact contiguous matching after Unicode typography/whitespace normalization and terminal-punctuation stripping only. No fuzzy matching can award a strict grounding pass. Failed-field diagnostics use:
+- `EXTRACTION_INTERLEAVE`: exact in cleaned source, absent from raw source.
+- `MODEL_STITCH`: two or more separate source spans joined.
+- `MODEL_ALTERED`: at least 95% candidate-token coverage, in order, within one local source span.
+- `MODEL_FABRICATED`: none of those conditions.
+
+Re-audit of the 25 previously failed fields:
+- 16/25 now match exactly after cleaning/normalization.
+- 10 are `EXTRACTION_INTERLEAVE`.
+- 6 are `NORMALIZATION_RECOVERED` (already in raw source; trivial normalization had been too narrow).
+- The remaining nine are 6 `MODEL_STITCH`, 1 `MODEL_ALTERED`, and 2 `MODEL_FABRICATED`.
+- The fabricated count is **2**, not 8.
+
+A9 was inspected directly. Its first quote matches after casefolding. Its second quote is a contiguous source prefix ending at “Homeland”; stripping the submitted terminal period makes it an exact match before the source continues “, thereby providing…”. It is not fabricated.
+
+The revised PDF extraction audit found 34 pages, 103 removed text blocks (97 running headers/footers and 6 photo captions), and OCR fallback on PDF pages 5 and 6. The sidecar records raw and cleaned page text, every removed block with its exact text/bounding box/reason, OCR raw text and removed OCR lines, and source hashes. The GDP chart title/source credit and `$26 Trillion`/`$2 Trillion` labels are preserved; the Trump Corollary callout on PDF page 25 is preserved.
+
+The source-level audit found all 17 prospective v1.2 gold quotes as exact contiguous spans on their registered pages. The new test makes 17/17 a hard acceptance threshold. The historical Run #27 strict tally remains frozen; A7 is not retroactively upgraded.
+
+## G1 probe interpretation correction
+
+The three-call probe is explicitly a **forced-pairing ceiling test**. A positive means only that the model can recognize G1 when handed the two passages. It does not show that the production pipeline would retrieve or pair them. At 0/3, G1 is relabelled arguable, not a detector failure. The pre-registration now states both interpretations.
