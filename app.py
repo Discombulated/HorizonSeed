@@ -3671,12 +3671,10 @@ def run_pass2_adversarial(doc_text, elements, client, debug_expander, state, max
     # classifier call, not the expensive judge).
     judge_queue = []
     for card in internal_cards:
-        # CHEAP DETERMINISTIC PREFILTER (DeepSeek rec #3 / top-N funnel):
-        # cards with no evidence excerpt AND no verbatim numeric claim in their
-        # own title/description cannot be scored meaningfully by the judge and
-        # only waste RPM at the 40-call free tier. Skip the verify_anchor +
-        # judge API calls for them; they still flow through as heuristic_weak
-        # (kept, sorted last) so no genuine finding is silently dropped.
+        # CHEAP DETERMINISTIC PREFILTER:
+        # External candidates with no evidence excerpt and no verbatim numeric
+        # claim cannot receive a meaningful judge score. Keep them explicitly
+        # unscored for diagnostics; they must never ship without a judge result.
         # IMPORTANT: never skip INTERNAL / internal_structural cards — they are
         # the engine's core output and include legitimate QUALITATIVE
         # contradictions (e.g. "low-carbon mandate vs unabated gas") that carry
@@ -3713,6 +3711,7 @@ def run_pass2_adversarial(doc_text, elements, client, debug_expander, state, max
     for card in judge_queue:
         quality = getattr(card, "_judge_score", None)
         if _is_signal_card(card) and not _signal_evidence_valid(card, doc_text):
+            judge_rejected_count += 1
             trace_card(_dt, "judge_decision", card, status="rejected", reason="invalid_signal_evidence_terminal")
             continue
         judge_error = (getattr(card, "_judge_error", None)
@@ -3730,6 +3729,8 @@ def run_pass2_adversarial(doc_text, elements, client, debug_expander, state, max
         # The 0.40 floor is applied uniformly after all semantic/evidence gates.
         # It changes publication status, never the existence of the candidate.
         if quality is not None:
+            evidence_ok = bool((card._evidence_excerpt or "").strip())
+            weak_strength = getattr(card, "_contradiction_strength", "") in {"unverified", "heuristic_weak"}
             hard_reject = False
             reject_reason = ""
             # ---- V4.1: proposer-origin deterministic hard-reject ----
@@ -3756,12 +3757,13 @@ def run_pass2_adversarial(doc_text, elements, client, debug_expander, state, max
                     hard_reject = True
                     reject_reason = "irrelevant_anchor"
             if hard_reject:
+                judge_rejected_count += 1
                 trace_card(_dt, "judge_decision", card, status="rejected", reason=reject_reason,
-                           extra={"score": quality, "evidence_ok": evidence_ok, "weak_strength": weak_strength})
+                           extra={"score": quality, "anchor_support": _v41_anchor})
                 if debug_expander:
                     debug_expander.write(
-                        f"🚫 Judge hard reject: {card.title} ({quality:.2f}) — "
-                        "low quality with external/weak/unverified evidence"
+                        f"🚫 Deterministic judge-stage gate rejected {card.title} "
+                        f"({quality:.2f}): {reject_reason}"
                     )
                 continue
             judged_internal.append(card)
@@ -3777,9 +3779,8 @@ def run_pass2_adversarial(doc_text, elements, client, debug_expander, state, max
                         f"⚠️ Judge fallback for {card.title}: {card._judge_error}"
                     )
                 debug_expander.write(
-                    f"✅ Judge passed {card.title} ({quality:.2f})"
-                    if quality >= 0.4
-                    else f"⚠️ Judge kept (low score) {card.title} ({quality:.2f})"
+                    f"Judge returned {quality:.2f} for {card.title}; "
+                    f"publication floor is {JUDGE_SCORE_FLOOR:.2f}."
                 )
         else:
             card._publication_status = "unscored"
@@ -3787,12 +3788,7 @@ def run_pass2_adversarial(doc_text, elements, client, debug_expander, state, max
             judged_internal.append(card)
             trace_card(_dt, "judge_decision", card, status="unscored",
                        reason="judge_score_missing", extra={"score": None})
-    # FIX #1: judge_rejected_count was initialized to 0 and never incremented,
-    # so the UI metric always showed 0. Set it to the count of prefiltered
-    # external cards so the metric is at least informative.
-    judge_rejected_count = len([c for c in internal_cards
-                                if getattr(c, '_judge_score', None) is None
-                                and getattr(c, '_contradiction_type', '') not in ('internal', 'internal_structural')])
+    # Prefiltered or failed judge calls are unscored, not rejected.
     st.session_state['judge_rejected_count'] = judge_rejected_count
 
     # FIX #2: Filter out agent-attribution cards BEFORE computing the count
@@ -4021,12 +4017,7 @@ def run_pass2_adversarial(doc_text, elements, client, debug_expander, state, max
             unscored.append(card)
     st.session_state["below_floor_findings"] = below_floor
     st.session_state["unscored_findings"] = unscored
-    st.session_state["rejected_findings_count"] = max(
-        0, len(internal_cards) - len(ranked) - len([
-            c for c in internal_cards
-            if getattr(c, "_publication_status", None) in {"below_floor_retained", "unscored"}
-        ])
-    )
+    st.session_state["rejected_findings_count"] = max(0, len(internal_cards) - len(ranked))
     st.session_state["run_degraded"] = bool(unscored or getattr(state, "judge_failures", []))
     st.session_state["judge_score_floor"] = JUDGE_SCORE_FLOOR
     ranked = shipped
@@ -4855,7 +4846,12 @@ if ('insights' in st.session_state and st.session_state['insights']) or st.sessi
             "judge_score_floor": st.session_state.get("judge_score_floor", JUDGE_SCORE_FLOOR),
             "run_status": "degraded" if st.session_state.get("run_degraded") else "completed",
             "elements": elements,
-            "insights": [i.to_dict() for i in insights],
+            "insights": [
+                {**i.to_dict(), "publication_status": "shipped",
+                 "judge_score": getattr(i, "_judge_score", None),
+                 "publication_reason": getattr(i, "_publication_reason", "")}
+                for i in insights
+            ],
             "needs_review": [
                 {**i.to_dict(), "publication_status": "below_floor_retained",
                  "judge_score": getattr(i, "_judge_score", None),
