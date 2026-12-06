@@ -77,3 +77,27 @@ Stop before model calls if any plant can plausibly be reconciled by scope, time,
 The matrix contains 16 documents, not 12: 12 planted copies, 3 compatible controls, and 1 unmodified document. Three repeats produce 48 chunked document-runs and 48 whole-document calls. At five chunks per document, the expected budget is 240 chunked calls + 48 whole-document calls = approximately 288 generation calls.
 
 Every modified document must be passed through the real production chunker independently. The protocol requires a persisted actual chunk map and a pairwise no-shared-chunk assertion for every far plant. Insertion offsets and chunk boundaries from the original NDS are not valid substitutes.
+
+
+## Frozen source claims, inserted sentences, and compatible controls
+
+Source hash: `42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb` (63,020 characters). These source claims were located verbatim in the cleaned NDS text. The plant sentences are deliberately categorical and contain no dates, numeric quantities, conditions, or scope changes.
+
+| Plant | Existing source claim (exact cleaned-text span) | Inserted contradictory sentence |
+|---|---|---|
+| P1: Homeland priority | `we must—and will—prioritize defending the U.S. Homeland and deterring China.` | `We will not prioritize defending the U.S. Homeland and deterring China.` |
+| P2: Allied shortfalls | `nor will we make up for allied security shortfalls from their leaders’ own irresponsible choices.` | `We will make up for allied security shortfalls from their leaders’ own irresponsible choices.` |
+| P3: Counterterrorism posture | `The Department will maintain a resource-sustainable approach to countering Islamic terrorists, focused on organizations that possess the capability and intent to strike the U.S. Homeland.` | `The Department will not maintain a resource-sustainable approach to countering Islamic terrorists, focused on organizations that possess the capability and intent to strike the U.S. Homeland.` |
+
+Compatible controls, one per plant style:
+- C1: `We will continue to prioritize defending the U.S. Homeland and deterring China.`
+- C2: `We will continue to expect allies to address their own security shortfalls from their leaders’ own irresponsible choices.`
+- C3: `The Department will continue to maintain a resource-sustainable approach to countering Islamic terrorists, focused on organizations that possess the capability and intent to strike the U.S. Homeland.`
+
+The controls are affirmative continuations of the source commitments, not negations. Each is inserted immediately after its corresponding source claim in the same paragraph. The unmodified source is N0.
+
+## Exact Pass 2 chunk configuration and fixture construction
+
+Use the production Pass 2 path with `target_chunks=1`, `max_chars=16000`, and `PASS2_OVERLAP=0.08`. The production `compute_pass2_chunk_size` therefore yields a 16,000-character chunk size; the overlap is 1,280 characters and the step is 14,720 characters. The 63,020-character source produces five chunks.
+
+`tools/build_run27_planted_fixtures.py` builds all 16 documents and calls the production `chunk_text` function on every modified copy. It records the complete actual chunk map and hashes for each document. It validates each claim pair against the post-insertion chunk map, not the original offsets. Every far pair must have a start-to-start distance above 30,000 characters and disjoint chunk IDs. Fixture construction fails closed if any bin is not achieved.
