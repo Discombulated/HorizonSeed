@@ -1,0 +1,89 @@
+name: Run 27 adjudication only
+
+on:
+  workflow_dispatch:
+    inputs:
+      comparison_run_id:
+        description: "Completed six-call comparison run ID"
+        required: true
+        default: "47665098336"
+      frozen_run_id:
+        description: "Frozen source Run 27 run ID"
+        required: true
+        default: "47562524391"
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  adjudicate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out diagnostic branch
+        uses: actions/checkout@v4
+
+      - name: Download completed six-call outputs
+        uses: actions/download-artifact@v4
+        with:
+          name: horizonseed-run27-six-call-comparison-47665098336
+          path: .
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.comparison_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download frozen Run 27 source and trace
+        uses: actions/download-artifact@v4
+        with:
+          name: horizonseed-live-pdf-47562524391
+          path: run27
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.frozen_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pinned adjudication client
+        run: python -m pip install "openai==1.109.1" "httpx==0.28.1"
+
+      - name: Verify frozen inputs and gold v1.1
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s run27/live-output/source-extracted.txt
+          test -s run27/live-output/discovery_trace.jsonl
+          test -s run27-six-call-comparison.json
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          source = Path("run27/live-output/source-extracted.txt")
+          trace = Path("run27/live-output/discovery_trace.jsonl")
+          calls = json.loads(Path("run27-six-call-comparison.json").read_text())
+          gold = json.loads(Path("tools/nds_gold_set.json").read_text())
+          assert hashlib.sha256(source.read_bytes()).hexdigest() == "42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb"
+          assert hashlib.sha256(trace.read_bytes()).hexdigest() == "1e32c8cd163d31dba5f8c4bcc0f94a8cf1cfec18883eb703fc779b809f5f95bf"
+          assert len(calls["calls"]) == 6
+          assert gold["source"] == "claude_gold_set_v1.1"
+          assert gold["gold"][0]["evidence"][3]["quote"] == "eroding our military’s readiness"
+          print("Frozen source, trace, six-call output and gold v1.1 verified.")
+          PY
+
+      - name: Run semantic adjudication only
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+        run: |
+          python tools/score_run27_gold_quotes.py \
+            --document run27/live-output/source-extracted.txt \
+            --calls run27-six-call-comparison.json \
+            --output run27-gold-semantic-audit-v1.1.json
+
+      - name: Upload adjudication results
+        uses: actions/upload-artifact@v4
+        with:
+          name: horizonseed-run27-adjudication-v1.1
+          path: run27-gold-semantic-audit-v1.1.json
+          if-no-files-found: error
+          retention-days: 14
