@@ -20,10 +20,12 @@ def _pdf_page_count(pdf_path: Path) -> int:
         return len(doc)
 
 
-def _block_font_size(page, block_no: int) -> float | None:
+def _block_font_size(page, bbox) -> float | None:
     data = page.get_text("dict")
     for block in data.get("blocks", []):
-        if block.get("type") != 0 or block.get("number") != block_no:
+        if block.get("type") != 0:
+            continue
+        if any(abs(float(a) - float(b)) > 1.0 for a, b in zip(block.get("bbox", ()), bbox)):
             continue
         sizes = [
             span.get("size", 0.0)
@@ -51,7 +53,7 @@ def _is_caption_block(page, block) -> bool:
     x0, y0, x1, y1, text, block_no = block[:6]
     if not text.strip() or y0 < 85 or y1 > page.rect.height - 55:
         return False
-    font_size = _block_font_size(page, int(block_no))
+    font_size = _block_font_size(page, (x0, y0, x1, y1))
     if font_size is None or font_size > 10.5:
         return False
     image_boxes = [info["bbox"] for info in page.get_image_info(xrefs=True)]
