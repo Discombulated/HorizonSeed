@@ -101,3 +101,9 @@ The controls are affirmative continuations of the source commitments, not negati
 Use the production Pass 2 path with `target_chunks=1`, `max_chars=16000`, and `PASS2_OVERLAP=0.08`. The production `compute_pass2_chunk_size` therefore yields a 16,000-character chunk size; the overlap is 1,280 characters and the step is 14,720 characters. The 63,020-character source produces five chunks.
 
 `tools/build_run27_planted_fixtures.py` builds all 16 documents and calls the production `chunk_text` function on every modified copy. It records the complete actual chunk map and hashes for each document. It validates each claim pair against the post-insertion chunk map, not the original offsets. Every far pair must have a start-to-start distance above 30,000 characters and disjoint chunk IDs. Fixture construction fails closed if any bin is not achieved.
+
+
+Fixture builder: `tools/build_run27_planted_fixtures.py`. It uses the production `contradiction_logic.chunk_text` implementation and fails closed if any of the 12 contradiction pairs or three compatible controls fail their distance/chunk assertions. The manual-dispatch workflow is:
+https://github.com/Discombulated/HorizonSeed/actions/workflows/run27-build-planted-fixtures.yml
+
+The workflow is fixture construction and validation only. It makes no model calls. The resulting artifact must be inspected before dispatching the 288-call generation experiment.
