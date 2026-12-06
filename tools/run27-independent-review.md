@@ -163,3 +163,11 @@ GitHub Actions offline regression run **47678152771** completed successfully: **
 ## Current run-dispatch status
 
 The three-call probe and adjudication-only workflows are prepared but have **not** been dispatched. The GitHub connector available in this session can inspect and edit repository content but exposes no workflow-dispatch action. There is no authenticated GitHub browser profile connected. Do not treat the automatic offline-tests workflow as either requested experiment. Dispatch order remains G1 three-call probe first, adjudication-only second.
+
+
+## Gold-set versioning after extraction repair
+
+- `tools/nds_gold_set_run27_v1.1.json` freezes the exact gold set used for the historical Run #27 adjudication against its original canonical extraction. The adjudication-only workflow is pinned to this file so the historical result cannot silently change.
+- `tools/nds_gold_set.json` is now prospective v1.2. It restores G1 evidence quote 4 to the original `readiness and delaying modernization` phrase because the cleaned block extraction makes it contiguous again.
+- This is not a matcher change: normalization remains whitespace/typography normalization only, with exact contiguous source-span matching. The two-distinct-evidence threshold is unchanged.
+- The frozen historical strict tally remains 0/4 in each Arm A repeat. The new extraction is not used to retroactively upgrade A7 or any Run #27 candidate.
