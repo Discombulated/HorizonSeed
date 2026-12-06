@@ -37,6 +37,8 @@ jobs:
         run: python tools/run_run27_six_call_comparison.py
       - name: Blind semantic adjudication against gold set
         if: always() && hashFiles('run27-six-call-comparison.json') != ''
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
         run: python tools/score_run27_gold_quotes.py
       - name: Upload prompts, raw responses and gold audit
         if: always()
