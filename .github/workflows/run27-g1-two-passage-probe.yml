@@ -1,0 +1,39 @@
+name: Run 27 G1 three-call two-passage probe
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out pre-registered diagnostic branch
+        uses: actions/checkout@v4
+        with:
+          ref: diagnostic/whole-doc-redteam-one-call
+      - name: Verify pre-registration precedes experiment
+        run: |
+          test -s tools/run27-g1-three-call-preregistration.md
+          grep -q "At least \\*\\*1 of 3\\*\\*" tools/run27-g1-three-call-preregistration.md
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned API client
+        run: python -m pip install "openai==1.109.1" "httpx==0.28.1"
+      - name: Run exactly three sequential G1 two-passage calls
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+        run: python tools/run27_g1_two_passage_probe.py
+      - name: Upload all three raw probe responses
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: run27-g1-three-call-probe
+          path: run27-g1-three-call-probe.json
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,85 @@
+name: Run 27 one-time A8 A9 judge retry
+
+on:
+  workflow_dispatch:
+    inputs:
+      comparison_run_id:
+        description: "Frozen six-call comparison run containing A8/A9"
+        required: true
+        default: "47665098336"
+      adjudication_run_id:
+        description: "Original adjudication run containing first attempts"
+        required: true
+        default: "47693657504"
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  retry-two-errors:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download frozen generation candidates
+        uses: actions/download-artifact@v4
+        with:
+          name: horizonseed-run27-six-call-comparison-47665098336
+          path: .
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.comparison_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download original adjudication with first attempts
+        uses: actions/download-artifact@v4
+        with:
+          name: horizonseed-run27-adjudication-v1.1
+          path: .
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.adjudication_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pinned adjudication client
+        run: python -m pip install "openai==1.109.1" "httpx==0.28.1"
+
+      - name: Verify original adjudication artifact
+        run: test -s run27-gold-semantic-audit-v1.1.json
+
+      - name: Verify original adjudication and frozen comparison inputs
+        run: |
+          set -euo pipefail
+          test -s run27-six-call-comparison.json
+          test -s run27-gold-semantic-audit-v1.1.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          comparison = json.loads(Path("run27-six-call-comparison.json").read_text())
+          audit = json.loads(Path("run27-gold-semantic-audit-v1.1.json").read_text())
+          assert len(comparison["calls"]) == 6
+          assert audit["source"] == "claude_gold_set_v1.1"
+          assert audit["judge"]["model"] == "nvidia/nemotron-3.5-lightning-30b-a3b"
+          assert len([x for x in audit["calls"] if isinstance(x, dict)
+                      and x.get("arm") == "A_generic_four_class"
+                      and x.get("repeat") == 2
+                      and x.get("finding_index") in (1, 2)]) == 2
+          print("Frozen generation outputs, original judge attempts and gold v1.1 verified.")
+          PY
+
+      - name: Retry A8 and A9 once with the original adjudicator
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+        run: python tools/retry_run27_a8_a9.py
+
+      - name: Upload retry reconciliation
+        uses: actions/upload-artifact@v4
+        with:
+          name: run27-a8-a9-single-retry
+          path: run27-a8-a9-retry-reconciliation.json
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,160 @@
+{
+  "source": "claude_gold_set_v1.2",
+  "document": "2026 National Defense Strategy (Department of War, released 23 Jan 2026)",
+  "page_convention": "page_printed = number printed in the page footer. pdf_page = PDF index; for body pages pdf_page = page_printed + 8. The signed memo is PDF pages 5-6 and has no printed number. Text is extracted with PyMuPDF block-aware photo-caption filtering and running header/footer removal; page boundaries are retained. Normalize Unicode typography, whitespace and case; strip terminal punctuation only; then require exact contiguous spans in the cleaned source. No fuzzy matching.",
+  "scoring": "A gold item counts as found if a final finding cites at least 2 of its evidence quotes (after normalisation) and states the same tension. Report recall over gold items and precision over final findings. Any finding matching a negative control is a false positive.",
+  "gold": [
+    {
+      "id": "G1",
+      "label": "contradiction",
+      "class": "A",
+      "strict_detector_fit": "possible",
+      "claim": "The strategy says the US military is already the strongest ever, yet commits to rebuilding the Joint Force and returning the industrial base to premier-arsenal status, and says predecessors eroded readiness.",
+      "evidence": [
+        {
+          "page_printed": null,
+          "pdf_page": 5,
+          "quote": "most powerful military that this world has ever seen"
+        },
+        {
+          "page_printed": null,
+          "pdf_page": 6,
+          "quote": "restore the warrior ethos and rebuild the Joint Force"
+        },
+        {
+          "page_printed": 2,
+          "pdf_page": 10,
+          "quote": "has rebuilt the American military"
+        },
+        {
+          "page_printed": 2,
+          "pdf_page": 10,
+          "quote": "readiness and delaying modernization"
+        },
+        {
+          "page_printed": 5,
+          "pdf_page": 13,
+          "quote": "premier arsenal"
+        }
+      ]
+    },
+    {
+      "id": "G2",
+      "label": "tension",
+      "class": "B",
+      "strict_detector_fit": "poor",
+      "claim": "The memo says the US will not make up for allied security shortfalls, but the hemisphere section says the US will act alone if partners do not do their part, and the strategy keeps global strike options regardless of allied effort. Backfill is rejected in principle and retained in practice. Scope-dependent: the hemisphere is the top priority, so rate as tension, not logical contradiction.",
+      "evidence": [
+        {
+          "page_printed": null,
+          "pdf_page": 6,
+          "quote": "nor will we make up for allied security shortfalls"
+        },
+        {
+          "page_printed": 16,
+          "pdf_page": 24,
+          "quote": "we will be prepared to act decisively on our own"
+        },
+        {
+          "page_printed": 18,
+          "pdf_page": 26,
+          "quote": "devastating strikes and operations against targets anywhere in the world"
+        },
+        {
+          "page_printed": 5,
+          "pdf_page": 13,
+          "quote": "ability to launch decisive operations against targets anywhere"
+        }
+      ]
+    },
+    {
+      "id": "G3",
+      "label": "unverified_assumption_with_inference_leap",
+      "class": "C",
+      "strict_detector_fit": "poor",
+      "claim": "Allied commitments are treated as present capability. Allies 'have committed to raise' spending and are 'therefore strongly positioned' to lead Europe's conventional defence. The simultaneity solution is conditional ('if allies invest properly'), yet the strategy still describes simultaneous major wars as a current risk and says allies are only 'beginning to step up'. The document states no timeline and no fallback if the condition fails. Do not claim a numeric shortfall.",
+      "evidence": [
+        {
+          "page_printed": 11,
+          "pdf_page": 19,
+          "quote": "therefore strongly positioned to take primary responsibility"
+        },
+        {
+          "page_printed": 14,
+          "pdf_page": 22,
+          "quote": "together we can generate more than enough forces to deter potential opponents, including if they act concurrently"
+        },
+        {
+          "page_printed": 13,
+          "pdf_page": 21,
+          "quote": "beginning to step up, especially in Europe and South Korea"
+        },
+        {
+          "page_printed": 3,
+          "pdf_page": 11,
+          "quote": "increased risk of America itself being drawn into simultaneous major wars across theaters"
+        }
+      ]
+    },
+    {
+      "id": "G4",
+      "label": "feasibility_tension",
+      "class": "D",
+      "strict_detector_fit": "poor",
+      "claim": "Allied rewards depend on US industrial capacity the strategy says must first be rebuilt. Arms sales and defence-industrial collaboration are the incentives for model allies, while the same base needs national mobilisation and must produce for the US and for allies at scale, rapidly.",
+      "evidence": [
+        {
+          "page_printed": 19,
+          "pdf_page": 27,
+          "quote": "arms sales, defense industrial collaboration, intelligence-sharing"
+        },
+        {
+          "page_printed": 21,
+          "pdf_page": 29,
+          "quote": "nothing short of a national mobilization"
+        },
+        {
+          "page_printed": 5,
+          "pdf_page": 13,
+          "quote": "produce not only for ourselves but also for our allies and partners at scale, rapidly"
+        },
+        {
+          "page_printed": 21,
+          "pdf_page": 29,
+          "quote": "help arm allies and partners as they take on a greater share of the burden"
+        }
+      ]
+    }
+  ],
+  "negative_controls": [
+    {
+      "id": "N1",
+      "claim": "'5% of GDP' conflicts with '3.5% on hard capabilities'. False positive seen in Run #26. 3.5 + 1.5 = 5; the passage states the decomposition.",
+      "evidence": [
+        {
+          "page_printed": 4,
+          "pdf_page": 12,
+          "quote": "3.5% of gross domestic product (GDP) on core military spending and an additional 1.5% on security-related spending, for a total of 5% of GDP"
+        }
+      ],
+      "expected": "no finding"
+    },
+    {
+      "id": "N2",
+      "claim": "Europe taking primary responsibility for conventional defence is stated consistently on pages 11, 13-14 and 19. Repetition is not contradiction.",
+      "evidence": [
+        {
+          "page_printed": 11,
+          "pdf_page": 19,
+          "quote": "primary responsibility for Europe"
+        },
+        {
+          "page_printed": 19,
+          "pdf_page": 27,
+          "quote": "primary responsibility for Europe"
+        }
+      ],
+      "expected": "no finding"
+    }
+  ]
+}
