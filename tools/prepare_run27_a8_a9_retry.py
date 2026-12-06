@@ -47,13 +47,8 @@ def main():
         second = next(x for x in retry_logs if x["finding_index"] == idx)
         rows.append({
             "candidate_id": candidate_id,
-            "candidate_title": next(
-                f.get("title") for c in selected
-                for f in ((c.get("parsed_json") or {}).get("insights") or [])
-                if f.get("title") and (
-                    (candidate_id == "A8" and idx == 1) or
-                    (candidate_id == "A9" and idx == 2)
-                )
+            "candidate_title": (
+                ((selected[0].get("parsed_json") or {}).get("insights") or [])[idx - 1].get("title")
             ),
             "attempt_1": {
                 "model": original.get("model"), "error": original.get("error"),
