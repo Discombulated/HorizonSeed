@@ -270,3 +270,29 @@ This spot-check does not support treating the judge's all-positive scored subset
 Both arms in this experiment received the whole document. These results do not test chunk retrieval, chunk pairing, or cross-chunk evidence loss. They provide no evidence for or against the chunking hypothesis. Only the separately frozen planted-contradiction distance experiment can test that mechanism. No conclusion about chunking should be drawn from this whole-document comparison.
 
 The 12 unscored findings must be manually or independently adjudicated before any final precision conclusion. The six-item spot-check is diagnostic only and does not resolve all 12.
+
+
+### Six-candidate manual cross-check: agreement with primary judge
+
+The seeded six-candidate manual sample above was re-evaluated against the primary judge's **overall finding-validity** rubric, not merely strict contradiction classification. Agreement is reported only where the primary judge produced a completed verdict.
+
+| Candidate | Primary judge | Manual review | Agreement |
+|---|---|---|---|
+| B16 | valid_finding | unsupported: denial-by-denial and retained strike capability are compatible on the submitted evidence | no |
+| B8 | error | unsupported: obliteration and possible future reconstitution are temporally compatible | not scorable |
+| A9 | error | unsupported: denial deterrence and retained strike capability can coexist | not scorable |
+| A10 | valid_finding | valid, narrowly: the unqualified "reasonable demands" condition is an analytically relevant assumption, though not a contradiction | yes |
+| A7 | valid_finding | unsupported as submitted: the second evidence quote is not contiguous, and the cited conditional does not establish the title's claimed contradiction | no |
+| A3 | valid_finding | unsupported: denial defense and a non-confrontational strategic objective are compatible | no |
+
+**Primary/manual agreement: 1/4 = 25%** among candidates with completed primary verdicts. Two of six had no primary verdict and are excluded from the denominator. This is a small, post-hoc manual cross-check, not a statistically stable estimate, but it directly contradicts treating the primary judge's all-positive scored subset as reliable.
+
+### Why A4/A6 were skipped and A8/A9 errored
+
+- **A4 (Arm A finding 4, repeat 1):** intentionally skipped by the scorer because neither submitted source quote matched a contiguous normalized span in the full extracted source. Both quotes were long multi-clause passages with ellipses. No judge verdict was produced; this is a designed no-gradable-evidence skip, not a negative verdict.
+- **A6 (Arm A finding 6, repeat 1):** same designed skip. Neither of its two submitted long, ellipsis-joined quotations was mechanically grounded as a contiguous source span. No judge verdict was produced.
+- **A8 (Arm A finding 1, repeat 2):** judge returned parseable JSON and a valid overall assessment, but omitted both negative-control decisions N1 and N2. The adjudication harness rejected the response because the required item-ID set was incomplete. This is a judge-output contract failure, not a semantic negative verdict.
+- **A9 (Arm A finding 2, repeat 2):** judge response was malformed JSON at character 14,880, consistent with a truncated/incomplete output. No verdict was produced.
+
+A one-time retry workflow is prepared at `.github/workflows/run27-retry-a8-a9.yml`. It filters the frozen comparison to A8 and A9 only, runs one new adjudication request per candidate using the same primary judge, and writes both attempts and their errors/verdicts into a separate reconciliation artifact. The retry has not yet been dispatched; no retry result is claimed. The workflow link is:
+https://github.com/Discombulated/HorizonSeed/actions/workflows/run27-retry-a8-a9.yml
