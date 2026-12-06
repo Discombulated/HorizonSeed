@@ -2,8 +2,8 @@
 
 Date: 2026-12-06
 
-## Question
-Does pairing the two preselected NDS passages allow the frozen red-team model to identify the proposed G1 tension, or are the claims compatible because they refer to different times/dimensions?
+## Question and test type
+This is a **ceiling test**, not a pipeline retrieval test. The model is handed the two preselected NDS passages directly. The test asks whether the frozen red-team model can recognize the proposed G1 tension when the pair is already supplied, or whether the claims are compatible because they refer to different times/dimensions. A positive does not show that the production pipeline would retrieve or pair these passages.
 
 ## Frozen inputs and settings
 - Source: Run #27 NDS PDF, same two passages previously used in the exploratory one-call probe.
