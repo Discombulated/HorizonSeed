@@ -62,7 +62,7 @@ jobs:
           source = Path("run27/live-output/source-extracted.txt")
           trace = Path("run27/live-output/discovery_trace.jsonl")
           calls = json.loads(Path("run27-six-call-comparison.json").read_text())
-          gold = json.loads(Path("tools/nds_gold_set.json").read_text())
+          gold = json.loads(Path("tools/nds_gold_set_run27_v1.1.json").read_text())
           assert hashlib.sha256(source.read_bytes()).hexdigest() == "42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb"
           assert hashlib.sha256(trace.read_bytes()).hexdigest() == "1e32c8cd163d31dba5f8c4bcc0f94a8cf1cfec18883eb703fc779b809f5f95bf"
           assert len(calls["calls"]) == 6
