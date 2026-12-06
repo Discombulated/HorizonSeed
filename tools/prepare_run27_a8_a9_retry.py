@@ -46,14 +46,17 @@ def main():
         raise SystemExit(f"Expected two original and two retry attempts; got {len(first_logs)} and {len(retry_logs)}")
 
     rows = []
+    selected_parsed = selected[0].get("parsed_json") or {}
+    selected_findings = next(
+        (selected_parsed.get(key) for key in ("findings", "insights", "candidates", "results")
+         if isinstance(selected_parsed.get(key), list)), []
+    )
     for idx, candidate_id in ((1, "A8"), (2, "A9")):
         original = next(x for x in first_logs if x["finding_index"] == idx)
         second = next(x for x in retry_logs if x["finding_index"] == idx)
         rows.append({
             "candidate_id": candidate_id,
-            "candidate_title": (
-                ((selected[0].get("parsed_json") or {}).get("insights") or [])[idx - 1].get("title")
-            ),
+            "candidate_title": selected_findings[idx - 1].get("title"),
             "attempt_1": {
                 "model": original.get("model"), "error": original.get("error"),
                 "raw_response": original.get("raw_response"),
