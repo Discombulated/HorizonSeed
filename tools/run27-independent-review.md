@@ -199,3 +199,6 @@ The source-level audit found all 17 prospective v1.2 gold quotes as exact contig
 ## G1 probe interpretation correction
 
 The three-call probe is explicitly a **forced-pairing ceiling test**. A positive means only that the model can recognize G1 when handed the two passages. It does not show that the production pipeline would retrieve or pair them. At 0/3, G1 is relabelled arguable, not a detector failure. The pre-registration now states both interpretations.
+
+
+The corrected extractor and the complete coverage regression now pass on PR #14: GitHub Actions run 47682452132, **394 passed in 41.65 seconds**. The test asserts 17/17 v1.2 evidence quotes and verifies the Monroe Doctrine callout and all named GDP chart text survive extraction. It also checks that every removed PDF text block is explicitly classified as either running header/footer or photo caption and is retained in the sidecar.
