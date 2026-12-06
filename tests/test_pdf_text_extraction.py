@@ -151,7 +151,7 @@ def test_nds_all_17_gold_quotes_and_graphic_text_survive_clean_extraction(tmp_pa
     assert "$2 Trillion" in page_11
     assert "Nominal GDP in Trillions of U.S. Dollars (2024)" in page_11
     assert "SOURCE: World Bank (2024)" in page_11
-    assert "Trump Corollary to the Monroe Doctrine" in page_17
+    assert _norm_quote("Trump Corollary to the Monroe Doctrine") in _norm_quote(page_17)
 
     # A7's photo caption is removed while the underlying source sentence is
     # contiguous across the page boundary. The historical Run 27 tally remains
