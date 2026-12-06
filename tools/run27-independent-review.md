@@ -202,3 +202,71 @@ The three-call probe is explicitly a **forced-pairing ceiling test**. A positive
 
 
 The corrected extractor and the complete coverage regression now pass on PR #14: GitHub Actions run 47682452132, **394 passed in 41.65 seconds**. The test asserts 17/17 v1.2 evidence quotes and verifies the Monroe Doctrine callout and all named GDP chart text survive extraction. It also checks that every removed PDF text block is explicitly classified as either running header/footer or photo caption and is retained in the sidecar.
+
+
+## User challenge and corrected adjudication interpretation (2026-12-07)
+
+The prior report's 100% precision headline is withdrawn. It is not a reliable estimate.
+
+### Finding-level precision accounting
+
+| Arm | Findings | Judge-scored valid | Unscored | Conservative lower bound | Upper bound |
+|---|---:|---:|---:|---:|---:|
+| A: generic four-class | 15 | 9 | 6 | 9/15 = 60.0% | 100% |
+| B: exact Pass 2 | 17 | 11 | 6 | 11/17 = 64.7% | 100% |
+| Total | 32 | 20 | 12 | not pooled | not pooled |
+
+The lower bound treats every unscored finding as invalid; the upper bound treats every unscored finding as valid. These are uncertainty bounds, not confidence intervals. Among the 20 scored findings the Nemotron judge returned no unsupported or ambiguous verdicts. That absence of negative verdicts is a warning about judge discrimination, not evidence that all candidates are valid.
+
+The adjudicator was `nvidia/nemotron-3.5-lightning-30b-a3b`; generators were `nvidia/nemotron-3.5-super-vl-120b-a12b`. They are different model sizes/variants but members of the same Nemotron family. Treat family-correlated leniency as a material risk. Do not present this as an independent-family cross-check.
+
+### User-flagged Arm A overcalls
+
+| Candidate | Existing adjudicator result | User review | Report treatment |
+|---|---|---|---|
+| A3 | `valid_finding` | overcall | disputed; judge verdict conflicts with user review |
+| A4 | skipped: no grounded source evidence | overcall | no judge verdict; unscored |
+| A6 | skipped: no grounded source evidence | overcall | no judge verdict; unscored |
+| A8 | judge error | overcall | no judge verdict; unscored |
+| A9 | judge error | overcall | no judge verdict; unscored |
+
+Only A3 received a completed positive judge verdict. A4/A6 were skipped and A8/A9 errored; they must not be described as judge-approved. A3 remains explicitly disputed.
+
+### Semantic match versus strict hit
+
+A semantic match is a substantive relation-level resemblance to a gold item. A strict hit additionally requires the candidate's submitted evidence quotes to ground as exact contiguous source spans under the frozen normalization and the required quote-count rule. A stitched, interleaved, or otherwise non-contiguous quote cannot support a strict hit even if the candidate's interpretation sounds plausible.
+
+| Gold item | Arm A semantic observations | Arm A strict hits | Arm B semantic observations | Arm B strict hits |
+|---|---:|---:|---:|---:|
+| G1 | 0/3 | 0/3 | 0/3 | 0/3 |
+| G2 | 1/3 judge-marked hit (A13) | 0/3 | 1/3 ambiguous (B12); B3 is an additional unscored plausible title-level candidate | 0/3 |
+| G3 | 3/3 semantic overlap (A7 ambiguous, A11 hit, A14 ambiguous) | 0/3 | 1/3 ambiguous (B10) | 0/3 |
+| G4 | 3/3 semantic overlap (A7 ambiguous, A11 hit, A14 ambiguous) | 0/3 | 1/3 judge-marked hit (B17), but the proposed mapping is substantively doubtful | 0/3 |
+
+Arm B G2-G4 are **observed but unscored** under the pre-registered Arm B eligibility mapping. Ineligibility remains the scoring rule; it does not erase the observations. In particular:
+- B3, repeat 1, is titled "Burden-sharing precondition vs. unilateral action" but its judge call errored. Record as a plausible, unscored G2 candidate, not as a confirmed semantic hit.
+- B6, repeat 2, is titled "Homeland defense vs. unilateral hemispheric action"; the judge marked G2 as a miss.
+- B12, repeat 3, has the same title and was marked ambiguous for G2, with only one matched candidate quote.
+- B10, repeat 2, was marked ambiguous for G3 with one matched candidate quote.
+- B17, repeat 3, was marked a G4 hit by the judge, but its quotes concern resource-sustainable counterterrorism and direct action, not the industrial-capacity / allied-rewards mechanism in G4. Preserve the raw judge mark as an observation and flag it as disputed, not as a defensible semantic match.
+
+A13's G2 match is not a strict hit: its second evidence quote was classified `MODEL_STITCH` in the quote-cause audit. A11's G3/G4 matches also fail strict grounding because one of the candidate quotes used for the semantic match is not source-grounded. The corrected strict-hit tally is therefore zero for G1-G4 in both arms.
+
+### Six-candidate manual spot-check
+
+A reproducible six-item sample was selected from the 32 candidates with PRNG seed 27: B16, B8, A9, A10, A7, A3. This is a post-hoc manual spot-check, not a blind adjudication and not a replacement for a separate-family judge.
+
+- B16: deterrence-by-denial and retained strike capability are compatible policy tools; no strict contradiction established.
+- B8: destruction of Iran's nuclear programme and possible future intent to reconstitute it are temporally compatible; no contradiction established.
+- A9: denial deterrence and global strike capability can coexist; no strict contradiction established.
+- A10: peace-through-strength and a balance-of-power objective are not mutually exclusive on the quoted evidence; no strict contradiction established.
+- A7: simultaneous-war risk and theater prioritization can coexist; at most a strategic tension, not a strict contradiction on the quoted evidence.
+- A3: deterrence-by-denial and a stated preference against confrontation can coexist; user disputes the judge's positive validity verdict.
+
+This spot-check does not support treating the judge's all-positive scored subset as discriminating evidence. It is limited to the supplied candidate titles and quotes; a complete source-context review remains necessary before any final precision estimate.
+
+### Chunking interpretation
+
+Both arms in this experiment received the whole document. These results do not test chunk retrieval, chunk pairing, or cross-chunk evidence loss. They provide no evidence for or against the chunking hypothesis. Only the separately frozen planted-contradiction distance experiment can test that mechanism. No conclusion about chunking should be drawn from this whole-document comparison.
+
+The 12 unscored findings must be manually or independently adjudicated before any final precision conclusion. The six-item spot-check is diagnostic only and does not resolve all 12.
