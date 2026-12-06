@@ -4004,12 +4004,6 @@ def run_pass2_adversarial(doc_text, elements, client, debug_expander, state, max
                  or getattr(card, "_judge_batch_error", None))
         status = classify_publication_status(score, error)
         card._publication_status = status
-        trace_card(
-            _dt, "publication_status", card, status=status,
-            reason=getattr(card, "_publication_reason", "") or status,
-            extra={"judge_score": score, "judge_score_floor": JUDGE_SCORE_FLOOR,
-                   "judge_error": error},
-        )
         if status == "shipped":
             card._publication_reason = "all_gates_passed_and_judge_at_or_above_floor"
             shipped.append(card)
@@ -4021,6 +4015,12 @@ def run_pass2_adversarial(doc_text, elements, client, debug_expander, state, max
         else:
             card._publication_reason = error or "judge_score_missing"
             unscored.append(card)
+        trace_card(
+            _dt, "publication_status", card, status=status,
+            reason=card._publication_reason,
+            extra={"judge_score": score, "judge_score_floor": JUDGE_SCORE_FLOOR,
+                   "judge_error": error},
+        )
     st.session_state["below_floor_findings"] = below_floor
     st.session_state["unscored_findings"] = unscored
     st.session_state["rejected_findings_count"] = max(0, len(internal_cards) - len(ranked))
