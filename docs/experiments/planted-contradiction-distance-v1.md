@@ -12,6 +12,7 @@
 - Run a matched whole-document red-team candidate-generation comparison for every planted contradiction copy.
 - Keep every planted sentence, modified document, and plant label outside the gold set, production prompts, and production data. Store them only as experiment fixtures/artifacts.
 - Record source hash, each modified-document hash, exact insertion offsets, resulting chunk IDs, actual chunk lengths/overlap, model ID, prompt hash, raw response, parsed candidates, and call-level status.
+- **Recompute the chunk map independently for every modified copy using the actual production chunker after insertion.** Insertion shifts every later boundary; never infer chunk IDs from the unmodified document. Persist a source-offset-to-chunk map for both claims in every plant pair. Confirm the observed bin from that copy's actual map before dispatch. For every far pair, explicitly assert that the two claims' chunk-ID sets do not intersect. If a requested distance bin is not achieved after chunking, reposition the insertion and regenerate the copy before any model call.
 - No production prompt, gate, model assignment, or pipeline behavior may be changed to improve plant detection during this experiment.
 
 ## Plant matrix
@@ -39,8 +40,9 @@ Create three compatible-insertion controls, one per plant style. Each insertion 
 
 ## Repeats and workload
 
-- Chunked mode: three independent repeats for each of the 12 planted copies, three compatible controls, and the unmodified source. Expected total: 48 document-runs. The expected cost is approximately **180 red-team generation calls**, subject to the actual number of production chunks and any explicitly logged retry/failure. Record actual calls, not the estimate.
-- Whole-document comparison: three independent repeats for each of the 12 planted copies, giving **36 whole-document generation calls**. Do not run whole-document calls for the controls unless separately authorized.
+- Chunked mode: three independent repeats for each of the 12 planted copies, three compatible controls, and the unmodified source. This is **16 documents × 3 repeats = 48 document-runs**. At the planned five chunks per document, the estimate is **240 red-team generation calls**. Five chunks is a budget estimate only; use the actual production chunk count for each modified document and record actual calls, retries and failures.
+- Whole-document comparison: three independent repeats for **all 16 documents**, including the three compatible controls and the unmodified source, giving **48 whole-document generation calls**.
+- Expected total at five chunks per document: approximately **288 calls** (240 chunked + 48 whole-document). Do not omit controls from either mode. Actual counts supersede this estimate.
 - No best-of-N selection, retries hidden from the count, or dropping failed repeats. Failed/incomplete outputs remain in the denominator and are reported separately.
 
 ## Frozen predictions
@@ -68,3 +70,10 @@ Primary comparison is detection rate by distance for chunked versus whole-docume
 ## Stop conditions
 
 Stop before model calls if any plant can plausibly be reconciled by scope, time, modality, actor, or part-whole interpretation; if a distance placement does not match the production chunker; if controls are not compatible; or if any planted material leaks into production prompts or the gold set. Re-freeze the protocol with a new version rather than silently editing this one after outcomes are visible.
+
+
+## Frozen arithmetic and offset clarification (2026-12-07)
+
+The matrix contains 16 documents, not 12: 12 planted copies, 3 compatible controls, and 1 unmodified document. Three repeats produce 48 chunked document-runs and 48 whole-document calls. At five chunks per document, the expected budget is 240 chunked calls + 48 whole-document calls = approximately 288 generation calls.
+
+Every modified document must be passed through the real production chunker independently. The protocol requires a persisted actual chunk map and a pairwise no-shared-chunk assertion for every far plant. Insertion offsets and chunk boundaries from the original NDS are not valid substitutes.
