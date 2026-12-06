@@ -4,7 +4,7 @@ Moved out of app.py (2026-09-11) so they can be imported and unit-tested
 without a running Streamlit session.  Every function here is a pure
 function of (card, evidence, config) — no st.* calls, no session state.
 
-Dependencies are one-way: gates -> contradiction_logic and qualitative_relation.
+Dependencies are strictly one-way: gates -> contradiction_logic.
 """
 import re
 import unicodedata
@@ -19,7 +19,6 @@ from contradiction_logic import (
     find_antonym_evidence,
     is_scope_breakdown_pair,
 )
-from qualitative_relation import find_normalized_source_span
 
 
 # ============================================================
@@ -214,34 +213,9 @@ def _normalize_source_quote(text: str) -> str:
 
 
 def _quote_is_verbatim(quote: str, doc_text: str) -> bool:
-    """Require a substantive quote to map to a contiguous source span.
-
-    Keep matching exact after typography/whitespace normalization. The shared
-    source-span matcher additionally handles known PDF furniture and the
-    documented NDS OCR duplication. A terminal punctuation difference is
-    tolerated because OCR/PDF extraction can change a sentence-final comma or
-    full stop; no internal words are deleted or paraphrased.
-    """
-    raw_quote = str(quote or "").strip()
-    normalized_quote = _normalize_source_quote(raw_quote)
-    if len(normalized_quote) < 24:
-        return False
-    normalized_doc = _normalize_source_quote(doc_text)
-    if normalized_quote in normalized_doc:
-        return True
-
-    # Normalize only the known OCR duplication documented for the NDS source.
-    quote_variants = {
-        raw_quote,
-        re.sub(r"\bwill\s+do(?=\s+not\s+do\b)", "will", raw_quote, flags=re.IGNORECASE),
-    }
-    for variant in quote_variants:
-        # Sentence-final punctuation is not part of the substantive quotation.
-        variant = re.sub(r"[\s.,;:!?]+$", "", variant)
-        if len(_normalize_source_quote(variant)) >= 24:
-            if find_normalized_source_span(variant, doc_text) is not None:
-                return True
-    return False
+    """Require a substantive source quote to occur in the supplied document."""
+    normalized_quote = _normalize_source_quote(quote)
+    return len(normalized_quote) >= 24 and normalized_quote in _normalize_source_quote(doc_text)
 
 
 def _has_dual_contradiction_grounding(card, doc_text) -> bool:
