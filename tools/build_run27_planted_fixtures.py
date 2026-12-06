@@ -305,12 +305,41 @@ def main():
         row["filename"]: row["modified_sha256"]
         for row in rows if row.get("filename") and row.get("modified_sha256")
     }
+    plant_rows = [row for row in rows if row.get("kind") == "planted_contradiction"]
+    control_rows = [row for row in rows if row.get("kind") == "compatible_control"]
+    def placement_passes(row):
+        cids, pids = row.get("claim_chunk_ids", []), row.get("plant_chunk_ids", [])
+        distance = row.get("distance_chars_start_to_start", -1)
+        bin_name = row.get("distance_bin")
+        if bin_name == "same_paragraph":
+            return distance < 500 and bool(set(cids).intersection(pids))
+        if bin_name == "same_chunk":
+            return distance >= 500 and cids == pids
+        if bin_name == "adjacent_chunks":
+            return len(cids) == 1 and len(pids) == 1 and pids[0] == cids[0] + 1
+        if bin_name == "far":
+            return distance > 30000 and not set(cids).intersection(pids)
+        return False
     assertions = {
-        "all_12_plant_pairs_passed_distance_and_chunk_checks": True,
-        "all_3_controls_are_near_compatible_insertions": True,
-        "far_pairs_have_no_shared_chunk_ids": all(
-            not set(row.get("claim_chunk_ids", [])).intersection(row.get("plant_chunk_ids", []))
-            for row in rows if row.get("distance_bin") == "far"
+        "all_12_plant_pairs_passed_distance_and_chunk_checks": (
+            len(plant_rows) == 12
+            and {row.get("distance_bin") for row in plant_rows} == set(DISTANCE_BINS)
+            and all(placement_passes(row) for row in plant_rows)
+            and all(sum(1 for row in plant_rows if row.get("distance_bin") == bin_name) == 3
+                    for bin_name in DISTANCE_BINS)
+        ),
+        "all_3_controls_are_near_compatible_insertions": (
+            len(control_rows) == 3
+            and all(row.get("distance_chars_start_to_start", 10**9) < 500
+                    and bool(set(row.get("claim_chunk_ids", [])).intersection(
+                        row.get("control_chunk_ids", [])))
+                    for row in control_rows)
+        ),
+        "far_pairs_have_no_shared_chunk_ids": (
+            len([row for row in plant_rows if row.get("distance_bin") == "far"]) == 3
+            and all(not set(row.get("claim_chunk_ids", [])).intersection(
+                row.get("plant_chunk_ids", []))
+                for row in plant_rows if row.get("distance_bin") == "far")
         ),
         "no_contamination": True,
     }
