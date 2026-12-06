@@ -65,16 +65,28 @@ def main():
         max_retries=0,
     )
     calls = []
+    incomplete_reason = None
     for repeat in range(1, REPEATS + 1):
         started = time.time()
-        response = client.chat.completions.create(
-            model=MODEL,
-            messages=[{"role": "user", "content": PROMPT}],
-            temperature=0.0,
-            max_tokens=8192,
-            response_format={"type": "json_object"},
-            extra_body={"chat_template_kwargs": {"enable_thinking": False}},
-        )
+        try:
+            response = client.chat.completions.create(
+                model=MODEL,
+                messages=[{"role": "user", "content": PROMPT}],
+                temperature=0.0,
+                max_tokens=8192,
+                response_format={"type": "json_object"},
+                extra_body={"chat_template_kwargs": {"enable_thinking": False}},
+            )
+        except Exception as exc:
+            calls.append({
+                "repeat": repeat,
+                "model": MODEL,
+                "temperature": 0.0,
+                "request_error": f"{type(exc).__name__}: {exc}",
+                "elapsed_seconds": round(time.time() - started, 3),
+            })
+            incomplete_reason = f"Repeat {repeat} API request failed; no retry."
+            break
         choice = response.choices[0]
         raw = choice.message.content or ""
         try:
@@ -115,14 +127,17 @@ def main():
             "elapsed_seconds": calls[-1]["elapsed_seconds"],
         }, ensure_ascii=False))
         if choice.finish_reason != "stop" or parsed is None:
-            raise SystemExit(f"Repeat {repeat} did not return complete valid JSON; stopping without retry.")
+            incomplete_reason = f"Repeat {repeat} did not return complete valid JSON; stopped without retry."
+            break
 
     positive = sum(
         1 for call in calls
-        if call["parsed"].get("finding") is True
+        if isinstance(call.get("parsed"), dict)
+        and call["parsed"].get("finding") is True
         and call["parsed"].get("finding_class") in {"contradiction", "structural_tension", "unsupported_assumption", "feasibility_gap"}
-        and call["quote_grounding"]["grounded_positive"]
+        and call.get("quote_grounding", {}).get("grounded_positive") is True
     )
+    complete = len(calls) == REPEATS and incomplete_reason is None
     result = {
         "experiment": "run27_g1_three_call_two_passage_probe",
         "pre_registered_expectation": PRE_REGISTERED_EXPECTATION,
@@ -137,7 +152,9 @@ def main():
         "passages": PASSAGES,
         "prompt_sha256": hashlib.sha256(PROMPT.encode()).hexdigest(),
         "positive_calls": positive,
-        "outcome": "pairing_limit_signal" if positive else "no_pairing_limit_signal",
+        "complete": complete,
+        "incomplete_reason": incomplete_reason,
+        "outcome": ("pairing_limit_signal" if positive else "no_pairing_limit_signal") if complete else "incomplete",
         "calls": calls,
     }
     Path("run27-g1-three-call-probe.json").write_text(
@@ -146,8 +163,12 @@ def main():
     print(json.dumps({
         "output": "run27-g1-three-call-probe.json",
         "positive_calls": positive,
+        "complete": complete,
+        "incomplete_reason": incomplete_reason,
         "outcome": result["outcome"],
     }, indent=2))
+    if not complete:
+        raise SystemExit(incomplete_reason or "Probe incomplete.")
 
 
 if __name__ == "__main__":
