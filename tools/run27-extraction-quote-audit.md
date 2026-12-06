@@ -24,15 +24,15 @@ The revised extractor was run against the 34-page source PDF using the same bloc
 | Measure | Result |
 |---|---:|
 | PDF pages | 34 |
-| Raw text characters, including raw OCR on sparse pages | 54,985 |
-| Cleaned text characters | 51,856 |
+| Raw text characters, including raw OCR on sparse pages | 54,579 |
+| Cleaned text characters | 51,917 |
 | Removed PDF text blocks | 103 |
 | Running header/footer blocks | 97 |
 | Photo caption blocks | 6 |
-| OCR fallback pages | 5, 6 |
-| Standalone OCR `UNCLASSIFIED` lines removed | 2 |
+| OCR fallback pages | 1, 2, 3, 4, 5, 6, 8, 9, 15, 23, 31, 33, 34 |
+| Standalone OCR `UNCLASSIFIED` lines removed | 16 |
 
-The six photo captions are on PDF pages 10, 13, 20, 21, 28 and 32. The chart title and World Bank source credit on PDF page 19 are preserved; the `$26 Trillion` and `$2 Trillion` labels are preserved. The “Trump Corollary to the Monroe Doctrine” callout on PDF page 25 is preserved.
+The six photo captions are on PDF pages 10, 13, 20, 21, 28 and 32. OCR fallback also runs on sparse/graphic-only pages; the signed memo's evidence-bearing pages 5 and 6 are included. The other OCR pages contain blank-page markers, cover/section-title text or sparse graphic text. The chart title and World Bank source credit on PDF page 19 are preserved; the `$26 Trillion` and `$2 Trillion` labels are preserved. The “Trump Corollary to the Monroe Doctrine” callout on PDF page 25 is preserved.
 
 The sidecar `source-extracted.removed-blocks.json` records every removed block with page, block index, bounding box, font size, exact text and removal reason. It also stores per-page raw block text, cleaned text, OCR raw text where used, hashes and character counts. The raw/cleaned difference is therefore auditable rather than inferred from aggregate counts.
 
