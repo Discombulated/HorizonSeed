@@ -328,3 +328,54 @@ class TestStrictDualQuoteGrounding:
             source_quote_b="Military capabilities receive three point five percent.",
         )
         assert _has_dual_contradiction_grounding(card, source) is False
+
+
+class TestPdfAwareDualQuoteGrounding:
+    def test_accepts_quote_across_pdf_line_wrap_and_terminal_punctuation_change(self):
+        source = (
+            "To that end, as the NSS directs, we will build, posture, and sustain "
+            "a strong denial defense along the FIC. At the same time, in the process "
+            "of erecting a strong denial defense along the FIC, DoW will ensure that "
+            "the Joint Force always has the ability to conduct devastating strikes "
+            "and operations against targets anywhere in the world, including directly "
+            "from the U.S. Homeland, as America’s servicemembers demonstrated."
+        )
+        card = make_card(
+            source_quote_a="as the NSS directs, we will build, posture, and sustain a strong denial defense along the FIC.",
+            source_quote_b=(
+                "in the process of erecting a strong denial defense along the FIC, "
+                "DoW will ensure that the Joint Force always has the ability to conduct "
+                "devastating strikes and operations against targets anywhere in the world, "
+                "including directly from the U.S. Homeland."
+            ),
+        )
+        assert _has_dual_contradiction_grounding(card, source) is True
+
+    def test_accepts_known_nds_ocr_duplicate_without_fuzzy_matching(self):
+        source = (
+            "But if our partners cannot or will\\n"
+            "do not do their part, then we will be prepared to act decisively on our own."
+        )
+        card = make_card(
+            source_quote_a=(
+                "But if our partners cannot or will do not do their part, "
+                "then we will be prepared to act decisively on our own."
+            ),
+            source_quote_b=(
+                "We will therefore help to develop partners’ ability to degrade "
+                "narco-terrorist organizations across the Americas and support them as they do."
+            ),
+        )
+        source += " " + card.source_quote_b
+        assert _has_dual_contradiction_grounding(card, source) is True
+
+    def test_still_rejects_internal_paraphrase(self):
+        source = (
+            "The Department will prioritize efforts to develop the missile defense system. "
+            "The United States should never be left vulnerable to nuclear blackmail."
+        )
+        card = make_card(
+            source_quote_a="The Department will prioritize efforts to develop missile defenses.",
+            source_quote_b="The United States should never be left vulnerable to nuclear blackmail.",
+        )
+        assert _has_dual_contradiction_grounding(card, source) is False
