@@ -179,12 +179,20 @@ def main():
                     extra_body={"chat_template_kwargs": {"enable_thinking": False}})
                 raw = response.choices[0].message.content or ""
                 parsed = json.loads(raw)
-                decisions = parsed.get("decisions", []) if isinstance(parsed, dict) else []
+                if not isinstance(parsed, dict):
+                    raise ValueError("Judge response must be a JSON object")
+                assessment = parsed.get("overall_assessment")
+                if assessment not in {"valid_finding", "unsupported_finding", "ambiguous"}:
+                    raise ValueError("Judge overall_assessment missing or invalid")
+                decisions = parsed.get("decisions", [])
                 expected = {x["id"] for x in gold + controls}
                 got = {d.get("item_id") for d in decisions if isinstance(d, dict)}
                 if got != expected:
                     raise ValueError("Judge output item IDs incomplete or unexpected")
                 row["decisions"] = decisions
+                row["overall_assessment"] = assessment
+                row["overall_confidence"] = parsed.get("overall_confidence")
+                row["overall_rationale"] = parsed.get("overall_rationale", "")
                 row["judge_status"] = "completed"
             except Exception as exc:
                 error = {"type": type(exc).__name__, "message": str(exc)}
