@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Run HorizonSeed's live analysis pipeline on one PDF document.
 
-The PDF is downloaded by the workflow, converted to text with pdftotext, and
-passed unchanged (after text extraction) to Pass 1 and Pass 2. This is a
+The PDF is downloaded by the workflow, extracted page-by-page from PyMuPDF text
+blocks with image-adjacent caption filtering and OCR fallback, then passed to Pass 1 and Pass 2. This is a
 single-document demonstration, not a benchmark with precision/recall claims.
 """
 from __future__ import annotations
@@ -130,6 +130,8 @@ def main() -> int:
         "extracted_text_characters": len(document_text),
         "ocr_pages": extraction["ocr_pages"],
         "page_character_counts": extraction["page_character_counts"],
+        "caption_blocks_removed_by_page": extraction["caption_blocks_removed_by_page"],
+        "page_furniture_removed_by_page": extraction["page_furniture_removed_by_page"],
         "started_unix": started,
         "elapsed_seconds": round(time.time() - started, 2),
         "judge_model_resolved": judge_model,
@@ -140,7 +142,7 @@ def main() -> int:
         "model_usage": counter.snapshot(),
         "state_namespace": run_id,
         "pipeline": "Pass 1 extraction -> Pass 2 adversarial detection/classification/judge/gates",
-        "input_method": "Page-aware pdftotext extraction with Tesseract OCR fallback for sparse/image-only pages; extracted text passed directly to HorizonSeed",
+        "input_method": "PyMuPDF page.get_text(blocks) extraction with small-font image-adjacent caption filtering, running header/footer removal, preserved PDF block order, and Tesseract OCR fallback for sparse/image-only pages; strict quote matching unchanged",
     }
     raw = json.dumps(record, ensure_ascii=False, indent=2)
     json_path = args.out_dir / "horizonseed-raw-output.json"
