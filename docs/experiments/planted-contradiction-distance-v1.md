@@ -175,3 +175,37 @@ The v1 builder is stale and must be replaced. The v2.1 builder must:
 11. fail closed on any unresolved partner, page map, placement, chunk, control, or context assertion.
 
 No model output exists for this experiment. The fixture builder may be updated after this v2.1 pre-registration, but the builder must not dispatch models. The resulting 15 rendered contexts are the next human-review gate; no harness or model calls until the user approves those contexts.
+
+
+## Protocol v2.2: cleaned-text geometry and anchor policy (2026-12-07)
+
+**Status:** pre-build specification only. The pilot remains on hold. No planted copies have been generated and no model calls are authorized.
+
+### Source identity and geometry
+- The experiment source is the page-aware cleaned extraction generated from `data/2026-national-defense-strategyHorizon.pdf`, not the Run #27 63,020-character extracted text.
+- The cleaned text and its sidecar must carry the same SHA-256. The builder accepts the expected cleaned-text SHA-256 as an explicit input and independently recomputes it. It must not contain or default to the Run #27 hash.
+- All chunk geometry is recomputed against the cleaned text and every modified copy using the production functions: `compute_pass2_chunk_size` and `chunk_text` from the production code path. The effective production settings (target chunks, max_chars, minimum/maximum chunk size, and overlap) are serialized in the manifest; no builder-local approximation is permitted.
+- For each plant, far placement is feasible only if the nearest registered partner is at least 30,000 characters away, at least two chunk indices away, and the plant and every registered partner share no chunk. The insertion must also satisfy the 1,280-character boundary margin from every relevant chunk boundary in its own modified copy. The distance threshold is never relaxed. Report infeasible plant/bin combinations explicitly; replace a plant or drop its far bin only through a versioned protocol amendment before any model output exists.
+- Remove all hard-coded Run #27 extracted-text hashes from the builder.
+
+### Frozen Pass 1 anchor policy
+- Use frozen Run #27 Pass 1 anchors for all 16 documents: 12 planted copies, 3 compatible controls, and 1 unmodified control.
+- The Pass 2 production red-team template remains unchanged. The same frozen anchor payload and serialization are supplied to every document.
+- Anchors were generated from the Run #27 extraction, not from the cleaned text or planted copies. This is intentional: no planted sentence can leak into the anchors, and the prompt remains comparable with the earlier six-call prompt comparison.
+- The protocol must retain the anchor artifact hash and record the same anchor hash on all 16 manifest rows. This experiment therefore isolates Pass 2 placement/pairing conditional on frozen context; it does not test Pass 1 rediscovery or anchor quality on the cleaned text.
+
+### No-model self-tests
+- Round trip: remove each inserted plant sentence from its modified copy and require byte-for-byte UTF-8 equality and the exact base cleaned-text SHA-256.
+- Detector unit tests use synthetic candidate objects and cover: exact plant + registered partner = detection; plant + unregistered passage = `near_miss_unregistered`; stitched/non-contiguous evidence = non-detection; plant-only evidence = non-detection.
+- Compatible controls must never score as plant detections. The unmodified source must also produce no plant detection.
+- These tests run before context publication and without model/API calls.
+
+### Review package
+- Emit exactly 15 contexts: 12 plant placements and 3 controls. Each context includes the marked insertion and ±300 cleaned-text characters, cleaned-text hash, absolute insertion offsets, PDF page, printed page, source label, nearest partner identity and page, plant-to-partner distance, both partner and plant chunk IDs, and distance from each relevant chunk boundary.
+- Include every removed block adjacent to an insertion, with its page, reason, raw-text offsets, and cleaned insertion offset.
+- Audit the entire removed-block inventory. Any removed content not classed as caption, header, or footer is explicitly flagged for review; it is not silently accepted as harmless.
+- If any page/offset cannot be mapped, any insertion touches a removed-block boundary, any source page is OCR, any callout/list/chart/table/caption exclusion applies, or any assertion fails, the builder exits with the named rule and emits no review package.
+- The 15-context package is the sole next human-review deliverable. No pilot, harness, model calls, or detection-rate analysis until the user approves it.
+
+### Scope
+The planted experiment runs on the page-aware cleaned text. Production continues to use its canonical extraction. Findings about chunking or detection rates must not be generalized to the production pipeline until the same test is rerun on the production canonical text and its own anchors.
