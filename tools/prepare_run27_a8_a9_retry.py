@@ -24,7 +24,11 @@ def main():
         # A8 and A9 are findings 1 and 2 of Arm A repeat 2 in the frozen order.
         if len(findings) < 2:
             raise SystemExit("Frozen Arm A repeat 2 does not contain A8 and A9")
-        selected.append({**call, "parsed_json": {**parsed, "insights": findings[:2]}})
+        list_key = next((key for key in ("findings", "insights", "candidates", "results")
+                         if isinstance(parsed.get(key), list)), None)
+        if list_key is None:
+            raise SystemExit("Could not identify candidate list key in frozen response")
+        selected.append({**call, "parsed_json": {**parsed, list_key: findings[:2]}})
     if len(selected) != 1:
         raise SystemExit(f"Expected exactly one frozen call containing A8/A9; got {len(selected)}")
     FILTERED.write_text(json.dumps({"manifest": experiment.get("manifest", {}),
