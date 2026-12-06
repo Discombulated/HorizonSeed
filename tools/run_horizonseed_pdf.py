@@ -132,6 +132,10 @@ def main() -> int:
         "page_character_counts": extraction["page_character_counts"],
         "caption_blocks_removed_by_page": extraction["caption_blocks_removed_by_page"],
         "page_furniture_removed_by_page": extraction["page_furniture_removed_by_page"],
+        "removed_blocks_path": extraction["removed_blocks_path"],
+        "removed_block_count": extraction["removed_block_count"],
+        "raw_text_sha256": extraction["raw_text_sha256"],
+        "cleaned_text_sha256": extraction["cleaned_text_sha256"],
         "started_unix": started,
         "elapsed_seconds": round(time.time() - started, 2),
         "judge_model_resolved": judge_model,
@@ -142,7 +146,7 @@ def main() -> int:
         "model_usage": counter.snapshot(),
         "state_namespace": run_id,
         "pipeline": "Pass 1 extraction -> Pass 2 adversarial detection/classification/judge/gates",
-        "input_method": "PyMuPDF page.get_text(blocks) extraction with small-font image-adjacent caption filtering, running header/footer removal, preserved PDF block order, and Tesseract OCR fallback for sparse/image-only pages; strict quote matching unchanged",
+        "input_method": "PyMuPDF page.get_text(blocks) extraction with photo-caption-only filtering, running header/footer removal, preserved PDF block order, auditable removed-block sidecar, and Tesseract OCR fallback for sparse/image-only pages; exact contiguous quote matching with case/terminal-punctuation normalization only",
     }
     raw = json.dumps(record, ensure_ascii=False, indent=2)
     json_path = args.out_dir / "horizonseed-raw-output.json"
