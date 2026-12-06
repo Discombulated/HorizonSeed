@@ -120,5 +120,5 @@ def test_valid_numeric_candidate_retains_lineage_to_final(app,tmp_path,monkeypat
     events=[json.loads(line) for line in trace.path.read_text(encoding='utf-8').splitlines()]
     proposal=next(e for e in events if e['stage']=='miner_candidates_pre_cap')
     unscored=next(e for e in events if e['stage']=='judge_decision' and e['status']=='unscored')
-    assert proposal['item_id'] == unscored['item_id']
+    assert proposal['item_id'] in unscored['data'].get('proposal_ids', [])
     assert proposal['data']['rank']==1 and proposal['data']['proposer']=='legacy_numeric'
