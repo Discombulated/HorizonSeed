@@ -16,8 +16,10 @@ def _make_pdf(path: Path, *, with_caption=True):
     page.insert_text((60, 140), "The readiness passage continues without interruption.", fontsize=12)
     if with_caption:
         # A small-font caption deliberately overlaps an image rectangle.
-        page.draw_rect(fitz.Rect(60, 300, 260, 420), color=(0, 0, 0), fill=(0.9, 0.9, 0.9))
-        page.insert_text((65, 435), "Photo caption: illustrative scene.", fontsize=8)
+        pix = fitz.Pixmap(fitz.csRGB, fitz.IRect(0, 0, 12, 12), 0)
+        pix.clear_with(220)
+        page.insert_image(fitz.Rect(60, 300, 260, 420), stream=pix.tobytes("png"))
+        page.insert_text((65, 430), "Photo caption: illustrative scene.", fontsize=8)
         page.insert_text((60, 480), "SECOND SOURCE PARAGRAPH.", fontsize=12)
     doc.save(path)
     doc.close()
