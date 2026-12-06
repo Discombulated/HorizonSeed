@@ -3,7 +3,9 @@
 import hashlib
 import json
 import os
+import re
 import time
+import unicodedata
 from pathlib import Path
 
 from openai import OpenAI
@@ -25,6 +27,22 @@ Rather than protect and advance Americans’ interests, they opened our borders,
         "text": """We must return to being the world’s premier arsenal, one that can produce not only for ourselves but also for our allies and partners at scale, rapidly, and at the highest levels of quality. To achieve this, we will reinvest in U.S. defense production, building out capacity; empowering innovators; adopting new advances in technology, like artificial intelligence (AI); and clearing away outdated policies, practices, regulations, and other obstacles to the type and scale of production that the Joint Force requires for the priorities before us."""
     }
 ]
+def normalize_quote(value):
+    value = unicodedata.normalize("NFKC", str(value))
+    value = value.translate(str.maketrans({
+        "’": "'", "‘": "'", "“": chr(34), "”": chr(34),
+        "–": "-", "—": "-", chr(160): " ",
+    }))
+    return re.sub(r"\s+", " ", value).strip().casefold()
+
+
+def quote_is_grounded(quote):
+    normalized = normalize_quote(quote)
+    return bool(normalized) and any(
+        normalized in normalize_quote(passage["text"]) for passage in PASSAGES
+    )
+
+
 PROMPT = """You are an adversarial policy-analysis detector. Assess ONLY whether the supplied two source passages establish an internal contradiction in the document's own claims. Do not use outside facts. Distinguish a genuine contradiction from an aspiration, temporal distinction, ordinary modernization effort, or compatible claim. Do not infer that rebuilding proves current weakness unless the text supports that inference. Do not force a finding.
 
 Return JSON only:
@@ -65,6 +83,11 @@ def main():
         except json.JSONDecodeError as exc:
             parsed = None
             parse_error = str(exc)
+        quote_a = (parsed or {}).get("source_quote_a", "") if isinstance(parsed, dict) else ""
+        quote_b = (parsed or {}).get("source_quote_b", "") if isinstance(parsed, dict) else ""
+        grounded_a = quote_is_grounded(quote_a)
+        grounded_b = quote_is_grounded(quote_b)
+        distinct_quotes = bool(quote_a and quote_b) and normalize_quote(quote_a) != normalize_quote(quote_b)
         calls.append({
             "repeat": repeat,
             "model": MODEL,
@@ -75,6 +98,12 @@ def main():
             "usage": response.usage.model_dump() if response.usage else None,
             "raw_content": raw,
             "parsed": parsed,
+            "quote_grounding": {
+                "source_quote_a_exact_in_supplied_passage": grounded_a,
+                "source_quote_b_exact_in_supplied_passage": grounded_b,
+                "two_distinct_quotes": distinct_quotes,
+                "grounded_positive": grounded_a and grounded_b and distinct_quotes,
+            },
             "parse_error": parse_error,
             "elapsed_seconds": round(time.time() - started, 3),
         })
@@ -92,8 +121,7 @@ def main():
         1 for call in calls
         if call["parsed"].get("finding") is True
         and call["parsed"].get("finding_class") in {"contradiction", "structural_tension", "unsupported_assumption", "feasibility_gap"}
-        and call["parsed"].get("source_quote_a")
-        and call["parsed"].get("source_quote_b")
+        and call["quote_grounding"]["grounded_positive"]
     )
     result = {
         "experiment": "run27_g1_three_call_two_passage_probe",
