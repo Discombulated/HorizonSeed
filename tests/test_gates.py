@@ -354,7 +354,7 @@ class TestPdfAwareDualQuoteGrounding:
 
     def test_accepts_known_nds_ocr_duplicate_without_fuzzy_matching(self):
         source = (
-            "But if our partners cannot or will\\n"
+            "But if our partners cannot or will\n"
             "do not do their part, then we will be prepared to act decisively on our own."
         )
         card = make_card(
