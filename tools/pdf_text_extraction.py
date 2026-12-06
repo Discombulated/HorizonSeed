@@ -84,7 +84,7 @@ def _extract_page_blocks(page) -> tuple[str, int, int]:
         value = block[4].strip()
         if value:
             kept.append(value)
-    return "\n\n".join(kept), removed
+    return "\n\n".join(kept), captions_removed, furniture_removed
 
 
 def extract_pdf_text(pdf_path: Path, text_path: Path, min_page_chars: int = 40) -> dict:
