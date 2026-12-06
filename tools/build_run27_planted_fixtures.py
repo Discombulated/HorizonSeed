@@ -12,6 +12,11 @@ import json
 import math
 import re
 from pathlib import Path
+import sys
+
+# The script lives in tools/, while the production module is at the repo root.
+# Add the repository root explicitly so direct script execution resolves it.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from contradiction_logic import chunk_text
 
