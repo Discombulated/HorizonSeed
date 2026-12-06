@@ -144,7 +144,7 @@ def main():
         1 for call in calls
         if isinstance(call.get("parsed"), dict)
         and call["parsed"].get("finding") is True
-        and call["parsed"].get("finding_class") in {"contradiction", "structural_tension", "unsupported_assumption", "feasibility_gap"}
+        and call["parsed"].get("finding_class") in {"contradiction", "structural_tension"}
         and call.get("quote_grounding", {}).get("grounded_positive") is True
     )
     complete = len(calls) == REPEATS and incomplete_reason is None
