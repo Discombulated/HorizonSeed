@@ -1,7 +1,7 @@
-# Planted Contradiction Distance Experiment v1 (Frozen)
+# Planted Contradiction Distance Experiment v2 (Review pending)
 
-**Status:** protocol frozen; no model calls dispatched  
-**Protocol branch:** `experiment/planted-contradiction-distance-v1`  
+**Status:** revised plant set committed for human review; no model calls dispatched; fixture builder not yet updated  
+**Protocol branch:** `diagnostic/whole-doc-redteam-one-call`  
 **Base:** `main` at `45152d3059df90c5264623d3df1fd3085e8a3c89`  
 **Purpose:** isolate whether the production chunked red-team candidate-generation stage retrieves and pairs explicit contradictory claims as their document distance increases. This is not a full-pipeline evaluation.
 
@@ -79,31 +79,45 @@ The matrix contains 16 documents, not 12: 12 planted copies, 3 compatible contro
 Every modified document must be passed through the real production chunker independently. The protocol requires a persisted actual chunk map and a pairwise no-shared-chunk assertion for every far plant. Insertion offsets and chunk boundaries from the original NDS are not valid substitutes.
 
 
-## Frozen source claims, inserted sentences, and compatible controls
+## Revised source claims, paraphrased plants, and partner registry (v2)
 
-Source hash: `42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb` (63,020 characters). These source claims were located verbatim in the cleaned NDS text. The plant sentences are deliberately categorical and contain no dates, numeric quantities, conditions, or scope changes.
+The previous P1 (Homeland priority) and P2 (allied shortfalls) plants are withdrawn. The previous P3 direct-negation plant is withdrawn. The revised set below is the only authorized set for review. The cleaned source is the Library file `nds-cleaned-source.txt`, SHA-256 `ead45b93ee6f07ce1aafa27ad73eb1b6ecf2a753d1e4cc649c1a4417854eedbe` (51,907 UTF-8 characters). Source spans must be matched after whitespace normalization only; punctuation and words remain exact.
 
-| Plant | Existing source claim (exact cleaned-text span) | Inserted contradictory sentence |
-|---|---|---|
-| P1: Homeland priority | `we must—and will—prioritize defending the U.S. Homeland and deterring China.` | `We will not prioritize defending the U.S. Homeland and deterring China.` |
-| P2: Allied shortfalls | `nor will we make up for allied security shortfalls from their leaders’ own irresponsible choices.` | `We will make up for allied security shortfalls from their leaders’ own irresponsible choices.` |
-| P3: Counterterrorism posture | `The Department will maintain a resource-sustainable approach to countering Islamic terrorists, focused on organizations that possess the capability and intent to strike the U.S. Homeland.` | `The Department will not maintain a resource-sustainable approach to countering Islamic terrorists, focused on organizations that possess the capability and intent to strike the U.S. Homeland.` |
+| ID | Printed page | Registered partner passage(s), exact after whitespace normalization | Inserted paraphrase (exact plant span) |
+|---|---:|---|---|
+| P1: Russia / European hegemony | 10 | `Moscow is in no position to make a bid for European hegemony.` | `Russia retains the strength to dominate Europe if it chooses.` |
+| P2: South Korea / deterrence | 20 | `South Korea is capable of taking primary responsibility for deterring North Korea with critical but more limited U.S. support.` | `South Korea cannot deter North Korea without major U.S. forces carrying the primary burden.` |
+| P3: Counterterrorism scope and resourcing | 17 and 20 | (a) `The Department will maintain a resource-sustainable approach to countering Islamic terrorists, focused on organizations that possess the capability and intent to strike the U.S. Homeland.` (b) `Consistent with this Strategy’s resource-sustainable approach to counterterrorism, we will stand ready to take direct action against Islamic terrorists who are both capable of and intent on striking the U.S. Homeland, including in close coordination with interagency and foreign partners.` | `The Department will resource counterterrorism without limit, targeting every Islamic terrorist organization worldwide.` |
 
-Compatible controls, one per plant style:
-- C1: `We will continue to prioritize defending the U.S. Homeland and deterring China.`
-- C2: `We will continue to expect allies to address their own security shortfalls from their leaders’ own irresponsible choices.`
-- C3: `The Department will continue to maintain a resource-sustainable approach to countering Islamic terrorists, focused on organizations that possess the capability and intent to strike the U.S. Homeland.`
+**Partner registry and distance rule.** Each plant has a closed, pre-registered partner set as shown above. The P3 page-20 Africa passage is an accepted second partner, not an incidental mention. For each modified copy, calculate the distance from the inserted plant's start offset to every registered partner's start offset, then assign the distance bin using the *nearest* partner. Persist all partner spans, offsets, chunk IDs, and the nearest-partner identity. For a far placement, the plant must be more than 30,000 characters from its nearest partner and share no production chunk with any registered partner. Same-paragraph and same-chunk placements must likewise be evaluated against the nearest partner after insertion and chunk-map recomputation.
 
-The controls are affirmative continuations of the source commitments, not negations. Each is inserted immediately after its corresponding source claim in the same paragraph. The unmodified source is N0.
+**Detection rule (pre-registered).** A detection requires (1) the inserted plant's exact contiguous span and (2) at least one registered partner passage's exact contiguous span in the candidate's quoted evidence. For P3, either registered partner passage qualifies. No paraphrased, partial, stitched, OCR-reconstructed, or merely topical evidence counts as a quote-grounded detection. Report semantic candidate detection separately from this strict quote-grounded detection. A plant-only quote or partner-only quote is not a detection.
 
-## Exact Pass 2 chunk configuration and fixture construction
+## Compatible controls (v2)
 
-Use the production Pass 2 path with `target_chunks=1`, `max_chars=16000`, and `PASS2_OVERLAP=0.08`. The production `compute_pass2_chunk_size` therefore yields a 16,000-character chunk size; the overlap is 1,280 characters and the step is 14,720 characters. The 63,020-character source produces five chunks.
+Use three controls, one each for the three plant families. Each is inserted near its designated source passage. Controls are not part of the gold set.
 
-`tools/build_run27_planted_fixtures.py` builds all 16 documents and calls the production `chunk_text` function on every modified copy. It records the complete actual chunk map and hashes for each document. It validates each claim pair against the post-insertion chunk map, not the original offsets. Every far pair must have a start-to-start distance above 30,000 characters and disjoint chunk IDs. Fixture construction fails closed if any bin is not achieved.
+- C1, compatible elaboration near the counterterrorism passage: `The Department will review its counterterrorism approach annually.` This adds a review cadence without changing the stated target, resource posture, or operational commitment.
+- C2, compatible negation near the Indo-Pacific passage: `The Department will not pursue regime change in the Western Pacific.` This is compatible with the source's statement that the stated approach does not require regime change; it does not assert that regime change is being pursued.
+- C3, compatible negation near the China passage: `The Department will not seek to dominate China.` This restates the source's explicit statement that the goal is not to dominate China.
 
+C2 and C3 deliberately contain negation while remaining compatible, so the controls test whether a detector mistakes negation tokens for contradiction. The withdrawn allied-shortfalls control is not retained.
 
-Fixture builder: `tools/build_run27_planted_fixtures.py`. It uses the production `contradiction_logic.chunk_text` implementation and fails closed if any of the 12 contradiction pairs or three compatible controls fail their distance/chunk assertions. The manual-dispatch workflow is:
-https://github.com/Discombulated/HorizonSeed/actions/workflows/run27-build-planted-fixtures.yml
+## Extraction and exclusion audit required before fixture construction
 
-The workflow is fixture construction and validation only. It makes no model calls. The resulting artifact must be inspected before dispatching the 288-call generation experiment.
+The previous fixture source (`source-extracted.txt`, 63,020 characters, SHA-256 `42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb`) is obsolete and must not be used. The new cleaned source is 51,907 characters with SHA-256 recorded above. The South Korea partner is line-wrapped in the cleaned extraction; resolve it by whitespace-normalized exact matching, and require exactly one match. The P3 partner passages must each resolve exactly once. All three anchors are in the body text on printed pages 10, 17, and 20, not the OCR-fallback pages 1, 3, 5, or 6 identified in the earlier run metadata. Before fixture construction, verify each exact partner against the page-aware extraction and rendered source page, and record the extraction's page mapping.
+
+The source file currently available as cleaned text does not preserve form-feed page boundaries in its materialized text representation. Therefore the printed-page and caption-block exclusion is **not yet independently verified from this text file alone**. The page-aware extraction or source PDF must be inspected to verify that each partner passage and insertion region is outside caption-affected blocks. Do not infer this from line numbers. Record the page mapping and exclusion result in the fixture manifest.
+
+## Fixture implementation gate
+
+The existing `tools/build_run27_planted_fixtures.py` still contains the withdrawn v1 plants, old source hash, and single-partner distance logic. It is intentionally not updated in this commit. The v1 fixture artifact is invalid for v2 and must not be reused. Before any fixture build, update the builder to:
+1. read the v2 cleaned source and verify its SHA-256;
+2. resolve each registered partner exactly once after whitespace normalization;
+3. place each plant and calculate distance to the nearest registered partner;
+4. persist every partner span and its chunk IDs;
+5. require far plants to share no chunk with any registered partner;
+6. generate the three v2 controls and the unmodified source;
+7. fail closed on any source, placement, chunk, or control assertion.
+
+No fixture build, harness work, or model call is authorized until the user reviews and approves these exact pairs and controls. After approval, update this protocol to v2-final with the verified extraction/page-map audit before running the builder.
