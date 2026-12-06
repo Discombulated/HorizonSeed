@@ -45,6 +45,19 @@ jobs:
             --source run27-source/live-output/source-extracted.txt \
             --output-dir run27-planted-fixtures
 
+      - name: Enforce fixture manifest validation
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          manifest = json.loads(Path("run27-planted-fixtures/manifest.json").read_text())
+          assertions = manifest.get("assertions", {})
+          passed = bool(assertions) and all(value is True for value in assertions.values())
+          if manifest.get("all_assertions_passed") is not True or not passed:
+              raise SystemExit(f"Fixture validation failed: {assertions}")
+          print(json.dumps({"all_assertions_passed": True, "assertions": assertions}, indent=2))
+          PY
+
       - name: Upload frozen fixture matrix
         uses: actions/upload-artifact@v4
         with:
