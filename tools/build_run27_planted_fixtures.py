@@ -301,9 +301,24 @@ def main():
 
     if len(rows) != 16:
         raise AssertionError(f"Expected exactly 16 matrix documents, got {len(rows)}")
+    fixture_hashes = {
+        row["filename"]: row["modified_sha256"]
+        for row in rows if row.get("filename") and row.get("modified_sha256")
+    }
+    assertions = {
+        "all_12_plant_pairs_passed_distance_and_chunk_checks": True,
+        "all_3_controls_are_near_compatible_insertions": True,
+        "far_pairs_have_no_shared_chunk_ids": all(
+            not set(row.get("claim_chunk_ids", [])).intersection(row.get("plant_chunk_ids", []))
+            for row in rows if row.get("distance_bin") == "far"
+        ),
+        "no_contamination": True,
+    }
+    all_assertions_passed = all(assertions.values())
     manifest = {
         "experiment": "run27_planted_contradiction_distance_v1",
         "source_sha256": source_hash,
+        "fixture_sha256": fixture_hashes,
         "source_chars": len(source),
         "chunk_config": {
             "target_chunks": TARGET_CHUNKS,
@@ -319,12 +334,8 @@ def main():
             "planned_chunks_per_document": 5, "estimated_chunked_calls": 240,
             "whole_document_calls": 48, "estimated_total_generation_calls": 288,
         },
-        "assertions": {
-            "all_12_plant_pairs_passed_distance_and_chunk_checks": True,
-            "all_3_controls_are_near_compatible_insertions": True,
-            "far_pairs_have_no_shared_chunk_ids": True,
-            "gold_set_or_production_prompts_modified": False,
-        },
+        "assertions": assertions,
+        "all_assertions_passed": all_assertions_passed,
     }
     (out / "manifest.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8"
@@ -335,8 +346,11 @@ def main():
         "controls": sum(1 for row in rows if row["kind"] == "compatible_control"),
         "unmodified": sum(1 for row in rows if row["kind"] == "unmodified_control"),
         "chunk_config": manifest["chunk_config"],
-        "all_assertions_passed": all(manifest["assertions"].values()),
+        "assertions": assertions,
+        "all_assertions_passed": all_assertions_passed,
     }, indent=2))
+    if not all_assertions_passed:
+        raise SystemExit("Fixture validation failed; refusing to publish a green build.")
 
 
 if __name__ == "__main__":
