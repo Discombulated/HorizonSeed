@@ -30,6 +30,7 @@ jobs:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
         run: python tools/run27_g1_two_passage_probe.py
       - name: Upload all three raw probe responses
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: run27-g1-three-call-probe
