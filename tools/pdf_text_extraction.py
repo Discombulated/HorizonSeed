@@ -146,7 +146,7 @@ def _extract_page_blocks(page):
     return "\n\n".join(kept), "\n\n".join(raw), removed
 
 
-def _ocr_page(pdf_path: Path, page_no: int, tmpdir: Path) -> tuple[str, list[str]]:
+def _ocr_page(pdf_path: Path, page_no: int, tmpdir: Path) -> tuple[str, str, list[str]]:
     prefix = tmpdir / f"page-{page_no}"
     subprocess.run(
         ["pdftoppm", "-f", str(page_no), "-l", str(page_no),
@@ -166,7 +166,7 @@ def _ocr_page(pdf_path: Path, page_no: int, tmpdir: Path) -> tuple[str, list[str
             removed_lines.append(line)
         else:
             lines.append(line)
-    return "\n".join(lines).strip(), removed_lines
+    return raw_ocr, "\n".join(lines).strip(), removed_lines
 
 
 def extract_pdf_text(pdf_path: Path, text_path: Path, min_page_chars: int = 40) -> dict:
@@ -192,11 +192,9 @@ def extract_pdf_text(pdf_path: Path, text_path: Path, min_page_chars: int = 40) 
         for page_no, page_text in enumerate(pages, 1):
             if len(page_text.strip()) >= min_page_chars:
                 continue
-            ocr_text, removed_lines = _ocr_page(pdf_path, page_no, tmpdir)
+            raw_ocr, ocr_text, removed_lines = _ocr_page(pdf_path, page_no, tmpdir)
             page_audits[page_no - 1]["ocr_fallback_used"] = True
-            page_audits[page_no - 1]["ocr_raw_text"] = ocr_text + (
-                "\n" + "\n".join(removed_lines) if removed_lines else ""
-            )
+            page_audits[page_no - 1]["ocr_raw_text"] = raw_ocr
             page_audits[page_no - 1]["ocr_removed_lines"] = removed_lines
             pages[page_no - 1] = ocr_text
             page_audits[page_no - 1]["cleaned_text"] = ocr_text
@@ -204,7 +202,7 @@ def extract_pdf_text(pdf_path: Path, text_path: Path, min_page_chars: int = 40) 
 
     document_text = "\n\n\f\n\n".join(pages)
     raw_document_text = "\n\n\f\n\n".join(
-        item["raw_block_text"] for item in page_audits
+        item.get("ocr_raw_text", item["raw_block_text"]) for item in page_audits
     )
     removed_blocks = [
         block for item in page_audits for block in item["removed_blocks"]
