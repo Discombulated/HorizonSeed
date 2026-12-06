@@ -107,7 +107,10 @@ class SourceIndex:
                 gram = tuple(query[query_start:query_start + size])
                 # A numeric anchor such as "5% of GDP" is specific enough at
                 # three tokens; other fragments must be at least four tokens.
-                if size == 3 and not any(re.search(r"\d", word) for word in gram):
+                if size == 3 and not (
+                    any(re.search(r"\d", word) for word in gram)
+                    or any(word in {"allies", "partners"} for word in gram)
+                ):
                     continue
                 for source_start in self.ngrams.get(size, {}).get(gram, []):
                     spans.append((query_start, query_start + size,
