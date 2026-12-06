@@ -72,6 +72,11 @@ def _extract_page_blocks(page) -> tuple[str, int]:
     for block in page.get_text("blocks"):
         if len(block) < 7 or block[6] != 0:
             continue
+        # Remove running headers/footers by page position. Body text starts
+        # below the 70pt header band and ends above the 65pt footer band.
+        if block[1] < 70 or block[1] > page.rect.height - 65:
+            removed += 1
+            continue
         if _is_caption_block(page, block):
             removed += 1
             continue
