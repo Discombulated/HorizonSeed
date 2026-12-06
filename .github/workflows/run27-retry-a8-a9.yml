@@ -1,0 +1,112 @@
+name: Run 27 one-time A8 A9 judge retry
+
+on:
+  workflow_dispatch:
+    inputs:
+      comparison_run_id:
+        description: "Frozen six-call comparison run containing A8/A9"
+        required: true
+        default: "47665098336"
+      adjudication_run_id:
+        description: "Original adjudication run containing first attempts"
+        required: true
+        default: "47693657504"
+      frozen_run_id:
+        description: "Frozen source Run 27"
+        required: true
+        default: "47562524391"
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  retry-two-errors:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download frozen generation candidates
+        uses: actions/download-artifact@v4
+        with:
+          name: horizonseed-run27-six-call-comparison-47665098336
+          path: .
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.comparison_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download original adjudication with first attempts
+        uses: actions/download-artifact@v4
+        with:
+          name: horizonseed-run27-adjudication-v1.1
+          path: .
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.adjudication_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download frozen source and trace
+        uses: actions/download-artifact@v4
+        with:
+          name: horizonseed-live-pdf-47562524391
+          path: run27
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.frozen_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pinned adjudication client
+        run: python -m pip install "openai==1.109.1" "httpx==0.28.1"
+
+      - name: Extract original adjudication artifact
+        run: |
+          python - <<'PY'
+          import zipfile
+          from pathlib import Path
+          z = Path("horizonseed-run27-adjudication-v1.1.zip")
+          assert z.is_file(), "Original adjudication artifact missing"
+          with zipfile.ZipFile(z) as archive:
+              names = archive.namelist()
+              target = next((n for n in names if n.endswith("run27-gold-semantic-audit-v1.1.json")), None)
+              assert target, f"Audit JSON not found in artifact: {names}"
+              Path("run27-gold-semantic-audit-v1.1.json").write_bytes(archive.read(target))
+          PY
+
+      - name: Verify frozen source and prepare only A8/A9
+        run: |
+          set -euo pipefail
+          test -s run27/live-output/source-extracted.txt
+          python - <<'PY'
+          import hashlib
+          from pathlib import Path
+          source = Path("run27/live-output/source-extracted.txt")
+          assert hashlib.sha256(source.read_bytes()).hexdigest() == "42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb"
+          PY
+          python tools/prepare_run27_a8_a9_retry.py
+          test -s run27-a8-a9-retry-input.json
+
+      - name: Retry A8 and A9 once with the original adjudicator
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+        run: |
+          python tools/score_run27_gold_quotes.py \
+            --gold tools/nds_gold_set_run27_v1.1.json \
+            --document run27/live-output/source-extracted.txt \
+            --calls run27-a8-a9-retry-input.json \
+            --output run27-a8-a9-retry-audit.json
+
+      - name: Preserve both attempts and reconcile
+        run: python tools/prepare_run27_a8_a9_retry.py
+
+      - name: Upload retry audit and attempt history
+        uses: actions/upload-artifact@v4
+        with:
+          name: run27-a8-a9-single-retry
+          path: |
+            run27-a8-a9-retry-audit.json
+            run27-a8-a9-retry-reconciliation.json
+          if-no-files-found: error
+          retention-days: 14
