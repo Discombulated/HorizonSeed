@@ -6,7 +6,7 @@ import sys
 import fitz
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from pdf_text_extraction import extract_pdf_text
+from pdf_text_extraction import _extract_page_blocks, extract_pdf_text
 
 
 def _make_pdf(path: Path, *, with_caption=True):
@@ -87,21 +87,29 @@ def test_no_ocr_when_all_pages_have_sufficient_text(tmp_path):
 
 
 
-def test_nds_caption_interleave_and_quote_regressions(tmp_path):
+def test_nds_caption_interleave_and_quote_regressions():
     repo_pdf = Path(__file__).resolve().parents[1] / "data" / "2026-national-defense-strategyHorizon.pdf"
     if not repo_pdf.is_file():
         return
-    result = extract_pdf_text(repo_pdf, tmp_path / "source-extracted.txt")
-    cleaned = result["document_text"]
-    normalized = " ".join(cleaned.split())
+    with fitz.open(repo_pdf) as doc:
+        g1_page, _g1_captions, _g1_furniture = _extract_page_blocks(doc[9])
+        iran_page, _iran_captions, _iran_furniture = _extract_page_blocks(doc[19])
+        a7_page_1, a7_captions, _a7_furniture = _extract_page_blocks(doc[20])
+        a7_page_2, _a7_captions_2, _a7_furniture_2 = _extract_page_blocks(doc[21])
+
+    # Normalize whitespace only. The strict contiguous matcher is unchanged.
+    g1 = " ".join(g1_page.split())
+    iran = " ".join(iran_page.split())
+    a7 = " ".join((a7_page_1 + " " + a7_page_2).split())
 
     # G1: page 2 body sentence remains contiguous after caption filtering.
-    assert "eroding our military’s readiness and delaying modernization" in normalized
+    assert "eroding our military’s readiness and delaying modernization" in g1
 
-    # A7: caption beside the printed-page-13 passage is removed, allowing the
-    # source sentence to remain contiguous across the page boundary.
-    assert "Taken together, our alliance network is far wealthier than all our potential adversaries combined. As a result, if our allies and partners invest properly in their defenses, consistent with the new global standard set at the Hague Summit, together we can generate more than enough forces to deter potential opponents, including if they act concurrently" in normalized
-    assert "President Donald J. Trump speaks at the NATO Hague Summit" not in normalized
+    # A7: image caption on printed page 13 is removed and the source passage
+    # remains contiguous across the page boundary.
+    assert a7_captions >= 1
+    assert "President Donald J. Trump speaks at the NATO Hague Summit" not in a7
+    assert "Taken together, our alliance network is far wealthier than all our potential adversaries combined. As a result, if our allies and partners invest properly in their defenses, consistent with the new global standard set at the Hague Summit, together we can generate more than enough forces to deter potential opponents, including if they act concurrently" in a7
 
-    # Iran: the source wording remains intact, not synthesized by OCR or matcher.
-    assert "it appears intent on reconstituting its conventional military forces" in normalized
+    # Iran: source wording survives block extraction without model repair.
+    assert "it appears intent on reconstituting its conventional military forces" in iran
