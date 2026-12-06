@@ -62,10 +62,11 @@ def _is_caption_block(page, block) -> bool:
     return any(_overlaps_or_touches((x0, y0, x1, y1), box) for box in image_boxes)
 
 
-def _extract_page_blocks(page) -> tuple[str, int]:
+def _extract_page_blocks(page) -> tuple[str, int, int]:
     """Return paragraph text in PDF block order, excluding detected captions."""
     kept = []
-    removed = 0
+    captions_removed = 0
+    furniture_removed = 0
     # get_text("blocks") preserves the PDF's paragraph/block sequence. Keep
     # that sequence rather than globally sorting y/x, which can interleave
     # multi-column layouts. Caption blocks are removed before concatenation.
@@ -75,10 +76,10 @@ def _extract_page_blocks(page) -> tuple[str, int]:
         # Remove running headers/footers by page position. Body text starts
         # below the 70pt header band and ends above the 65pt footer band.
         if block[1] < 70 or block[1] > page.rect.height - 65:
-            removed += 1
+            furniture_removed += 1
             continue
         if _is_caption_block(page, block):
-            removed += 1
+            captions_removed += 1
             continue
         value = block[4].strip()
         if value:
@@ -97,11 +98,13 @@ def extract_pdf_text(pdf_path: Path, text_path: Path, min_page_chars: int = 40) 
     text_path = Path(text_path)
     pages: list[str] = []
     caption_blocks_removed: list[int] = []
+    page_furniture_removed: list[int] = []
     with fitz.open(pdf_path) as doc:
         for page_no, page in enumerate(doc, 1):
-            page_text, removed = _extract_page_blocks(page)
+            page_text, captions_removed, furniture_removed = _extract_page_blocks(page)
             pages.append(page_text)
-            caption_blocks_removed.append(removed)
+            caption_blocks_removed.append(captions_removed)
+            page_furniture_removed.append(furniture_removed)
 
     ocr_pages: list[int] = []
     with tempfile.TemporaryDirectory(prefix="horizonseed-ocr-") as tmp:
@@ -133,4 +136,5 @@ def extract_pdf_text(pdf_path: Path, text_path: Path, min_page_chars: int = 40) 
         "ocr_pages": ocr_pages,
         "page_character_counts": [len(page.strip()) for page in pages],
         "caption_blocks_removed_by_page": caption_blocks_removed,
+        "page_furniture_removed_by_page": page_furniture_removed,
     }
