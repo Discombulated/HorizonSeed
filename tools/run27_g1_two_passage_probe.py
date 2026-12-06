@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Three-call, pre-registered G1 two-passage detector probe."""
+"""Three-call, pre-registered forced-pairing G1 ceiling test."""
 import hashlib
 import json
 import os
