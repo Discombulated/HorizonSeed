@@ -84,3 +84,25 @@ def test_no_ocr_when_all_pages_have_sufficient_text(tmp_path):
     assert result["ocr_pages"] == []
     assert len(result["document_text"]) > 100
     run.assert_not_called()
+
+
+
+def test_nds_caption_interleave_and_quote_regressions():
+    repo_pdf = Path(__file__).resolve().parents[1] / "data" / "2026-national-defense-strategyHorizon.pdf"
+    if not repo_pdf.is_file():
+        return
+    result = extract_pdf_text(repo_pdf, repo_pdf.parent / "_test-cleaned-source.txt")
+    cleaned = result["document_text"]
+    normalized = " ".join(cleaned.split())
+
+    # G1: page 2 body sentence remains contiguous after caption filtering.
+    assert "eroding our military’s readiness and delaying modernization" in normalized
+
+    # A7: caption beside the printed-page-13 passage is removed, allowing the
+    # source sentence to remain contiguous across the page boundary.
+    assert "Taken together, our alliance network is far wealthier than all our potential adversaries combined. As a result, if our allies and partners invest properly in their defenses, consistent with the new global standard set at the Hague Summit, together we can generate more than enough forces to deter potential opponents, including if they act concurrently" in normalized
+    assert "President Donald J. Trump speaks at the NATO Hague Summit" not in normalized
+
+    # Iran: the source wording remains intact, not synthesized by OCR or matcher.
+    assert "it appears intent on reconstituting its conventional military forces" in normalized
+    (repo_pdf.parent / "_test-cleaned-source.txt").unlink(missing_ok=True)
