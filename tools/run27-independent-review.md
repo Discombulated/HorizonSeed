@@ -7,7 +7,7 @@ The gold-set author reviewed the pasted 15 Arm A candidates after seeing the out
 
 - G1: 0/3 Arm A; no Arm B title-level hit. A6 reuses Joint Force rebuilding language for a different tension.
 - G2: 0/3 strict. A13 is partial/disputed. Arm B burden-sharing/unilateral-action titles are adjacent but require quote-level review.
-- G3: A7 is a strict hit under the two-gold-quote rule; A2/A11/A14 are semantic-only overlaps and miss strict scoring.
+- G3: A7 is disputed after the exact candidate-quote audit; A2/A11/A14 are semantic-only overlaps and miss strict scoring.
 - G4: 0/3 strict. A15 is partial because it omits the allied-rewards linkage.
 - N1/N2: no false positives identified by the reviewer.
 - Overcalls identified: A3, A4, A6, A8, A9. A1/A12 remain plausible novel tensions requiring review.
@@ -22,7 +22,7 @@ The gold-set author reviewed the pasted 15 Arm A candidates after seeing the out
 No completed independent adjudication-only workflow result was found as of this review. The workflow was created but not dispatched. Therefore there is no machine adjudication to reconcile yet.
 
 The following remain DISPUTED pending quote verification and independent review:
-1. A7 strict G3 hit: confirm both distinct gold quotes are present in the canonical source extraction, especially the passage around the printed page 13–14 boundary.
+1. A7 G3 candidate: its second quote is interrupted by an image caption in the extraction stream. The source passage is correct in reading order, but the submitted quote is not contiguous in the uncleaned text. Cause code: `EXTRACTION_INTERLEAVE`.
 2. A13 partial G2: assess whether its evidence supports the same refusal/backfill tension or merely a generic division-of-labour statement.
 3. A15 partial G4: assess whether absence of an explicit allied-rewards linkage makes it a different industrial-capacity concern.
 4. A1/A12 and A9: review as potentially novel Homeland-priority/global-strike tensions, not gold hits.
@@ -57,3 +57,45 @@ Therefore:
 - Under the existing strict candidate-grounding rule, A7 is **DISPUTED, not yet a confirmed strict G3 hit**. Do not repair the candidate quote post hoc by trimming it to the matching substring. The gold quote and the candidate's submitted evidence are separate objects.
 
 This is a concrete example of why the source-quote audit must precede strict gold scoring.
+
+
+## User-confirmed corrected adjudication (2026-12-06)
+
+The gold-set author accepted the A7 downgrade. Corrected Arm A strict tally:
+- G1: 0/3 strict hits.
+- G2: 0/3 strict hits.
+- G3: 0/3 strict hits after A7 is disputed.
+- G4: 0/3 strict hits.
+- G3 semantic theme: present in all three repeats (A2/A7 in repeat 1, A11 in repeat 2, A14 in repeat 3). This is semantic signal only, not strict evidence recall.
+- Conclusion: the detector appears to identify the G3 tension, but its submitted quoted evidence does not survive strict source matching.
+
+## Quote-dispute cause taxonomy
+
+Use exactly one primary cause code per disputed quote:
+- `EXTRACTION_INTERLEAVE`: the passage is correct in reading order, but a caption/figure block interrupts the canonical text stream. A7's second quote is this case. The model omitted the caption when quoting; classify as extraction repair, not fabrication.
+- `MODEL_STITCH`: the model joins distinct source passages, including with ellipses or transitions, into one quote that is not a contiguous source span.
+- `MODEL_FABRICATED`: quoted wording is absent from the source, including after image-aware block extraction and conservative normalization.
+
+Do not collapse these into one generic “ungrounded quote” label. Preserve the raw submitted quote and the exact matching/absence evidence. No post-hoc candidate quote repair.
+
+## Extraction repair specification
+
+Fix extraction, not the matcher:
+- Use PyMuPDF page blocks (`page.get_text("blocks")`) and span font sizes from `page.get_text("dict")`.
+- Identify embedded image rectangles with `page.get_image_info(xrefs=True)`.
+- Remove a text block as a caption only when small font size and spatial overlap/proximity to an image both support that classification.
+- Preserve original PDF block order when reflowing, rather than globally sorting columns by x/y.
+- Keep page boundaries and OCR fallback. Keep strict contiguous quote matching on the cleaned text unchanged.
+- Test A7 (printed page 2 / PDF page 10), G1, and the Iran quotation case. Confirm the cleaned source retains all body text and removes only caption/figure text.
+
+## G1 three-call probe preregistration
+
+The one-call probe is superseded. The three-call test has a frozen pre-registration at `tools/run27-g1-three-call-preregistration.md`:
+- Expectation: at least 1 of 3 calls produces a grounded G1-type tension.
+- 0/3: do not count G1 as a detector failure or miss; relabel it arguable because “strongest now” and “rebuilding to stay ahead” may be compatible.
+- At least 1/3: pairing was a limiting factor for G1 under this narrow two-passage test; this does not establish general detector reliability.
+- All three calls use the same two passages, same model, temperature 0, JSON output, and no retries. Invalid/incomplete responses are not positives and make the experiment incomplete.
+
+## Run sequencing and current status
+
+Requested sequence: dispatch the three-call G1 probe first, then dispatch adjudication-only and inspect its verdict table. Neither workflow has been dispatched from this session yet. GitHub connector has no workflow-dispatch action and there is no authenticated GitHub browser profile currently available. Do not report either run as started or completed until a corresponding Actions run ID is observed.
