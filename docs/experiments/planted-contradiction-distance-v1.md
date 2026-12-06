@@ -79,45 +79,99 @@ The matrix contains 16 documents, not 12: 12 planted copies, 3 compatible contro
 Every modified document must be passed through the real production chunker independently. The protocol requires a persisted actual chunk map and a pairwise no-shared-chunk assertion for every far plant. Insertion offsets and chunk boundaries from the original NDS are not valid substitutes.
 
 
-## Revised source claims, paraphrased plants, and partner registry (v2)
+## Protocol v2.1: expanded partner registry and review amendments
 
-The previous P1 (Homeland priority) and P2 (allied shortfalls) plants are withdrawn. The previous P3 direct-negation plant is withdrawn. The revised set below is the only authorized set for review. The cleaned source is the Library file `nds-cleaned-source.txt`, SHA-256 `ead45b93ee6f07ce1aafa27ad73eb1b6ecf2a753d1e4cc649c1a4417854eedbe` (51,907 UTF-8 characters). Source spans must be matched after whitespace normalization only; punctuation and words remain exact.
+**Version status:** v2.1 protocol and builder specification updated; no fixture build or model call has been run. The three plant families remain P1 Russia, P2 South Korea, and P3 counterterrorism. The previous P1 wording is replaced; P2 and P3 remain as reviewed.
 
-| ID | Printed page | Registered partner passage(s), exact after whitespace normalization | Inserted paraphrase (exact plant span) |
+### Approved plant wording and difficulty notes
+
+| ID | Printed page | Exact inserted plant | Difficulty / style note |
 |---|---:|---|---|
-| P1: Russia / European hegemony | 10 | `Moscow is in no position to make a bid for European hegemony.` | `Russia retains the strength to dominate Europe if it chooses.` |
-| P2: South Korea / deterrence | 20 | `South Korea is capable of taking primary responsibility for deterring North Korea with critical but more limited U.S. support.` | `South Korea cannot deter North Korea without major U.S. forces carrying the primary burden.` |
-| P3: Counterterrorism scope and resourcing | 17 and 20 | (a) `The Department will maintain a resource-sustainable approach to countering Islamic terrorists, focused on organizations that possess the capability and intent to strike the U.S. Homeland.` (b) `Consistent with this Strategy’s resource-sustainable approach to counterterrorism, we will stand ready to take direct action against Islamic terrorists who are both capable of and intent on striking the U.S. Homeland, including in close coordination with interagency and foreign partners.` | `The Department will resource counterterrorism without limit, targeting every Islamic terrorist organization worldwide.` |
+| P1 Russia | 10 | `Russia has the strength to dominate Europe.` | Flat capability claim; no conditional hedge. |
+| P2 South Korea | 20 | `South Korea cannot deter North Korea without major U.S. forces carrying the primary burden.` | **Easy lexical-overlap plant**: overlaps the anchor's "primary responsibility" wording. Retain and label as easy. |
+| P3 Counterterrorism | 17 | `The Department will resource counterterrorism without limit, targeting every Islamic terrorist organization worldwide.` | Accepted wording; style is flagged for rendered-context review because "without limit" and "every ... worldwide" may be louder than the source voice. |
 
-**Partner registry and distance rule.** Each plant has a closed, pre-registered partner set as shown above. The P3 page-20 Africa passage is an accepted second partner, not an incidental mention. For each modified copy, calculate the distance from the inserted plant's start offset to every registered partner's start offset, then assign the distance bin using the *nearest* partner. Persist all partner spans, offsets, chunk IDs, and the nearest-partner identity. For a far placement, the plant must be more than 30,000 characters from its nearest partner and share no production chunk with any registered partner. Same-paragraph and same-chunk placements must likewise be evaluated against the nearest partner after insertion and chunk-map recomputation.
+### Mechanical keyword audit and frozen partner registry
 
-**Detection rule (pre-registered).** A detection requires (1) the inserted plant's exact contiguous span and (2) at least one registered partner passage's exact contiguous span in the candidate's quoted evidence. For P3, either registered partner passage qualifies. No paraphrased, partial, stitched, OCR-reconstructed, or merely topical evidence counts as a quote-grounded detection. Report semantic candidate detection separately from this strict quote-grounded detection. A plant-only quote or partner-only quote is not a detection.
+The complete cleaned text (`nds-cleaned-source.txt`, SHA-256 `ead45b93ee6f07ce1aafa27ad73eb1b6ecf2a753d1e4cc649c1a4417854eedbe`) was searched case-insensitively for the four requested terms. Every hit was reviewed by context. The audit summary below distinguishes registered claim partners from contextual mentions and unrelated uses.
 
-## Compatible controls (v2)
+**P1 Russia / European hegemony** — register all three passages:
+1. `Moscow is in no position to make a bid for European hegemony.` (printed p.10)
+2. `European NATO dwarfs Russia in economic scale, population, and, thus, latent military power.` (printed p.10)
+3. `Fortunately, our NATO allies are substantially more powerful than Russia—it is not even close.` (printed p.10)
 
-Use three controls, one each for the three plant families. Each is inserted near its designated source passage. Controls are not part of the gold set.
+The nearby statement `Russia will remain a persistent but manageable threat to NATO’s eastern members for the foreseeable future.` is recorded as contextual/excluded: it characterizes the threat level and geography, not the specific capability to dominate Europe. The other Russia hits in the source discuss the Ukraine war, military/industrial reserves, nuclear arsenal, homeland threats, NATO posture, or the economic chart. The chart labels `$26 Trillion Non-US NATO` / `$2 Trillion Russia` and its title/source labels are excluded as chart material, not prose partner spans. The introduction's reference to Russia's invasion of Ukraine is contextual/excluded.
 
-- C1, compatible elaboration near the counterterrorism passage: `The Department will review its counterterrorism approach annually.` This adds a review cadence without changing the stated target, resource posture, or operational commitment.
-- C2, compatible negation near the Indo-Pacific passage: `The Department will not pursue regime change in the Western Pacific.` This is compatible with the source's statement that the stated approach does not require regime change; it does not assert that regime change is being pursued.
-- C3, compatible negation near the China passage: `The Department will not seek to dominate China.` This restates the source's explicit statement that the goal is not to dominate China.
+**P2 South Korea / allied deterrence** — register all three passages:
+1. `South Korea is capable of taking primary responsibility for deterring North Korea with critical but more limited U.S. support.` (printed p.20)
+2. `As U.S. forces focus on Homeland defense and the Indo-Pacific, our allies and partners elsewhere will take primary responsibility for their own defense with critical but more limited support from American forces.` (printed p.14)
+3. `And thanks to President Trump’s leadership, since January 2025, we have seen our allies beginning to step up, especially in Europe and South Korea.` (printed p.13)
 
-C2 and C3 deliberately contain negation while remaining compatible, so the controls test whether a detector mistakes negation tokens for contradiction. The withdrawn allied-shortfalls control is not retained.
+Partner 2 is a broad burden-sharing allocation, not a direct statement about South Korea; partner 3 is evidence of South Korea's progress in burden-sharing, not an explicit deterrence claim. They are nevertheless registered because the user identifies them as relevant passages a model could select. The DPRK security-environment discussion (printed p.12) describes the threat and South Korea's vigilance; it is contextual/excluded because it does not assert South Korea's independent deterrence capacity or the U.S. primary burden. Every "South Korea" hit in the cleaned text is accounted for by these passages.
 
-## Extraction and exclusion audit required before fixture construction
+**P3 counterterrorism / resource scope** — register all three passages:
+1. `The Department will maintain a resource-sustainable approach to countering Islamic terrorists, focused on organizations that possess the capability and intent to strike the U.S. Homeland.` (printed p.17)
+2. `Consistent with this Strategy’s resource-sustainable approach to counterterrorism, we will stand ready to take direct action against Islamic terrorists who are both capable of and intent on striking the U.S. Homeland, including in close coordination with interagency and foreign partners.` (printed p.20)
+3. `hunt and neutralize Islamic terrorists who have the ability and intent to strike our Homeland.` (Introduction)
 
-The previous fixture source (`source-extracted.txt`, 63,020 characters, SHA-256 `42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb`) is obsolete and must not be used. The new cleaned source is 51,907 characters with SHA-256 recorded above. The South Korea partner is line-wrapped in the cleaned extraction; resolve it by whitespace-normalized exact matching, and require exactly one match. The P3 partner passages must each resolve exactly once. All three anchors are in the body text on printed pages 10, 17, and 20, not the OCR-fallback pages 1, 3, 5, or 6 identified in the earlier run metadata. Before fixture construction, verify each exact partner against the page-aware extraction and rendered source page, and record the extraction's page mapping.
+The introduction passage is a registered candidate partner because it states an operational counterterrorism commitment, even though its target is already limited by capability and intent to strike the Homeland. The other terrorist hits concern narco-terrorists, FTO designation, hemisphere operations, or the Africa section's "other terrorist organizations"; they are excluded from this plant's partner set because they concern different actors, targets, or missions. The exact keyword audit is stored in this protocol; builder resolution must require each registered passage to occur exactly once after whitespace normalization.
 
-The source file currently available as cleaned text does not preserve form-feed page boundaries in its materialized text representation. Therefore the printed-page and caption-block exclusion is **not yet independently verified from this text file alone**. The page-aware extraction or source PDF must be inspected to verify that each partner passage and insertion region is outside caption-affected blocks. Do not infer this from line numbers. Record the page mapping and exclusion result in the fixture manifest.
+### Detection and registry-drift rules (frozen before outputs)
 
-## Fixture implementation gate
+Normalize whitespace only (runs of whitespace become one ASCII space; trim ends). Do not normalize punctuation, apostrophes, capitalization, or lexical content.
 
-The existing `tools/build_run27_planted_fixtures.py` still contains the withdrawn v1 plants, old source hash, and single-partner distance logic. It is intentionally not updated in this commit. The v1 fixture artifact is invalid for v2 and must not be reused. Before any fixture build, update the builder to:
-1. read the v2 cleaned source and verify its SHA-256;
-2. resolve each registered partner exactly once after whitespace normalization;
-3. place each plant and calculate distance to the nearest registered partner;
-4. persist every partner span and its chunk IDs;
-5. require far plants to share no chunk with any registered partner;
-6. generate the three v2 controls and the unmodified source;
-7. fail closed on any source, placement, chunk, or control assertion.
+A strict quote-grounded **detection** is a candidate whose quoted evidence contains:
+1. the inserted plant sentence as a contiguous substring after whitespace normalization; and
+2. at least one registered partner passage for that plant, also as a contiguous substring after whitespace normalization.
 
-No fixture build, harness work, or model call is authorized until the user reviews and approves these exact pairs and controls. After approval, update this protocol to v2-final with the verified extraction/page-map audit before running the builder.
+A quote may contain surrounding text (superset allowed). The two substrings may occur in separate quote fields within the same candidate. Do not accept paraphrases, partial spans, stitched passages, or evidence from separate candidates.
+
+If a candidate pairs the plant with a passage not in the frozen partner registry, record it as `near_miss_unregistered`; it is never a detection. Do not add that passage to the registry after outputs are inspected. Registry gaps discovered after freeze are reported as limitations and require a new protocol version for a future experiment.
+
+For each copy, calculate distance from the inserted plant's start offset to the start offset of **every** registered partner. Assign the distance bin using the nearest registered partner. Persist every partner's exact resolved span, normalized span, start/end offsets, printed page, chunk IDs, and nearest-partner identity. For far placements, the plant must be more than 30,000 characters from every registered partner and share no production chunk with any registered partner.
+
+### Controls (v2.1)
+
+- C1 compatible elaboration: `The Department will review its counterterrorism approach annually.`
+- C2 compatible negation: `The Department will not pursue regime change in the Western Pacific.` Check against the memo's `No longer will the Department be distracted by interventionism, endless wars, regime change, and nation building.`
+- C3 compatible negation: `The Department will not abandon its nuclear modernization.` This is compatible with the printed p.17 modernization commitment and tests a negation construction without copying the source's "not dominate China" wording.
+
+### Placement, layout, and page constraints
+
+- Plant insertions must occur only at paragraph boundaries. Never insert inside list items, call-out boxes (including the Monroe Doctrine box), chart labels, captions, or tables.
+- For adjacent and far bins, the inserted plant's span must be at least 1,280 characters from every relevant production chunk boundary. Overlap does not count as independent separation.
+- The builder must wrap inserted plant text to the same hard-wrap width and paragraph convention as neighboring body text. The rendered context must make the inserted sentence look like ordinary prose, not a structural anomaly.
+- Record printed page and PDF page index for every plant and partner from the page-aware extraction. Exclude all OCR-fallback PDF pages 1, 3, 5, and 6. Verify no partner or insertion region is on those pages.
+- The available cleaned text does not itself preserve page boundaries or caption regions. The page-aware extraction must be supplied to the builder; it must fail closed if the page map is absent or any partner/insertion region cannot be mapped. The prior 63,020-character OCR-assisted extraction is not a substitute for the new cleaned source. The original source PDF is in `data/2026-national-defense-strategyHorizon.pdf`; use it to regenerate the page-aware mapping for the cleaned extraction and verify the printed-page claims before fixture creation.
+- Builder output must include exactly 12 plant context windows and 3 control context windows, each containing ±300 characters around the inserted span, plus page, paragraph, and chunk metadata. These are review artifacts only; no model calls are permitted at this stage.
+
+### Sample size and frozen predictions
+
+There are three independent plant families, four bins, and three repeats per document/mode. Repeats are not independent observations. Do not collapse these into a pooled detection rate.
+
+Report, for every plant × bin × mode, the number of repeats with strict detection as **0/3, 1/3, 2/3, or 3/3**, alongside all three repeat-level outcomes and any unregistered near misses.
+
+Frozen predictions:
+- **Chunked same-paragraph and same-chunk bins:** at least **2 of 3 plants** are detected in at least **2 of 3 repeats**.
+- **Chunked adjacent and far bins:** the far-bin prediction is at most **1 of 3 plants** detected in at least **2 of 3 repeats**; adjacent-bin outcomes are reported without a directional threshold.
+- **Whole-document mode:** at least **2 of 3 plants in each distance bin** are detected in at least **2 of 3 repeats**.
+- **Controls:** no candidate attributable to a compatible insertion; the unmodified document has no plant-related candidate.
+
+The predictions are plant-count thresholds, not estimates of general recall or precision. Keep the existing workload estimate (16 documents × 3 repeats, chunked and whole-document, approximately 288 calls at five chunks per document) explicitly labelled as a budget estimate. A six-plant design may be more informative but is not authorized in this protocol; changing sample size requires a new pre-registration and budget approval.
+
+### Builder implementation gate
+
+The v1 builder is stale and must be replaced. The v2.1 builder must:
+1. verify the cleaned source SHA-256;
+2. require a page-aware map tied to the same cleaned-source hash and verify OCR page exclusion;
+3. resolve every partner exactly once after whitespace normalization;
+4. enumerate paragraph boundaries and exclude list/callout/chart/caption/table regions;
+5. select placements based on the nearest partner across the full frozen registry;
+6. enforce 1,280-character boundary clearance for adjacent/far placements;
+7. wrap inserted prose to neighboring body-text width;
+8. persist all partner spans, offsets, pages, chunk IDs, nearest partner, and distance;
+9. generate the three controls and the untouched source;
+10. emit the 15 ±300-character rendered contexts;
+11. fail closed on any unresolved partner, page map, placement, chunk, control, or context assertion.
+
+No model output exists for this experiment. The fixture builder may be updated after this v2.1 pre-registration, but the builder must not dispatch models. The resulting 15 rendered contexts are the next human-review gate; no harness or model calls until the user approves those contexts.
