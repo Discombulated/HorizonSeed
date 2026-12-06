@@ -99,3 +99,67 @@ The one-call probe is superseded. The three-call test has a frozen pre-registrat
 ## Run sequencing and current status
 
 Requested sequence: dispatch the three-call G1 probe first, then dispatch adjudication-only and inspect its verdict table. Neither workflow has been dispatched from this session yet. GitHub connector has no workflow-dispatch action and there is no authenticated GitHub browser profile currently available. Do not report either run as started or completed until a corresponding Actions run ID is observed.
+
+
+## Complete quote-dispute cause ledger (all six calls)
+
+The original canonical-source audit had 62 nonempty quote fields: 37 matched and 25 failed. The 25 failures were classified by testing against the block-aware cleaned source, then separating explicit ellipsis stitching from absent wording.
+
+| Candidate | Field | Cause |
+|---|---|---|
+| A1 | source_quote_a | `MODEL_STITCH` |
+| A2 | source_quote_b | `EXTRACTION_INTERLEAVE` |
+| A3 | source_quote_a | `MODEL_STITCH` |
+| A4 | source_quote_a | `MODEL_STITCH` |
+| A4 | source_quote_b | `MODEL_STITCH` |
+| A6 | source_quote_a | `MODEL_STITCH` |
+| A6 | source_quote_b | `MODEL_STITCH` |
+| A7 | source_quote_b | `EXTRACTION_INTERLEAVE` |
+| A8 | source_quote_a | `MODEL_FABRICATED` |
+| A9 | source_quote_b | `MODEL_FABRICATED` |
+| A11 | source_quote_b | `EXTRACTION_INTERLEAVE` |
+| A12 | source_quote_a | `MODEL_STITCH` |
+| A13 | source_quote_a | `MODEL_STITCH` |
+| A14 | source_quote_b | `EXTRACTION_INTERLEAVE` |
+| B1 | source_quote_a | `MODEL_FABRICATED` |
+| B1 | source_quote_b | `MODEL_FABRICATED` |
+| B3 | source_quote_a | `MODEL_FABRICATED` |
+| B3 | source_quote_b | `MODEL_FABRICATED` |
+| B4 | source_quote_b | `EXTRACTION_INTERLEAVE` |
+| B8 | source_quote_b | `EXTRACTION_INTERLEAVE` |
+| B10 | source_quote_b | `EXTRACTION_INTERLEAVE` |
+| B12 | source_quote_a | `MODEL_FABRICATED` |
+| B14 | source_quote_a | `EXTRACTION_INTERLEAVE` |
+| B15 | source_quote_b | `EXTRACTION_INTERLEAVE` |
+| B16 | source_quote_a | `MODEL_FABRICATED` |
+
+Counts: **9 `EXTRACTION_INTERLEAVE`, 8 `MODEL_STITCH`, 8 `MODEL_FABRICATED`**. Two quote fields were empty and are not included in the 62 nonempty fields.
+
+Classification procedure:
+1. A quote absent from the canonical extraction but present as a contiguous normalized span in the block-aware cleaned extraction is `EXTRACTION_INTERLEAVE`.
+2. Otherwise, a quote containing ellipsis stitching separate source spans is `MODEL_STITCH`.
+3. Otherwise, wording absent from the cleaned source is `MODEL_FABRICATED`.
+
+This is a retrospective cause audit, not a retroactive change to the frozen strict tally. A7 remains disputed in the Run #27 historical adjudication; the new extractor is a prospective repair, and future strict matching must run against its cleaned text. No candidate quote is manually edited.
+
+## Block-aware extraction implementation and verification
+
+Implemented on the diagnostic branch:
+- PyMuPDF `page.get_text("blocks")` supplies paragraph blocks; font sizes are read from `page.get_text("dict")` by matching block bounding boxes.
+- `page.get_image_info(xrefs=True)` supplies image rectangles. Caption/figure text is removed only when it is small-font and spatially overlaps/touches an embedded image.
+- Running header/footer blocks are removed by their page-position bands so page furniture cannot interrupt a quote crossing a page boundary.
+- Original PDF block order is preserved; there is no global x/y sort that could interleave columns.
+- OCR fallback remains for pages whose cleaned text is sparse. Strict contiguous quote matching is unchanged.
+- Run metadata now records caption blocks and page-furniture blocks removed per page.
+
+Regression cases cover:
+- G1: “eroding our military’s readiness and delaying modernization” on printed page 2.
+- A7: the allied-network passage across printed pages 13–14, with the intervening Hague Summit photo caption removed.
+- Iran: “it appears intent on reconstituting its conventional military forces” on printed page 12.
+- Synthetic embedded-image caption removal and sparse-page OCR fallback.
+
+GitHub Actions offline regression run **47678152771** completed successfully: **386 passed in 5.57s**. This verifies the extraction regressions and existing offline suite, not a new live pipeline run.
+
+## Current run-dispatch status
+
+The three-call probe and adjudication-only workflows are prepared but have **not** been dispatched. The GitHub connector available in this session can inspect and edit repository content but exposes no workflow-dispatch action. There is no authenticated GitHub browser profile connected. Do not treat the automatic offline-tests workflow as either requested experiment. Dispatch order remains G1 three-call probe first, adjudication-only second.
