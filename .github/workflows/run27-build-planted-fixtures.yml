@@ -16,7 +16,10 @@ jobs:
   build-fixtures:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Check out fixture-builder code from diagnostic branch
+        uses: actions/checkout@v4
+        with:
+          ref: diagnostic/whole-doc-redteam-one-call
 
       - name: Download frozen cleaned NDS source
         uses: actions/download-artifact@v4
