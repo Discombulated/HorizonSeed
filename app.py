@@ -213,6 +213,10 @@ def init_session_state():
         'pdf_page_offsets': [],
         'judge_rejected_count': 0,
         'raw_parse_failures': [],
+        'below_floor_findings': [],
+        'unscored_findings': [],
+        'rejected_findings_count': 0,
+        'run_degraded': False,
         '_pass1_workers': 1,
     }
     for k, v in defaults.items():
@@ -235,6 +239,10 @@ def reset_run_state():
         'recurrence_store': {},
         'raw_parse_failures': [],
         'judge_rejected_count': 0,
+        'below_floor_findings': [],
+        'unscored_findings': [],
+        'rejected_findings_count': 0,
+        'run_degraded': False,
         'call_limit_warning': None,
         'domain_hints': None,
         'dedup_path_used': None,
@@ -272,6 +280,21 @@ MAX_TOKENS_ADVERSARIAL = 8192          # raised 6144->8192: 16/17 parse failures
 MAX_TOKENS_CLASSIFIER = 512
 MAX_TOKENS_JUDGE = 512
 MAX_TOKENS_SCENARIO = 2048
+
+# Provisional publication floor. Calibrate against planted contradictions and
+# compatible controls before treating this value as empirically validated.
+JUDGE_SCORE_FLOOR = float(os.environ.get("HORIZONSEED_JUDGE_SCORE_FLOOR", "0.40"))
+if not 0.0 <= JUDGE_SCORE_FLOOR <= 1.0:
+    raise ValueError("HORIZONSEED_JUDGE_SCORE_FLOOR must be between 0 and 1")
+
+def classify_publication_status(judge_score, judge_error=None, floor=None):
+    """Classify publication without deleting a gate-passing candidate."""
+    threshold = JUDGE_SCORE_FLOOR if floor is None else float(floor)
+    if judge_score is None or judge_error:
+        return "unscored"
+    if float(judge_score) < threshold:
+        return "below_floor_retained"
+    return "shipped"
 
 PROMPT_SAFETY_MARGIN = 800
 
@@ -3667,8 +3690,10 @@ def run_pass2_adversarial(doc_text, elements, client, debug_expander, state, max
         if (not _is_internal) and (not _ev) and (not _has_verbatim_num):
             if debug_expander:
                 debug_expander.write(f"⏩ Prefiltered (external, no evidence, no verbatim number — skip judge): {card.title}")
+            card._publication_status = "unscored"
+            card._publication_reason = "judge_skipped_by_weak_external_prefilter"
             judged_internal.append(card)
-            trace_card(_dt, "judge_decision", card, status="kept", reason="weak_prefilter_skips_judge")
+            trace_card(_dt, "judge_decision", card, status="unscored", reason="weak_prefilter_skips_judge")
             continue
         # Run anchor verification BEFORE judging. judge_card_quality applies an
         # ANCHOR-IRRELEVANT cap (min(model_score, 0.20)) that is DEAD if the
@@ -3690,43 +3715,23 @@ def run_pass2_adversarial(doc_text, elements, client, debug_expander, state, max
         if _is_signal_card(card) and not _signal_evidence_valid(card, doc_text):
             trace_card(_dt, "judge_decision", card, status="rejected", reason="invalid_signal_evidence_terminal")
             continue
-        _signal_judge_failed = (
-            getattr(card, "_signal_proposal", None) is not None
-            and (quality is None or (
-                float(quality or 0.0) <= 0.0
-                and (getattr(card, "_judge_error", None)
-                     or getattr(card, "_judge_batch_error", None))
-            ))
-        )
-        if _signal_judge_failed:
-            # A validated deterministic signal must not vanish because a
-            # best-effort judge response was malformed/timed out.  The source
-            # contract already proved the class-specific evidence; retain it
-            # at a conservative ranking score and record the fallback.
-            card._judge_score = 0.60
-            card._judge_fallback = "explicit_signal_evidence"
+        judge_error = (getattr(card, "_judge_error", None)
+                       or getattr(card, "_judge_batch_error", None))
+        if quality is None or judge_error:
+            # Missing/failed judging is not a zero score and cannot ship.
+            # Preserve it for diagnostics, but mark the run degraded.
+            card._publication_status = "unscored"
+            card._publication_reason = judge_error or "judge_score_missing"
             judged_internal.append(card)
-            trace_card(_dt, "judge_decision", card, status="kept", reason="validated_signal_judge_failure_fallback", extra={"score": 0.60})
+            trace_card(_dt, "judge_decision", card, status="unscored",
+                       reason="judge_execution_or_parse_failure",
+                       extra={"score": quality, "error": judge_error})
             continue
-        # Keep cards the judge processed. Original gate required quality >= 0.4,
-        # but the judge (nemotron-super-120b) frequently scores verified,
-        # real contradictions below 0.4 (and the verification/mechanism checks
-        # already ran upstream), so the >=0.4 floor silently deleted every
-        # genuine finding. We keep any card the judge returned a score for;
-        # quality still flows into ranking, so low-quality cards sort last.
+        # The 0.40 floor is applied uniformly after all semantic/evidence gates.
+        # It changes publication status, never the existence of the candidate.
         if quality is not None:
-            # v3.1: the judge is a ranking/filtering layer, not a resurrection
-            # layer. A 0.20 judge score must not keep an unverified external
-            # critique alive merely because the model returned a number.
-            finding_class = getattr(card, "finding_class", "contradiction")
-            evidence_ok = bool((card._evidence_excerpt or "").strip())
-            weak_strength = getattr(card, "_contradiction_strength", "") in {"unverified", "heuristic_weak"}
-            hard_reject = quality < 0.40 and (
-                finding_class == "external_critique"
-                or not evidence_ok
-                or weak_strength
-            )
-            reject_reason = "low_quality_external_weak_or_missing_evidence" if hard_reject else ""
+            hard_reject = False
+            reject_reason = ""
             # ---- V4.1: proposer-origin deterministic hard-reject ----
             # The judge score is a RANKING signal, never an override of
             # deterministic semantic invalidity.  For any non-llm/non-miner
@@ -3777,7 +3782,11 @@ def run_pass2_adversarial(doc_text, elements, client, debug_expander, state, max
                     else f"⚠️ Judge kept (low score) {card.title} ({quality:.2f})"
                 )
         else:
-            trace_card(_dt, "judge_decision", card, status="rejected", reason="no_judge_score", extra={"score": None})
+            card._publication_status = "unscored"
+            card._publication_reason = "judge_score_missing"
+            judged_internal.append(card)
+            trace_card(_dt, "judge_decision", card, status="unscored",
+                       reason="judge_score_missing", extra={"score": None})
     # FIX #1: judge_rejected_count was initialized to 0 and never incremented,
     # so the UI metric always showed 0. Set it to the count of prefiltered
     # external cards so the metric is at least informative.
@@ -3990,6 +3999,37 @@ def run_pass2_adversarial(doc_text, elements, client, debug_expander, state, max
         pass
 
     ranked = rank_cards(client, deduped, state, discovery_trace=_dt)
+    # Publication floor is uniform across all finding classes and verification
+    # states. Deterministic gate failures have already been removed upstream.
+    shipped, below_floor, unscored = [], [], []
+    for card in ranked:
+        score = getattr(card, "_judge_score", None)
+        error = (getattr(card, "_judge_error", None)
+                 or getattr(card, "_judge_batch_error", None))
+        status = classify_publication_status(score, error)
+        card._publication_status = status
+        if status == "shipped":
+            card._publication_reason = "all_gates_passed_and_judge_at_or_above_floor"
+            shipped.append(card)
+        elif status == "below_floor_retained":
+            card._publication_reason = (
+                f"all_gates_passed_but_judge_score_{float(score):.3f}_below_floor_{JUDGE_SCORE_FLOOR:.2f}"
+            )
+            below_floor.append(card)
+        else:
+            card._publication_reason = error or "judge_score_missing"
+            unscored.append(card)
+    st.session_state["below_floor_findings"] = below_floor
+    st.session_state["unscored_findings"] = unscored
+    st.session_state["rejected_findings_count"] = max(
+        0, len(internal_cards) - len(ranked) - len([
+            c for c in internal_cards
+            if getattr(c, "_publication_status", None) in {"below_floor_retained", "unscored"}
+        ])
+    )
+    st.session_state["run_degraded"] = bool(unscored or getattr(state, "judge_failures", []))
+    st.session_state["judge_score_floor"] = JUDGE_SCORE_FLOOR
+    ranked = shipped
     st.session_state['ai_rank_order'] = [c.title for c in ranked]
     # ---- V4.1: Populate _v4_gate_result ("keep") on all surviving cards ----
     # for the dual-gate trace.  A surviving proposer-born card whose
@@ -4494,7 +4534,10 @@ if st.button("🚀 Run Adversarial Analysis", type="primary", use_container_widt
         run_state.sync_to_session_state()
 
         elapsed = time.time() - run_start
-        if not insights:
+        if not insights and not (
+            st.session_state.get("below_floor_findings")
+            or st.session_state.get("unscored_findings")
+        ):
             execution_failures = (
                 run_state.pass1_failures + run_state.pass2_failures
                 + run_state.judge_failures + run_state.scenario_failures
@@ -4515,7 +4558,23 @@ if st.button("🚀 Run Adversarial Analysis", type="primary", use_container_widt
         st.session_state['insights'] = insights
         st.session_state['doc_char_len'] = len(doc_text)
         prog.progress(100)
-        status.success(f"✅ {len(insights)} verified insights generated in {elapsed:.0f}s ({run_state.call_count} API calls).")
+        _unscored_count = len(st.session_state.get("unscored_findings", []))
+        _review_count = len(st.session_state.get("below_floor_findings", []))
+        _degraded = bool(_unscored_count or run_state.pass1_failures
+                         or run_state.pass2_failures or run_state.judge_failures
+                         or run_state.scenario_failures or run_state.ledger_failures)
+        st.session_state["run_degraded"] = _degraded
+        if _degraded:
+            status.warning(
+                f"⚠️ Analysis degraded: {len(insights)} shipped, "
+                f"{_review_count} below floor retained, {_unscored_count} unscored "
+                f"({elapsed:.0f}s; {run_state.call_count} API calls)."
+            )
+        else:
+            status.success(
+                f"✅ {len(insights)} findings shipped; {_review_count} retained for review "
+                f"({elapsed:.0f}s; {run_state.call_count} API calls)."
+            )
         execution_issues = {
             "Pass 1 extraction": run_state.pass1_failures,
             "Pass 2 detection": run_state.pass2_failures,
@@ -4547,8 +4606,8 @@ if st.button("🚀 Run Adversarial Analysis", type="primary", use_container_widt
         st.code(traceback.format_exc())
         st.stop()
 
-if 'insights' in st.session_state and st.session_state['insights']:
-    insights = st.session_state['insights']
+if ('insights' in st.session_state and st.session_state['insights']) or st.session_state.get("below_floor_findings") or st.session_state.get("unscored_findings"):
+    insights = st.session_state.get('insights', [])
     elements = st.session_state.get('elements', {})
     doc_text_for_pages = st.session_state.get('pdf_text', '')
 
@@ -4613,6 +4672,21 @@ if 'insights' in st.session_state and st.session_state['insights']:
             st.write(", ".join(str(m) for m in elements.get("mandates", [])) or "None")
 
     st.markdown("### 🎯 Adversarial Risk Cards")
+    _below_floor_cards = st.session_state.get("below_floor_findings", [])
+    _unscored_cards = st.session_state.get("unscored_findings", [])
+    if _below_floor_cards:
+        with st.expander(f"Needs review: {len(_below_floor_cards)} below judge floor", expanded=False):
+            for _c in _below_floor_cards:
+                st.markdown(f"**{html.escape(_c.title)}**")
+                st.write(f"Judge score: {getattr(_c, '_judge_score', None):.3f} | Floor: {JUDGE_SCORE_FLOOR:.2f}")
+                st.caption(getattr(_c, "_publication_reason", "Below judge floor"))
+                st.write(_c.description)
+    if _unscored_cards:
+        with st.expander(f"Unscored: {len(_unscored_cards)} (run degraded)", expanded=False):
+            for _c in _unscored_cards:
+                st.markdown(f"**{html.escape(_c.title)}**")
+                st.caption(getattr(_c, "_publication_reason", "Judge score unavailable"))
+                st.write(_c.description)
 
     fc1,fc2,fc3,fc4 = st.columns([1.2,1.3,1.5,1])
     with fc1:
@@ -4649,7 +4723,7 @@ if 'insights' in st.session_state and st.session_state['insights']:
     else:
         sorted_cards = sorted(filtered, key=lambda x: (x._confidence_score, x._recurrence_count), reverse=True)
 
-    st.caption(f"Showing {len(sorted_cards)} of {len(insights)} insights")
+    st.caption(f"Showing {len(sorted_cards)} of {len(insights)} shipped findings")
 
     def position_to_page(pos, page_offsets):
         if not page_offsets:
@@ -4778,8 +4852,23 @@ if 'insights' in st.session_state and st.session_state['insights']:
         report = {
             "document_chars": st.session_state.get('doc_char_len', 0),
             "model": CONTRADICTION_MODEL,
+            "judge_score_floor": st.session_state.get("judge_score_floor", JUDGE_SCORE_FLOOR),
+            "run_status": "degraded" if st.session_state.get("run_degraded") else "completed",
             "elements": elements,
-            "insights": [i.to_dict() for i in insights]
+            "insights": [i.to_dict() for i in insights],
+            "needs_review": [
+                {**i.to_dict(), "publication_status": "below_floor_retained",
+                 "judge_score": getattr(i, "_judge_score", None),
+                 "publication_reason": getattr(i, "_publication_reason", "")}
+                for i in st.session_state.get("below_floor_findings", [])
+            ],
+            "unscored": [
+                {**i.to_dict(), "publication_status": "unscored",
+                 "judge_score": None,
+                 "publication_reason": getattr(i, "_publication_reason", "")}
+                for i in st.session_state.get("unscored_findings", [])
+            ],
+            "rejected_gate_count": st.session_state.get("rejected_findings_count", 0),
         }
         st.download_button("⬇️ JSON Report", json.dumps(report, indent=2, ensure_ascii=False), "report.json", "application/json", use_container_width=True)
 
