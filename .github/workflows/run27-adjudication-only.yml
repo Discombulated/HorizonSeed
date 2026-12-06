@@ -76,6 +76,7 @@ jobs:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
         run: |
           python tools/score_run27_gold_quotes.py \
+            --gold tools/nds_gold_set_run27_v1.1.json \
             --document run27/live-output/source-extracted.txt \
             --calls run27-six-call-comparison.json \
             --output run27-gold-semantic-audit-v1.1.json
