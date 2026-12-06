@@ -1,7 +1,7 @@
 # Run 27 extraction and quote-cause audit
 
 Date: 2026-12-06
-Status: source-level audit complete; GitHub regression run pending.
+Status: source-level audit and GitHub regression complete.
 
 ## Matching rule
 
@@ -88,3 +88,7 @@ No production architecture conclusion follows from a positive ceiling-test resul
 ## Historical isolation
 
 Run #27's original strict Arm A tally remains frozen at 0/4 strict gold hits in each repeat, with G3 semantic theme appearing in all three repeats. The corrected extraction does not retroactively upgrade A7 or any other historical candidate. It is prospective for future runs and for the separately reported quote-cause audit only.
+
+## GitHub regression result
+
+The full offline regression suite passed on PR #14, run [47682452132](https://github.com/Discombulated/HorizonSeed/actions/runs/47682452132): **394 passed in 41.65 seconds**. This includes the hard 17/17 gold evidence test, sidecar completeness, the A7 page-boundary quote, the G1 readiness quote, Iran evidence, the Monroe Doctrine callout, and all GDP chart labels/source text.
