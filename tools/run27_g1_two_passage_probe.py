@@ -152,7 +152,7 @@ def main():
         "experiment": "run27_g1_three_call_two_passage_probe",
         "pre_registered_expectation": PRE_REGISTERED_EXPECTATION,
         "decision_rule": {
-            "positive_definition": "finding=true, non-none class, and two distinct quoted evidence fields, each an exact contiguous span in one supplied passage",
+            "positive_definition": "finding=true, contradiction or structural_tension class, and two distinct quoted evidence fields, each an exact contiguous span in one supplied passage",
             "0_of_3": "G1 is not counted as a detector miss; relabel G1 arguable and record that strongest-now and rebuilding-to-stay-ahead may be compatible.",
             "at_least_1_of_3": "Pairing was a limiting factor for G1 under this probe; this does not establish general detector reliability."
         },
