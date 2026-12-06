@@ -37,7 +37,10 @@ CLASS_MAP = {
 
 def norm(value):
     value = unicodedata.normalize("NFKC", str(value)).translate(QUOTE_TRANSLATION)
-    return re.sub(r"\s+", " ", value).strip().casefold()
+    value = re.sub(r"\s+", " ", value).strip().casefold()
+    # Ignore terminal punctuation only. Internal punctuation and wording stay
+    # exact; this is not fuzzy matching.
+    return re.sub(r"""[\s.,;:!?…'")\]}]+$""", "", value)
 
 
 def extract_findings(parsed):
