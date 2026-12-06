@@ -1,10 +1,16 @@
 #!/usr/bin/env python3
-"""Single-call G1 probe using only the printed page 2 and page 5 source passages."""
-import hashlib, json, os, time
+"""Three-call, pre-registered G1 two-passage detector probe."""
+import hashlib
+import json
+import os
+import time
 from pathlib import Path
+
 from openai import OpenAI
 
 MODEL = "nvidia/nemotron-3.5-super-vl-120b-a12b"
+REPEATS = 3
+PRE_REGISTERED_EXPECTATION = "At least one of three calls returns a source-grounded G1-type tension."
 PASSAGES = [
     {
         "printed_page": 2,
@@ -29,33 +35,92 @@ The specific question is whether the claim that the military has been rebuilt as
 SOURCE PASSAGES (only):
 """ + json.dumps(PASSAGES, ensure_ascii=False, indent=2)
 
+
 def main():
-    key=os.environ.get("NVIDIA_API_KEY","").strip()
-    if not key: raise SystemExit("NVIDIA_API_KEY secret missing")
-    client=OpenAI(base_url="https://integrate.api.nvidia.com/v1",api_key=key,timeout=240.0,max_retries=0)
-    started=time.time()
-    r=client.chat.completions.create(
-        model=MODEL,
-        messages=[{"role":"user","content":PROMPT}],
-        temperature=0.0,
-        max_tokens=8192,
-        response_format={"type":"json_object"},
-        extra_body={"chat_template_kwargs":{"enable_thinking":False}}
+    key = os.environ.get("NVIDIA_API_KEY", "").strip()
+    if not key:
+        raise SystemExit("NVIDIA_API_KEY secret missing")
+    client = OpenAI(
+        base_url="https://integrate.api.nvidia.com/v1",
+        api_key=key,
+        timeout=240.0,
+        max_retries=0,
     )
-    c=r.choices[0]
-    result={
-        "experiment":"run27_g1_two_passage_probe",
-        "model":MODEL,
-        "temperature":0.0,
-        "max_tokens":8192,
-        "passages":PASSAGES,
-        "prompt_sha256":hashlib.sha256(PROMPT.encode()).hexdigest(),
-        "finish_reason":c.finish_reason,
-        "usage":r.usage.model_dump() if r.usage else None,
-        "raw_content":c.message.content or "",
-        "elapsed_seconds":round(time.time()-started,3)
+    calls = []
+    for repeat in range(1, REPEATS + 1):
+        started = time.time()
+        response = client.chat.completions.create(
+            model=MODEL,
+            messages=[{"role": "user", "content": PROMPT}],
+            temperature=0.0,
+            max_tokens=8192,
+            response_format={"type": "json_object"},
+            extra_body={"chat_template_kwargs": {"enable_thinking": False}},
+        )
+        choice = response.choices[0]
+        raw = choice.message.content or ""
+        try:
+            parsed = json.loads(raw)
+            parse_error = None
+        except json.JSONDecodeError as exc:
+            parsed = None
+            parse_error = str(exc)
+        calls.append({
+            "repeat": repeat,
+            "model": MODEL,
+            "temperature": 0.0,
+            "max_tokens": 8192,
+            "prompt_sha256": hashlib.sha256(PROMPT.encode()).hexdigest(),
+            "finish_reason": choice.finish_reason,
+            "usage": response.usage.model_dump() if response.usage else None,
+            "raw_content": raw,
+            "parsed": parsed,
+            "parse_error": parse_error,
+            "elapsed_seconds": round(time.time() - started, 3),
+        })
+        print(json.dumps({
+            "repeat": repeat,
+            "finish_reason": choice.finish_reason,
+            "parsed": parsed,
+            "parse_error": parse_error,
+            "elapsed_seconds": calls[-1]["elapsed_seconds"],
+        }, ensure_ascii=False))
+        if choice.finish_reason != "stop" or parsed is None:
+            raise SystemExit(f"Repeat {repeat} did not return complete valid JSON; stopping without retry.")
+
+    positive = sum(
+        1 for call in calls
+        if call["parsed"].get("finding") is True
+        and call["parsed"].get("finding_class") in {"contradiction", "structural_tension", "unsupported_assumption", "feasibility_gap"}
+        and call["parsed"].get("source_quote_a")
+        and call["parsed"].get("source_quote_b")
+    )
+    result = {
+        "experiment": "run27_g1_three_call_two_passage_probe",
+        "pre_registered_expectation": PRE_REGISTERED_EXPECTATION,
+        "decision_rule": {
+            "positive_definition": "finding=true, non-none class, and two nonempty quoted evidence fields",
+            "0_of_3": "G1 is not counted as a detector miss; relabel G1 arguable and record that strongest-now and rebuilding-to-stay-ahead may be compatible.",
+            "at_least_1_of_3": "Pairing was a limiting factor for G1 under this probe; this does not establish general detector reliability."
+        },
+        "model": MODEL,
+        "repeats": REPEATS,
+        "temperature": 0.0,
+        "passages": PASSAGES,
+        "prompt_sha256": hashlib.sha256(PROMPT.encode()).hexdigest(),
+        "positive_calls": positive,
+        "outcome": "pairing_limit_signal" if positive else "no_pairing_limit_signal",
+        "calls": calls,
     }
-    Path("run27-g1-two-passage-probe.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
-    print(json.dumps({k:v for k,v in result.items() if k not in ("raw_content","passages")},indent=2))
-    if c.finish_reason not in ("stop",): raise SystemExit("Probe did not finish normally")
-if __name__=="__main__": main()
+    Path("run27-g1-three-call-probe.json").write_text(
+        json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    print(json.dumps({
+        "output": "run27-g1-three-call-probe.json",
+        "positive_calls": positive,
+        "outcome": result["outcome"],
+    }, indent=2))
+
+
+if __name__ == "__main__":
+    main()
