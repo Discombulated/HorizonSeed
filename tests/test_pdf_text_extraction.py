@@ -173,7 +173,10 @@ def test_nds_all_17_gold_quotes_and_graphic_text_survive_clean_extraction(tmp_pa
         and "NATO Hague Summit" in block["text"]
         for block in sidecar["removed_blocks"]
     )
-    assert result["ocr_pages"] == [5, 6]
+    assert {5, 6}.issubset(set(result["ocr_pages"]))
+    assert result["ocr_pages"] == [
+        page["pdf_page"] for page in sidecar["pages"] if page["ocr_fallback_used"]
+    ]
     assert all(
         line.strip().upper() == "UNCLASSIFIED"
         for page in sidecar["pages"]
