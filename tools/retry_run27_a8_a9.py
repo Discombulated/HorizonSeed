@@ -68,6 +68,13 @@ def main():
             raise SystemExit(f"{candidate_id} has no previously grounded source quotes; refusing judge retry")
         candidate = findings[index - 1]
         prompt = judge_prompt(candidate, grounded_quotes, gold, controls)
+        prompt_hash = hashlib.sha256(prompt.encode("utf-8")).hexdigest()
+        original_prompt_hash = original.get("prompt_sha256")
+        if original_prompt_hash and prompt_hash != original_prompt_hash:
+            raise SystemExit(
+                f"{candidate_id} retry prompt hash mismatch: "
+                f"original={original_prompt_hash}, retry={prompt_hash}"
+            )
         started = time.time()
         raw, parsed, error = "", None, None
         try:
@@ -101,7 +108,7 @@ def main():
             "model": MODEL,
             "temperature": 0.0,
             "max_tokens": 6144,
-            "prompt_sha256": hashlib.sha256(prompt.encode("utf-8")).hexdigest(),
+            "prompt_sha256": prompt_hash,
             "started_at_unix": started,
             "elapsed_seconds": round(time.time() - started, 3),
             "raw_response": raw,
@@ -118,6 +125,7 @@ def main():
                 "model": original.get("model"),
                 "temperature": original.get("temperature"),
                 "max_tokens": 4096,
+                "prompt_sha256": original.get("prompt_sha256"),
                 "error": original.get("error"),
                 "raw_response": original.get("raw_response"),
                 "parsed_response": original.get("parsed_response"),
