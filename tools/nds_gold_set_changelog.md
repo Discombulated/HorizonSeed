@@ -23,3 +23,9 @@ The v1.1 scorer must continue to require exact normalized contiguous source span
 - **Historical isolation:** Run #27's frozen adjudication continues to use the separately frozen `nds_gold_set_run27_v1.1.json` against its original source-extracted artifact. The v1.2 gold set is prospective for runs using the corrected extractor.
 - **Independence note:** The restored quote was verified against the PDF and the cleaned block extraction, not selected from model candidate outputs.
 
+
+## Extraction coverage correction — 2026-12-06
+
+The initial image-overlap caption heuristic was too broad: it also classified the GDP chart title and its World Bank source credit as caption text. The extractor now removes a small-font text block only when it overlaps a shallow caption strip immediately below a substantial photo (including photos stored as adjacent image tiles). Chart titles, chart labels, figure source credits and callout boxes are preserved.
+
+The regression suite checks the printed-page-11 GDP chart labels (`$26 Trillion`, `$2 Trillion`), chart title and source credit, and the printed-page-17 Trump Corollary to the Monroe Doctrine callout. All 17 gold evidence quotes must match exactly after case/typography/whitespace normalization and terminal-punctuation stripping. No fuzzy matcher is used.
