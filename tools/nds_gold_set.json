@@ -1,7 +1,7 @@
 {
   "source": "claude_gold_set_v1.2",
   "document": "2026 National Defense Strategy (Department of War, released 23 Jan 2026)",
-  "page_convention": "page_printed = number printed in the page footer. pdf_page = PDF index; for body pages pdf_page = page_printed + 8. The signed memo is PDF pages 5-6 and has no printed number. Text is extracted with PyMuPDF block-aware caption/figure filtering and running header/footer removal; page boundaries are retained. Normalize curly quotes and whitespace, then require exact contiguous spans in the cleaned source.",
+  "page_convention": "page_printed = number printed in the page footer. pdf_page = PDF index; for body pages pdf_page = page_printed + 8. The signed memo is PDF pages 5-6 and has no printed number. Text is extracted with PyMuPDF block-aware photo-caption filtering and running header/footer removal; page boundaries are retained. Normalize Unicode typography, whitespace and case; strip terminal punctuation only; then require exact contiguous spans in the cleaned source. No fuzzy matching.",
   "scoring": "A gold item counts as found if a final finding cites at least 2 of its evidence quotes (after normalisation) and states the same tension. Report recall over gold items and precision over final findings. Any finding matching a negative control is a false positive.",
   "gold": [
     {
