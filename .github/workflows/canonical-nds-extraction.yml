@@ -1,0 +1,142 @@
+name: Canonical NDS extraction artifacts
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: "Branch/ref containing the canonical extractor and NDS PDF"
+        required: true
+        default: "diagnostic/page-mapped-plant-builder-v22"
+        type: string
+      expected_cleaned_sha256:
+        description: "Required canonical cleaned-text SHA-256"
+        required: true
+        default: "ead45b93ee6f07ce1aafa27ad73eb1b6ecf2a753d1e4cc649c1a4417854eedbe"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: horizonseed-canonical-extraction
+  cancel-in-progress: false
+
+jobs:
+  extract-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out requested source ref
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_ref }}
+      - name: Install PDF and OCR dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils tesseract-ocr
+          python -m pip install --upgrade pip
+          python -m pip install "PyMuPDF==1.26.7"
+      - name: Run canonical extraction and verify hash binding
+        env:
+          EXPECTED_CLEANED_SHA256: ${{ inputs.expected_cleaned_sha256 }}
+        run: |
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          from pdf_text_extraction import extract_pdf_text
+
+          pdf = Path("data/2026-national-defense-strategyHorizon.pdf")
+          out = Path("canonical-extraction-artifacts")
+          out.mkdir()
+          text_path = out / "nds-cleaned-source.txt"
+          if not pdf.is_file():
+              raise SystemExit(f"Committed source PDF missing: {pdf}")
+          result = extract_pdf_text(pdf, text_path)
+          text = text_path.read_bytes()
+          actual = hashlib.sha256(text).hexdigest()
+          expected = os.environ["EXPECTED_CLEANED_SHA256"].strip().lower()
+          if actual != expected:
+              raise SystemExit(
+                  f"CANONICAL HASH MISMATCH: expected={expected}, actual={actual}. "
+                  "Do not publish or substitute this extraction."
+              )
+
+          extraction_sidecar_path = text_path.with_name(
+              text_path.stem + ".removed-blocks.json"
+          )
+          extraction_sidecar = json.loads(extraction_sidecar_path.read_text(encoding="utf-8"))
+          if extraction_sidecar.get("cleaned_text_sha256") != actual:
+              raise SystemExit("Extraction sidecar cleaned_text_sha256 does not bind to text")
+          
+          # Emit an explicit page/character map derived from the extractor's
+          # per-page cleaned text. OCR pages remain visibly labelled and are
+          # not silently treated as text-layer content.
+          pages = extraction_sidecar.get("pages", [])
+          cursor = 0
+          page_map = []
+          for page in pages:
+              page_no = int(page["pdf_page"])
+              page_text = page.get("cleaned_text", "")
+              start = cursor
+              end = start + len(page_text)
+              if text[start:end].decode("utf-8") != page_text:
+                  raise SystemExit(f"Page text does not align with canonical text at PDF page {page_no}")
+              ocr = bool(page.get("ocr_fallback_used"))
+              page_map.append({
+                  "pdf_page": page_no,
+                  "printed_page": page_no - 8 if page_no >= 9 else None,
+                  "source": "ocr" if ocr else "text_layer",
+                  "char_start": start,
+                  "char_end": end,
+                  "ocr_fallback_used": ocr,
+                  "removed_blocks": page.get("removed_blocks", []),
+                  "ocr_removed_lines": page.get("ocr_removed_lines", []),
+              })
+              cursor = end
+              if page_no != len(pages):
+                  separator = b"\n\n\x0c\n\n"
+                  if text[cursor:cursor + len(separator)] != separator:
+                      raise SystemExit(f"Unexpected page separator after PDF page {page_no}")
+                  cursor += len(separator)
+          if cursor != len(text):
+              raise SystemExit(f"Page map covers {cursor} of {len(text)} cleaned-text bytes")
+
+          page_map_doc = {
+              "schema_version": 1,
+              "source_pdf": pdf.name,
+              "cleaned_text_sha256": actual,
+              "cleaned_text_bytes": len(text),
+              "cleaned_text_characters": len(text.decode("utf-8")),
+              "raw_text_sha256": result["raw_text_sha256"],
+              "ocr_pages": result["ocr_pages"],
+              "page_mapping_rule": "PDF pages 1-8 have no printed body-page number; PDF page N>=9 maps to printed page N-8.",
+              "pages": page_map,
+          }
+          page_map_path = out / "nds-cleaned-source.page-map.json"
+          page_map_path.write_text(
+              json.dumps(page_map_doc, ensure_ascii=False, indent=2) + "\n",
+              encoding="utf-8",
+          )
+          # Copy the original extraction sidecar under a stable artifact name.
+          stable_sidecar = out / "nds-cleaned-source.removed-blocks.json"
+          stable_sidecar.write_text(
+              json.dumps(extraction_sidecar, ensure_ascii=False, indent=2) + "\n",
+              encoding="utf-8",
+          )
+          print(f"cleaned_text_sha256={actual}")
+          print(f"sidecar_cleaned_text_sha256={extraction_sidecar['cleaned_text_sha256']}")
+          print(f"page_map_cleaned_text_sha256={page_map_doc['cleaned_text_sha256']}")
+          print(f"pdf_pages={result['pdf_pages']}")
+          print(f"ocr_pages={result['ocr_pages']}")
+          print(f"cleaned_characters={len(text.decode('utf-8'))}")
+          print(f"removed_blocks={result['removed_block_count']}")
+          PY
+      - name: Upload canonical extraction artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: horizonseed-canonical-nds-extraction
+          path: canonical-extraction-artifacts/
+          if-no-files-found: error
+          retention-days: 30
