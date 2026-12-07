@@ -292,3 +292,36 @@ Before writing any fixture or context package, emit all 12 plant × distance-bin
 The builder must use the canonical cleaned text with SHA-256 `ead45b93ee6f07ce1aafa27ad73eb1b6ecf2a753d1e4cc649c1a4417854eedbe`, the matching page-aware sidecar, and the actual production chunker/configuration. The attached `feas.py` is a cross-check only: it uses an independent PyMuPDF extraction, hard-coded 16,000/1,280 windows, and 100-character sampling; it does not bind to the canonical cleaned-text hash, does not implement the production chunker, and does not apply the new character-distance condition. It must not be used to certify or select placements.
 
 No fixture documents, review contexts, or model calls may be produced until the certified feasibility report passes the frozen checks and the resulting protocol state is reviewed. All other v2.2 requirements, including frozen-anchor reconstruction and fail-closed behavior, remain in force.
+
+
+## Protocol v2.4: occurrence-complete, post-insertion geometry and descriptive reporting (2026-12-07)
+
+**Status:** specification amendment only. This amendment tightens v2.3 implementation semantics. It does not authorize builder execution, fixture/context generation, or model calls.
+
+### Partner occurrence resolution
+
+- Resolve each frozen registered partner phrase after the protocol's whitespace-only normalization (collapse every whitespace run to one ASCII space and trim). Preserve punctuation, capitalization, apostrophes, and lexical content.
+- Enumerate **every non-overlapping occurrence** of each normalized registered phrase in the normalized canonical cleaned source. Do not use first-match-only lookup. Map every normalized match back to its exact raw cleaned-text start/end offsets; fail closed if mapping is ambiguous.
+- A registered phrase with zero occurrences is a hard failure. Do not silently omit it or replace it with a paraphrase.
+- “Near-match after normalization” means a match made possible by the permitted whitespace normalization only. Do not use fuzzy, semantic, punctuation-insensitive, or case-insensitive matching.
+- The complete occurrence inventory is frozen for the run and carried into every modified-document feasibility calculation. Every occurrence is a partner occurrence for all three far-bin conditions.
+
+### Post-insertion distance and chunk geometry
+
+All three far-bin conditions are evaluated on the **final post-insertion document**, not on source offsets or the unmodified source chunk map.
+
+1. **Character distance:** measure the minimum gap between the full inserted plant span and every resolved registered partner occurrence in the post-insertion text. For a partner before the plant, gap = plant_start - partner_end; for a partner after the plant, gap = partner_start - plant_end. Overlapping spans have gap zero. The nearest-partner distance is the minimum gap across **all occurrences of all registered partner phrases**. A far placement passes only when this minimum gap is >= 16,000 characters.
+2. **No shared chunk:** recompute the production Pass 2 chunk map on the final modified text. Determine chunk IDs containing the **entire** inserted plant span and the **entire** span of each registered partner occurrence. The plant's chunk-ID set must be disjoint from each partner occurrence's chunk-ID set. A span that straddles a chunk boundary is represented by every chunk containing any part of that span; it must not be treated as if it belonged only to one chunk.
+3. **Boundary margin:** on the same post-insertion production chunk map, calculate the minimum distance from either edge of the full inserted plant span to every relevant chunk-window boundary. The full span, not merely its insertion point or start offset, must have at least 1,280 characters of clearance. Record the per-boundary clearances and the minimum.
+
+Persist the complete partner occurrence inventory and its post-insertion offsets, exact phrase identity, source normalized offsets, printed/PDF page mapping, chunk IDs, and gap from the inserted plant span. Persist the full plant span, its chunk IDs, all boundary clearances, and each condition's individual pass/fail.
+
+### Far-bin reporting and interpretation
+
+The eligible far-bin sample is expected to contain two plant families if the canonical feasibility calculation confirms the approximate estimate. Each has three planned repeats, for six far-bin runs. Report only the raw repeat-level outcomes and counts (for example, eligible plants' repeat outcomes and the number of plant families meeting the frozen repeat criterion). Do **not** report a far-bin detection rate, percentage, or pooled 0/6–6/6 rate. The pre-registered prediction remains: at most 1 of the 2 eligible plant families is detected in at least 2 of 3 chunked repeats.
+
+Interpret far-bin outcomes only alongside the same-paragraph, same-chunk, and adjacent-chunk bins. A far-bin result by itself, including all-zero or all-positive repeat outcomes, is not evidence for or against a distance effect. Repeats are not independent plant families.
+
+### Canonical feasibility remains the gate
+
+The approximate P1/P2/P3 eligibility listed in v2.3 is not a certified result. If canonical feasibility changes any plant's eligibility, stop before fixtures or contexts and require a new versioned pre-registration. Do not alter the frozen threshold, partner registry, or prediction after observing the canonical table.
