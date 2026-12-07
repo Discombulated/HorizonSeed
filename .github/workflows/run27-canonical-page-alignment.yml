@@ -99,6 +99,9 @@ jobs:
           # Repository-history and exact page alignment are independent checks.
           PY
 
+      - name: Unit-test canonical coverage report builder
+        run: python -m unittest discover -s tools/tests -p 'test_canonical_alignment_coverage.py' -v
+
       - name: Install recorded extraction environment
         run: |
           set -euo pipefail
@@ -124,6 +127,7 @@ jobs:
           from pathlib import Path
           sys.path.insert(0, str(Path("tools").resolve()))
           from pdf_text_extraction import extract_pdf_text
+          from canonical_alignment_coverage import build_coverage_report
 
           pdf = Path("data/2026-national-defense-strategyHorizon.pdf")
           canonical_path = Path("original/unpacked/N0_unmodified.txt")
@@ -140,6 +144,7 @@ jobs:
           page_records = []
           unaligned = []
           coverage_segments = []
+          last_aligned_pdf_page = None
           for page in audit["pages"]:
               page_no = int(page["pdf_page"])
               page_text = page["cleaned_text"]
@@ -178,7 +183,9 @@ jobs:
               gap = canonical[cursor:found]
               if gap:
                   gap_record = {
-                      "pdf_page": page_no,
+                      "pdf_page": None,
+                      "preceding_pdf_page": last_aligned_pdf_page,
+                      "following_pdf_page": page_no,
                       "canonical_char_start": cursor,
                       "canonical_char_end": found,
                       "canonical_chars": len(gap),
@@ -228,11 +235,14 @@ jobs:
               })
               aligned += len(page_text)
               cursor = end
+              last_aligned_pdf_page = page_no
 
           if cursor < len(canonical):
               tail = canonical[cursor:]
               unaligned.append({
                   "pdf_page": None,
+                  "preceding_pdf_page": last_aligned_pdf_page,
+                  "following_pdf_page": None,
                   "source": "canonical_trailing_unaligned",
                   "canonical_char_start": cursor,
                   "canonical_char_end": len(canonical),
@@ -248,68 +258,23 @@ jobs:
                   "text_sha256": hashlib.sha256(tail.encode("utf-8")).hexdigest()
               })
 
-          # Verify a complete, non-overlapping partition of the canonical text.
-          coverage_segments.sort(key=lambda item: item["canonical_char_start"])
-          coverage_cursor = 0
-          for segment in coverage_segments:
-              if segment["canonical_char_start"] != coverage_cursor:
-                  raise SystemExit(
-                      f"Canonical coverage partition has a gap/overlap at {coverage_cursor}; "
-                      f"next segment starts {segment['canonical_char_start']}"
-                  )
-              if segment["canonical_char_end"] < segment["canonical_char_start"]:
-                  raise SystemExit("Canonical coverage segment has negative length")
-              if segment["canonical_chars"] != segment["canonical_char_end"] - segment["canonical_char_start"]:
-                  raise SystemExit("Canonical coverage segment length mismatch")
-              coverage_cursor = segment["canonical_char_end"]
-          if coverage_cursor != len(canonical):
-              raise SystemExit(f"Canonical coverage partition ends at {coverage_cursor}, expected {len(canonical)}")
-
-          coverage_counts = {
-              kind: sum(x["canonical_chars"] for x in coverage_segments if x["kind"] == kind)
-              for kind in ("exact_page_aligned_text", "recognized_page_separator", "unmatched_canonical_span")
-          }
-          if sum(coverage_counts.values()) != len(canonical):
-              raise SystemExit("Coverage category totals do not equal canonical character count")
-          coverage_report = {
-              "schema_version": 1,
-              "kind": "complete_canonical_character_coverage_accounting",
-              "canonical_source": "Run #27 N0_unmodified.txt recovered from artifact 16010117157",
-              "canonical_text_sha256": canonical_sha,
-              "canonical_text_characters": len(canonical),
-              "coverage_partition_status": "COMPLETE_NON_OVERLAPPING_PARTITION",
-              "coverage_counts": coverage_counts,
-              "coverage_percentages": {
-                  key: (value / len(canonical) * 100 if len(canonical) else 0)
-                  for key, value in coverage_counts.items()
-              },
-              "accounted_characters": sum(coverage_counts.values()),
-              "unaccounted_characters": len(canonical) - sum(coverage_counts.values()),
-              "page_status_counts": {
-                  status: sum(1 for page in page_records if page.get("status") == status)
-                  for status in ("exact_match", "unaligned", "empty_page_text")
-              },
-              "unaligned_page_details": [
-                  {
-                      "pdf_page": item["pdf_page"],
-                      "source": item["source"],
-                      "runner_page_chars": item["runner_page_chars"],
-                      "runner_page_sha256": item["runner_page_sha256"],
-                      "reason": item["reason"]
-                  }
-                  for item in unaligned if item.get("source") in ("ocr", "text_layer") and item.get("pdf_page") is not None
-              ],
-              "segments": coverage_segments,
-              "unmatched_canonical_spans": [x for x in coverage_segments if x["kind"] == "unmatched_canonical_span"],
-              "interpretation": "Unmatched runner page text has no fabricated canonical offsets. Canonical gaps are recorded by exact canonical offsets and are not attributed to a PDF page. OCR and text-layer page failures remain explicit page-level records."
-          }
+          coverage_report = build_coverage_report(
+              canonical_length=len(canonical),
+              segments=coverage_segments,
+              unaligned=unaligned,
+              page_records=page_records,
+              ocr_pages=result.get("ocr_pages", []),
+              canonical_sha=canonical_sha,
+          )
           coverage_path = Path("alignment/coverage-report.json")
-          coverage_path.write_text(json.dumps(coverage_report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          coverage_path.write_text(json.dumps(coverage_report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
           coverage_sha = hashlib.sha256(coverage_path.read_bytes()).hexdigest()
+          coverage_counts = coverage_report["coverage_counts"]
           print(f"coverage_report_sha256={coverage_sha}")
           print(f"coverage_partition_status={coverage_report['coverage_partition_status']}")
           print(f"coverage_counts={json.dumps(coverage_counts, sort_keys=True)}")
           print(f"coverage_unaccounted_characters={coverage_report['unaccounted_characters']}")
+          print(f"ocr_pages_detected={json.dumps(coverage_report['ocr_pages_detected'])}")
 
           alignment_status = "SOURCE_IDENTITY_SUPPORTED_BY_ALIGNMENT" if not unaligned else "NOT_SUPPORTED"
           manifest_pdf_provenance_status = "NOT_RECORDED_IN_MANIFEST"
@@ -358,13 +323,25 @@ jobs:
           ]))
           PY
 
-      - name: Upload alignment overlay, coverage report, and diagnostic extraction
-        if: always()
+      - name: Upload successful alignment overlay, coverage report, and diagnostic extraction
+        if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: run27-canonical-page-alignment-overlay
+          name: run27-canonical-page-alignment-success-\${{ github.run_id }}
           path: |
             alignment/
+            original/unpacked/manifest.json
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Upload failed-run diagnostics only
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: failed-run27-alignment-diagnostics-\${{ github.run_id }}
+          path: |
+            alignment/runner-extracted.txt
+            alignment/runner-extracted.removed-blocks.json
             original/unpacked/manifest.json
           if-no-files-found: warn
           retention-days: 30
