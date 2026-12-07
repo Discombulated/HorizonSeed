@@ -34,6 +34,10 @@ jobs:
           echo "pdf_blob=$pdf_blob"
           test "$extractor_blob" = "3f280ff01a9582c975fbd512ca646556551d445b"
           test "$pdf_blob" = "377176b8b7e4cff6441c6cea4116a8495e807d7c"
+      - name: Set up the recorded Python version
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.16"
       - name: Install the exact Run 26/27 PDF tool package versions
         run: |
           sudo apt-get update
