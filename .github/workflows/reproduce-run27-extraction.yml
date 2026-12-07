@@ -1,0 +1,132 @@
+name: Reproduce Run 27 historical PDF extraction
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_commit:
+        description: "Historical Run 27 source commit"
+        required: true
+        default: "9370e3f33005af93ccb45b863e93a2e7dd31e310"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  reproduce:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out selected diagnostic branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - name: Check out historical source commit
+        env:
+          SOURCE_COMMIT: ${{ inputs.source_commit }}
+        run: |
+          git fetch --no-tags origin "$SOURCE_COMMIT"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$SOURCE_COMMIT"
+          extractor_blob="$(git rev-parse HEAD:tools/pdf_text_extraction.py)"
+          pdf_blob="$(git rev-parse HEAD:data/2026-national-defense-strategyHorizon.pdf)"
+          echo "extractor_blob=$extractor_blob"
+          echo "pdf_blob=$pdf_blob"
+          test "$extractor_blob" = "3f280ff01a9582c975fbd512ca646556551d445b"
+          test "$pdf_blob" = "377176b8b7e4cff6441c6cea4116a8495e807d7c"
+      - name: Install the exact Run 26/27 PDF tool package versions
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            poppler-utils=26.01.0-2ubuntu0.3 \
+            tesseract-ocr=5.5.0-1build1 \
+            tesseract-ocr-eng=1:4.1.0-2build1
+          echo "=== runner ==="
+          echo "ImageOS=${ImageOS:-unknown}"
+          echo "ImageVersion=${ImageVersion:-unknown}"
+          echo "=== versions ==="
+          pdftotext -v 2>&1 | head -2
+          pdfinfo -v 2>&1 | head -2
+          tesseract --version | head -2
+          dpkg-query -W -f='${Package}=${Version}\n' poppler-utils tesseract-ocr tesseract-ocr-eng
+          python --version
+      - name: Run historical extractor and derive page offsets from its own page list
+        run: |
+          python - <<'PY'
+          import hashlib
+          import importlib.util
+          import json
+          import os
+          from pathlib import Path
+
+          source = Path("tools/pdf_text_extraction.py").read_text(encoding="utf-8")
+          marker = '    return {\n        "document_text": document_text,'
+          replacement = '    return {\n        "page_texts": pages,\n        "document_text": document_text,'
+          if source.count(marker) != 1:
+              raise SystemExit("Could not instrument the exact historical extractor return block")
+          instrumented = Path("/tmp/pdf_text_extraction_instrumented.py")
+          instrumented.write_text(source.replace(marker, replacement), encoding="utf-8")
+          spec = importlib.util.spec_from_file_location("historical_extractor", instrumented)
+          module = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(module)
+
+          pdf = Path("data/2026-national-defense-strategyHorizon.pdf")
+          out = Path("reproduction/N0_unmodified.txt")
+          result = module.extract_pdf_text(pdf, out)
+          text = result["document_text"]
+          pages = result["page_texts"]
+          digest = hashlib.sha256(text.encode("utf-8")).hexdigest()
+          expected = "42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb"
+          print(f"cleaned_text_sha256={digest}")
+          print(f"cleaned_text_chars={len(text)}")
+          print(f"pdf_sha256={hashlib.sha256(pdf.read_bytes()).hexdigest()}")
+          print(f"pdf_pages={result['pdf_pages']}")
+          print(f"ocr_pages={json.dumps(result['ocr_pages'])}")
+          print(f"page_count_from_extractor={len(pages)}")
+          if digest != expected:
+              raise SystemExit(f"CANONICAL_HASH_MISMATCH expected={expected} actual={digest}")
+          if len(pages) != result["pdf_pages"]:
+              raise SystemExit("Page count mismatch")
+          if "\\n\\n".join(pages) != text:
+              raise SystemExit("Page list does not reconstruct extractor document_text")
+
+          rows = []
+          cursor = 0
+          for page_no, page in enumerate(pages, 1):
+              start = cursor
+              end = start + len(page)
+              rows.append({
+                  "pdf_page": page_no,
+                  "start_char": start,
+                  "end_char_exclusive": end,
+                  "page_chars": len(page),
+                  "page_sha256": hashlib.sha256(page.encode("utf-8")).hexdigest(),
+                  "separator_after": "\\n\\n" if page_no < len(pages) else ""
+              })
+              cursor = end + (2 if page_no < len(pages) else 0)
+          if cursor != len(text):
+              raise SystemExit(f"Offset accounting mismatch: cursor={cursor}, text={len(text)}")
+          report = {
+              "status": "REPRODUCED_EXACTLY",
+              "source_commit": os.popen("git rev-parse HEAD").read().strip(),
+              "extractor_git_blob": os.popen("git rev-parse HEAD:tools/pdf_text_extraction.py").read().strip(),
+              "pdf_git_blob": os.popen("git rev-parse HEAD:data/2026-national-defense-strategyHorizon.pdf").read().strip(),
+              "cleaned_text_sha256": digest,
+              "cleaned_text_chars": len(text),
+              "pdf_sha256": hashlib.sha256(pdf.read_bytes()).hexdigest(),
+              "pdf_pages": result["pdf_pages"],
+              "ocr_pages": result["ocr_pages"],
+              "page_offsets": rows
+          }
+          Path("reproduction/page-offsets.json").write_text(json.dumps(report, indent=2) + "\\n", encoding="utf-8")
+          print("REPRODUCTION_STATUS=REPRODUCED_EXACTLY")
+          print(f"PAGE_OFFSET_ROWS={len(rows)}")
+          PY
+      - name: Upload successful reproduction evidence
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: run27-historical-extraction-reproduction
+          path: reproduction/
+          if-no-files-found: error
+          retention-days: 14
