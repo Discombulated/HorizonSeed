@@ -267,7 +267,7 @@ jobs:
               canonical_sha=canonical_sha,
           )
           coverage_path = Path("alignment/coverage-report.json")
-          coverage_path.write_text(json.dumps(coverage_report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+          coverage_path.write_text(json.dumps(coverage_report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
           coverage_sha = hashlib.sha256(coverage_path.read_bytes()).hexdigest()
           coverage_counts = coverage_report["coverage_counts"]
           print(f"coverage_report_sha256={coverage_sha}")
@@ -327,7 +327,7 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: run27-canonical-page-alignment-success-\${{ github.run_id }}
+          name: run27-canonical-page-alignment-success-${{ github.run_id }}
           path: |
             alignment/
             original/unpacked/manifest.json
@@ -338,7 +338,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: failed-run27-alignment-diagnostics-\${{ github.run_id }}
+          name: failed-run27-alignment-diagnostics-${{ github.run_id }}
           path: |
             alignment/runner-extracted.txt
             alignment/runner-extracted.removed-blocks.json
