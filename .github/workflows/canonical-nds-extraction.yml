@@ -99,8 +99,8 @@ jobs:
               })
               cursor = end
               if page_no != len(pages):
-                  separator = b"\n\n\x0c\n\n"
-                  if text[cursor:cursor + len(separator)] != separator:
+                  separator = "\n\n\f\n\n"
+                  if text_str[cursor:cursor + len(separator)] != separator:
                       raise SystemExit(f"Unexpected page separator after PDF page {page_no}")
                   cursor += len(separator)
           if cursor != len(text_str):
