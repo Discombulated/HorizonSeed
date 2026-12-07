@@ -64,7 +64,7 @@ def main():
    off=OFF[(pid,b)]
    row={"family":pid,"family_name":REG[pid]["name"],"bin":b}
    if off is None:
-    row.update(status="INFEASIBLE",reason=("No ordinary-body same-paragraph slot: all P3 registered spans are in list items." if b=="same_paragraph" else "No position satisfies all far-bin geometry constraints."))
+    row.update(status="INFEASIBLE",reason=("No ordinary-body same-paragraph slot: both P3 detection partners and its geometry anchor occur in list items." if b=="same_paragraph" else "The full-span 16,000-character distance condition permits starts only in [28800, 31422]; every such start is within 1,280 characters of, or crosses, an internal chunk-window edge at 29440 or 30720. No far slot survives boundary clearance."))
     rows.append(row); continue
    plant=PLANT[pid]; ins=(" "+plant) if b=="same_paragraph" else plant+"\n\n"
    mod=s[:off]+ins+s[off:]; p0=off+(1 if b=="same_paragraph" else 0); p1=p0+len(plant)
