@@ -87,13 +87,36 @@ jobs:
               if text_str[start:end] != page_text:
                   raise SystemExit(f"Page text does not align with canonical text at PDF page {page_no}")
               ocr = bool(page.get("ocr_fallback_used"))
+              printed_page = page_no - 8 if page_no >= 9 else None
+              kept_spans = []
+              if ocr:
+                  if page_text:
+                      kept_spans.append({
+                          "block_index": 0, "char_start": start, "char_end": end,
+                          "pdf_page": page_no, "printed_page": printed_page, "source": "ocr",
+                      })
+              else:
+                  local_cursor = 0
+                  for block_index, block_text in enumerate(page_text.split("\\n\\n")):
+                      if block_text:
+                          kept_spans.append({
+                              "block_index": block_index,
+                              "char_start": start + local_cursor,
+                              "char_end": start + local_cursor + len(block_text),
+                              "pdf_page": page_no, "printed_page": printed_page,
+                              "source": "text_layer",
+                          })
+                      local_cursor += len(block_text) + 2
+                  if local_cursor != len(page_text):
+                      raise SystemExit(f"Kept-block offsets do not cover PDF page {page_no}")
               page_map.append({
                   "pdf_page": page_no,
-                  "printed_page": page_no - 8 if page_no >= 9 else None,
+                  "printed_page": printed_page,
                   "source": "ocr" if ocr else "text_layer",
                   "char_start": start,
                   "char_end": end,
                   "ocr_fallback_used": ocr,
+                  "kept_spans": kept_spans,
                   "removed_blocks": page.get("removed_blocks", []),
                   "ocr_removed_lines": page.get("ocr_removed_lines", []),
               })
