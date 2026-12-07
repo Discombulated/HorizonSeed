@@ -23,10 +23,12 @@ class CoverageReportTests(unittest.TestCase):
         self.assertEqual(report["unaligned_page_details"][0]["pdf_page"], 2)
         self.assertEqual(report["ocr_pages_detected"], [1, 2])
 
-    def test_empty_unaligned_and_zero_length_document(self):
-        report = build_coverage_report(0, [], [], [], [], "empty")
-        self.assertEqual(report["accounted_characters"], 0)
+    def test_empty_unaligned_list_with_fully_aligned_document(self):
+        segments = [{"kind": "exact_page_aligned_text", "canonical_char_start": 0, "canonical_char_end": 4, "canonical_chars": 4}]
+        report = build_coverage_report(4, segments, [], [{"pdf_page": 1, "source": "text_layer", "status": "exact_match"}], [], "sha")
+        self.assertEqual(report["accounted_characters"], 4)
         self.assertEqual(report["unaligned_spans"], [])
+        self.assertEqual(report["unaligned_page_details"], [])
         self.assertEqual(report["coverage_partition_status"], "COMPLETE_NON_OVERLAPPING_PARTITION")
 
     def test_overlap_is_rejected_even_when_totals_could_match(self):
