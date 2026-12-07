@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""v2.6 feasibility-only replay/validation builder. Writes a report, never fixtures."""
+"""v2.6 feasibility-only replay/validation builder. Writes a report, never fixtures.\n\nCandidate offsets are frozen inputs from the reviewed feasibility pass; this script\nindependently recomputes their post-insertion geometry and acceptance checks. It is\nnot an open-ended paragraph-slot search algorithm.\n"""
 from __future__ import annotations
 import argparse, hashlib, json, re
 from pathlib import Path
@@ -121,7 +121,7 @@ def main():
   "limitations":["same_paragraph and far have only P1/P2 support; P3 has no eligible cell in those bins",
    "P3 has two detection partners; P1 and P2 have three","P2 adjacent placement is in final short chunk; clearance is only 1,644 chars, 364 above minimum",
    "P2's source claim is a mid-sentence fragment; full page-5/page-6 context is emitted, but page-5 image check remains outstanding"],
-  "builder_scope":"Feasibility report only. No fixtures, contexts, or model calls are created."}
+  "placement_method":"Replays the explicit candidate offsets from the reviewed feasibility pass and recomputes all geometry; it does not search for alternative paragraph slots.",\n  "builder_scope":"Feasibility report only. No fixtures, contexts, or model calls are created."}
  Path(a.output).write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n")
  print(json.dumps(report,ensure_ascii=False,indent=2))
  if len(rows)!=12: raise SystemExit("expected 12 rows")
