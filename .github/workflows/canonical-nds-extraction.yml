@@ -44,7 +44,9 @@ jobs:
           import hashlib
           import json
           import os
+          import sys
           from pathlib import Path
+          sys.path.insert(0, str(Path('tools').resolve()))
           from pdf_text_extraction import extract_pdf_text
 
           pdf = Path("data/2026-national-defense-strategyHorizon.pdf")
@@ -74,6 +76,7 @@ jobs:
           # per-page cleaned text. OCR pages remain visibly labelled and are
           # not silently treated as text-layer content.
           pages = extraction_sidecar.get("pages", [])
+          text_str = text.decode("utf-8")
           cursor = 0
           page_map = []
           for page in pages:
@@ -81,7 +84,7 @@ jobs:
               page_text = page.get("cleaned_text", "")
               start = cursor
               end = start + len(page_text)
-              if text[start:end].decode("utf-8") != page_text:
+              if text_str[start:end] != page_text:
                   raise SystemExit(f"Page text does not align with canonical text at PDF page {page_no}")
               ocr = bool(page.get("ocr_fallback_used"))
               page_map.append({
@@ -100,15 +103,15 @@ jobs:
                   if text[cursor:cursor + len(separator)] != separator:
                       raise SystemExit(f"Unexpected page separator after PDF page {page_no}")
                   cursor += len(separator)
-          if cursor != len(text):
-              raise SystemExit(f"Page map covers {cursor} of {len(text)} cleaned-text bytes")
+          if cursor != len(text_str):
+              raise SystemExit(f"Page map covers {cursor} of {len(text_str)} cleaned-text characters")
 
           page_map_doc = {
               "schema_version": 1,
               "source_pdf": pdf.name,
               "cleaned_text_sha256": actual,
               "cleaned_text_bytes": len(text),
-              "cleaned_text_characters": len(text.decode("utf-8")),
+              "cleaned_text_characters": len(text_str),
               "raw_text_sha256": result["raw_text_sha256"],
               "ocr_pages": result["ocr_pages"],
               "page_mapping_rule": "PDF pages 1-8 have no printed body-page number; PDF page N>=9 maps to printed page N-8.",
@@ -130,7 +133,8 @@ jobs:
           print(f"page_map_cleaned_text_sha256={page_map_doc['cleaned_text_sha256']}")
           print(f"pdf_pages={result['pdf_pages']}")
           print(f"ocr_pages={result['ocr_pages']}")
-          print(f"cleaned_characters={len(text.decode('utf-8'))}")
+          print(f"cleaned_characters={len(text_str)}")
+          #'utf-8'))}")
           print(f"removed_blocks={result['removed_block_count']}")
           PY
       - name: Upload canonical extraction artifacts
