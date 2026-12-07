@@ -155,3 +155,30 @@ P1 and P2 each have three detection partners; P3 has two. P3 detection results t
 The prior **8/9** result is retained as the original failed coverage audit. This amendment does not rewrite that result or claim that the old matcher passed. It reclassifies the problematic phrase from detection matching to geometry-only anchoring, with the exact original sentence retained in placement geometry.
 
 **Gate:** This amended coverage audit is the only output authorized at this stage. Do not compute the feasibility table, build fixtures, render contexts, run the pilot, or make model calls until the user has reviewed this audit and separately authorizes the next step.
+
+
+## 8. Geometry-rule clarification approved before builder implementation
+
+This clarification records the reviewed interpretation of v2.5 and applies to the v2.6 feasibility builder. It does not activate the protocol or authorize fixture creation, context rendering, or model calls.
+
+### Family-scoped partner inventory
+
+For each plant, "every registered partner" means every occurrence of every partner registered to that plant family only. The P1 plant is checked against all P1 detection partners; P2 against all P2 detection partners; P3 against both P3 detection partners and its geometry-only anchor. Partners belonging to another family are not included in that plant's distance or shared-chunk checks. The P3 geometry anchor remains included despite not being detection evidence.
+
+### Bin-specific chunk-boundary clearance
+
+The 1,280-character internal chunk-window-boundary clearance applies to the full inserted plant span in the **adjacent_chunks** and **far** bins only. It does not apply to **same_paragraph** or **same_chunk**. For applicable bins, compute the minimum distance from either end of the full plant span to every internal start/end edge of the post-insertion production chunk windows. Do not count document start or document end as internal boundaries.
+
+### P2 source-claim context and page-break scope
+
+The registered P2 source span remains the exact 97-character fragment at canonical offsets [2832, 2929). It begins mid-sentence with "nor will we make up for allied security shortfalls..." The review context must display the full sentence across the page 5/page 6 boundary, with the registered fragment visibly marked, so the preceding "neither America's duty nor in our nation's interest to act everywhere on our own" clause is not hidden.
+
+The recovered page-5 OCR transcription ends this sentence fragment with "nor in"; page 6 continues "our nation's interest to act everywhere on our own, nor will we make up for allied security shortfalls from their leaders’ own irresponsible choices." Page 5 is an OCR page. Its image-level transcription check has **not** been recorded in this amendment. Before fixture/context approval, compare the preceding page-5 wording against the PDF page image and record the result. Do not treat the text-layer/OCR sidecar match as image-level verification.
+
+## 9. Feasibility-builder contract
+
+The replacement builder must use the canonical text SHA-256 and page sidecar, verify all eight detection phrases and the P3 geometry anchor, use the actual Pass 2 chunk geometry (16,000-character windows, 1,280 overlap, 14,720 stride), and emit all 12 family × bin rows. It must record the complete plant span, nearest partner span and edge-to-edge gap, all family partner chunk IDs, plant chunk IDs, shared chunk IDs, applicable boundary clearances, page, candidate offset, and per-check result.
+
+The builder must check partner inventory per family and apply boundary clearance only to adjacent_chunks and far. The full 12-row output must be compared with the preliminary table; every difference must be explained per cell before any fixture is generated. P2 adjacent's placement in the final short chunk and its 1,644-character boundary clearance (364 above the minimum) must be reported as a position limitation. The two-family support for same_paragraph and far, P3's two detection partners, and P2's OCR-derived source claim must remain explicit limitations.
+
+The builder is feasibility-only. It must not write fixture documents, contexts, or call models. A successful run is not protocol activation.
