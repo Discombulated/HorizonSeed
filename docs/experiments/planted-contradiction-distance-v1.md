@@ -325,3 +325,29 @@ Interpret far-bin outcomes only alongside the same-paragraph, same-chunk, and ad
 ### Canonical feasibility remains the gate
 
 The approximate P1/P2/P3 eligibility listed in v2.3 is not a certified result. If canonical feasibility changes any plant's eligibility, stop before fixtures or contexts and require a new versioned pre-registration. Do not alter the frozen threshold, partner registry, or prediction after observing the canonical table.
+
+
+## Protocol v2.5: phrase-resolution coverage and extraction mismatch handling (2026-12-07)
+
+**Status:** specification amendment only. The feasibility builder remains on hold pending the exact canonical cleaned text and hash-bound page-aware sidecar. This amendment does not authorize builder execution, fixture/context generation, or model calls.
+
+### Missing phrase is a builder error, never a distance result
+
+- Whitespace-only normalization remains the complete and exclusive matching rule for registered partner phrases. Do not add smart-quote folding, hyphenation repair, punctuation removal, case folding, fuzzy matching, or semantic matching to the builder.
+- If a registered phrase is absent after the permitted normalization, the builder must halt with a named phrase-resolution error. It must not interpret zero matches as “no occurrence” and must never treat the missing phrase as evidence that a candidate insertion is far from every partner.
+- If canonical extraction contains a phrase variant that the frozen registry does not match because of smart quotes, line-break hyphenation, or another extraction/cleaning difference, resolve the mismatch upstream in the canonical extraction/cleaning process or through a separately reviewed, versioned registry/protocol amendment. Do not repair it inside the matcher and do not silently alter the frozen registry.
+- The builder error must identify the exact registered phrase, its plant family, the canonical cleaned-text hash, and the normalization rule applied. No feasibility table may be certified while any registered phrase is unresolved.
+
+### Phrase-resolution coverage assertion
+
+- The feasibility report must include a phrase-resolution coverage table with one row for **every registered phrase**, showing its exact frozen phrase text, plant family, number of non-overlapping occurrences found, and resolution status.
+- A count of **1** is the expected result for most registered phrases.
+- A count of **0** is a hard builder error and halts the run, as specified above.
+- Any count of **2 or more** must be explicitly flagged for human review. The builder may enumerate and carry all such occurrences into the diagnostic output, but the overall feasibility table must be marked **NOT TRUSTED / REVIEW REQUIRED** until the multiplicity is reviewed and accepted. Do not silently choose one occurrence or collapse duplicates.
+- The coverage assertion is evaluated against the canonical cleaned source before any insertion, then the complete resolved occurrence inventory is mapped and revalidated in each post-insertion document. Persist per-phrase counts and occurrence identities in the manifest/report.
+
+### Execution hold
+
+The exact cleaned text with SHA-256 `ead45b93ee6f07ce1aafa27ad73eb1b6ecf2a753d1e4cc649c1a4417854eedbe` and its matching page-aware sidecar must be supplied by the extraction/CI workflow that produced that hash. The builder must not reconstruct either artifact from the PDF or substitute an independent extraction. Until both hash-bound artifacts are available on this branch or attached from the producing CI run, do not run the builder or make claims about canonical feasibility. The approximate estimator remains non-certifying, and Counterterrorism eligibility remains provisional.
+
+The next permitted operation after the artifacts arrive is the feasibility-only build: emit the complete phrase-coverage assertion and the 12 plant × distance-bin feasibility rows using the production chunker. Stop for review. Do not generate fixtures, review contexts, or model calls at this stage.
