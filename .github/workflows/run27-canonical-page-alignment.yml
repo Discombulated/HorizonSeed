@@ -68,7 +68,11 @@ jobs:
           print(f"canonical_source_chars={len(raw.decode('utf-8'))}")
           print(f"manifest_source_sha256={manifest['source_sha256']}")
           print(f"manifest_source_chars={manifest['source_chars']}")
-          print(f"manifest_pdf_sha256={manifest.get('source_pdf_sha256', manifest.get('pdf_sha256', 'NOT_RECORDED'))}")
+          manifest_pdf_sha = manifest.get("source_pdf_sha256", manifest.get("pdf_sha256"))
+          print(f"manifest_pdf_sha256={manifest_pdf_sha or 'NOT_RECORDED'}")
+          expected_pdf = "ef923286a1619be687e3f42320ba9830232a78c57c967826eaa5b381c5031cc2"
+          if manifest_pdf_sha != expected_pdf:
+              raise SystemExit("Run #27 manifest does not record the user-supplied PDF SHA-256; stop before alignment")
           PY
 
       - name: Install recorded extraction environment
