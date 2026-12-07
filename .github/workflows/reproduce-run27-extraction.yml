@@ -87,7 +87,7 @@ jobs:
               raise SystemExit(f"CANONICAL_HASH_MISMATCH expected={expected} actual={digest}")
           if len(pages) != result["pdf_pages"]:
               raise SystemExit("Page count mismatch")
-          if "\\n\\n".join(pages) != text:
+          if "\n\n".join(pages) != text:
               raise SystemExit("Page list does not reconstruct extractor document_text")
 
           rows = []
@@ -101,7 +101,7 @@ jobs:
                   "end_char_exclusive": end,
                   "page_chars": len(page),
                   "page_sha256": hashlib.sha256(page.encode("utf-8")).hexdigest(),
-                  "separator_after": "\\n\\n" if page_no < len(pages) else ""
+                  "separator_after": "\n\n" if page_no < len(pages) else ""
               })
               cursor = end + (2 if page_no < len(pages) else 0)
           if cursor != len(text):
@@ -118,7 +118,7 @@ jobs:
               "ocr_pages": result["ocr_pages"],
               "page_offsets": rows
           }
-          Path("reproduction/page-offsets.json").write_text(json.dumps(report, indent=2) + "\\n", encoding="utf-8")
+          Path("reproduction/page-offsets.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
           print("REPRODUCTION_STATUS=REPRODUCED_EXACTLY")
           print(f"PAGE_OFFSET_ROWS={len(rows)}")
           PY
