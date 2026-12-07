@@ -297,7 +297,7 @@ jobs:
                       "runner_page_sha256": item["runner_page_sha256"],
                       "reason": item["reason"]
                   }
-                  for item in unaligned if item.get("pdf_page") is not None
+                  for item in unaligned if item.get("source") in ("ocr", "text_layer") and item.get("pdf_page") is not None
               ],
               "segments": coverage_segments,
               "unmatched_canonical_spans": [x for x in coverage_segments if x["kind"] == "unmatched_canonical_span"],
