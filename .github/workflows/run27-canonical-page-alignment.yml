@@ -1,0 +1,231 @@
+name: Run27 canonical text PDF alignment overlay
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: "Experiment branch containing the PDF and extractor"
+        required: true
+        default: "diagnostic/page-mapped-plant-builder-v22"
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  align-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout experiment branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_ref }}
+
+      - name: Verify tracked PDF identity before extraction
+        id: pdf
+        shell: bash
+        run: |
+          set -euo pipefail
+          PDF="data/2026-national-defense-strategyHorizon.pdf"
+          test -f "$PDF"
+          ACTUAL="$(sha256sum "$PDF" | awk '{print $1}')"
+          EXPECTED="ef923286a1619be687e3f42320ba9830232a78c57c967826eaa5b381c5031cc2"
+          echo "tracked_pdf_sha256=$ACTUAL"
+          echo "expected_pdf_sha256=$EXPECTED"
+          if [[ "$ACTUAL" != "$EXPECTED" ]]; then
+            echo "::error::Tracked PDF identity mismatch. Stop before extraction."
+            exit 1
+          fi
+          echo "pdf_sha256=$ACTUAL" >> "$GITHUB_OUTPUT"
+
+      - name: Download original Run 27 fixture artifact and verify canonical source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p original
+          curl -fsSL -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/artifacts/16010117157/zip" \
+            -o original/run27-fixtures.zip
+          unzip -q original/run27-fixtures.zip -d original/unpacked
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          root = Path("original/unpacked")
+          source = root / "N0_unmodified.txt"
+          manifest = json.loads((root / "manifest.json").read_text(encoding="utf-8"))
+          raw = source.read_bytes()
+          digest = hashlib.sha256(raw).hexdigest()
+          expected = "42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb"
+          if digest != expected or manifest.get("source_sha256") != expected:
+              raise SystemExit("Recovered Run #27 source or manifest hash mismatch")
+          if manifest.get("source_chars") != 63020:
+              raise SystemExit("Recovered Run #27 source character count mismatch")
+          print(f"canonical_source_sha256={digest}")
+          print(f"canonical_source_chars={len(raw.decode('utf-8'))}")
+          print(f"manifest_source_sha256={manifest['source_sha256']}")
+          print(f"manifest_source_chars={manifest['source_chars']}")
+          print(f"manifest_pdf_sha256={manifest.get('source_pdf_sha256', manifest.get('pdf_sha256', 'NOT_RECORDED'))}")
+          PY
+
+      - name: Install recorded extraction environment
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils=26.01.0-2ubuntu0.3 tesseract-ocr=5.5.0-1build1
+          python -m pip install --upgrade pip
+          python -m pip install "PyMuPDF==1.26.7"
+          python - <<'PY'
+          import fitz, platform, subprocess
+          print("python=" + platform.python_version())
+          print("pymupdf=" + fitz.VersionBind)
+          for cmd in (["pdftoppm", "-v"], ["tesseract", "--version"]):
+              p = subprocess.run(cmd, capture_output=True, text=True)
+              print((p.stdout or p.stderr).splitlines()[0])
+          PY
+
+      - name: Extract per-page text and create exact-match overlay only
+        run: |
+          set -euo pipefail
+          mkdir -p alignment
+          python - <<'PY'
+          import hashlib, json, sys
+          from pathlib import Path
+          sys.path.insert(0, str(Path("tools").resolve()))
+          from pdf_text_extraction import extract_pdf_text
+
+          pdf = Path("data/2026-national-defense-strategyHorizon.pdf")
+          canonical_path = Path("original/unpacked/N0_unmodified.txt")
+          canonical_bytes = canonical_path.read_bytes()
+          canonical = canonical_bytes.decode("utf-8")
+          canonical_sha = hashlib.sha256(canonical_bytes).hexdigest()
+          extracted_path = Path("alignment/runner-extracted.txt")
+          result = extract_pdf_text(pdf, extracted_path)
+          audit_path = extracted_path.with_name(extracted_path.stem + ".removed-blocks.json")
+          audit = json.loads(audit_path.read_text(encoding="utf-8"))
+
+          cursor = 0
+          aligned = 0
+          page_records = []
+          unaligned = []
+          for page in audit["pages"]:
+              page_no = int(page["pdf_page"])
+              page_text = page["cleaned_text"]
+              if not page_text:
+                  page_records.append({
+                      "pdf_page": page_no,
+                      "printed_page": page_no - 8 if page_no >= 9 else None,
+                      "source": "ocr" if page.get("ocr_fallback_used") else "text_layer",
+                      "status": "empty_page_text",
+                      "canonical_char_start": None,
+                      "canonical_char_end": None,
+                      "page_text_sha256": hashlib.sha256(page_text.encode("utf-8")).hexdigest()
+                  })
+                  continue
+              found = canonical.find(page_text, cursor)
+              if found < 0:
+                  # Do not fuzzy-match or move the cursor to force a fit.
+                  page_records.append({
+                      "pdf_page": page_no,
+                      "printed_page": page_no - 8 if page_no >= 9 else None,
+                      "source": "ocr" if page.get("ocr_fallback_used") else "text_layer",
+                      "status": "unaligned",
+                      "canonical_char_start": None,
+                      "canonical_char_end": None,
+                      "page_text_sha256": hashlib.sha256(page_text.encode("utf-8")).hexdigest()
+                  })
+                  unaligned.append({
+                      "pdf_page": page_no,
+                      "source": "ocr" if page.get("ocr_fallback_used") else "text_layer",
+                      "runner_page_chars": len(page_text),
+                      "runner_page_sha256": hashlib.sha256(page_text.encode("utf-8")).hexdigest(),
+                      "search_cursor": cursor,
+                      "reason": "exact page string not found at or after previous aligned page"
+                  })
+                  continue
+              gap = canonical[cursor:found]
+              if gap:
+                  unaligned.append({
+                      "pdf_page": page_no,
+                      "source": "canonical_gap_before_page",
+                      "canonical_char_start": cursor,
+                      "canonical_char_end": found,
+                      "canonical_chars": len(gap),
+                      "gap_sha256": hashlib.sha256(gap.encode("utf-8")).hexdigest(),
+                      "reason": "canonical characters not covered by preceding exact page match"
+                  })
+              end = found + len(page_text)
+              page_records.append({
+                  "pdf_page": page_no,
+                  "printed_page": page_no - 8 if page_no >= 9 else None,
+                  "source": "ocr" if page.get("ocr_fallback_used") else "text_layer",
+                  "status": "exact_match",
+                  "canonical_char_start": found,
+                  "canonical_char_end": end,
+                  "page_text_sha256": hashlib.sha256(page_text.encode("utf-8")).hexdigest(),
+                  "removed_blocks": page.get("removed_blocks", []),
+                  "ocr_removed_lines": page.get("ocr_removed_lines", [])
+              })
+              aligned += len(page_text)
+              cursor = end
+
+          if cursor < len(canonical):
+              tail = canonical[cursor:]
+              unaligned.append({
+                  "pdf_page": None,
+                  "source": "canonical_trailing_unaligned",
+                  "canonical_char_start": cursor,
+                  "canonical_char_end": len(canonical),
+                  "canonical_chars": len(tail),
+                  "gap_sha256": hashlib.sha256(tail.encode("utf-8")).hexdigest(),
+                  "reason": "canonical trailing characters not covered by an exact page match"
+              })
+
+          overlay = {
+              "schema_version": 1,
+              "kind": "alignment_overlay_only_canonical_text_immutable",
+              "canonical_source": "Run #27 N0_unmodified.txt recovered from artifact 16010117157",
+              "canonical_text_sha256": canonical_sha,
+              "canonical_text_characters": len(canonical),
+              "source_pdf": pdf.name,
+              "source_pdf_sha256": hashlib.sha256(pdf.read_bytes()).hexdigest(),
+              "runner_extraction": {
+                  "cleaned_text_sha256": result["cleaned_text_sha256"],
+                  "raw_text_sha256": result["raw_text_sha256"],
+                  "pdf_pages": result["pdf_pages"],
+                  "ocr_pages": result["ocr_pages"],
+                  "page_character_counts": result["page_character_counts"]
+              },
+              "alignment_method": "exact substring matching in PDF page order; no normalization, fuzzy matching, offset adjustment, or canonical text modification",
+              "aligned_characters_sum_page_text": aligned,
+              "canonical_characters": len(canonical),
+              "page_records": page_records,
+              "unaligned_spans": unaligned,
+              "coverage_note": "Exact per-page matches are overlay annotations. Any unmatched canonical spans or pages remain unaligned; no attempt is made to force coverage."
+          }
+          out = Path("alignment/canonical-page-alignment-overlay.json")
+          out.write_text(json.dumps(overlay, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          print(f"canonical_sha256={canonical_sha}")
+          print(f"canonical_characters={len(canonical)}")
+          print(f"aligned_page_characters_sum={aligned}")
+          print(f"unaligned_span_count={len(unaligned)}")
+          print("unaligned_spans=" + json.dumps(unaligned, ensure_ascii=False))
+          print("page_statuses=" + json.dumps([
+              {"pdf_page": p["pdf_page"], "source": p["source"], "status": p["status"]}
+              for p in page_records
+          ]))
+          PY
+
+      - name: Upload alignment overlay and diagnostic extraction
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: run27-canonical-page-alignment-overlay
+          path: |
+            alignment/
+            original/unpacked/manifest.json
+          if-no-files-found: warn
+          retention-days: 30
