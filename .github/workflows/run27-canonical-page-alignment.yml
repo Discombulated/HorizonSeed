@@ -183,7 +183,7 @@ jobs:
                       "canonical_chars": len(gap),
                       "gap_sha256": hashlib.sha256(gap.encode("utf-8")).hexdigest()
                   }
-                  if gap == "\\n\\n\\f\\n\\n":
+                  if gap == "\n\n\f\n\n":
                       page_records.append({**gap_record, "status": "exact_canonical_page_separator"})
                   else:
                       unaligned.append({
