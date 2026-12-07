@@ -1,0 +1,263 @@
+name: Reproduce Run 27 historical PDF extraction
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_commit:
+        description: "Historical Run 27 source commit"
+        required: true
+        default: "9370e3f33005af93ccb45b863e93a2e7dd31e310"
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  reproduce:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out diagnostic branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - name: Download recovered Run 27 canonical fixture
+        uses: actions/download-artifact@v4
+        with:
+          name: run27-planted-contradiction-fixtures-v1
+          run-id: 47703070755
+          github-token: ${{ github.token }}
+          path: canonical-artifact
+      - name: Check out historical source commit and verify Git blobs
+        env:
+          SOURCE_COMMIT: ${{ inputs.source_commit }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin "$SOURCE_COMMIT"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$SOURCE_COMMIT"
+          extractor_blob="$(git rev-parse HEAD:tools/pdf_text_extraction.py)"
+          pdf_blob="$(git rev-parse HEAD:data/2026-national-defense-strategyHorizon.pdf)"
+          echo "extractor_blob=$extractor_blob"
+          echo "pdf_blob=$pdf_blob"
+          test "$extractor_blob" = "3f280ff01a9582c975fbd512ca646556551d445b"
+          test "$pdf_blob" = "377176b8b7e4cff6441c6cea4116a8495e807d7c"
+      - name: Set up the recorded Python version
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12.16"
+      - name: Install exact historical PDF tool versions and record runner image
+        run: |
+          set -euo pipefail
+          echo "RUNNER_OS=$RUNNER_OS"
+          echo "ImageOS=${ImageOS:-unknown}"
+          echo "ImageVersion=${ImageVersion:-unknown}"
+          test "$RUNNER_OS" = "Linux"
+          sudo apt-get update
+          sudo apt-get install -y \
+            poppler-utils=26.01.0-2ubuntu0.3 \
+            tesseract-ocr=5.5.0-1build1 \
+            tesseract-ocr-eng=1:4.1.0-2build1
+          echo "=== installed package versions ==="
+          dpkg-query -W -f='${Package}=${Version}\n' poppler-utils tesseract-ocr tesseract-ocr-eng
+          echo "=== executable versions ==="
+          pdftotext -v 2>&1 | head -2
+          pdfinfo -v 2>&1 | head -2
+          tesseract --version | head -2
+          python --version
+          test "$(dpkg-query -W -f='${Version}' poppler-utils)" = "26.01.0-2ubuntu0.3"
+          test "$(dpkg-query -W -f='${Version}' tesseract-ocr)" = "5.5.0-1build1"
+          test "$(dpkg-query -W -f='${Version}' tesseract-ocr-eng)" = "1:4.1.0-2build1"
+          test "$(python --version 2>&1)" = "Python 3.12.16"
+      - name: Run original and instrumented extractors, compare bytes, and derive page offsets
+        run: |
+          set -euo pipefail
+          mkdir -p reproduction
+          python - <<'PY'
+          import hashlib
+          import importlib.util
+          import json
+          import os
+          import platform
+          import subprocess
+          from pathlib import Path
+
+          source_path = Path("tools/pdf_text_extraction.py")
+          source = source_path.read_text(encoding="utf-8")
+          marker = '    return {\n        "document_text": document_text,'
+          replacement = '    return {\n        "page_texts": pages,\n        "document_text": document_text,'
+          if source.count(marker) != 1:
+              raise SystemExit("Instrumentation marker was not unique; refusing to alter extractor")
+
+          def load_module(name, path):
+              spec = importlib.util.spec_from_file_location(name, path)
+              module = importlib.util.module_from_spec(spec)
+              spec.loader.exec_module(module)
+              return module
+
+          original_module = load_module("historical_extractor_original", source_path)
+          instrumented_path = Path("/tmp/pdf_text_extraction_instrumented.py")
+          instrumented_path.write_text(source.replace(marker, replacement), encoding="utf-8")
+          instrumented_module = load_module("historical_extractor_instrumented", instrumented_path)
+
+          pdf = Path("data/2026-national-defense-strategyHorizon.pdf")
+          original_out = Path("reproduction/original-extractor.txt")
+          instrumented_out = Path("reproduction/instrumented-extractor.txt")
+          original_result = original_module.extract_pdf_text(pdf, original_out)
+          instrumented_result = instrumented_module.extract_pdf_text(pdf, instrumented_out)
+
+          original_bytes = original_out.read_bytes()
+          instrumented_bytes = instrumented_out.read_bytes()
+          original_text_bytes = original_result["document_text"].encode("utf-8")
+          instrumented_text_bytes = instrumented_result["document_text"].encode("utf-8")
+          pages = instrumented_result["page_texts"]
+          joined_pages = "\n\n".join(pages).encode("utf-8")
+
+          checks = {
+              "original_output_equals_original_return_bytes": original_bytes == original_text_bytes,
+              "instrumented_output_equals_instrumented_return_bytes": instrumented_bytes == instrumented_text_bytes,
+              "original_and_instrumented_outputs_byte_identical": original_bytes == instrumented_bytes,
+              "joined_page_strings_equal_instrumented_full_text": joined_pages == instrumented_text_bytes,
+              "joined_page_strings_equal_original_full_text": joined_pages == original_bytes,
+          }
+          for key, value in checks.items():
+              print(f"{key}={str(value).lower()}")
+          if not all(checks.values()):
+              raise SystemExit("BYTE_IDENTITY_CHECK_FAILED; refusing to produce certified page offsets")
+
+          text = original_bytes.decode("utf-8")
+          digest = hashlib.sha256(original_bytes).hexdigest()
+          expected_hash = "42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb"
+          expected_chars = 63020
+          pdf_hash = hashlib.sha256(pdf.read_bytes()).hexdigest()
+          runner_image = os.environ.get("ImageVersion", "unknown")
+          runner_os_image = os.environ.get("ImageOS", "unknown")
+          expected_runner_image = "20261129.15.1"
+
+          package_versions = {}
+          for package in ("poppler-utils", "tesseract-ocr", "tesseract-ocr-eng"):
+              package_versions[package] = subprocess.check_output(
+                  ["dpkg-query", "-W", "-f=${Version}", package], text=True
+              ).strip()
+          expected_packages = {
+              "poppler-utils": "26.01.0-2ubuntu0.3",
+              "tesseract-ocr": "5.5.0-1build1",
+              "tesseract-ocr-eng": "1:4.1.0-2build1",
+          }
+          versions_match = package_versions == expected_packages
+          runner_image_match = runner_image == expected_runner_image
+          hash_match = digest == expected_hash
+          environment_match = versions_match and runner_image_match
+
+          canonical_candidates = list(Path("canonical-artifact").rglob("N0_unmodified.txt"))
+          if len(canonical_candidates) != 1:
+              raise SystemExit(f"Expected exactly one recovered N0_unmodified.txt, found {len(canonical_candidates)}")
+          canonical_bytes = canonical_candidates[0].read_bytes()
+          canonical_text = canonical_bytes.decode("utf-8")
+          canonical_hash = hashlib.sha256(canonical_bytes).hexdigest()
+          if canonical_hash != expected_hash or len(canonical_text) != expected_chars:
+              raise SystemExit("Recovered canonical fixture failed its expected SHA-256/character-count check")
+
+          # Diagnostic comparison is bounded to this single run. Exact sequential
+          # matching reports which historical page strings differ from the recovered
+          # canonical text without substituting the current extractor.
+          page_diagnostics = []
+          cursor = 0
+          for page_no, page in enumerate(pages, 1):
+              pos = canonical_text.find(page, cursor)
+              page_diagnostics.append({
+                  "pdf_page": page_no,
+                  "page_chars": len(page),
+                  "page_sha256": hashlib.sha256(page.encode("utf-8")).hexdigest(),
+                  "exact_sequential_match": pos >= 0,
+                  "canonical_start_char": pos if pos >= 0 else None,
+                  "canonical_end_char_exclusive": pos + len(page) if pos >= 0 else None,
+              })
+              if pos >= 0:
+                  cursor = pos + len(page) + 2
+
+          if hash_match and environment_match:
+              status = "PDF_SOURCE_VERIFIED_BY_REPRODUCTION"
+          elif not hash_match and environment_match:
+              status = "HASH_MISMATCH_RECORDED_ENVIRONMENT"
+          else:
+              status = "ENVIRONMENT_MISMATCH"
+
+          rows = []
+          cursor = 0
+          for page_no, page in enumerate(pages, 1):
+              start = cursor
+              end = start + len(page)
+              rows.append({
+                  "pdf_page": page_no,
+                  "start_char": start,
+                  "end_char_exclusive": end,
+                  "page_chars": len(page),
+                  "page_sha256": hashlib.sha256(page.encode("utf-8")).hexdigest(),
+                  "separator_after": "\n\n" if page_no < len(pages) else "",
+              })
+              cursor = end + (2 if page_no < len(pages) else 0)
+          if cursor != len(text):
+              raise SystemExit(f"Page offset accounting mismatch: {cursor} != {len(text)}")
+
+          report = {
+              "status": status,
+              "byte_identity_checks": checks,
+              "source_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
+              "extractor_git_blob": subprocess.check_output(["git", "rev-parse", "HEAD:tools/pdf_text_extraction.py"], text=True).strip(),
+              "pdf_git_blob": subprocess.check_output(["git", "rev-parse", "HEAD:data/2026-national-defense-strategyHorizon.pdf"], text=True).strip(),
+              "cleaned_text_sha256": digest,
+              "expected_cleaned_text_sha256": expected_hash,
+              "cleaned_text_chars": len(text),
+              "expected_cleaned_text_chars": expected_chars,
+              "character_count_matches": len(text) == expected_chars,
+              "pdf_sha256": pdf_hash,
+              "pdf_pages": original_result["pdf_pages"],
+              "ocr_pages": original_result["ocr_pages"],
+              "runner": {
+                  "runs_on": "ubuntu-26.04",
+                  "runner_os": os.environ.get("RUNNER_OS", "unknown"),
+                  "image_os": runner_os_image,
+                  "image_version": runner_image,
+                  "expected_image_version": expected_runner_image,
+                  "image_version_matches": runner_image_match,
+                  "python": platform.python_version(),
+                  "packages": package_versions,
+                  "expected_packages": expected_packages,
+                  "package_versions_match": versions_match,
+              },
+              "canonical_fixture": {
+                  "sha256": canonical_hash,
+                  "chars": len(canonical_text),
+                  "matches_expected_hash": canonical_hash == expected_hash,
+              },
+              "page_offsets": rows if hash_match and environment_match else [],
+              "page_diagnostics_against_recovered_canonical": page_diagnostics,
+              "original_run27_hash_recorded": False,
+              "interpretation": (
+                  "The reproduction matches the recovered canonical text and recorded environment; "
+                  "Run 27 itself did not record this hash."
+                  if hash_match and environment_match else
+                  "One diagnostic comparison is included. Do not certify page offsets or advance without user review."
+              ),
+          }
+          Path("reproduction/page-offsets-and-diagnostics.json").write_text(
+              json.dumps(report, indent=2) + "\n", encoding="utf-8"
+          )
+          print(f"REPRODUCTION_STATUS={status}")
+          print(f"cleaned_text_sha256={digest}")
+          print(f"cleaned_text_chars={len(text)}")
+          print(f"canonical_sha256={canonical_hash}")
+          print(f"canonical_chars={len(canonical_text)}")
+          print(f"ocr_pages={json.dumps(original_result['ocr_pages'])}")
+          print(f"page_offset_rows={len(rows) if hash_match and environment_match else 0}")
+          PY
+      - name: Upload reproduction evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: run27-historical-extraction-reproduction
+          path: reproduction/
+          if-no-files-found: warn
+          retention-days: 14
