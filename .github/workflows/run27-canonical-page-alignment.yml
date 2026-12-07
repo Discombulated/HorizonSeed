@@ -218,12 +218,22 @@ jobs:
                   "reason": "canonical trailing characters not covered by an exact page match"
               })
 
+          alignment_status = "SOURCE_IDENTITY_SUPPORTED_BY_ALIGNMENT" if not unaligned else "NOT_SUPPORTED"
+          manifest_pdf_provenance_status = "NOT_RECORDED_IN_MANIFEST"
+          repo_history_pdf_status = "PINNED_BY_REPO_HISTORY"
+          print(f"repo_history_pdf_status={repo_history_pdf_status}")
+          print(f"manifest_pdf_provenance_status={manifest_pdf_provenance_status}")
+          print(f"alignment_status={alignment_status}")
           overlay = {
               "schema_version": 1,
               "kind": "alignment_overlay_only_canonical_text_immutable",
               "canonical_source": "Run #27 N0_unmodified.txt recovered from artifact 16010117157",
               "canonical_text_sha256": canonical_sha,
               "canonical_text_characters": len(canonical),
+              "manifest_pdf_provenance_status": manifest_pdf_provenance_status,
+              "repo_history_pdf_status": repo_history_pdf_status,
+              "alignment_status": alignment_status,
+              "source_identity_interpretation": "inferred from repository history and exact alignment; PDF hash was not recorded in the Run #27 manifest",
               "source_pdf": pdf.name,
               "source_pdf_sha256": hashlib.sha256(pdf.read_bytes()).hexdigest(),
               "runner_extraction": {
