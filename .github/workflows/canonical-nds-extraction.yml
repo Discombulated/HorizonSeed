@@ -134,7 +134,6 @@ jobs:
           print(f"pdf_pages={result['pdf_pages']}")
           print(f"ocr_pages={result['ocr_pages']}")
           print(f"cleaned_characters={len(text_str)}")
-          #'utf-8'))}")
           print(f"removed_blocks={result['removed_block_count']}")
           PY
       - name: Upload canonical extraction artifacts
