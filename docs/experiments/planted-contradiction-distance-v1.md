@@ -250,3 +250,45 @@ These tests are mandatory on every pull request and push to the experiment branc
 Reuse the four Pass 1 responses and the Pass 2 context reconstruction code from `tools/run_run27_six_call_comparison.py`. Serialize the reconstructed context with the same field caps and JSON formatting used by that harness, then record and verify its SHA-256. Do not regenerate anchors from planted copies or substitute a different payload. If the source trace needed by the harness is unavailable, fail closed and report the missing artifact; do not synthesize an equivalent payload.
 
 The experiment remains on hold until the feasibility report is reviewed, the 15-context review package is generated and reviewed, and the frozen anchor payload hash is verified. No model calls are authorized by this protocol update.
+
+
+## Protocol v2.3: pre-registered far character-distance rule (2026-12-07)
+
+**Status:** pre-build specification only. This amendment supersedes the v2.2 far-bin acceptance rule and its feasibility/prediction consequences. It does not authorize fixture creation, review-context generation, or model calls.
+
+### Frozen far-bin acceptance rule
+
+A far placement is valid only if **all three** conditions pass in the modified document, using the actual production Pass 2 chunk map:
+
+1. **Character distance:** the insertion point is at least **16,000 characters** from the nearest registered partner occurrence. Compute the distance from the plant insertion start offset to the start offset of each exact resolved registered partner span, then take the minimum absolute distance. The threshold is inclusive (distance >= 16,000). This is one full 16,000-character chunk window and is fixed before feasibility is computed. It is a hypothesis definition, not a tuning parameter.
+2. **No shared chunk:** the plant span's production chunk-ID set is disjoint from the chunk-ID set of **every** registered partner occurrence. A candidate failing against even one registered partner is invalid.
+3. **Boundary margin:** the insertion span has at least 1,280 characters of clearance from every relevant production chunk boundary in that modified copy.
+
+The insertion must additionally satisfy the existing paragraph-boundary, non-OCR-page, page-map, and excluded-region constraints. The character-distance rule does not replace either chunk condition. No shared chunk alone is not sufficient to qualify as far.
+
+### Frozen feasibility expectation and sample size
+
+The user's approximate PyMuPDF estimator predicts:
+- P1 Russia: one or more far slots survive all three rules.
+- P2 South Korea: chunk 0 slots survive; chunk 3 does not meet the 16,000-character distance rule.
+- P3 Counterterrorism: no far slot survives; drop the Counterterrorism far cell.
+- Expected far-bin sample: **two plant families (P1 and P2)**, not three. This is an approximate pre-build expectation, not a certified result. The builder must calculate the definitive per-cell table from the canonical cleaned text and page-aware sidecar. It must not use the estimator's offsets or extraction as production evidence.
+
+The frozen far-bin prediction is therefore **at most 1 of the 2 eligible plant families** detected in at least 2 of 3 chunked repeats. Report each eligible plant's three repeat-level outcomes separately. State plainly that the far-bin test has only two plant families and is weak/low-powered. Do not describe it as a three-family test.
+
+If the canonical cleaned-text feasibility table contradicts the expected P1/P2/P3 eligibility, stop before fixture/context generation and model calls. Do not change the 16,000-character threshold, remove a registered partner, or silently alter the sample-size prediction. A discrepancy requires a new, versioned pre-registration before proceeding.
+
+### Feasibility report requirements
+
+Before writing any fixture or context package, emit all 12 plant × distance-bin cells with:
+- candidate insertion offsets and rejection reasons;
+- exact resolved offsets for every registered partner occurrence;
+- nearest partner identity and absolute character distance;
+- plant and partner production chunk-ID sets and the no-shared-chunk result;
+- minimum chunk-boundary clearance and the 1,280-character result;
+- page/source/exclusion checks;
+- final pass/fail for each of the three far conditions and overall cell feasibility.
+
+The builder must use the canonical cleaned text with SHA-256 `ead45b93ee6f07ce1aafa27ad73eb1b6ecf2a753d1e4cc649c1a4417854eedbe`, the matching page-aware sidecar, and the actual production chunker/configuration. The attached `feas.py` is a cross-check only: it uses an independent PyMuPDF extraction, hard-coded 16,000/1,280 windows, and 100-character sampling; it does not bind to the canonical cleaned-text hash, does not implement the production chunker, and does not apply the new character-distance condition. It must not be used to certify or select placements.
+
+No fixture documents, review contexts, or model calls may be produced until the certified feasibility report passes the frozen checks and the resulting protocol state is reviewed. All other v2.2 requirements, including frozen-anchor reconstruction and fail-closed behavior, remain in force.
