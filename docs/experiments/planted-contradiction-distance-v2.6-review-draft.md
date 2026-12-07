@@ -1,6 +1,6 @@
 # HorizonSeed planted contradiction distance experiment v2.6 (review draft)
 
-**Status:** REVIEW DRAFT ONLY. Not active, not approved, and not a protocol freeze. No fixtures, contexts, feasibility certification, or model calls are authorized by this draft.
+**Status:** REVIEW DRAFT ONLY. Not active and not a protocol freeze. The user has separately authorized the feasibility-only builder/report after review of the v2.6 geometry clarifications. No fixtures, contexts, or model calls are authorized.
 
 **Base protocol:** `docs/experiments/planted-contradiction-distance-v1.md` through v2.5 on `diagnostic/page-mapped-plant-builder-v22`.
 
