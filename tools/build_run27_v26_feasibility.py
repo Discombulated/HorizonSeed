@@ -21,7 +21,7 @@ OFF={
  ("P2","same_paragraph"):41180,("P2","same_chunk"):43363,("P2","adjacent_chunks"):61804,("P2","far"):24648,
  ("P3","same_paragraph"):None,("P3","same_chunk"):12082,("P3","adjacent_chunks"):22167,("P3","far"):None}
 def h(b): return hashlib.sha256(b).hexdigest()
-def norm(s): return re.sub(r"\\s+"," ",s).strip()
+def norm(s): return re.sub(r"\s+"," ",s).strip()
 def layout(s): return [(i,min(len(s),i+WINDOW)) for i in range(0,len(s),STEP)]
 def contains(spans,a,b): return [i for i,(x,y) in enumerate(spans) if x<=a and b<=y]
 def gap(x,y):
@@ -66,7 +66,7 @@ def main():
    if off is None:
     row.update(status="INFEASIBLE",reason=("No ordinary-body same-paragraph slot: all P3 registered spans are in list items." if b=="same_paragraph" else "No position satisfies all far-bin geometry constraints."))
     rows.append(row); continue
-   plant=PLANT[pid]; ins=(" "+plant) if b=="same_paragraph" else plant+"\\n\\n"
+   plant=PLANT[pid]; ins=(" "+plant) if b=="same_paragraph" else plant+"\n\n"
    mod=s[:off]+ins+s[off:]; p0=off+(1 if b=="same_paragraph" else 0); p1=p0+len(plant)
    shift=len(ins)
    ps=[]
@@ -83,7 +83,7 @@ def main():
    # Clearance is mandatory only for adjacent and far.
    clear_applies=b in ("adjacent_chunks","far")
    if b=="same_paragraph":
-    para=lambda pos: len(re.findall(r"\\n\\n+",mod[:pos]))
+    para=lambda pos: len(re.findall(r"\n\n+",mod[:pos]))
     geom=para(p0)==para(nx) and g<500
    elif b=="same_chunk": geom=g>=500 and len(pc)==1 and nids==pc
    elif b=="adjacent_chunks": geom=len(pc)==len(nids)==1 and abs(pc[0]-nids[0])==1 and not set(pc)&set(nids)
@@ -108,7 +108,7 @@ def main():
  left=s[p2start:2764].replace("UNCLASSIFIED","").strip()
  right=s[2766:p2end].replace("UNCLASSIFIED","").strip()
  claim=s[2832:2929]
- context=left+"\\n[PDF PAGE BREAK: 5 → 6; both pages OCR-derived]\\n"+right.replace(claim,"⟦REGISTERED P2 SPAN: "+claim+"⟧")
+ context=left+"\n[PDF PAGE BREAK: 5 → 6; both pages OCR-derived]\n"+right.replace(claim,"⟦REGISTERED P2 SPAN: "+claim+"⟧")
  report={"experiment":"run27_v26_feasibility_only","source_sha256":SOURCE_SHA,"source_chars":N,
   "sidecar_status":side["status"],"manifest_pdf_provenance_status":"NOT_RECORDED_IN_MANIFEST",
   "repo_history_pdf_status":"PINNED_BY_REPO_HISTORY","ocr_pages":side.get("ocr_pages",[]),
@@ -122,7 +122,7 @@ def main():
    "P3 has two detection partners; P1 and P2 have three","P2 adjacent placement is in final short chunk; clearance is only 1,644 chars, 364 above minimum",
    "P2's source claim is a mid-sentence fragment; full page-5/page-6 context is emitted, but page-5 image check remains outstanding"],
   "builder_scope":"Feasibility report only. No fixtures, contexts, or model calls are created."}
- Path(a.output).write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\\n")
+ Path(a.output).write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n")
  print(json.dumps(report,ensure_ascii=False,indent=2))
  if len(rows)!=12: raise SystemExit("expected 12 rows")
 if __name__=="__main__": main()
