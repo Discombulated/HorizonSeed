@@ -98,3 +98,60 @@ Any mismatch in steps 2–4 is a hard stop before alignment. A `NOT_SUPPORTED` a
 ## 6. Review and approval boundary
 
 This file is a review draft only. Do not replace or amend the active v2.5 protocol, do not treat this draft as approved, and do not run feasibility until the user reviews and approves v2.6 and the alignment result.
+
+## 7. Pre-feasibility amendment: separate detection partners from geometry anchors
+
+**Decision timing:** This amendment was selected before any v2.6 feasibility table was computed and before any fixture, context, or model output was generated. It is a registry-role clarification only. It does not authorize feasibility computation or downstream construction.
+
+The original nine-phrase coverage audit remains preserved as a failed audit: **8/9 phrases resolved** under whitespace-only normalization. The failure was P3 partner 2, whose registered resource-sustainable compound crosses a layout line break in the canonical text and therefore appears as resource- followed by a newline and indentation, then sustainable. Under the frozen normalization, that becomes resource- sustainable, not resource-sustainable. No hyphenation repair, fuzzy match, or altered matcher is permitted.
+
+### Registry roles
+
+- **Detection partners** are the only registered spans that can satisfy the partner-evidence requirement for a strict detection.
+- **Geometry anchors** are not detection evidence. They remain in the placement inventory and count when evaluating partner distance and shared-chunk separation. Their exact canonical offsets and raw-span SHA-256 are recorded directly, not resolved by the phrase matcher.
+- The existing plant-span chunk-boundary-clearance condition remains unchanged and is measured on the full inserted plant span against the actual post-insertion production chunk map. Geometry anchors do not change that condition's definition.
+
+### P3 amendment
+
+P3 detection partners are now:
+1. P3 partner 1: The Department will maintain a resource-sustainable approach to countering Islamic terrorists, focused on organizations that possess the capability and intent to strike the U.S. Homeland.
+2. P3 partner 3: hunt and neutralize Islamic terrorists who have the ability and intent to strike our Homeland.
+
+P3 partner 2 remains a geometry-only anchor, preserving the full original sentence and its resource-sustainability commitment:
+
+- Canonical source SHA-256: 42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb
+- Canonical UTF-8 character offsets, half-open: [55766, 56067)
+- Raw span SHA-256: 7ccc41b7eaa3d138d1a3d0dea4608674ab325f669603ffe63fc28307e678296f
+- Raw span (line breaks and indentation are part of the hashed span):
+
+~~~text
+Consistent with this Strategy’s resource-
+    sustainable approach to counterterrorism, we will stand ready to take direct action against
+    Islamic terrorists who are both capable of and intent on striking the U.S. Homeland,
+    including in close coordination with interagency and foreign partners.
+~~~
+
+The geometry anchor remains included alongside P3 detection partners in the complete partner-geometry inventory. Removing it from detection does **not** remove it from far-bin distance or shared-chunk checks. Consequently this amendment cannot make a P3 far placement pass by ignoring this sentence. No eligibility prediction is made here.
+
+### Amended phrase-coverage audit
+
+Audit source: the recovered canonical N0_unmodified.txt, SHA-256 42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb, 63,020 UTF-8 characters. Matching rule: collapse whitespace runs to one ASCII space and trim; preserve punctuation, capitalization, apostrophes, hyphens, and lexical content. Count non-overlapping occurrences.
+
+| Family | Detection phrase | Raw canonical offsets [start,end) | Occurrences | Status |
+|---|---|---:|---:|---|
+| P1 Russia | Partner 1 | [31915, 31976) | 1 | RESOLVED |
+| P1 Russia | Partner 2 | [31977, 32069) | 1 | RESOLVED |
+| P1 Russia | Partner 3 | [32911, 33005) | 1 | RESOLVED |
+| P2 South Korea | Partner 1 | [56351, 56481) | 1 | RESOLVED |
+| P2 South Korea | Partner 2 | [42307, 42519) | 1 | RESOLVED |
+| P2 South Korea | Partner 3 | [41033, 41180) | 1 | RESOLVED |
+| P3 Counterterrorism | Partner 1 | [47420, 47617) | 1 | RESOLVED |
+| P3 Counterterrorism | Partner 3 | [12702, 12800) | 1 | RESOLVED |
+
+**Detection phrase result: 8/8, each exactly one occurrence.** The separate P3 geometry anchor is resolved by the explicit raw offset range and SHA-256 above, exactly once. It is not included in the 8/8 matcher count.
+
+P1 and P2 each have three detection partners; P3 has two. P3 detection results therefore have a different partner opportunity count and must not be directly compared with the three-partner plants as though their detection sets were equal.
+
+The prior **8/9** result is retained as the original failed coverage audit. This amendment does not rewrite that result or claim that the old matcher passed. It reclassifies the problematic phrase from detection matching to geometry-only anchoring, with the exact original sentence retained in placement geometry.
+
+**Gate:** This amended coverage audit is the only output authorized at this stage. Do not compute the feasibility table, build fixtures, render contexts, run the pilot, or make model calls until the user has reviewed this audit and separately authorizes the next step.
