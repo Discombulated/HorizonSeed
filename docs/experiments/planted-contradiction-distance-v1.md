@@ -209,3 +209,44 @@ No model output exists for this experiment. The fixture builder may be updated a
 
 ### Scope
 The planted experiment runs on the page-aware cleaned text. Production continues to use its canonical extraction. Findings about chunking or detection rates must not be generalized to the production pipeline until the same test is rerun on the production canonical text and its own anchors.
+
+
+## Protocol v2.2: far-bin rule correction and CI gate (2026-12-07)
+
+**Supersedes only the v2.1 far-distance threshold.** The previous requirement that every far plant be more than 30,000 characters from every registered partner is withdrawn. It was an arbitrary distance threshold and is not required for the chunk-separation hypothesis.
+
+### Far-bin acceptance rule
+
+A far placement is valid only when:
+
+1. The inserted plant and **every registered partner passage** have disjoint production Pass 2 chunk-ID sets in that modified document.
+2. The inserted plant span is at least 1,280 characters from every relevant production chunk boundary.
+3. The insertion is at a permitted paragraph boundary, outside excluded callout/list/chart/caption/table regions, and on a non-OCR page.
+4. The builder records all partner spans, partner chunk IDs, the nearest partner, the nearest-partner character distance, and the plant's boundary clearances.
+
+There is no minimum character-distance threshold for the far bin. Chunk-ID disjointness is the criterion. Do not infer separation from character distance alone.
+
+### Feasibility-first gate
+
+Before writing any fixture or context package, enumerate feasibility for all 12 plant × distance-bin cells using the cleaned source, complete frozen partner registry, page map, and actual production chunker. Emit a feasibility report for all cells, including candidate insertion offsets considered and explicit rejection reasons.
+
+- If a cell has no valid slot, record it as infeasible and drop only that cell.
+- Never relax the no-shared-chunk or 1,280-character boundary rules to fill a cell.
+- If fewer than three plant families have valid far placements, state the reduced far-bin sample size in this protocol and its prediction table before any model call. The far-bin prediction must be recalculated for the actual number of valid plants; do not retain a 1-of-3 threshold when fewer than three are tested.
+- Feasibility computation must not write fixture documents, generate review contexts, or call a model.
+
+### CI requirements
+
+The experiment branch CI must run:
+- cleaned-text/sidecar SHA-256 binding and mismatch rejection tests;
+- exact base-text round-trip tests after removing each plant/control insertion;
+- synthetic strict detector tests for registered partner detection, unregistered near miss, stitched quote rejection, plant-only quote rejection, and control non-detection;
+- feasibility and chunk-map invariants, including the every-partner no-shared-chunk far rule and 1,280-character boundary clearance.
+
+These tests are mandatory on every pull request and push to the experiment branch. Production changes remain on separate branches.
+
+### Frozen Run #27 Pass 1 anchors
+
+Reuse the four Pass 1 responses and the Pass 2 context reconstruction code from `tools/run_run27_six_call_comparison.py`. Serialize the reconstructed context with the same field caps and JSON formatting used by that harness, then record and verify its SHA-256. Do not regenerate anchors from planted copies or substitute a different payload. If the source trace needed by the harness is unavailable, fail closed and report the missing artifact; do not synthesize an equivalent payload.
+
+The experiment remains on hold until the feasibility report is reviewed, the 15-context review package is generated and reviewed, and the frozen anchor payload hash is verified. No model calls are authorized by this protocol update.
