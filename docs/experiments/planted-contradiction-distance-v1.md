@@ -360,3 +360,58 @@ The authoritative source for the frozen P1/P2/P3 plant sentences, the three v2 c
 `tests/test_run27_v2_plant_registry.py`.
 
 The registry records the v2 plant-set commit `94e0efae5156de35e104423dc28de8255fc61582` and the final v2.5 protocol snapshot `0e3ab8b12ae6d3b777d1382cc08694a829e590e4`. The latter contains the final P1 wording with the hedge removed. The exact intermediate P1 wording-edit commit has not yet been independently identified, so the registry does not claim that the v2 commit alone froze the final P1 string.
+
+
+## Protocol v2.6 amendment: interleaved structural text mapping (2026-12-08)
+
+**Status:** protocol-only amendment for review. It freezes the structural-text inventory and mapping rules before any regenerated candidate counts. It does not authorize fixture creation, review-context creation, or model calls. The caption/exclusion register remains pending human confirmation.
+
+### Scope: structural interleavers
+
+The exclusion inventory must cover structural text that can be interleaved with body prose by Poppler `pdftotext -layout`, not only photo captions. The following text-layer candidates are registered from the 2026-12-08 font-size/role scan and must be represented in the machine-readable review package:
+
+| PDF page (1-based) | Candidate class | Scan evidence / role |
+|---:|---|---|
+| 10 | photo caption | Hegseth with WWII veterans in Normandy; long caption |
+| 13 | photo caption | Pentagon 9/11 Observance Ceremony |
+| 17 | pull quote | 18 pt callout: “American interests are also under threat throughout the Western Hemisphere.” |
+| 19 | chart | chart title “Nominal GDP in Trillions of U.S. Dollars (2024)” at 9.96 pt, plus chart labels and values |
+| 20 | photo caption | Operation MIDNIGHT HAMMER briefing |
+| 21 | photo caption | NATO Hague Summit |
+| 25 | callout box | 14 pt block beginning “After years of neglect, the Department of War will restore American military dominance…” |
+| 28 | photo caption | “remaking the world… Middle East” |
+| 32 | photo caption | Memorial Day wreath-laying |
+
+The page-19 chart title is not a substitute for enumerating its labels and values. The font-size scan is a candidate-discovery signal, not proof that every text object or image-embedded word has been found. Human visual review remains required for pages 17, 19, and 25, and for any other page where an image may contain words. Text-layer absence is not evidence of visual absence.
+
+The scan also identified no caption-style block on page 20 previously queried; this is superseded by the identified Operation MIDNIGHT HAMMER caption. The prior six-block caption package is therefore incomplete as a structural-text inventory: it captured six candidate blocks on pages 10, 13, 20, 21, 28, and 32, but did not include the pull quote, callout box, or chart content.
+
+### Two-tier mapping rule, frozen before regenerated counts
+
+Apply the following mapping rule independently to every registered structural block and every fragment within that block. Use the immutable canonical 63,020-character legacy Poppler text and its committed historical page-offset sidecar. Do not derive offsets from the current extractor or its OCR page list.
+
+1. **Fragment mapping.** Split each reviewed block into its exact visible text fragments/lines. Normalize each fragment only by collapsing whitespace runs to one ASCII space and trimming. Preserve case, punctuation, apostrophes, hyphens, and lexical content. Search each fragment independently in the canonical text. Enumerate all matches; do not use first-match-only lookup. A fragment is uniquely mapped only when exactly one canonical occurrence is found.
+2. **Block interval.** If every fragment maps uniquely and in the expected reading order on the registered PDF page, define the block interval from the start of the first fragment to the end of the last fragment. This interval deliberately includes any body-text lines interleaved between caption/callout fragments in Poppler layout output. Apply the already frozen inclusive ±300 canonical-character exclusion margin to this interval. Do not narrow the interval to only the matched fragments.
+3. **Page-level fallback.** If any fragment is missing, has multiple matches, maps out of order, or cannot be tied unambiguously to the registered PDF page, do not guess an offset and do not partially map the block. Exclude the entire corresponding PDF page using the committed historical page-offset table. Record the page exclusion as tier 2, with the exact reason and sidecar page entry. A page-level exclusion is conservative and applies to all candidate boundaries mapped to that PDF page.
+4. **Fail closed.** If the page cannot be mapped by the committed sidecar, the sidecar is not hash-bound to the canonical text, or the page is one of the historical OCR fallback pages [1, 3, 5, 6], halt enumeration rather than substituting another page map. Do not use the current extractor's 13-page OCR list for eligibility.
+5. **Audit record.** For each block and fragment, persist class, PDF page, printed page where available, font size/role evidence, exact fragment text, normalized fragment text, match count, all candidate offsets, chosen offsets only for unique mappings, block interval if tier 1 succeeds, page exclusion if tier 2 is invoked, margin, sidecar mapping, and reviewer status. Preserve unresolved blocks as unresolved; do not silently mark them reviewed.
+
+### Candidate discovery and role classification
+
+The generator must consume a reviewed structural-block register, not infer semantic roles from font size alone. It must flag and report the discovered font-size/role signals, including 9.96 pt caption/chart text, the 18 pt pull quote, and the 14 pt callout box. Classification must distinguish at least: photo caption, pull quote, callout box, chart title, chart label/value, table text, and other reviewed structural text. Unknown or conflicting roles remain unresolved and invoke the page-level fallback when their page is known.
+
+For page 19, the chart title, labels, and values must be treated as one chart exclusion region unless the reviewer supplies separately mapped sub-blocks whose combined interval conservatively covers the full chart text. The generator must not exclude only the chart title while leaving labels/values eligible.
+
+### Existing ledger page-number reconciliation
+
+The provisional inventory artifact's event ledger records the two chart-adjacent ambiguous events at canonical offsets 32612 and 32712 as **PDF page 19**, printed page 11. Their contexts are “Non-U.S. NATO Economic Capacity Far Outpaces Russia” and “Nominal GDP in Trillions of U.S. Dollars (2024)”. Therefore the earlier reference to “PDF page 18” is not supported by the artifact and must not be carried forward. The correct ledger reference is PDF page 19 / printed page 11. The updated generator must retain both page-number systems explicitly and tests must assert the mapping for these records.
+
+### Execution order and hold
+
+1. Commit and review this protocol amendment before inspecting regenerated candidate counts.
+2. Extend the structural-block register and generator to implement fragment mapping, block intervals, page-level fallback, role classes, and auditable page-number fields.
+3. Add deterministic tests for interleaved fragments, missing/ambiguous fragments, out-of-order matches, whole-page fallback, chart-region coverage, OCR-page fail-closed behavior, and PDF-page versus printed-page labeling.
+4. Run the tests and inventory only after the protocol and implementation are committed. Report counts and all page-level exclusions without changing the frozen rules.
+5. Keep the caption/structural exclusion status pending human review until the full visual audit and every mapped interval/page exclusion are confirmed.
+
+No fixture documents, review contexts, or model calls are authorized by this amendment.
