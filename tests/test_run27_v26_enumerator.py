@@ -14,7 +14,9 @@ from tools.enumerate_run27_v26_candidates import (
     _load_and_verify,
     _paragraph_kind,
     _paragraphs,
+    _partner_inventory,
     _sentence_boundaries,
+    _verify_post_insertion_integrity,
     canonical_inventory_hash,
     enumerate_inventory,
 )
@@ -141,6 +143,7 @@ class Run27V26EnumeratorTests(unittest.TestCase):
 
     def test_real_canonical_text_sentence_boundary_counts(self):
         source = SOURCE_PATH.read_text(encoding="utf-8")
+        _partner_inventory(source, REGISTRY)
         paragraphs = list(_paragraphs(source))
         events = [(start + offset, kind) for start, _, paragraph in paragraphs
                   for offset, kind in _sentence_boundaries(paragraph)]
@@ -168,7 +171,26 @@ class Run27V26EnumeratorTests(unittest.TestCase):
         self.assertEqual(sum(k not in {"sentence_boundary", "paragraph_end"} for k in events), 5)
 
 
-    def test_heading_numbered_heading_and_ambiguous_short_line_classification(self):
+
+    def test_post_insertion_integrity_round_trips_and_detects_partner_mutation(self):
+        phrases = [
+            item["text"]
+            for family in REGISTRY["families"].values()
+            for item in family["detection_partners"]
+        ]
+        anchor = REGISTRY["families"]["P3"]["geometry_anchors"][0]["text"]
+        prefix = "|".join(phrases) + "|"
+        source = prefix + ("X" * (55766 - len(prefix))) + anchor
+        source += "X" * (63020 - len(source))
+        plant = REGISTRY["families"]["P1"]["plant"]
+        modified = source[:0] + " " + plant + source[0:]
+        self.assertEqual(_verify_post_insertion_integrity(source, modified, 0, plant, REGISTRY), [])
+        partner = REGISTRY["families"]["P1"]["detection_partners"][0]
+        offset = partner["start"] + 5
+        modified_inside = source[:offset] + " " + plant + source[offset:]
+        issues = _verify_post_insertion_integrity(source, modified_inside, offset, plant, REGISTRY)
+        self.assertIn(f"detection_partner_mutated:P1/{partner['label']}", issues)
+\n    def test_heading_numbered_heading_and_ambiguous_short_line_classification(self):
         self.assertEqual(_paragraph_kind("STRATEGIC PRIORITIES"), "heading")
         self.assertEqual(_paragraph_kind("2. Strategic priorities"), "heading")
         self.assertEqual(_paragraph_kind("A Short Mixed Case Line"), "AMBIGUOUS_HEADING_OR_BODY")
