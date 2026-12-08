@@ -249,8 +249,8 @@ def _partner_inventory(source: str, registry: dict):
             normalized_phrase = re.sub(r"\s+", " ", item["text"]).strip()
             count = normalized_source.count(normalized_phrase)
             matches = _phrase_spans(source, item["text"])
-            if count != 1 or len(matches) != 1:
-                raise ValueError(f"detection phrase must resolve exactly once: {family_id}/{item['label']}")
+            if count != 1 or len(matches) != 1 or matches[0] != (item["start"], item["end"]):
+                raise ValueError(f"detection phrase must resolve exactly once at its registered offset: {family_id}/{item['label']}")
             for start, end in matches:
                 spans.append({"label": item["label"], "start": start, "end": end,
                               "role": "detection", "text": source[start:end]})
@@ -277,11 +277,11 @@ def _verify_post_insertion_integrity(source: str, modified: str, offset: int,
     restored = modified[:offset] + modified[plant_end:]
     if restored != source or sha256(restored.encode("utf-8")) != EXPECTED_SOURCE_SHA256:
         raise RuntimeError("removing the inserted plant did not restore the exact canonical source")
-    normalized = re.sub(r"\\s+", " ", modified).strip()
+    normalized = re.sub(r"\s+", " ", modified).strip()
     issues = []
     for family_id, family in registry["families"].items():
         for item in family["detection_partners"]:
-            phrase = re.sub(r"\\s+", " ", item["text"]).strip()
+            phrase = re.sub(r"\s+", " ", item["text"]).strip()
             if normalized.count(phrase) != 1 or len(_phrase_spans(modified, item["text"])) != 1:
                 issues.append(f"detection_partner_mutated:{family_id}/{item['label']}")
         for item in family.get("geometry_anchors", []):
