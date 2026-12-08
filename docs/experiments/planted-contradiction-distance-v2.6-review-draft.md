@@ -10,6 +10,8 @@ The canonical Run #27 source text remains the recovered `N0_unmodified.txt` with
 
 - SHA-256: `42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb`
 - UTF-8 character count: `63,020`
+
+**Source-hash supersession rule:** upon explicit v2.6 approval and activation, this canonical Run #27 source hash `42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb` supersedes the earlier v2.5 source reference `ead45b93ee6f07ce1aafa27ad73eb1b6ecf2a753d1e4cc649c1a4417854eedbe` for this experiment. Until that activation occurs, v2.5 remains the active protocol. This amendment does not rewrite the historical v2.5 record or claim that its earlier source artifact had the Run #27 provenance now documented here.
 - Run #27 fixture manifest `source_sha256` and `source_chars` agree with those values.
 
 The Run #27 manifest contains no source PDF SHA-256 field. Every report must therefore state:
