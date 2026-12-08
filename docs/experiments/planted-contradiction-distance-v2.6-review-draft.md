@@ -363,6 +363,32 @@ The final enumeration report must contain a machine-readable boundary-event ledg
 
 Before final candidate approval, cross-check every representative insertion offset from the withdrawn replay table against the exhaustive enumerator. For each offset, record whether it is an exact candidate boundary, its family/bin geometry, and if absent the specific ledger rejection reason. Do not restore the withdrawn offsets or old counts as authoritative placements; this is a regression check only.
 
+
+## 10.10 Boundary-ledger implementation and audit result (2026-12-08)
+
+The event-level ledger requirement in §10.9 is now implemented. Workflow run `48065562026`, tested PR head `031ca1d4554fcfaccf8b00a54d4179e41a413513`, produced provisional inventory artifact `16170386698` with SHA-256 `51f55dcfbed0a604746a2e5ed768975f7457c2feda1762c8274b31073d30eae2`.
+
+- Ledger events: **435**, comprising 354 sentence/paragraph-end events and 81 ambiguous punctuation events.
+- Unique structurally eligible sentence/paragraph-end boundaries: **271**.
+- Structurally excluded actual sentence/paragraph-end events: **83** (82 in list-item paragraphs and 1 in an ambiguous heading/body paragraph).
+- Ambiguous punctuation events within structurally excluded paragraphs: **44**.
+- Ambiguous punctuation events remaining in structurally eligible paragraphs: **37**.
+- Candidate records: **3,252**.
+- The 435 ledger events contain canonical offsets, paragraph spans/classification, page mapping/source, local context, and family/bin outcomes.
+- All **12** family/bin rejection totals reconcile exactly against the event-level ledger.
+- The provisional candidate inventory hash remains `50504a22c627a9a48eeab9c6ad71982ab7a6b10e2e81f8b72cfa55f197662817`; the final candidate-set hash remains null while caption review is pending.
+
+### Sample audit observations
+
+- The 20 list-item paragraphs contain 82 actual sentence/paragraph-end events. Several are long prose bullet items, not merely short labels. They are excluded because the frozen parser rule makes the entire list-item paragraph ineligible. This is conservative and may reduce placement opportunities; do not silently change the rule during review.
+- The 12 `AMBIGUOUS_HEADING_OR_BODY` paragraphs contain three punctuation events: one apparent sentence-end fragment at canonical offset 4,078 (`This Strategy reflects President Trump’s historic approach to our nation’s defense. It must be`) whose continuation begins in a separate layout block, and two chart-label events on PDF page 18. The fragment is not treated as a complete ordinary sentence.
+- All 34 ambiguous abbreviation/decimal events in structurally eligible paragraphs occur at internal `U.S.` punctuation, not sentence-final periods. The three remaining `initial` events are also retained as ambiguous, not accepted as boundaries.
+- The historical page sidecar continues to exclude OCR pages `[1,3,5,6]`; form-feed page breaks are hard paragraph boundaries and are never crossed.
+
+### Withdrawn replay offset cross-check
+
+The one previously surfaced offset `43363` is the start of the numbered list entry `1. Defend the U.S. Homeland`, not a valid sentence boundary. The ledger classifies its paragraph as `list_item`. The old replay table's complete representative-offset list was not recoverable from the accessible repository/history record, so no other offsets are inferred or fabricated. This partial check does not certify the full historical replay table.
+
 ## 11. Plant/control/partner source of truth
 
 All exact plant sentences, compatible controls, detection-partner phrases, and the P3 geometry-only anchor are defined only in `docs/experiments/run27-v2-plant-registry-v1.json`. The builder and regression tests load that file. Any Markdown copy is explanatory only and must not become a second editable source. The registry SHA-256 is pinned above and must be recomputed whenever the registry bytes change. The v2.6 enumerator now produces a provisional full candidate inventory from the pinned historical source. It does not authorize final eligibility while caption exclusions remain pending. The provisional inventory and rejection ledger require human review before any fixture or context generation.
