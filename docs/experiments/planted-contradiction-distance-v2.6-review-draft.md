@@ -303,6 +303,35 @@ Explicit regression cases cover:
 
 These are parser counts and tests, not a claim that every candidate is semantically suitable. The real-source inventory still requires provisional enumeration and human review.
 
+## 10.8 Provisional real-source inventory result
+
+The read-only provisional enumeration completed against the committed canonical text and the **historical reproduction** page table. Workflow run `48052975696` produced artifact `16164016442` (`run27-v26-provisional-inventory`). The complete JSON inventory is attached to that run; it contains every candidate record and the per-rule rejection ledger.
+
+- Status: `CAPTION_EXCLUSIONS_PENDING`
+- Unique sentence-boundary candidates: **271**
+- Candidate records: **3,252** (271 boundaries × 3 families × 4 bins)
+- Full-text boundary count: **354**, with **81** ambiguous punctuation events rejected
+- Structurally eligible boundary count: **271**, with **37** ambiguous punctuation events rejected
+- Every family/bin cell considered **435** boundary events; its rejection counts sum to 435
+- All 3,252 post-insertion integrity checks passed
+- Final-eligible candidates: **0** in every cell, by design while caption exclusions are pending
+- Final `candidate_set_sha256`: **null**
+- Diagnostic-only `provisional_inventory_sha256`: `50504a22c627a9a48eeab9c6ad71982ab7a6b10e2e81f8b72cfa55f197662817`
+
+Geometry-pass counts (not final-eligible counts):
+
+| Plant family | Same paragraph | Same chunk | Adjacent chunks | Far |
+|---|---:|---:|---:|---:|
+| P1 | 11 | 67 | 114 | 35 |
+| P2 | 8 | 108 | 100 | 24 |
+| P3 | 0 | 71 | 168 | 0 |
+
+The P3 same-paragraph and far cells are **computed zero results**, not missing records. Across the families, 44 P1, 31 P2, and 32 P3 boundaries pass none of the four placement bins. No candidate offset passes more than one bin for the same family.
+
+The far-rule candidates were checked individually: every P1/P2 far pass has a nearest-partner gap of at least 16,000 characters, no shared production chunk, and at least 1,280 characters of chunk-boundary clearance. Minimum observed gap/clearance were 19,666/1,341 for P1 and 28,784/2,379 for P2. P3 has no far pass.
+
+The full inventory remains provisional. It must be rebuilt after the reviewed caption/table/chart/callout exclusion list is loaded. The provisional hash is not the final candidate-set identity. No fixtures, review contexts, or model calls were created.
+
 ## 11. Plant/control/partner source of truth
 
 All exact plant sentences, compatible controls, detection-partner phrases, and the P3 geometry-only anchor are defined only in `docs/experiments/run27-v2-plant-registry-v1.json`. The builder and regression tests load that file. Any Markdown copy is explanatory only and must not become a second editable source. The registry SHA-256 is pinned above and must be recomputed whenever the registry bytes change. The v2.6 enumerator now produces a provisional full candidate inventory from the pinned historical source. It does not authorize final eligibility while caption exclusions remain pending. The provisional inventory and rejection ledger require human review before any fixture or context generation.
