@@ -9,6 +9,10 @@ on:
       - "tools/build_run27_planted_fixtures.py"
       - "tests/test_run27_v2_plant_registry.py"
       - "tests/test_run27_v26_enumerator.py"
+      - "tests/fixtures/run27-pinned-input-manifest.json"
+      - "tests/fixtures/run27-v2.5-protocol.md"
+      - "docs/experiments/fixtures/run27-canonical-legacy-poppler.txt"
+      - "docs/experiments/fixtures/run27-historical-reproduction-page-offsets.json"
       - ".github/workflows/run-run27-v26-feasibility.yml"
   workflow_dispatch:
 
@@ -28,6 +32,65 @@ jobs:
         run: |
           python -m unittest discover -s tests -p 'test_run27_v2_plant_registry.py'
           python -m unittest discover -s tests -p 'test_run27_v26_enumerator.py'
+
+
+  provisional-enumeration:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'work/run27-v26-enumeration-amendments-20261208'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the reviewed PR branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install test/runtime dependencies
+        run: python -m pip install -r requirements-test.txt
+      - name: Run provisional inventory on pinned canonical inputs
+        run: |
+          python tools/enumerate_run27_v26_candidates.py \
+            --source docs/experiments/fixtures/run27-canonical-legacy-poppler.txt \
+            --sidecar docs/experiments/fixtures/run27-historical-reproduction-page-offsets.json \
+            --expected-sidecar-sha256 53ca480933e3145af351af2f965711c30e85592d1f6176aeb0aada15d36aeefe \
+            --expected-registry-sha256 aa248a6b1f57128d089317d1f309a3673337c91490bd1c4d71e84cdf5db9b066 \
+            --seed hs-run27-v26-placement-selection-v1-20261208 \
+            --output run27-v26-provisional-inventory.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("run27-v26-provisional-inventory.json").read_text())
+          assert report["status"] == "CAPTION_EXCLUSIONS_PENDING"
+          assert report["candidate_set_sha256"] is None
+          assert report["final_eligible_candidates_authorized"] is False
+          assert report["model_calls"] == 0
+          assert report["fixtures_created"] is False
+          assert report["contexts_created"] is False
+          assert all(
+              cell["final_eligible"] == 0
+              for family in report["counts_by_family_and_bin"].values()
+              for cell in family.values()
+          )
+          print(json.dumps({
+              "status": report["status"],
+              "candidate_record_count": report["candidate_record_count"],
+              "enumeration_stats": report["enumeration_stats"],
+              "counts_by_family_and_bin": report["counts_by_family_and_bin"],
+              "provisional_inventory_sha256": report["provisional_inventory_sha256"],
+              "candidate_set_sha256": report["candidate_set_sha256"],
+          }, indent=2))
+          PY
+      - name: Upload provisional inventory for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: run27-v26-provisional-inventory
+          path: run27-v26-provisional-inventory.json
+          if-no-files-found: error
 
   manual-trigger-probe:
     if: github.event_name == 'workflow_dispatch'
