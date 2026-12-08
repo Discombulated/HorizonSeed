@@ -133,8 +133,10 @@ def _load_and_verify(source_path: Path, sidecar_path: Path, registry_path: Path,
     status = caption.get("status")
     if status not in {"PENDING_REVIEW", "COMPLETE"}:
         raise ValueError("caption exclusion list status must be PENDING_REVIEW or COMPLETE")
-    derived_blocks = derive_blocks(source, sidecar, caption)
+    derived_blocks = derive_blocks(source, sidecar, caption) if status == "COMPLETE" else []
     if status == "COMPLETE":
+        if len(derived_blocks) != 9:
+            raise ValueError("approved caption exclusion register must resolve exactly nine blocks")
         if not caption.get("reviewer") or not caption.get("reviewed_at"):
             raise ValueError("COMPLETE caption exclusion list requires reviewer and reviewed_at")
         if not PINNED_CAPTION_EXCLUSIONS_SHA256 or PINNED_CAPTION_EXCLUSIONS_SHA256 == "UNFROZEN_PENDING_REVIEW":
@@ -333,7 +335,9 @@ def _boundary_clearance(spans, start, end, doc_len):
 
 def enumerate_inventory(source: str, sidecar: dict, registry: dict, caption: dict,
                         seed: str):
-    caption["derived_blocks"] = derive_blocks(source, sidecar, caption)
+    caption["derived_blocks"] = (
+        derive_blocks(source, sidecar, caption) if caption.get("status") == "COMPLETE" else []
+    )
     partner_spans = _partner_inventory(source, registry)
     paragraphs = list(_paragraphs(source))
     rule_names = ("heading", "list_item", "AMBIGUOUS_HEADING_OR_BODY", "paragraph_not_mapped_to_one_page", "ocr_page",
