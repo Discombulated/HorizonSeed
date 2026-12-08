@@ -71,8 +71,15 @@ jobs:
           assert report["model_calls"] == 0
           assert report["fixtures_created"] is False
           assert report["contexts_created"] is False
+          stats = report["enumeration_stats"]
+          assert stats["full_text_sentence_boundary_count"] == 354
+          assert stats["full_text_ambiguous_punctuation_count"] == 81
+          assert stats["sentence_boundary_count"] == 271
+          assert stats["candidate_boundary_count"] == 271
           assert all(
               cell["final_eligible"] == 0
+              and cell["considered"] == 435
+              and sum(cell["rejected_by_rule"].values()) == cell["considered"]
               for family in report["counts_by_family_and_bin"].values()
               for cell in family.values()
           )
