@@ -18,7 +18,7 @@ def _phrase_spans(source: str, phrase: str) -> list[tuple[int, int]]:
         r"\s+" if piece.isspace() else re.escape(piece)
         for piece in pieces if piece != ""
     )
-    return [match.span() for match in re.finditer(pattern, source)]
+    return [match.span(1) for match in re.finditer(f"(?=({pattern}))", source)]
 
 
 def _page_record(sidecar: dict, pdf_page: int) -> dict:
@@ -32,7 +32,7 @@ def _page_record(sidecar: dict, pdf_page: int) -> dict:
 
 
 def derive_blocks(source: str, sidecar: dict, register: dict) -> list[dict]:
-    """Resolve nine visual blocks from exact text; never accept guessed offsets."""
+    """Resolve visual blocks from exact text; never accept guessed offsets."""
     if register.get("schema_version") != 2:
         raise ValueError("caption exclusion register schema_version must be 2")
     blocks = register.get("blocks")
