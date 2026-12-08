@@ -86,16 +86,18 @@ class Run27V26EnumeratorTests(unittest.TestCase):
         caption = {"status": "PENDING_REVIEW", "intervals": []}
         fake_chunker = lambda text: (16000, 14720, [(0, len(text))])
         with patch("tools.enumerate_run27_v26_candidates._chunk_spans", side_effect=fake_chunker):
-            first, _, first_stats = enumerate_inventory(
+            first, _, first_stats, first_ledger = enumerate_inventory(
                 source, sidecar, synthetic_registry, caption, PINNED_SEED,
             )
         with patch("tools.enumerate_run27_v26_candidates._chunk_spans", side_effect=fake_chunker):
-            second, _, second_stats = enumerate_inventory(
+            second, _, second_stats, second_ledger = enumerate_inventory(
                 source, sidecar, synthetic_registry, caption, PINNED_SEED,
             )
         self.assertGreater(first_stats["candidate_boundary_count"], 0)
         self.assertEqual(first_stats, second_stats)
         self.assertEqual(canonical_inventory_hash(first), canonical_inventory_hash(second))
+        self.assertEqual(first_ledger, second_ledger)
+        self.assertEqual(first_stats["rejection_ledger_event_count"], len(first_ledger))
         self.assertTrue(all(row["status"] == "CAPTION_EXCLUSIONS_PENDING" for row in first))
         self.assertTrue(all(row["geometry_pass"] in (True, False) for row in first))
 
@@ -110,16 +112,43 @@ class Run27V26EnumeratorTests(unittest.TestCase):
             }],
         }
         caption = {"status": "PENDING_REVIEW", "intervals": []}
-        first, counts, stats = enumerate_inventory(source, sidecar, synthetic_registry, caption, PINNED_SEED)
-        second, _, _ = enumerate_inventory(source, sidecar, synthetic_registry, caption, PINNED_SEED)
+        first, counts, stats, ledger = enumerate_inventory(source, sidecar, synthetic_registry, caption, PINNED_SEED)
+        second, _, _, second_ledger = enumerate_inventory(source, sidecar, synthetic_registry, caption, PINNED_SEED)
         self.assertEqual(first, second)
         self.assertEqual(canonical_inventory_hash(first), canonical_inventory_hash(second))
+        self.assertEqual(ledger, second_ledger)
+        self.assertEqual(stats["rejection_ledger_event_count"], len(ledger))
         self.assertEqual(stats["candidate_boundary_count"], 0)
         self.assertEqual(stats["candidate_record_count"], 0)
         self.assertEqual(first, [])
         for family in counts.values():
             for bucket in family.values():
                 self.assertEqual(bucket["final_eligible"], 0)
+
+
+    def test_caption_exclusion_uses_frozen_300_character_boundary_margin(self):
+        source, synthetic_registry = synthetic_source_and_registry("This is a synthetic sentence. ")
+        sidecar = {
+            "alignment_status": "SOURCE_IDENTITY_SUPPORTED_BY_ALIGNMENT",
+            "page_records": [{
+                "pdf_page": 9, "printed_page": 1, "source": "text_layer",
+                "status": "exact_match", "canonical_char_start": 0,
+                "canonical_char_end": len(source),
+            }],
+        }
+        caption = {"status": "COMPLETE", "intervals": [{"start": 0, "end": 10, "reason": "photo_caption"}]}
+        fake_chunker = lambda text: (16000, 14720, [(0, len(text))])
+        with patch("tools.enumerate_run27_v26_candidates._chunk_spans", side_effect=fake_chunker):
+            candidates, _, stats, ledger = enumerate_inventory(
+                source, sidecar, synthetic_registry, caption, PINNED_SEED,
+            )
+        nearby = [row for row in candidates if row["offset"] == len("This is a synthetic sentence.")]
+        self.assertTrue(nearby)
+        self.assertTrue(all(row["structural_rejection"] == "reviewed_caption_exclusion_margin" for row in nearby))
+        self.assertTrue(all(row["caption_exclusion_margin_chars"] == 300 for row in nearby))
+        self.assertTrue(all(row["caption_boundary_distance"] <= 300 for row in nearby))
+        self.assertEqual(stats["rejection_ledger_event_count"], len(ledger))
+        self.assertTrue(any(row["family_bin_outcomes"] for row in ledger))
 
     def test_historical_reproduction_sidecar_adapts_34_exact_pages(self):
         source = SOURCE_PATH.read_text(encoding="utf-8")
