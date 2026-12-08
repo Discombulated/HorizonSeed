@@ -333,6 +333,7 @@ def _boundary_clearance(spans, start, end, doc_len):
 
 def enumerate_inventory(source: str, sidecar: dict, registry: dict, caption: dict,
                         seed: str):
+    caption["derived_blocks"] = derive_blocks(source, sidecar, caption)
     partner_spans = _partner_inventory(source, registry)
     paragraphs = list(_paragraphs(source))
     rule_names = ("heading", "list_item", "AMBIGUOUS_HEADING_OR_BODY", "paragraph_not_mapped_to_one_page", "ocr_page",
@@ -552,7 +553,7 @@ def enumerate_inventory(source: str, sidecar: dict, registry: dict, caption: dic
                 "page_source": page.get("source") if page else None,
                 "page_mapping_rejection": page_reason,
                 "caption_exclusion_margin_chars": CAPTION_EXCLUSION_MARGIN_CHARS,
-                "nearest_caption_interval": nearest_caption,
+                "nearest_caption_block": nearest_caption,
                 "caption_boundary_distance": caption_distance,
                 "context": source[max(pstart, offset - 100):min(pend, offset + 100)],
                 "family_bin_outcomes": family_bin_outcomes,
