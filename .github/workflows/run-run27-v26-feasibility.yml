@@ -1,13 +1,30 @@
-name: Run27 v2.6 feasibility-only report
+name: Run27 v2.6 registry tests
 
 on:
+  pull_request:
+    paths:
+      - "docs/experiments/run27-v2-plant-registry-v1.json"
+      - "tools/build_run27_v26_feasibility.py"
+      - "tools/build_run27_planted_fixtures.py"
+      - "tests/test_run27_v2_plant_registry.py"
+      - ".github/workflows/run-run27-v26-feasibility.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  registry-preflight-only:
+  registry-tests:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out pull request code
+        uses: actions/checkout@v4
+      - name: Run exact-string registry regression tests
+        run: python -m unittest tests/test_run27_v2_plant_registry.py
+
+  manual-trigger-probe:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - name: Confirm manual workflow trigger only
