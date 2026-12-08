@@ -1,6 +1,7 @@
 name: Build Run 27 visual review aids
 
 on:
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -8,6 +9,7 @@ permissions:
 
 jobs:
   render-review-aids:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'work/run27-v26-enumeration-amendments-20261208')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
