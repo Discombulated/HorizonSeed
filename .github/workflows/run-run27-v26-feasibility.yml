@@ -145,6 +145,7 @@ jobs:
           python tools/build_run27_caption_exclusion_candidates.py \
             --pdf data/2026-national-defense-strategyHorizon.pdf \
             --canonical-text docs/experiments/fixtures/run27-canonical-legacy-poppler.txt \
+            --page-sidecar docs/experiments/fixtures/run27-historical-reproduction-page-offsets.json \
             --output-dir run27-caption-review
       - name: Upload caption candidates and page images for human review
         uses: actions/upload-artifact@v4
