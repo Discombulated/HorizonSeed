@@ -34,10 +34,21 @@ jobs:
           test -s run27-visual-review/run27-visual-review-annotated.pdf
           test -s run27-visual-review/visual-review.html
           test -s run27-visual-review/review-manifest.json
+      - name: Build nine-block exclusion evidence report
+        run: |
+          set -euo pipefail
+          python tools/build_run27_exclusion_evidence_review.py \
+            --pdf data/2026-national-defense-strategyHorizon.pdf \
+            --sidecar docs/experiments/fixtures/run27-historical-reproduction-page-offsets.json \
+            --canonical docs/experiments/fixtures/run27-canonical-legacy-poppler.txt \
+            --register docs/experiments/run27-caption-exclusion-list-v1.json \
+            --output-dir run27-exclusion-evidence
+          test -s run27-exclusion-evidence/run27-exclusion-evidence-review.html
+          test -s run27-exclusion-evidence/run27-exclusion-evidence-audit.json
       - name: Upload review package
         uses: actions/upload-artifact@v4
         with:
           name: run27-visual-review-aids
-          path: run27-visual-review/
+          path: run27-visual-review/\n            run27-exclusion-evidence/
           if-no-files-found: error
           retention-days: 14
