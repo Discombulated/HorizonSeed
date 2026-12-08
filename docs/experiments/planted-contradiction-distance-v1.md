@@ -351,3 +351,12 @@ The approximate P1/P2/P3 eligibility listed in v2.3 is not a certified result. I
 The exact cleaned text with SHA-256 `ead45b93ee6f07ce1aafa27ad73eb1b6ecf2a753d1e4cc649c1a4417854eedbe` and its matching page-aware sidecar must be supplied by the extraction/CI workflow that produced that hash. The builder must not reconstruct either artifact from the PDF or substitute an independent extraction. Until both hash-bound artifacts are available on this branch or attached from the producing CI run, do not run the builder or make claims about canonical feasibility. The approximate estimator remains non-certifying, and Counterterrorism eligibility remains provisional.
 
 The next permitted operation after the artifacts arrive is the feasibility-only build: emit the complete phrase-coverage assertion and the 12 plant × distance-bin feasibility rows using the production chunker. Stop for review. Do not generate fixtures, review contexts, or model calls at this stage.
+
+
+## Machine-readable v2 plant registry (2026-12-08)
+
+The authoritative source for the frozen P1/P2/P3 plant sentences, the three v2 compatible controls, every detection-partner phrase, and the P3 geometry-only anchor is
+`docs/experiments/run27-v2-plant-registry-v1.json`. The feasibility preflight and regression tests load this file directly. This Markdown protocol is explanatory; do not copy or independently edit plant, control, or partner strings here. The exact-string regression suite is
+`tests/test_run27_v2_plant_registry.py`.
+
+The registry records the v2 plant-set commit `94e0efae5156de35e104423dc28de8255fc61582` and the final v2.5 protocol snapshot `0e3ab8b12ae6d3b777d1382cc08694a829e590e4`. The latter contains the final P1 wording with the hedge removed. The exact intermediate P1 wording-edit commit has not yet been independently identified, so the registry does not claim that the v2 commit alone froze the final P1 string.
