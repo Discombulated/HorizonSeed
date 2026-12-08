@@ -134,6 +134,9 @@ class Run27V26EnumeratorTests(unittest.TestCase):
         self.assertEqual(len(source), 63020)
         self.assertEqual(len(sidecar["page_records"]), 34)
         self.assertEqual(inputs["sidecar_sha256"], PINNED_SIDECAR_SHA256)
+        self.assertEqual(inputs["sidecar_workflow_run_id"], 47847944360)
+        self.assertEqual(inputs["sidecar_artifact_id"], 16072497246)
+        self.assertEqual(inputs["sidecar_source_commit"], "9370e3f33005af93ccb45b863e93a2e7dd31e310")
         self.assertEqual(caption["status"], "PENDING_REVIEW")
 
     def test_real_canonical_text_sentence_boundary_counts(self):
