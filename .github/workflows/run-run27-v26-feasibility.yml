@@ -8,6 +8,7 @@ on:
     paths:
       - "tools/build_run27_v26_feasibility.py"
       - "docs/experiments/planted-contradiction-distance-v2.6-review-draft.md"
+      - "docs/experiments/run27-caption-exclusion-list-v1.json"
       - ".github/workflows/run-run27-v26-feasibility.yml"
 
 permissions:
