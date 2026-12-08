@@ -57,13 +57,28 @@ class Run27CaptionBlockTests(unittest.TestCase):
                     self.assertGreater(right["start"] - left["end"], 0)
 
     def test_sentence_boundary_beside_interior_fragment_uses_merged_block(self):
-        block = {"id": "synthetic-caption", "start": 100, "end": 410, "margin_chars": 50}
-        # The offset lies in the interleaved body-text region, 140+ chars from
-        # either individual fragment, but inside the merged visual-block span.
-        distance, nearest = find_nearest_exclusion(250, [block])
-        self.assertEqual(nearest["id"], "synthetic-caption")
+        source = "A" * 100 + "First caption fragment." + (" body text " * 15) + "Second caption fragment." + "Z" * 100
+        sidecar = {"page_records": [{
+            "pdf_page": 9, "source": "text_layer", "status": "exact_match",
+            "canonical_char_start": 0, "canonical_char_end": len(source),
+        }]}
+        register = {"schema_version": 2, "blocks": [{
+            "id": "synthetic-caption", "kind": "photo_caption", "pdf_page": 9,
+            "fragments": [
+                {"id": "F1", "text": "First caption fragment."},
+                {"id": "F2", "text": "Second caption fragment."},
+            ],
+        }]}
+        block = derive_blocks(source, sidecar, register)[0]
+        offset = block["fragments"][0]["end"] + 60
+        old_fragment_distance = min(
+            offset - block["fragments"][0]["end"],
+            block["fragments"][1]["start"] - offset,
+        )
+        distance, nearest = find_nearest_exclusion(offset, [block])
+        self.assertGreater(old_fragment_distance, 50)
         self.assertEqual(distance, 0)
-        self.assertTrue(is_excluded_by_block(250, nearest))
+        self.assertTrue(is_excluded_by_block(offset, nearest))
 
     def test_whole_page_exclusion_has_no_additional_margin(self):
         blocks = {b["id"]: b for b in derive_blocks(SOURCE, SIDECAR, REGISTER)}
