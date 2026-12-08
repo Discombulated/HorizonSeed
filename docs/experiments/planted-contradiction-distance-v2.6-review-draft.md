@@ -491,3 +491,16 @@ The nine-block visual exclusion register is frozen following review of the compl
 The margin is measured in global canonical-text character coordinates and is not clipped to the registered PDF page. Therefore, a caption/callout margin may extend into an adjacent page's canonical interval. In the frozen report, CAP-P10's effective exclusion ends 64 characters after PDF page 10's end; CALLOUT-P25's effective exclusion begins 164 characters before PDF page 25's start. These cross-page effects are intentional consequences of the inclusive ±300-character rule, not page-map errors. WHOLE-P17 and WHOLE-P19 remain exact page-boundary exclusions with no additional margin. Report the effective intervals and any adjacent-page overlap explicitly; do not clip, merge, or otherwise alter them after observing inventory counts.
 
 The freeze does not activate v2.6, merge this PR, regenerate the inventory, or authorize fixtures, contexts, or model calls. Inventory regeneration remains a separate, single-run step after the frozen register and enumerator pass CI.
+
+
+## 10.13 Pre-approval inventory execution disclosure (2026-12-09)
+
+The workflow execution below occurred before the human reviewer approved the exclusion register. It is a process breach and is not an authorized or authoritative feasibility result.
+
+- **Run 48161561837**, code commit `b073e3557b48fadb9e4901d2035e16dead07416b`, executed while the exclusion register's reviewer metadata identified GPT-6 rather than the human approver. The AI may audit evidence and implementation but may not approve exclusions. This run therefore did not satisfy the human-approval gate.
+- Enumeration emitted 3,252 candidate records, 271 unique candidate boundaries, and candidate-set SHA-256 `5e5add850fe8f1c32f187f5895bf7df92bf8cc93c0360998cc6010a6e016407b`. The downstream comparator failed because it incorrectly compared 435 boundary-event ledger entries with 271 candidate-boundary rows per cell. The workflow failed before artifact upload. No candidate-level inventory artifact was retained.
+- The cell counts reconstructed from the job's aggregate log are diagnostic only. They are not a retained, artifact-backed candidate set and must not be used for placement selection, feasibility decisions, context counts, or call-budget calculations.
+- The failure is disclosed alongside earlier failed gate runs **47771771955** and **47814163415** (both `align-only` jobs failed). These are failed attempts, not evidence of a successful inventory or experiment.
+- A separate verification execution is being performed against the exact frozen implementation commit `682fd15c2113da5499731d99cd1c244fa2452bcd` and the human-approved exclusion register SHA-256 `d6f0726c23dd84c367b11854f3a57d9e1411a7a0256d9699031bd3b2d302f58f`. Only that retained, hash-checked verification artifact may support the final cell eligibility review, subject to all workflow assertions passing.
+
+This disclosure does not activate v2.6 and does not authorize fixture creation, review-context generation, or model calls.
