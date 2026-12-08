@@ -300,7 +300,7 @@ class Run27VisualExclusionRegisterTests(unittest.TestCase):
                          "42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb")
         self.assertEqual(exclusions["canonical_source_chars"], len(source))
 
-        page_rows = {row["pdf_page"]: row for row in sidecar["pages"]}
+        page_rows = {row["pdf_page"]: row for row in sidecar["page_offsets"]}
         self.assertEqual(len(exclusions["intervals"]), 19)
         for item in exclusions["intervals"]:
             start, end, page = item["start"], item["end"], item["pdf_page"]
