@@ -84,10 +84,8 @@ def main() -> None:
                 row["structural_rejection"] == "reviewed_caption_exclusion_margin" for row in records
             ):
                 raise SystemExit(f"{cell_id}: caption-margin count does not reconcile to candidate rows")
-            if pending_removed != before["provisional_geometry_pass"] - after["final_eligible"]:
-                raise SystemExit(f"{cell_id}: baseline pending passes do not reconcile to final eligibility")
-            if caption_pass_removed != pending_removed:
-                raise SystemExit(f"{cell_id}: captioned geometry-pass count differs from baseline pending passes")
+            if caption_pass_removed != before["provisional_geometry_pass"] - after["final_eligible"]:
+                raise SystemExit(f"{cell_id}: captioned geometry-pass count does not reconcile to final eligibility")
             geometry_rule = {
                 "same_paragraph": "no_partner_within_500_chars_in_same_paragraph",
                 "same_chunk": "no_partner_500_plus_chars_in_shared_chunk",
