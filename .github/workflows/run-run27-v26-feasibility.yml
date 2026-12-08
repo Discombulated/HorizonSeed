@@ -40,6 +40,7 @@ jobs:
           python -m unittest discover -s tests -p 'test_run27_v2_plant_registry.py'
           python -m unittest discover -s tests -p 'test_run27_v26_enumerator.py'
           python -m unittest discover -s tests -p 'test_run27_caption_blocks.py'
+          python -m unittest discover -s tests -p 'test_run27_post_exclusion_delta.py'
 
 
   provisional-enumeration:
