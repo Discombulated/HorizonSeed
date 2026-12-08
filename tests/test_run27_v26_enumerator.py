@@ -29,6 +29,26 @@ CAPTION_PATH = ROOT / "docs/experiments/run27-caption-exclusion-list-v1.json"
 MANIFEST_PATH = ROOT / "tests/fixtures/run27-pinned-input-manifest.json"
 REGISTRY = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
 
+def synthetic_source_and_registry(lead: str = ""):
+    phrases = [
+        item["text"]
+        for family in REGISTRY["families"].values()
+        for item in family["detection_partners"]
+    ]
+    anchor_text = REGISTRY["families"]["P3"]["geometry_anchors"][0]["text"]
+    prefix = lead + "|".join(phrases) + "|"
+    source = prefix + ("X" * (55766 - len(prefix))) + anchor_text
+    source += "X" * (63020 - len(source))
+    registry = json.loads(json.dumps(REGISTRY))
+    for family in registry["families"].values():
+        for item in family["detection_partners"]:
+            item["start"] = source.index(item["text"])
+            item["end"] = item["start"] + len(item["text"])
+        for item in family.get("geometry_anchors", []):
+            item["start"] = source.index(item["text"])
+            item["end"] = item["start"] + len(item["text"])
+    return source, registry
+
 
 class Run27V26EnumeratorTests(unittest.TestCase):
     def test_candidate_hash_is_order_independent_and_stable(self):
@@ -53,15 +73,7 @@ class Run27V26EnumeratorTests(unittest.TestCase):
         self.assertEqual(canonical_inventory_hash(rows), canonical_inventory_hash(rows))
 
     def test_two_full_inventory_builds_have_identical_hash(self):
-        phrases = [
-            item["text"]
-            for family in REGISTRY["families"].values()
-            for item in family["detection_partners"]
-        ]
-        anchor = REGISTRY["families"]["P3"]["geometry_anchors"][0]["text"]
-        prefix = "This is a synthetic sentence. " + "|".join(phrases) + "|"
-        source = prefix + ("X" * (55766 - len(prefix))) + anchor
-        source += "X" * (63020 - len(source))
+        source, synthetic_registry = synthetic_source_and_registry("This is a synthetic sentence. ")
         sidecar = {
             "alignment_status": "SOURCE_IDENTITY_SUPPORTED_BY_ALIGNMENT",
             "page_records": [{
@@ -74,7 +86,7 @@ class Run27V26EnumeratorTests(unittest.TestCase):
         fake_chunker = lambda text: (16000, 14720, [(0, len(text))])
         with patch("tools.enumerate_run27_v26_candidates._chunk_spans", side_effect=fake_chunker):
             first, _, first_stats = enumerate_inventory(
-                source, sidecar, REGISTRY, caption, PINNED_SEED,
+                source, sidecar, synthetic_registry, caption, PINNED_SEED,
             )
         with patch("tools.enumerate_run27_v26_candidates._chunk_spans", side_effect=fake_chunker):
             second, _, second_stats = enumerate_inventory(
@@ -87,15 +99,7 @@ class Run27V26EnumeratorTests(unittest.TestCase):
         self.assertTrue(all(row["geometry_pass"] in (True, False) for row in first))
 
     def test_zero_candidate_result_is_reportable_and_pending_is_never_final(self):
-        phrases = [
-            item["text"]
-            for family in REGISTRY["families"].values()
-            for item in family["detection_partners"]
-        ]
-        anchor = REGISTRY["families"]["P3"]["geometry_anchors"][0]["text"]
-        prefix = "|".join(phrases) + "|"
-        source = prefix + ("X" * (55766 - len(prefix))) + anchor
-        source += "X" * (63020 - len(source))
+        source, synthetic_registry = synthetic_source_and_registry()
         sidecar = {
             "alignment_status": "SOURCE_IDENTITY_SUPPORTED_BY_ALIGNMENT",
             "page_records": [{
@@ -173,27 +177,19 @@ class Run27V26EnumeratorTests(unittest.TestCase):
 
 
     def test_post_insertion_integrity_round_trips_and_detects_partner_mutation(self):
-        phrases = [
-            item["text"]
-            for family in REGISTRY["families"].values()
-            for item in family["detection_partners"]
-        ]
-        anchor = REGISTRY["families"]["P3"]["geometry_anchors"][0]["text"]
-        prefix = "|".join(phrases) + "|"
-        source = prefix + ("X" * (55766 - len(prefix))) + anchor
-        source += "X" * (63020 - len(source))
-        plant = REGISTRY["families"]["P1"]["plant"]
+        source, synthetic_registry = synthetic_source_and_registry()
+        plant = synthetic_registry["families"]["P1"]["plant"]
         modified = source[:0] + " " + plant + source[0:]
-        self.assertEqual(_verify_post_insertion_integrity(source, modified, 0, plant, REGISTRY), [])
-        partner = REGISTRY["families"]["P1"]["detection_partners"][0]
+        self.assertEqual(_verify_post_insertion_integrity(source, modified, 0, plant, synthetic_registry), [])
+        partner = synthetic_registry["families"]["P1"]["detection_partners"][0]
         offset = partner["start"] + 5
         modified_inside = source[:offset] + " " + plant + source[offset:]
-        issues = _verify_post_insertion_integrity(source, modified_inside, offset, plant, REGISTRY)
+        issues = _verify_post_insertion_integrity(source, modified_inside, offset, plant, synthetic_registry)
         self.assertIn(f"detection_partner_mutated:P1/{partner['label']}", issues)
 
     def test_heading_numbered_heading_and_ambiguous_short_line_classification(self):
         self.assertEqual(_paragraph_kind("STRATEGIC PRIORITIES"), "heading")
-        self.assertEqual(_paragraph_kind("2. Strategic priorities"), "heading")
+        self.assertEqual(_paragraph_kind("2.1 Strategic priorities"), "heading")
         self.assertEqual(_paragraph_kind("A Short Mixed Case Line"), "AMBIGUOUS_HEADING_OR_BODY")
         self.assertIsNone(_paragraph_kind("The Department will continue to act."))
 
