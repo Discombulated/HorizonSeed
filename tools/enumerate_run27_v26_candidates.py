@@ -144,6 +144,9 @@ def _load_and_verify(source_path: Path, sidecar_path: Path, registry_path: Path,
         if sha256(caption_bytes) != PINNED_CAPTION_EXCLUSIONS_SHA256:
             raise ValueError("caption exclusion register SHA-256 differs from the pinned approved version")
         freeze = json.loads(CAPTION_FREEZE_PATH.read_text(encoding="utf-8"))
+        if (freeze.get("schema_version") != "run27-caption-exclusion-freeze-v1"
+                or freeze.get("status") != "APPROVED"):
+            raise ValueError("caption freeze manifest is not an approved freeze record")
         if freeze.get("caption_exclusions_sha256") != PINNED_CAPTION_EXCLUSIONS_SHA256:
             raise ValueError("caption freeze manifest does not bind the pinned exclusion SHA-256")
         if freeze.get("reviewer") != caption.get("reviewer") or freeze.get("reviewed_at") != caption.get("reviewed_at"):
