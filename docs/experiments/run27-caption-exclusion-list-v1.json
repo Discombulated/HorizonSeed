@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "status": "COMPLETE",
-  "reviewer": "GPT-6",
+  "reviewer": "Vineet Nandwana",
   "reviewed_at": "2026-12-09",
   "canonical_source_sha256": "42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb",
   "canonical_source_chars": 63020,
