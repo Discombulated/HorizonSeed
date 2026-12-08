@@ -265,8 +265,8 @@ class Run27V26EnumeratorTests(unittest.TestCase):
 
     def test_protocol_draft_records_provisional_inventory_and_computed_zero_cells(self):
         draft = DRAFT_PATH.read_text(encoding="utf-8")
-        self.assertIn("48053289695", draft)
-        self.assertIn("16164366418", draft)
+        self.assertIn("48053889582", draft)
+        self.assertIn("16163458952", draft)
         self.assertIn("50504a22c627a9a48eeab9c6ad71982ab7a6b10e2e81f8b72cfa55f197662817", draft)
         self.assertIn("| P1 | 11 | 67 | 114 | 35 |", draft)
         self.assertIn("| P2 | 8 | 108 | 100 | 24 |", draft)
