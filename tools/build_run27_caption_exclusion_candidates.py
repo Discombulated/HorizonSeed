@@ -81,7 +81,7 @@ def map_caption_to_canonical(caption: str, canonical: str) -> dict:
 
 
 def build_caption_candidates(pdf_path: Path, canonical_path: Path, output_dir: Path) -> dict:
-    pdf_path, canonical_path, output_dir = Path(pdf_path), Path(canonical_path), Path(output_dir)
+    pdf_path, canonical_path, output_dir = Path(pdf_path).resolve(), Path(canonical_path).resolve(), Path(output_dir).resolve()
     pdf_bytes = pdf_path.read_bytes()
     pdf_sha = sha256(pdf_bytes)
     canonical_bytes = canonical_path.read_bytes()
@@ -104,6 +104,9 @@ def build_caption_candidates(pdf_path: Path, canonical_path: Path, output_dir: P
         raise ValueError("current extractor sidecar does not bind to its cleaned text")
     if sidecar["cleaned_text_sha256"] != extraction["cleaned_text_sha256"]:
         raise ValueError("current extractor return value and sidecar disagree")
+
+    if sidecar.get("pdf_pages") != 34:
+        raise ValueError("current extractor did not return the expected 34-page PDF")
 
     caption_blocks = [
         block for block in sidecar["removed_blocks"]
