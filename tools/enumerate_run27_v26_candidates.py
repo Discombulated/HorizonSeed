@@ -9,10 +9,14 @@ from pathlib import Path
 import re
 import sys
 
+from tools.run27_caption_exclusions import derive_blocks, find_nearest_exclusion, is_excluded_by_block
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 REGISTRY_PATH = ROOT / "docs/experiments/run27-v2-plant-registry-v1.json"
 CAPTION_PATH = ROOT / "docs/experiments/run27-caption-exclusion-list-v1.json"
+CAPTION_FREEZE_PATH = ROOT / "docs/experiments/run27-caption-exclusion-freeze-v1.json"
+PINNED_CAPTION_EXCLUSIONS_SHA256 = "UNFROZEN_PENDING_REVIEW"
 PINNED_REGISTRY_SHA256 = "aa248a6b1f57128d089317d1f309a3673337c91490bd1c4d71e84cdf5db9b066"
 PINNED_SIDECAR_SHA256 = "53ca480933e3145af351af2f965711c30e85592d1f6176aeb0aada15d36aeefe"
 PINNED_SEED = "hs-run27-v26-placement-selection-v1-20261208"
@@ -130,19 +134,20 @@ def _load_and_verify(source_path: Path, sidecar_path: Path, registry_path: Path,
     status = caption.get("status")
     if status not in {"PENDING_REVIEW", "COMPLETE"}:
         raise ValueError("caption exclusion list status must be PENDING_REVIEW or COMPLETE")
-    intervals = caption.get("intervals")
-    if not isinstance(intervals, list):
-        raise ValueError("caption exclusion intervals must be a list")
+    derived_blocks = derive_blocks(source, sidecar, caption)
     if status == "COMPLETE":
         if not caption.get("reviewer") or not caption.get("reviewed_at"):
             raise ValueError("COMPLETE caption exclusion list requires reviewer and reviewed_at")
-        for item in intervals:
-            if not isinstance(item, dict) or not isinstance(item.get("start"), int) or not isinstance(item.get("end"), int):
-                raise ValueError("malformed reviewed caption/exclusion interval")
-            if not (0 <= item["start"] < item["end"] <= len(source)):
-                raise ValueError("caption/exclusion interval outside canonical source")
-            if not item.get("reason") or not item.get("pdf_page"):
-                raise ValueError("reviewed exclusion interval missing reason/page")
+        if not PINNED_CAPTION_EXCLUSIONS_SHA256 or PINNED_CAPTION_EXCLUSIONS_SHA256 == "UNFROZEN_PENDING_REVIEW":
+            raise ValueError("final enumeration is blocked until the approved exclusion SHA-256 is pinned")
+        if sha256(caption_bytes) != PINNED_CAPTION_EXCLUSIONS_SHA256:
+            raise ValueError("caption exclusion register SHA-256 differs from the pinned approved version")
+        freeze = json.loads(CAPTION_FREEZE_PATH.read_text(encoding="utf-8"))
+        if freeze.get("caption_exclusions_sha256") != PINNED_CAPTION_EXCLUSIONS_SHA256:
+            raise ValueError("caption freeze manifest does not bind the pinned exclusion SHA-256")
+        if freeze.get("reviewer") != caption.get("reviewer") or freeze.get("reviewed_at") != caption.get("reviewed_at"):
+            raise ValueError("caption freeze manifest reviewer/date mismatch")
+    caption["derived_blocks"] = derived_blocks
     return source, sidecar, caption, {
         "canonical_source_sha256": source_sha,
         "canonical_source_chars": len(source),
@@ -419,15 +424,13 @@ def enumerate_inventory(source: str, sidecar: dict, registry: dict, caption: dic
             if inside_partner_span and structural_reason is None:
                 structural_reason = "inside_registered_partner_span"
             nearest_caption = None
-            if caption["status"] == "COMPLETE" and caption["intervals"]:
-                caption_distances = []
-                for interval in caption["intervals"]:
-                    start, end = interval["start"], interval["end"]
-                    distance = 0 if start <= offset <= end else (start - offset if offset < start else offset - end)
-                    caption_distances.append((distance, interval))
-                caption_distance, nearest_caption = min(caption_distances, key=lambda item: item[0])
-                if caption_distance <= CAPTION_EXCLUSION_MARGIN_CHARS and structural_reason is None:
-                    structural_reason = "reviewed_caption_exclusion_margin"
+            if caption["status"] == "COMPLETE" and caption["derived_blocks"]:
+                caption_distance, nearest_caption = find_nearest_exclusion(
+                    offset, caption["derived_blocks"],
+                )
+                if nearest_caption is not None and is_excluded_by_block(offset, nearest_caption):
+                    if structural_reason is None:
+                        structural_reason = "reviewed_caption_exclusion_margin"
             else:
                 caption_distance = None
             inserted_prefix = " "
@@ -536,7 +539,7 @@ def enumerate_inventory(source: str, sidecar: dict, registry: dict, caption: dic
                                          "REJECTED")),
                         "structural_rejection": structural_reason,
                         "caption_exclusion_margin_chars": CAPTION_EXCLUSION_MARGIN_CHARS,
-                        "nearest_caption_interval": nearest_caption,
+                        "nearest_caption_block": nearest_caption,
                         "caption_boundary_distance": caption_distance,
                         "geometry_pass": passed,
                         "integrity_status": integrity_status,
