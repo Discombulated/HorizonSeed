@@ -190,7 +190,8 @@ class Run27V26EnumeratorTests(unittest.TestCase):
         modified_inside = source[:offset] + " " + plant + source[offset:]
         issues = _verify_post_insertion_integrity(source, modified_inside, offset, plant, REGISTRY)
         self.assertIn(f"detection_partner_mutated:P1/{partner['label']}", issues)
-\n    def test_heading_numbered_heading_and_ambiguous_short_line_classification(self):
+
+    def test_heading_numbered_heading_and_ambiguous_short_line_classification(self):
         self.assertEqual(_paragraph_kind("STRATEGIC PRIORITIES"), "heading")
         self.assertEqual(_paragraph_kind("2. Strategic priorities"), "heading")
         self.assertEqual(_paragraph_kind("A Short Mixed Case Line"), "AMBIGUOUS_HEADING_OR_BODY")
