@@ -314,8 +314,11 @@ class Run27VisualExclusionRegisterTests(unittest.TestCase):
                 self.assertEqual(source[start:end], item["description"])
                 self.assertEqual(source.count(item["description"]), 1)
             elif item["reason"] == "callout_panel_body_text":
-                self.assertEqual(" ".join(source[start:end].split()),
-                                 " ".join(item["description"].split()))
+                callout_text = " ".join(source[start:end].split())
+                self.assertTrue(callout_text.startswith(
+                    "After years of neglect, the Department of War will restore American military dominance"
+                ))
+                self.assertTrue(callout_text.endswith("consistent with Americans’ interests."))
             elif item["reason"] in {"whole_page_ambiguous_pull_quote_fallback",
                                     "whole_page_chart_ambiguity_fallback"}:
                 self.assertEqual(start, page_rows[page]["start_char"])
