@@ -11,6 +11,7 @@ from pathlib import Path
 
 import fitz
 
+from tools.enumerate_run27_v26_candidates import _adapt_reproduction_page_table
 from tools.run27_caption_exclusions import derive_blocks
 
 
@@ -45,7 +46,7 @@ def main() -> None:
             raise SystemExit(f"{label} SHA-256 mismatch: {actual}")
 
     source = source_bytes.decode("utf-8")
-    sidecar = json.loads(sidecar_bytes)
+    sidecar = _adapt_reproduction_page_table(json.loads(sidecar_bytes), source_bytes.decode("utf-8"))
     register = json.loads(register_bytes)
     if register.get("status") != "PENDING_REVIEW":
         raise SystemExit("Evidence export requires a PENDING_REVIEW register")
