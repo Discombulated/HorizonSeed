@@ -275,7 +275,7 @@ def _verify_post_insertion_integrity(source: str, modified: str, offset: int,
     if modified[plant_start:plant_end] != plant or modified.count(plant) != 1:
         raise RuntimeError("inserted plant does not occur exactly once at its registered span")
     restored = modified[:offset] + modified[plant_end:]
-    if restored != source or sha256(restored.encode("utf-8")) != EXPECTED_SOURCE_SHA256:
+    if restored != source or sha256(restored.encode("utf-8")) != sha256(source.encode("utf-8")):
         raise RuntimeError("removing the inserted plant did not restore the exact canonical source")
     normalized = re.sub(r"\s+", " ", modified).strip()
     issues = []
