@@ -50,7 +50,8 @@
         "no_partner_500_plus_chars_in_shared_chunk": 0,
         "no_immediately_adjacent_chunk_partner": 0,
         "far_distance_chunk_separation_or_boundary_margin_failed": 11
-      }
+      },
+      "raw_geometry_pass": 11
     },
     "P1/same_chunk": {
       "considered": 435,
@@ -72,7 +73,8 @@
         "no_partner_500_plus_chars_in_shared_chunk": 0,
         "no_immediately_adjacent_chunk_partner": 0,
         "far_distance_chunk_separation_or_boundary_margin_failed": 67
-      }
+      },
+      "raw_geometry_pass": 67
     },
     "P1/adjacent_chunks": {
       "considered": 435,
@@ -94,7 +96,8 @@
         "no_partner_500_plus_chars_in_shared_chunk": 126,
         "no_immediately_adjacent_chunk_partner": 0,
         "far_distance_chunk_separation_or_boundary_margin_failed": 114
-      }
+      },
+      "raw_geometry_pass": 114
     },
     "P1/far": {
       "considered": 435,
@@ -116,7 +119,8 @@
         "no_partner_500_plus_chars_in_shared_chunk": 0,
         "no_immediately_adjacent_chunk_partner": 205,
         "far_distance_chunk_separation_or_boundary_margin_failed": 35
-      }
+      },
+      "raw_geometry_pass": 66
     },
     "P2/same_paragraph": {
       "considered": 435,
@@ -138,7 +142,8 @@
         "no_partner_500_plus_chars_in_shared_chunk": 0,
         "no_immediately_adjacent_chunk_partner": 0,
         "far_distance_chunk_separation_or_boundary_margin_failed": 8
-      }
+      },
+      "raw_geometry_pass": 8
     },
     "P2/same_chunk": {
       "considered": 435,
@@ -160,7 +165,8 @@
         "no_partner_500_plus_chars_in_shared_chunk": 0,
         "no_immediately_adjacent_chunk_partner": 0,
         "far_distance_chunk_separation_or_boundary_margin_failed": 108
-      }
+      },
+      "raw_geometry_pass": 108
     },
     "P2/adjacent_chunks": {
       "considered": 435,
@@ -182,7 +188,8 @@
         "no_partner_500_plus_chars_in_shared_chunk": 140,
         "no_immediately_adjacent_chunk_partner": 0,
         "far_distance_chunk_separation_or_boundary_margin_failed": 100
-      }
+      },
+      "raw_geometry_pass": 100
     },
     "P2/far": {
       "considered": 435,
@@ -204,7 +211,8 @@
         "no_partner_500_plus_chars_in_shared_chunk": 0,
         "no_immediately_adjacent_chunk_partner": 216,
         "far_distance_chunk_separation_or_boundary_margin_failed": 24
-      }
+      },
+      "raw_geometry_pass": 55
     },
     "P3/same_paragraph": {
       "considered": 435,
@@ -226,7 +234,8 @@
         "no_partner_500_plus_chars_in_shared_chunk": 0,
         "no_immediately_adjacent_chunk_partner": 0,
         "far_distance_chunk_separation_or_boundary_margin_failed": 0
-      }
+      },
+      "raw_geometry_pass": 0
     },
     "P3/same_chunk": {
       "considered": 435,
@@ -248,7 +257,8 @@
         "no_partner_500_plus_chars_in_shared_chunk": 0,
         "no_immediately_adjacent_chunk_partner": 0,
         "far_distance_chunk_separation_or_boundary_margin_failed": 71
-      }
+      },
+      "raw_geometry_pass": 102
     },
     "P3/adjacent_chunks": {
       "considered": 435,
@@ -270,7 +280,8 @@
         "no_partner_500_plus_chars_in_shared_chunk": 72,
         "no_immediately_adjacent_chunk_partner": 0,
         "far_distance_chunk_separation_or_boundary_margin_failed": 168
-      }
+      },
+      "raw_geometry_pass": 168
     },
     "P3/far": {
       "considered": 435,
@@ -292,7 +303,8 @@
         "no_partner_500_plus_chars_in_shared_chunk": 0,
         "no_immediately_adjacent_chunk_partner": 240,
         "far_distance_chunk_separation_or_boundary_margin_failed": 0
-      }
+      },
+      "raw_geometry_pass": 0
     }
   }
 }
