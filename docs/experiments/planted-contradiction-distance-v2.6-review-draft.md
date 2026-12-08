@@ -289,7 +289,8 @@ The splitter was exercised against the committed 63,020-character canonical text
 - 210 layout paragraphs.
 - 354 punctuation positions classified as sentence or paragraph-end boundaries across the full text.
 - 81 ambiguous punctuation events rejected (abbreviations, initials, dotted leaders, and similar cases).
-- After excluding 122 heading paragraphs and 20 list-item paragraphs: 271 sentence/paragraph-end candidate boundaries across 68 structurally eligible paragraphs, with 36 ambiguous punctuation events.
+- Structural classification: 53 headings, 20 list-item paragraphs, and 12 short ambiguous heading/body paragraphs excluded.
+- After those exclusions: 271 sentence/paragraph-end candidate boundaries across 125 structurally eligible paragraphs, with 37 ambiguous punctuation events.
 
 A sample-page audit of printed page 10 (PDF page 18) found 20 actual sentence/paragraph-end boundaries and 5 ambiguous punctuation events across 7 paragraphs. The regression test pins those counts.
 
@@ -304,4 +305,4 @@ These are parser counts and tests, not a claim that every candidate is semantica
 
 ## 11. Plant/control/partner source of truth
 
-All exact plant sentences, compatible controls, detection-partner phrases, and the P3 geometry-only anchor are defined only in `docs/experiments/run27-v2-plant-registry-v1.json`. The builder and regression tests load that file. Any Markdown copy is explanatory only and must not become a second editable source. The registry SHA-256 is pinned above and must be recomputed whenever the registry bytes change. The v2.6 builder is currently a registry preflight and deliberately exits before producing feasibility output; exhaustive enumeration and all 12 recomputed cells remain unimplemented.
+All exact plant sentences, compatible controls, detection-partner phrases, and the P3 geometry-only anchor are defined only in `docs/experiments/run27-v2-plant-registry-v1.json`. The builder and regression tests load that file. Any Markdown copy is explanatory only and must not become a second editable source. The registry SHA-256 is pinned above and must be recomputed whenever the registry bytes change. The v2.6 enumerator now produces a provisional full candidate inventory from the pinned historical source. It does not authorize final eligibility while caption exclusions remain pending. The provisional inventory and rejection ledger require human review before any fixture or context generation.
