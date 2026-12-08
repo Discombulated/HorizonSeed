@@ -137,7 +137,7 @@ class Run27PlantRegistryTests(unittest.TestCase):
         self.assertEqual(self.registry["canonical_source"]["utf8_characters"], 63020)
         self.assertEqual(
             hashlib.sha256(REGISTRY_PATH.read_bytes()).hexdigest(),
-            "0c1e71d3a74c40b99949e6b3f0e9b67e97fbf3e962bda695fbb00e2b9dab12e7",
+            "aa248a6b1f57128d089317d1f309a3673337c91490bd1c4d71e84cdf5db9b066",
         )
 
 
