@@ -482,3 +482,12 @@ The comparison fails closed unless:
 - no fixtures, contexts, or model calls are created.
 
 A cell with zero final eligible candidates is reported as infeasible. No threshold, margin, structural rule, partner, bin, or placement rule may be altered in response to the result. The final candidate set remains review-required; this inventory run does not authorize fixture/context generation or model evaluation.
+
+
+## 10.12 Frozen visual exclusion register and cross-page margin accounting (2026-12-09)
+
+The nine-block visual exclusion register is frozen following review of the complete text-level report and corresponding PDF page images. The register binds to canonical source SHA-256 `42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb` (63,020 characters). The approved register is `docs/experiments/run27-caption-exclusion-list-v1.json`, SHA-256 `d6f0726c23dd84c367b11854f3a57d9e1411a7a0256d9699031bd3b2d302f58f`. Reviewer: **Vineet Nandwana**. Review date: **2026-12-09**. The separate freeze manifest records the same reviewer, date, register path, hash, and source hash. The enumerator pins this exact SHA-256 and rejects any different register or mismatched freeze manifest.
+
+The margin is measured in global canonical-text character coordinates and is not clipped to the registered PDF page. Therefore, a caption/callout margin may extend into an adjacent page's canonical interval. In the frozen report, CAP-P10's effective exclusion ends 64 characters after PDF page 10's end; CALLOUT-P25's effective exclusion begins 164 characters before PDF page 25's start. These cross-page effects are intentional consequences of the inclusive ±300-character rule, not page-map errors. WHOLE-P17 and WHOLE-P19 remain exact page-boundary exclusions with no additional margin. Report the effective intervals and any adjacent-page overlap explicitly; do not clip, merge, or otherwise alter them after observing inventory counts.
+
+The freeze does not activate v2.6, merge this PR, regenerate the inventory, or authorize fixtures, contexts, or model calls. Inventory regeneration remains a separate, single-run step after the frozen register and enumerator pass CI.
