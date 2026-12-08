@@ -1,4 +1,4 @@
-"""Determinism and provisional-state tests for the Run 27 v2.6 enumerator."""
+"""Regression tests for deterministic provisional enumeration and source-layout parsing."""
 from __future__ import annotations
 
 import json
@@ -7,14 +7,25 @@ import unittest
 from unittest.mock import patch
 
 from tools.enumerate_run27_v26_candidates import (
+    PINNED_SEED,
+    PINNED_REGISTRY_SHA256,
+    PINNED_SIDECAR_SHA256,
+    _adapt_reproduction_page_table,
+    _load_and_verify,
+    _paragraph_kind,
+    _paragraphs,
+    _sentence_boundaries,
     canonical_inventory_hash,
     enumerate_inventory,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-REGISTRY = json.loads(
-    (ROOT / "docs/experiments/run27-v2-plant-registry-v1.json").read_text(encoding="utf-8")
-)
+REGISTRY_PATH = ROOT / "docs/experiments/run27-v2-plant-registry-v1.json"
+SOURCE_PATH = ROOT / "docs/experiments/fixtures/run27-canonical-legacy-poppler.txt"
+SIDECAR_PATH = ROOT / "docs/experiments/fixtures/run27-historical-reproduction-page-offsets.json"
+CAPTION_PATH = ROOT / "docs/experiments/run27-caption-exclusion-list-v1.json"
+MANIFEST_PATH = ROOT / "tests/fixtures/run27-pinned-input-manifest.json"
+REGISTRY = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
 
 
 class Run27V26EnumeratorTests(unittest.TestCase):
@@ -39,7 +50,6 @@ class Run27V26EnumeratorTests(unittest.TestCase):
         self.assertEqual(canonical_inventory_hash(rows), canonical_inventory_hash(list(reversed(rows))))
         self.assertEqual(canonical_inventory_hash(rows), canonical_inventory_hash(rows))
 
-
     def test_two_full_inventory_builds_have_identical_hash(self):
         phrases = [
             item["text"]
@@ -62,13 +72,11 @@ class Run27V26EnumeratorTests(unittest.TestCase):
         fake_chunker = lambda text: (16000, 14720, [(0, len(text))])
         with patch("tools.enumerate_run27_v26_candidates._chunk_spans", side_effect=fake_chunker):
             first, _, first_stats = enumerate_inventory(
-                source, sidecar, REGISTRY, caption,
-                "hs-run27-v26-placement-selection-v1-20261208",
+                source, sidecar, REGISTRY, caption, PINNED_SEED,
             )
         with patch("tools.enumerate_run27_v26_candidates._chunk_spans", side_effect=fake_chunker):
             second, _, second_stats = enumerate_inventory(
-                source, sidecar, REGISTRY, caption,
-                "hs-run27-v26-placement-selection-v1-20261208",
+                source, sidecar, REGISTRY, caption, PINNED_SEED,
             )
         self.assertGreater(first_stats["candidate_boundary_count"], 0)
         self.assertEqual(first_stats, second_stats)
@@ -95,10 +103,8 @@ class Run27V26EnumeratorTests(unittest.TestCase):
             }],
         }
         caption = {"status": "PENDING_REVIEW", "intervals": []}
-        first, counts, stats = enumerate_inventory(source, sidecar, REGISTRY, caption,
-                                                   "hs-run27-v26-placement-selection-v1-20261208")
-        second, _, _ = enumerate_inventory(source, sidecar, REGISTRY, caption,
-                                           "hs-run27-v26-placement-selection-v1-20261208")
+        first, counts, stats = enumerate_inventory(source, sidecar, REGISTRY, caption, PINNED_SEED)
+        second, _, _ = enumerate_inventory(source, sidecar, REGISTRY, caption, PINNED_SEED)
         self.assertEqual(first, second)
         self.assertEqual(canonical_inventory_hash(first), canonical_inventory_hash(second))
         self.assertEqual(stats["candidate_boundary_count"], 0)
@@ -107,7 +113,104 @@ class Run27V26EnumeratorTests(unittest.TestCase):
         for family in counts.values():
             for bucket in family.values():
                 self.assertEqual(bucket["final_eligible"], 0)
-                self.assertGreaterEqual(bucket["rejected_by_rule"]["ambiguous_abbreviation_or_decimal"], 0)
+
+    def test_historical_reproduction_sidecar_adapts_34_exact_pages(self):
+        source = SOURCE_PATH.read_text(encoding="utf-8")
+        raw = json.loads(SIDECAR_PATH.read_text(encoding="utf-8"))
+        adapted = _adapt_reproduction_page_table(raw, source)
+        self.assertEqual(len(adapted["page_records"]), 34)
+        self.assertEqual(adapted["alignment_status"], "SOURCE_IDENTITY_SUPPORTED_BY_ALIGNMENT")
+        self.assertEqual(adapted["page_records"][17]["pdf_page"], 18)
+        self.assertEqual(adapted["page_records"][17]["printed_page"], 10)
+        self.assertEqual(adapted["page_records"][17]["status"], "exact_match")
+        self.assertEqual(adapted["page_records"][17]["source"], "text_layer")
+        self.assertEqual([x["pdf_page"] for x in adapted["page_records"] if x["source"] == "ocr"], [1, 3, 5, 6])
+
+    def test_startup_verifies_real_pinned_source_sidecar_registry_and_seed(self):
+        source, sidecar, caption, inputs = _load_and_verify(
+            SOURCE_PATH, SIDECAR_PATH, REGISTRY_PATH, CAPTION_PATH,
+            PINNED_SIDECAR_SHA256, PINNED_REGISTRY_SHA256, PINNED_SEED,
+        )
+        self.assertEqual(len(source), 63020)
+        self.assertEqual(len(sidecar["page_records"]), 34)
+        self.assertEqual(inputs["sidecar_sha256"], PINNED_SIDECAR_SHA256)
+        self.assertEqual(caption["status"], "PENDING_REVIEW")
+
+    def test_real_canonical_text_sentence_boundary_counts(self):
+        source = SOURCE_PATH.read_text(encoding="utf-8")
+        paragraphs = list(_paragraphs(source))
+        events = [(start + offset, kind) for start, _, paragraph in paragraphs
+                  for offset, kind in _sentence_boundaries(paragraph)]
+        actual = sum(kind in {"sentence_boundary", "paragraph_end"} for _, kind in events)
+        ambiguous = sum(kind not in {"sentence_boundary", "paragraph_end"} for _, kind in events)
+        structurally_eligible = [
+            (start, paragraph) for start, _, paragraph in paragraphs
+            if _paragraph_kind(paragraph) is None
+        ]
+        eligible_events = [(start + offset, kind) for start, paragraph in structurally_eligible
+                           for offset, kind in _sentence_boundaries(paragraph)]
+        eligible_actual = sum(kind in {"sentence_boundary", "paragraph_end"} for _, kind in eligible_events)
+        eligible_ambiguous = sum(kind not in {"sentence_boundary", "paragraph_end"} for _, kind in eligible_events)
+        self.assertEqual((actual, ambiguous), (354, 81))
+        self.assertEqual((eligible_actual, eligible_ambiguous), (271, 36))
+
+    def test_printed_page_10_manual_sample_has_20_sentence_boundaries(self):
+        source = SOURCE_PATH.read_text(encoding="utf-8")
+        raw = json.loads(SIDECAR_PATH.read_text(encoding="utf-8"))
+        page = raw["page_offsets"][17]  # PDF page 18, printed page 10
+        page_text = source[page["start_char"]:page["end_char_exclusive"]]
+        events = [kind for _, _, paragraph in _paragraphs(page_text)
+                  for _, kind in _sentence_boundaries(paragraph)]
+        self.assertEqual(sum(k in {"sentence_boundary", "paragraph_end"} for k in events), 20)
+        self.assertEqual(sum(k not in {"sentence_boundary", "paragraph_end"} for k in events), 5)
+
+    def test_abbreviations_and_initials_are_not_sentence_splits(self):
+        text = "The U.S. Homeland and DoW remain protected. Next sentence."
+        events = list(_sentence_boundaries(text))
+        actual = [offset for offset, kind in events if kind in {"sentence_boundary", "paragraph_end"}]
+        ambiguous = [kind for _, kind in events if kind not in {"sentence_boundary", "paragraph_end"}]
+        self.assertEqual(len(actual), 2)
+        self.assertEqual(ambiguous, ["ambiguous_abbreviation_or_decimal"])
+        self.assertNotIn(text.index("U.S.") + len("U.S."), actual)
+
+    def test_wrapped_lines_bullets_hyphens_and_form_feed(self):
+        wrapped = "The resource-\n    sustainable approach continues. The Department acts."
+        wrapped_events = [kind for _, kind in _sentence_boundaries(wrapped)]
+        self.assertEqual(sum(k in {"sentence_boundary", "paragraph_end"} for k in wrapped_events), 2)
+        self.assertIn("resource-\n    sustainable", wrapped)
+        bullet = "► The first bullet line\n   continues with a hanging indent."
+        self.assertEqual(_paragraph_kind(bullet), "list_item")
+        page_split = list(_paragraphs("First page sentence.\fSecond page sentence."))
+        self.assertEqual(len(page_split), 2)
+        self.assertTrue(all("\f" not in paragraph for _, _, paragraph in page_split))
+        self.assertEqual([paragraph.strip() for _, _, paragraph in page_split],
+                         ["First page sentence.", "Second page sentence."])
+
+    def test_every_registered_partner_sentence_ends_at_a_boundary(self):
+        source = SOURCE_PATH.read_text(encoding="utf-8")
+        paragraphs = list(_paragraphs(source))
+        for family in REGISTRY["families"].values():
+            for partner in family["detection_partners"]:
+                start, end = partner["start"], partner["end"]
+                raw_span = source[start:end]
+                self.assertEqual(" ".join(raw_span.split()), " ".join(partner["text"].split()))
+                containing = [(pstart, paragraph) for pstart, pend, paragraph in paragraphs
+                              if pstart <= start and end <= pend]
+                self.assertEqual(len(containing), 1, partner["label"])
+                pstart, paragraph = containing[0]
+                local_end = end - pstart
+                events = dict(_sentence_boundaries(paragraph))
+                self.assertIn(events.get(local_end), {"sentence_boundary", "paragraph_end"},
+                              partner["label"])
+
+    def test_pinned_input_manifest_hashes_match_files(self):
+        manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+        for key, path in manifest["paths"].items():
+            self.assertEqual(
+                __import__("hashlib").sha256((ROOT / path).read_bytes()).hexdigest(),
+                manifest["sha256"][key],
+                key,
+            )
 
 
 if __name__ == "__main__":
