@@ -1,0 +1,97 @@
+name: Pin Run 27 historical reproduction inputs
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/materialize-run27-reproduction-inputs.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  pin-inputs:
+    if: >-
+      github.event.pull_request.head.ref == 'work/run27-v26-enumeration-amendments-20261208' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the PR branch with pinned protocol history
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+          fetch-depth: 0
+          token: ${{ github.token }}
+
+      - name: Download and verify the historical reproduction artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/Discombulated/HorizonSeed/actions/artifacts/16072497246/zip" \
+            -o /tmp/run27-reproduction.zip
+          echo "825699e3b5686cf2f8e6e9e721dc20065728748bb34d614059658ab6b5a92830  /tmp/run27-reproduction.zip" | sha256sum --check
+          mkdir -p /tmp/run27-reproduction
+          unzip -q /tmp/run27-reproduction.zip -d /tmp/run27-reproduction
+          cmp /tmp/run27-reproduction/original-extractor.txt /tmp/run27-reproduction/instrumented-extractor.txt
+          echo "42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb  /tmp/run27-reproduction/original-extractor.txt" | sha256sum --check
+          echo "53ca480933e3145af351af2f965711c30e85592d1f6176aeb0aada15d36aeefe  /tmp/run27-reproduction/page-offsets-and-diagnostics.json" | sha256sum --check
+          test "$(wc -m < /tmp/run27-reproduction/original-extractor.txt)" -eq 63020
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = json.loads(Path("/tmp/run27-reproduction/page-offsets-and-diagnostics.json").read_text())
+          assert p["status"] == "PDF_SOURCE_VERIFIED_BY_REPRODUCTION"
+          assert p["pdf_pages"] == 34
+          assert len(p["page_offsets"]) == 34
+          assert len(p["page_diagnostics_against_recovered_canonical"]) == 34
+          assert all(x["exact_sequential_match"] for x in p["page_diagnostics_against_recovered_canonical"])
+          assert p["cleaned_text_sha256"] == "42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb"
+          assert p["cleaned_text_chars"] == 63020
+          assert p["ocr_pages"] == [1, 3, 5, 6]
+          assert all(p["byte_identity_checks"].values())
+          PY
+
+      - name: Pin canonical text, original page table, and v2.5 protocol snapshot
+        run: |
+          set -euo pipefail
+          mkdir -p docs/experiments/fixtures tests/fixtures
+          cp /tmp/run27-reproduction/original-extractor.txt docs/experiments/fixtures/run27-canonical-legacy-poppler.txt
+          cp /tmp/run27-reproduction/page-offsets-and-diagnostics.json docs/experiments/fixtures/run27-historical-reproduction-page-offsets.json
+          git show 0e3ab8b12ae6d3b777d1382cc08694a829e590e4:docs/experiments/planted-contradiction-distance-v1.md > tests/fixtures/run27-v2.5-protocol.md
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          paths = {
+              "canonical_text": "docs/experiments/fixtures/run27-canonical-legacy-poppler.txt",
+              "historical_page_table": "docs/experiments/fixtures/run27-historical-reproduction-page-offsets.json",
+              "v2_5_protocol_snapshot": "tests/fixtures/run27-v2.5-protocol.md",
+          }
+          hashes = {k: hashlib.sha256(Path(v).read_bytes()).hexdigest() for k, v in paths.items()}
+          assert hashes["canonical_text"] == "42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb"
+          assert hashes["historical_page_table"] == "53ca480933e3145af351af2f965711c30e85592d1f6176aeb0aada15d36aeefe"
+          manifest = {
+              "schema_version": "run27-pinned-input-manifest-v1",
+              "artifact": {
+                  "workflow_run_id": 47847944360,
+                  "artifact_id": 16072497246,
+                  "artifact_zip_sha256": "825699e3b5686cf2f8e6e9e721dc20065728748bb34d614059658ab6b5a92830"
+              },
+              "source_commit": "9370e3f33005af93ccb45b863e93a2e7dd31e310",
+              "canonical_text_characters": 63020,
+              "pdf_pages": 34,
+              "ocr_pages": [1, 3, 5, 6],
+              "v2_5_protocol_commit": "0e3ab8b12ae6d3b777d1382cc08694a829e590e4",
+              "v2_5_protocol_git_blob": "50a557a49d33ba3129e36690c11592862f4e3a7e",
+              "sha256": hashes,
+              "paths": paths
+          }
+          Path("tests/fixtures/run27-pinned-input-manifest.json").write_text(json.dumps(manifest, indent=2) + "\\n")
+          PY
+          git add docs/experiments/fixtures/run27-canonical-legacy-poppler.txt docs/experiments/fixtures/run27-historical-reproduction-page-offsets.json tests/fixtures/run27-v2.5-protocol.md tests/fixtures/run27-pinned-input-manifest.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Pin canonical Run 27 text, page map, and v2.5 protocol"
+          git push origin "HEAD:${{ github.event.pull_request.head.ref }}"
