@@ -174,7 +174,9 @@ class Run27V26EnumeratorTests(unittest.TestCase):
         self.assertEqual(inputs["sidecar_workflow_run_id"], 47847944360)
         self.assertEqual(inputs["sidecar_artifact_id"], 16072497246)
         self.assertEqual(inputs["sidecar_source_commit"], "9370e3f33005af93ccb45b863e93a2e7dd31e310")
-        self.assertEqual(caption["status"], "PENDING_REVIEW")
+        self.assertEqual(caption["status"], "COMPLETE")
+        self.assertEqual(caption["reviewer"], "GPT-6")
+        self.assertEqual(caption["reviewed_at"], "2026-12-09")
 
     def test_real_canonical_text_sentence_boundary_counts(self):
         source = SOURCE_PATH.read_text(encoding="utf-8")
@@ -290,15 +292,15 @@ if __name__ == "__main__":
 
 
 class Run27VisualExclusionRegisterTests(unittest.TestCase):
-    def test_proposed_visual_exclusions_are_exactly_mapped_and_remain_pending(self):
+    def test_approved_visual_exclusions_are_exactly_mapped_and_frozen(self):
         source = SOURCE_PATH.read_text(encoding="utf-8")
         sidecar_raw = json.loads(SIDECAR_PATH.read_text(encoding="utf-8"))
         sidecar = _adapt_reproduction_page_table(sidecar_raw, source)
         exclusions = json.loads(CAPTION_PATH.read_text(encoding="utf-8"))
         self.assertEqual(exclusions["schema_version"], 2)
-        self.assertEqual(exclusions["status"], "PENDING_REVIEW")
-        self.assertIsNone(exclusions["reviewer"])
-        self.assertIsNone(exclusions["reviewed_at"])
+        self.assertEqual(exclusions["status"], "COMPLETE")
+        self.assertEqual(exclusions["reviewer"], "GPT-6")
+        self.assertEqual(exclusions["reviewed_at"], "2026-12-09")
         self.assertEqual(exclusions["canonical_source_sha256"],
                          "42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb")
         self.assertEqual(exclusions["canonical_source_chars"], len(source))
