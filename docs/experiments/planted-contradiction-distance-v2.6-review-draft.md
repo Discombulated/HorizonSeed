@@ -182,3 +182,74 @@ The replacement builder must use the canonical text SHA-256 and page sidecar, ve
 The builder must check partner inventory per family and apply boundary clearance only to adjacent_chunks and far. The full 12-row output must be compared with the preliminary table; every difference must be explained per cell before any fixture is generated. P2 adjacent's placement in the final short chunk and its 1,644-character boundary clearance (364 above the minimum) must be reported as a position limitation. The two-family support for same_paragraph and far, P3's two detection partners, and P2's OCR-derived source claim must remain explicit limitations.
 
 The builder is feasibility-only. It must not write fixture documents, contexts, or call models. A successful run is not protocol activation.
+
+
+## 10. Exhaustive feasibility enumeration amendment (2026-12-08)
+
+**Status:** review amendment. It does not authorize fixture creation, context rendering, or model calls. The placement-selection rule below is fixed after reviewers saw the replay geometry; it is not blind or prospectively preregistered.
+
+### 10.1 Search-space definition
+
+The builder must enumerate every candidate sentence boundary in every structurally eligible body paragraph of the canonical 63,020-character legacy Poppler text. It must not replay a hand-entered offset list or sample offsets at a fixed interval.
+
+The parser must preserve original character offsets and use the following deterministic rules:
+
+- A paragraph is a maximal contiguous block of non-empty layout-text lines bounded by one or more blank lines or a form-feed page separator. A form-feed always terminates the paragraph and no candidate may be inserted across it.
+- Wrapped lines within a paragraph remain one paragraph. Leading indentation is retained as layout evidence and must be recorded per line; indentation alone must not split a wrapped paragraph.
+- A paragraph containing a line beginning with the `►` bullet glyph, or a recognized list marker at the start of a line, is a list item and is ineligible in its entirety.
+- A paragraph whose first non-whitespace line is a heading is ineligible. Heading classification must use a deterministic, documented rule based on layout structure (including isolated short lines and heading-style numbering); ambiguous cases are excluded with reason `AMBIGUOUS_HEADING_OR_BODY`.
+- A candidate is a sentence boundary only when the preceding sentence terminator is `. `, `? `, or `! ` in the original text, or the terminator is immediately followed by a paragraph end. The candidate offset is immediately after the terminator and before the following whitespace. Do not split abbreviations, initials, decimal numbers, enumerated labels, or a registered phrase. Ambiguous punctuation is rejected and recorded, not guessed.
+- No candidate may fall inside a form-feed, page separator, OCR-derived page, registered partner span, caption-excluded interval, heading, list item, or structurally ambiguous paragraph.
+- OCR page exclusion is determined from the hash-bound page sidecar's page-offset ranges and OCR page inventory. A candidate is eligible only if its complete paragraph is mapped to one non-OCR PDF page.
+- Caption-affected intervals are supplied by a separate, versioned, hash-bound exclusion-list input. Missing, pending-review, malformed, or source-hash-mismatched caption input is a hard failure. An empty list is valid only when explicitly reviewed and marked complete.
+- Every exclusion is retained with its original offsets, PDF page, printed page where defined, paragraph ID, and reason code.
+
+The report must provide raw counts for paragraphs, sentence boundaries, pre-exclusion candidates, exclusions by reason, and eligible candidates by family and distance bin. A zero-candidate cell is not accepted as evidence of infeasibility unless the full search inventory and rejection ledger are emitted.
+
+### 10.2 Caption exclusion input
+
+The caption exclusion list is a required input, not a post hoc report. It must include the canonical source SHA-256, schema version, review status, reviewer/date, and intervals with start/end offsets, reason, page mapping, and provenance. The builder must fail closed unless review status is `COMPLETE` and every interval is within the canonical source bounds.
+
+### 10.3 Post-insertion integrity
+
+Every enumerated candidate must be tested by constructing its post-insertion document. For every candidate:
+
+1. Verify that each of the eight registered detection phrases resolves exactly once under whitespace-only normalization.
+2. Verify that the P3 geometry-only anchor remains byte-exact at its mapped post-insertion span and retains its frozen raw-span SHA-256.
+3. Verify that no insertion splits, overlaps, duplicates, or changes any detection phrase or geometry anchor.
+4. Verify that the plant appears exactly once at the intended post-insertion span.
+5. Remove exactly that plant insertion and require byte-for-byte equality with the canonical source and the canonical SHA-256.
+6. Recompute partner occurrences, plant/partner chunk membership, character gaps, and applicable boundary clearances on the post-insertion document.
+
+Any failed check rejects that candidate with a named reason. Do not repair the source, normalize the canonical text, or silently drop an integrity failure.
+
+### 10.4 Selection rule and disclosure
+
+The selection rule is fixed now, after the replay geometry has been observed. It must be described as deterministic post-replay selection, not blind selection.
+
+Use this committed seed:
+
+`hs-run27-v26-placement-selection-v1-20261208`
+
+For each cell, sort eligible candidate IDs by the hexadecimal SHA-256 digest of `seed + "\0" + candidate_id`, ascending, with candidate ID as the tie-breaker. Select the first up to three distinct candidates. If a cell has two candidates, select two; if one, select one; if none, retain the cell as infeasible. Do not relax eligibility to increase the count. Record the seed, algorithm version, full candidate-set hash, ordered ranking, and selected IDs.
+
+### 10.5 Placement sample and paired modes
+
+Distinct insertion placements, not model repetitions, sample placement variability. Three model repetitions on one fixture sample only model nondeterminism.
+
+Select up to three distinct placements per viable cell using the rule above. Each selected placement is a separate fixture document. Chunked and whole-document modes must receive the exact same fixture documents, making the two modes paired at the fixture level. Count placements and model repetitions separately in all reports.
+
+The prior replay's 10/12 viable cells plus three controls imply 13 base contexts only under a one-placement-per-cell design. That is not the final count. The builder must calculate the actual context count from selected placements plus the three controls. It must also retain the two previously infeasible cells in the 12-cell denominator and recompute all cells after correcting P3.
+
+### 10.6 Chunk geometry and scope limitation
+
+The chunk map has starts at 0, 14,720, 29,440, 44,160, and 58,880. The first four windows are 16,000 characters; the final window is only approximately 4,140 characters. Do not describe the map as five fixed 16,000-character windows.
+
+P2's previously reviewed adjacent placement is in this short final chunk and remains a known structural confound. The builder must report the actual final-window length and placement-specific geometry. Do not carry forward the old 10/12 result without recomputation using the exact registered P3 plant.
+
+All results apply to the legacy Poppler text identified by SHA-256 `42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb`. Replication on the current production extractor is deferred. Reports must state that no conclusion about current production-extractor behavior is established.
+
+### 10.7 Review-context count
+
+The protocol owner must state the actual review-context count explicitly. The base count is the number of selected plant placements plus three compatible controls; it is not automatically 15 or 13. No context package is generated until the feasibility inventory and selected placements have been reviewed.
+
