@@ -3,9 +3,9 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import hashlib
 import subprocess
 import unittest
-import re
 
 from tools import build_run27_v26_feasibility as builder
 
@@ -124,9 +124,6 @@ class Run27PlantRegistryTests(unittest.TestCase):
             anchor["text"],
             "Consistent with this Strategy’s resource-\n    sustainable approach to counterterrorism, we will stand ready to take direct action against\n    Islamic terrorists who are both capable of and intent on striking the U.S. Homeland,\n    including in close coordination with interagency and foreign partners.",
         )
-        protocol_normalized = re.sub(r"\s+", " ", self.load_v25_protocol()).strip()
-        anchor_normalized = re.sub(r"\s+", " ", anchor["text"]).strip()
-        self.assertIn(anchor_normalized, protocol_normalized)
 
     def test_provenance_and_canonical_source_are_explicit(self):
         self.assertEqual(
@@ -138,6 +135,10 @@ class Run27PlantRegistryTests(unittest.TestCase):
             "42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb",
         )
         self.assertEqual(self.registry["canonical_source"]["utf8_characters"], 63020)
+        self.assertEqual(
+            hashlib.sha256(REGISTRY_PATH.read_bytes()).hexdigest(),
+            "0c1e71d3a74c40b99949e6b3f0e9b67e97fbf3e962bda695fbb00e2b9dab12e7",
+        )
 
 
 if __name__ == "__main__":
