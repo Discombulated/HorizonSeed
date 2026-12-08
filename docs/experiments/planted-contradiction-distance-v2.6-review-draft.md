@@ -392,3 +392,41 @@ The one previously surfaced offset `43363` is the start of the numbered list ent
 ## 11. Plant/control/partner source of truth
 
 All exact plant sentences, compatible controls, detection-partner phrases, and the P3 geometry-only anchor are defined only in `docs/experiments/run27-v2-plant-registry-v1.json`. The builder and regression tests load that file. Any Markdown copy is explanatory only and must not become a second editable source. The registry SHA-256 is pinned above and must be recomputed whenever the registry bytes change. The v2.6 enumerator now produces a provisional full candidate inventory from the pinned historical source. It does not authorize final eligibility while caption exclusions remain pending. The provisional inventory and rejection ledger require human review before any fixture or context generation.
+
+## 10.10 Visual-review decisions and pre-regeneration predictions (2026-12-09)
+
+**Status:** review record only. This section records visual findings and predictions before any post-review inventory regeneration. It does not activate v2.6, authorize fixture/context creation, or authorize model calls.
+
+### Completed page scan
+
+The full required 23-page scan set was reviewed. The user visually reviewed PDF pages 1, 2, 5, 6, 10, 13, 15, 17, 19, 20, 21, 23, 25, 28, 30, 31, and 32. The remaining pages 3, 4, 8, 9, 33, and 34 were inspected separately against the generated full-page renders:
+
+- Pages 3 and 34 are covers.
+- Pages 4, 8, and 33 are intentionally blank.
+- Page 9 is an introduction divider with a full-page photograph and no separate caption.
+- No additional caption or body-text exclusion was identified on those six pages.
+
+All six outlined photo-caption blocks on PDF pages 10, 13, 20, 21, 28, and 32 were confirmed visually as captions, with no unrelated text inside the red outlines. Because Poppler layout extraction interleaves some caption lines with body text, the exclusion register records only exact, unique canonical caption fragments; it does not invent a single continuous caption span where the canonical text is interleaved. The exact fragment intervals and page mappings are listed in `docs/experiments/run27-caption-exclusion-list-v1.json`.
+
+### Structural exclusions
+
+- **PDF page 17:** the italic pull quote duplicates the opening sentence of the adjacent body paragraph. Both occurrences exist in the canonical extraction, so the visual quote cannot be uniquely separated from the body paragraph by text matching. Use the whole-page canonical interval as a conservative fallback.
+- **PDF page 19 (printed page 11):** the chart contains a title, two bar labels/values, subtitle, and source line. Its short fragments are ambiguous in canonical text. Use the whole-page canonical interval as a conservative fallback.
+- **PDF page 25:** the dark-blue callout is one visually contiguous full-width panel. The body paragraph maps as one contiguous canonical interval. The heading, “TRUMP COROLLARY TO THE MONROE DOCTRINE,” is visually confirmed but is not present in the canonical text; record that fact and do not fabricate a text offset. Exclude the mapped paragraph interval.
+
+The PDF point coordinates supplied for these regions are diagnostic cross-checks only. Canonical character intervals and the historical page-offset sidecar remain the source of truth.
+
+### Predictions frozen before regeneration
+
+The following directional predictions are recorded before any post-review candidate counts are computed:
+
+1. PDF pages 17 and 19 will trigger whole-page fallback because their pull-quote/chart fragments are ambiguous in canonical text.
+2. Excluding PDF page 19 will remove the paragraph containing P1 detection partner 3 (“our NATO allies are substantially more powerful than Russia”). P1 same-paragraph candidate count is expected to decrease. Report the exact before/after counts and delta.
+3. The inclusive ±300 canonical-character margin around the PDF page 21 caption fragments is expected to remove some nearby P2 same-paragraph boundaries; some may survive. Report exact counts and delta.
+4. The PDF page 28 caption fragments interleave with the Middle East list item. The relevant P2 partner and P3 geometry anchor are in list-item paragraphs already rejected by the frozen whole-list-item rule. Report any overlap in the ledger, but do not double-count it as an additional eligible-candidate loss.
+
+These are directional predictions, not replacement thresholds or guaranteed counts. Do not change the ±300 margin, whole-list-item rule, family partner inventory, geometry bins, or any other frozen rule in response to the resulting counts.
+
+### Approval gate
+
+The proposed intervals are recorded in the exclusion-list file with status `PENDING_REVIEW`. The user explicitly characterized their findings as evidence for the decision, not approval. Therefore the file must not be marked `COMPLETE`, and the enumerator must not be run against it as a final exclusion list, until a human reviewer explicitly approves the exact intervals and reasons. No candidate inventory regeneration, fixture creation, context generation, or model calls are authorized by this review record alone.
