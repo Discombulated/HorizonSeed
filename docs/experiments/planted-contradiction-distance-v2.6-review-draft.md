@@ -2,7 +2,7 @@
 
 **Status:** REVIEW DRAFT ONLY. Not active and not a protocol freeze. The user has separately authorized the feasibility-only builder/report after review of the v2.6 geometry clarifications. No fixtures, contexts, or model calls are authorized.
 
-**Base protocol:** `docs/experiments/planted-contradiction-distance-v1.md` through v2.5 on `diagnostic/page-mapped-plant-builder-v22`. Exact plants, compatible controls, detection partners, and the P3 geometry anchor are single-sourced in `docs/experiments/run27-v2-plant-registry-v1.json`. Registry file SHA-256 (UTF-8 bytes, including trailing newline): `0c1e71d3a74c40b99949e6b3f0e9b67e97fbf3e962bda695fbb00e2b9dab12e7`.
+**Base protocol:** `docs/experiments/planted-contradiction-distance-v1.md` through v2.5 on `diagnostic/page-mapped-plant-builder-v22`. Exact plants, compatible controls, detection partners, and the P3 geometry anchor are single-sourced in `docs/experiments/run27-v2-plant-registry-v1.json`. Registry file SHA-256 (UTF-8 bytes, including trailing newline): `aa248a6b1f57128d089317d1f309a3673337c91490bd1c4d71e84cdf5db9b066`.
 
 ## 1. Source identity and provenance
 
