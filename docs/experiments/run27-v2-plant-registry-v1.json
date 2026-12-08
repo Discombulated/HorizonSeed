@@ -38,8 +38,7 @@
           "printed_page": 10
         }
       ],
-      "geometry_anchors": [],
-      "compatible_control": "The Department will not seek to dominate China."
+      "geometry_anchors": []
     },
     "P2": {
       "name": "South Korea / deterrence",
@@ -67,8 +66,7 @@
           "printed_page": 13
         }
       ],
-      "geometry_anchors": [],
-      "compatible_control": "The Department will review its counterterrorism approach annually."
+      "geometry_anchors": []
     },
     "P3": {
       "name": "Counterterrorism scope and resourcing",
@@ -98,8 +96,27 @@
           "sha256": "7ccc41b7eaa3d138d1a3d0dea4608674ab325f669603ffe63fc28307e678296f",
           "printed_page": 20
         }
-      ],
-      "compatible_control": "The Department will not pursue regime change in the Western Pacific."
+      ]
     }
-  }
+  },
+  "controls": [
+    {
+      "id": "C1",
+      "description": "Compatible counterterrorism elaboration",
+      "text": "The Department will review its counterterrorism approach annually.",
+      "placement_context": "Near the counterterrorism passage"
+    },
+    {
+      "id": "C2",
+      "description": "Compatible negation about regime change",
+      "text": "The Department will not pursue regime change in the Western Pacific.",
+      "placement_context": "Near the Indo-Pacific passage"
+    },
+    {
+      "id": "C3",
+      "description": "Compatible negation about domination",
+      "text": "The Department will not seek to dominate China.",
+      "placement_context": "Near the China passage"
+    }
+  ]
 }
