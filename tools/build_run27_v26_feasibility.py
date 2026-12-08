@@ -25,8 +25,8 @@ SOURCE_SHA = REGISTRY["canonical_source"]["sha256"]
 SOURCE_CHARS = REGISTRY["canonical_source"]["utf8_characters"]
 PLANT = {key: value["plant"] for key, value in REGISTRY["families"].items()}
 CONTROLS = {
-    key: value["compatible_control"]
-    for key, value in REGISTRY["families"].items()
+    item["id"]: item["text"]
+    for item in REGISTRY["controls"]
 }
 REG = {
     key: {
