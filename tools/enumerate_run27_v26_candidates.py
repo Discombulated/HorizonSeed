@@ -180,10 +180,17 @@ def _paragraph_kind(text: str) -> str | None:
     if any(re.match(r"^\s*(?:►|•|▪|◦|-|\*|\d+[.)])\s+", line) for line in lines):
         return "list_item"
     stripped = text.strip()
-    if len(lines) == 1 and not re.search(r"[.!?][\s]*$", stripped):
-        return "heading"
-    if len(stripped) < 100 and stripped.isupper():
-        return "heading"
+    if len(lines) == 1 and not re.search(r"[.!?]\s*$", stripped):
+        letters = [char for char in stripped if char.isalpha()]
+        numbered_heading = re.match(
+            r"^(?:[0-9]+(?:\.[0-9]+)*|[IVXLCDM]+)[.)]?\s+", stripped
+        )
+        dotted_leader = re.search(r"\.{2,}", stripped) is not None
+        all_caps_heading = len(stripped) <= 140 and bool(letters) and all(char.isupper() for char in letters)
+        if all_caps_heading or numbered_heading or dotted_leader:
+            return "heading"
+        if len(stripped) <= 140:
+            return "AMBIGUOUS_HEADING_OR_BODY"
     return None
 
 
@@ -296,7 +303,7 @@ def enumerate_inventory(source: str, sidecar: dict, registry: dict, caption: dic
                         seed: str):
     partner_spans = _partner_inventory(source, registry)
     paragraphs = list(_paragraphs(source))
-    rule_names = ("heading", "list_item", "paragraph_not_mapped_to_one_page", "ocr_page",
+    rule_names = ("heading", "list_item", "AMBIGUOUS_HEADING_OR_BODY", "paragraph_not_mapped_to_one_page", "ocr_page",
                   "page_not_exact_match", "inside_registered_partner_span",
                   "reviewed_exclusion_interval", "ambiguous_abbreviation_or_decimal",
                   "dotted_leader", "initial", "no_partner_within_500_chars_in_same_paragraph",
@@ -387,10 +394,11 @@ def enumerate_inventory(source: str, sidecar: dict, registry: dict, caption: dic
                     shared = bool(set(plant_chunks).intersection(item["chunk_ids"]))
                     geometry.append({**item, "gap": gap, "shared_chunk": shared})
                 nearest = min(geometry, key=lambda x: x["gap"])
+                post_insertion_paragraph_end = pend + shift
                 same_paragraph = any(
-                    s["start"] >= pstart and s["end"] <= pend and
-                    max(0, max(offset, s["start"]) - min(offset, s["end"])) < 500
-                    for s in partner_spans[family_id]
+                    item["start"] >= pstart and item["end"] <= post_insertion_paragraph_end
+                    and max(0, max(plant_start, item["start"]) - min(plant_end, item["end"])) < 500
+                    for item in shifted
                 )
                 same_chunk = any(g["shared_chunk"] and g["gap"] >= 500 for g in geometry)
                 adjacent = any(
