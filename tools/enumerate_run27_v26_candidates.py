@@ -352,6 +352,7 @@ def enumerate_inventory(source: str, sidecar: dict, registry: dict, caption: dic
                         bucket["considered"] += 1
                         bucket["rejected_by_rule"][boundary_kind] = bucket["rejected_by_rule"].get(boundary_kind, 0) + 1
                 continue
+            stats["sentence_boundary_count"] += 1
             candidate_id = hashlib.sha256(f"{seed}\0{offset}\0{pstart}".encode()).hexdigest()[:20]
             structural_reason = page_reason
             if structural_reason is None:
