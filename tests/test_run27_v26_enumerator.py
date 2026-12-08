@@ -244,7 +244,8 @@ class Run27V26EnumeratorTests(unittest.TestCase):
         self.assertIn("| P3 | 0 | 71 | 168 | 0 |", draft)
         self.assertIn("candidate_set_sha256", draft)
         self.assertIn("computed zero results", draft)
-\n    def test_pinned_input_manifest_hashes_match_files(self):
+
+    def test_pinned_input_manifest_hashes_match_files(self):
         manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
         for key, path in manifest["paths"].items():
             self.assertEqual(
