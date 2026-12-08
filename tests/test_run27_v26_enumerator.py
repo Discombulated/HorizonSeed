@@ -175,7 +175,7 @@ class Run27V26EnumeratorTests(unittest.TestCase):
         self.assertEqual(inputs["sidecar_artifact_id"], 16072497246)
         self.assertEqual(inputs["sidecar_source_commit"], "9370e3f33005af93ccb45b863e93a2e7dd31e310")
         self.assertEqual(caption["status"], "COMPLETE")
-        self.assertEqual(caption["reviewer"], "GPT-6")
+        self.assertEqual(caption["reviewer"], "Vineet Nandwana")
         self.assertEqual(caption["reviewed_at"], "2026-12-09")
 
     def test_real_canonical_text_sentence_boundary_counts(self):
@@ -299,7 +299,7 @@ class Run27VisualExclusionRegisterTests(unittest.TestCase):
         exclusions = json.loads(CAPTION_PATH.read_text(encoding="utf-8"))
         self.assertEqual(exclusions["schema_version"], 2)
         self.assertEqual(exclusions["status"], "COMPLETE")
-        self.assertEqual(exclusions["reviewer"], "GPT-6")
+        self.assertEqual(exclusions["reviewer"], "Vineet Nandwana")
         self.assertEqual(exclusions["reviewed_at"], "2026-12-09")
         self.assertEqual(exclusions["canonical_source_sha256"],
                          "42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb")
