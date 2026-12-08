@@ -155,7 +155,7 @@ class Run27V26EnumeratorTests(unittest.TestCase):
         eligible_actual = sum(kind in {"sentence_boundary", "paragraph_end"} for _, kind in eligible_events)
         eligible_ambiguous = sum(kind not in {"sentence_boundary", "paragraph_end"} for _, kind in eligible_events)
         self.assertEqual((actual, ambiguous), (354, 81))
-        self.assertEqual((eligible_actual, eligible_ambiguous), (271, 36))
+        self.assertEqual((eligible_actual, eligible_ambiguous), (271, 37))
 
     def test_printed_page_10_manual_sample_has_20_sentence_boundaries(self):
         source = SOURCE_PATH.read_text(encoding="utf-8")
@@ -167,7 +167,13 @@ class Run27V26EnumeratorTests(unittest.TestCase):
         self.assertEqual(sum(k in {"sentence_boundary", "paragraph_end"} for k in events), 20)
         self.assertEqual(sum(k not in {"sentence_boundary", "paragraph_end"} for k in events), 5)
 
-    def test_abbreviations_and_initials_are_not_sentence_splits(self):
+
+    def test_heading_numbered_heading_and_ambiguous_short_line_classification(self):
+        self.assertEqual(_paragraph_kind("STRATEGIC PRIORITIES"), "heading")
+        self.assertEqual(_paragraph_kind("2. Strategic priorities"), "heading")
+        self.assertEqual(_paragraph_kind("A Short Mixed Case Line"), "AMBIGUOUS_HEADING_OR_BODY")
+        self.assertIsNone(_paragraph_kind("The Department will continue to act."))
+\n    def test_abbreviations_and_initials_are_not_sentence_splits(self):
         text = "The U.S. Homeland and DoW remain protected. Next sentence."
         events = list(_sentence_boundaries(text))
         actual = [offset for offset, kind in events if kind in {"sentence_boundary", "paragraph_end"}]
