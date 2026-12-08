@@ -1,0 +1,103 @@
+name: Run27 v2.6 frozen-inventory verification
+
+on:
+  pull_request:
+    types: [opened]
+
+permissions:
+  contents: read
+
+jobs:
+  verify-frozen-inventory:
+    if: github.event.pull_request.head.ref == 'verification/run27-v26-frozen-inventory-20261209'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the exact frozen implementation
+        uses: actions/checkout@v4
+        with:
+          ref: 682fd15c2113da5499731d99cd1c244fa2452bcd
+          fetch-depth: 1
+
+      - name: Assert frozen implementation commit
+        run: |
+          test "$(git rev-parse HEAD)" = "682fd15c2113da5499731d99cd1c244fa2452bcd"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install test/runtime dependencies
+        run: python -m pip install -r requirements-test.txt
+
+      - name: Enumerate once from the frozen register and source
+        run: |
+          python tools/enumerate_run27_v26_candidates.py \
+            --source docs/experiments/fixtures/run27-canonical-legacy-poppler.txt \
+            --sidecar docs/experiments/fixtures/run27-historical-reproduction-page-offsets.json \
+            --caption-exclusions docs/experiments/run27-caption-exclusion-list-v1.json \
+            --expected-sidecar-sha256 53ca480933e3145af351af2f965711c30e85592d1f6176aeb0aada15d36aeefe \
+            --expected-registry-sha256 aa248a6b1f57128d089317d1f309a3673337c91490bd1c4d71e84cdf5db9b066 \
+            --seed hs-run27-v26-placement-selection-v1-20261208 \
+            --output run27-v26-verification-inventory.json
+
+      - name: Verify exact repeatability and all 12 cell counts
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          report = json.loads(Path("run27-v26-verification-inventory.json").read_text())
+          expected_cells = {
+              "P1": {"same_paragraph": 6, "same_chunk": 46, "adjacent_chunks": 88, "far": 32},
+              "P2": {"same_paragraph": 5, "same_chunk": 81, "adjacent_chunks": 69, "far": 21},
+              "P3": {"same_paragraph": 0, "same_chunk": 64, "adjacent_chunks": 111, "far": 0},
+          }
+          assert report["status"] == "ENUMERATED_REVIEW_REQUIRED"
+          assert report["candidate_set_sha256"] == "5e5add850fe8f1c32f187f5895bf7df92bf8cc93c0360998cc6010a6e016407b"
+          assert report["candidate_record_count"] == 3252
+          assert report["enumeration_stats"]["candidate_boundary_count"] == 271
+          assert report["inputs"]["caption_exclusions_sha256"] == "d6f0726c23dd84c367b11854f3a57d9e1411a7a0256d9699031bd3b2d302f58f"
+          assert report["model_calls"] == 0
+          assert report["fixtures_created"] is False
+          assert report["contexts_created"] is False
+          for family, bins in expected_cells.items():
+              for bin_name, expected in bins.items():
+                  actual = report["counts_by_family_and_bin"][family][bin_name]["final_eligible"]
+                  assert actual == expected, f"{family}/{bin_name}: expected {expected}, got {actual}"
+          for family in ("P1", "P2", "P3"):
+              for bin_name in ("same_paragraph", "same_chunk", "adjacent_chunks", "far"):
+                  rows = [r for r in report["candidates"] if r["family"] == family and r["bin"] == bin_name]
+                  assert len(rows) == 271, f"{family}/{bin_name}: expected 271 boundary records, got {len(rows)}"
+          print(json.dumps({
+              "status": "FROZEN_INVENTORY_VERIFIED",
+              "candidate_set_sha256": report["candidate_set_sha256"],
+              "candidate_record_count": report["candidate_record_count"],
+              "candidate_boundary_count": report["enumeration_stats"]["candidate_boundary_count"],
+              "eligible_by_cell": expected_cells,
+              "model_calls": report["model_calls"],
+              "fixtures_created": report["fixtures_created"],
+              "contexts_created": report["contexts_created"],
+          }, indent=2))
+          PY
+
+      - name: Build baseline delta report
+        run: |
+          python tools/compare_run27_v26_post_exclusion_inventory.py \
+            --final run27-v26-verification-inventory.json \
+            --json-out run27-v26-verification-delta.json \
+            --markdown-out run27-v26-verification-delta.md
+
+      - name: Retain verified inventory and delta (success only)
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: run27-v26-frozen-inventory-verification
+          path: |
+            run27-v26-verification-inventory.json
+            run27-v26-verification-delta.json
+            run27-v26-verification-delta.md
+          if-no-files-found: error
+          retention-days: 90
