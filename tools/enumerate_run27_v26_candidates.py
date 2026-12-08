@@ -1,0 +1,416 @@
+#!/usr/bin/env python3
+"""Exhaustive Run 27 v2.6 candidate inventory; never creates fixtures or calls models."""
+from __future__ import annotations
+
+import argparse
+from collections import Counter
+import hashlib
+import json
+from pathlib import Path
+import re
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+REGISTRY_PATH = ROOT / "docs/experiments/run27-v2-plant-registry-v1.json"
+CAPTION_PATH = ROOT / "docs/experiments/run27-caption-exclusion-list-v1.json"
+PINNED_REGISTRY_SHA256 = "aa248a6b1f57128d089317d1f309a3673337c91490bd1c4d71e84cdf5db9b066"
+PINNED_SEED = "hs-run27-v26-placement-selection-v1-20261208"
+EXPECTED_SOURCE_SHA256 = "42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb"
+EXPECTED_SOURCE_CHARS = 63020
+CHUNK_CAP = 16000
+TARGET_CHUNKS = 1
+OVERLAP = 0.08
+BINS = ("same_paragraph", "same_chunk", "adjacent_chunks", "far")
+ABBREVIATIONS = {"Mr.", "Mrs.", "Ms.", "Dr.", "Prof.", "Gen.", "Sen.", "Rep.", "U.S.", "U.K.", "e.g.", "i.e.", "etc.", "No.", "Fig."}
+
+
+def sha256(raw: bytes) -> str:
+    return hashlib.sha256(raw).hexdigest()
+
+
+def canonical_inventory_hash(records: list[dict]) -> str:
+    """Hash a sorted, fixed-field-order JSON serialization."""
+    fields = ("candidate_id", "family", "bin", "offset", "paragraph_start",
+              "paragraph_end", "pdf_page", "printed_page", "source",
+              "nearest_partner", "nearest_gap", "plant_chunk_ids",
+              "partner_chunk_ids", "boundary_clearance", "status")
+    ordered = []
+    for row in sorted(records, key=lambda x: (x["family"], x["bin"], x["candidate_id"])):
+        ordered.append({key: row.get(key) for key in fields})
+    payload = json.dumps(ordered, ensure_ascii=False, separators=(",", ":"))
+    return sha256(payload.encode("utf-8"))
+
+
+def _load_and_verify(source_path: Path, sidecar_path: Path, registry_path: Path,
+                     caption_path: Path, expected_sidecar_sha256: str,
+                     expected_registry_sha256: str, seed: str):
+    source_bytes = source_path.read_bytes()
+    source_sha = sha256(source_bytes)
+    source = source_bytes.decode("utf-8")
+    if source_sha != EXPECTED_SOURCE_SHA256 or len(source) != EXPECTED_SOURCE_CHARS:
+        raise ValueError("canonical source SHA-256/character-count mismatch")
+    registry_bytes = registry_path.read_bytes()
+    registry_sha = sha256(registry_bytes)
+    if registry_sha != PINNED_REGISTRY_SHA256 or registry_sha != expected_registry_sha256:
+        raise ValueError("registry SHA-256 mismatch")
+    if seed != PINNED_SEED:
+        raise ValueError("placement-selection seed mismatch")
+    sidecar_bytes = sidecar_path.read_bytes()
+    sidecar_sha = sha256(sidecar_bytes)
+    if not expected_sidecar_sha256 or sidecar_sha != expected_sidecar_sha256:
+        raise ValueError("page-sidecar SHA-256 mismatch")
+    sidecar = json.loads(sidecar_bytes.decode("utf-8"))
+    sidecar_source_sha = sidecar.get("canonical_text_sha256", sidecar.get("cleaned_text_sha256"))
+    sidecar_chars = sidecar.get("canonical_text_characters", sidecar.get("cleaned_text_chars"))
+    if sidecar_source_sha != source_sha or sidecar_chars != len(source):
+        raise ValueError("page-sidecar canonical source binding mismatch")
+    if sidecar.get("alignment_status") != "SOURCE_IDENTITY_SUPPORTED_BY_ALIGNMENT":
+        raise ValueError("page-sidecar alignment is not supported")
+    if not isinstance(sidecar.get("page_records"), list) or not sidecar["page_records"]:
+        raise ValueError("page-sidecar page_records missing or malformed")
+    caption_bytes = caption_path.read_bytes()
+    caption = json.loads(caption_bytes.decode("utf-8"))
+    if caption.get("canonical_source_sha256") != source_sha or caption.get("canonical_source_chars") != len(source):
+        raise ValueError("caption exclusion list source binding mismatch")
+    status = caption.get("status")
+    if status not in {"PENDING_REVIEW", "COMPLETE"}:
+        raise ValueError("caption exclusion list status must be PENDING_REVIEW or COMPLETE")
+    intervals = caption.get("intervals")
+    if not isinstance(intervals, list):
+        raise ValueError("caption exclusion intervals must be a list")
+    if status == "COMPLETE":
+        for item in intervals:
+            if not isinstance(item, dict) or not isinstance(item.get("start"), int) or not isinstance(item.get("end"), int):
+                raise ValueError("malformed reviewed caption/exclusion interval")
+            if not (0 <= item["start"] < item["end"] <= len(source)):
+                raise ValueError("caption/exclusion interval outside canonical source")
+            if not item.get("reason") or not item.get("pdf_page"):
+                raise ValueError("reviewed exclusion interval missing reason/page")
+    return source, sidecar, caption, {
+        "canonical_source_sha256": source_sha,
+        "canonical_source_chars": len(source),
+        "sidecar_sha256": sidecar_sha,
+        "registry_sha256": registry_sha,
+        "caption_exclusions_sha256": sha256(caption_bytes),
+        "seed": seed,
+        "caption_review_status": status,
+    }
+
+
+def _paragraphs(source: str):
+    # Blank-line runs and form feeds terminate paragraphs; offsets remain raw.
+    for match in re.finditer(r"(?s)(?<!^)\A|", ""):
+        pass
+    separators = re.compile(r"\n[ \t]*\n|\f+")
+    start = 0
+    for sep in separators.finditer(source):
+        end = sep.start()
+        if source[start:end].strip():
+            yield start, end, source[start:end]
+        start = sep.end()
+    if source[start:].strip():
+        yield start, len(source), source[start:]
+
+
+def _paragraph_kind(text: str) -> str | None:
+    lines = [line for line in text.splitlines() if line.strip()]
+    if not lines:
+        return "empty_paragraph"
+    if any(re.match(r"^\s*(?:►|•|▪|◦|-|\*|\d+[.)])\s+", line) for line in lines):
+        return "list_item"
+    stripped = text.strip()
+    if len(lines) == 1 and not re.search(r"[.!?][\s]*$", stripped):
+        return "heading"
+    if len(stripped) < 100 and stripped.isupper():
+        return "heading"
+    return None
+
+
+def _sentence_boundaries(paragraph: str):
+    for match in re.finditer(r"[.!?]", paragraph):
+        pos = match.end()
+        before = paragraph[:pos]
+        after = paragraph[pos:]
+        char = match.group()
+        if char == ".":
+            token_match = re.search(r"(?:[A-Za-z](?:\.[A-Za-z]){0,3}\.|[A-Za-z]+\.)$", before)
+            token = token_match.group() if token_match else ""
+            if token in ABBREVIATIONS or re.search(r"\d\.\d$", before):
+                yield pos, "ambiguous_abbreviation_or_decimal"
+                continue
+            if re.search(r"\.{2,}$", before):
+                yield pos, "dotted_leader"
+                continue
+            if re.search(r"\b[A-Z]\.$", before):
+                yield pos, "initial"
+                continue
+        if after and not re.match(r"[ \t\r\n]", after):
+            continue
+        if after.startswith("\n\n") or after.startswith("\r\n\r\n"):
+            # Paragraph boundary: retain as an end candidate, but don't traverse it.
+            yield pos, "paragraph_end"
+        else:
+            yield pos, "sentence_boundary"
+
+
+def _page_for_span(sidecar: dict, start: int, end: int):
+    hits = []
+    for page in sidecar["page_records"]:
+        a, b = page.get("canonical_char_start"), page.get("canonical_char_end")
+        if isinstance(a, int) and isinstance(b, int) and a <= start and end <= b:
+            hits.append(page)
+    return hits[0] if len(hits) == 1 else None
+
+
+def _phrase_spans(source: str, phrase: str):
+    pieces = re.split(r"(\s+)", phrase)
+    pattern = "".join(r"\s+" if piece.isspace() else re.escape(piece) for piece in pieces if piece != "")
+    return [m.span() for m in re.finditer(pattern, source)]
+
+
+def _partner_inventory(source: str, registry: dict):
+    result = {}
+    normalized_source = re.sub(r"\s+", " ", source).strip()
+    for family_id, family in registry["families"].items():
+        spans = []
+        for item in family["detection_partners"]:
+            normalized_phrase = re.sub(r"\s+", " ", item["text"]).strip()
+            count = normalized_source.count(normalized_phrase)
+            matches = _phrase_spans(source, item["text"])
+            if count == 0 or not matches:
+                raise ValueError(f"unresolved detection phrase {family_id}/{item['label']}")
+            if len(matches) != count:
+                raise ValueError(f"ambiguous normalized-to-raw mapping {family_id}/{item['label']}")
+            for start, end in matches:
+                spans.append({"label": item["label"], "start": start, "end": end,
+                              "role": "detection", "text": source[start:end]})
+        for item in family.get("geometry_anchors", []):
+            start, end = item["start"], item["end"]
+            raw = source[start:end]
+            if raw != item["text"] or sha256(raw.encode("utf-8")) != item["sha256"]:
+                raise ValueError(f"geometry anchor mismatch {family_id}/{item['label']}")
+            spans.append({"label": item["label"], "start": start, "end": end,
+                          "role": "geometry_anchor", "text": raw})
+        result[family_id] = spans
+    return result
+
+
+def _chunk_spans(text: str):
+    # Import the exact production helpers; no local chunking approximation.
+    from app import compute_pass2_chunk_size
+    from contradiction_logic import chunk_text
+    size = min(compute_pass2_chunk_size(len(text), TARGET_CHUNKS), CHUNK_CAP)
+    chunks = list(chunk_text(text, size, overlap=OVERLAP))
+    step = int(size * (1.0 - OVERLAP))
+    spans = [(i * step, min(len(text), i * step + size)) for i in range(len(chunks))]
+    if any(chunk != text[a:b] for chunk, (a, b) in zip(chunks, spans)):
+        raise AssertionError("production chunk_text output differs from calculated chunk spans")
+    return size, step, spans
+
+
+def _chunk_ids(spans, start, end):
+    return [i for i, (a, b) in enumerate(spans) if max(a, start) < min(b, end)]
+
+
+def _boundary_clearance(spans, start, end, doc_len):
+    boundaries = sorted({v for pair in spans for v in pair if 0 < v < doc_len})
+    distances = []
+    for boundary in boundaries:
+        if start < boundary < end:
+            distances.append(0)
+        elif boundary <= start:
+            distances.append(start - boundary)
+        elif boundary >= end:
+            distances.append(boundary - end)
+    return min(distances) if distances else doc_len
+
+
+def enumerate_inventory(source: str, sidecar: dict, registry: dict, caption: dict,
+                        seed: str):
+    partner_spans = _partner_inventory(source, registry)
+    paragraphs = list(_paragraphs(source))
+    counts = {family: {bin_name: {"considered": 0, "provisional_geometry_pass": 0,
+                                  "final_eligible": 0, "rejected_by_rule": {}} 
+                       for bin_name in BINS} for family in registry["families"]}
+    candidates = []
+    for paragraph_index, (pstart, pend, paragraph) in enumerate(paragraphs):
+        kind = _paragraph_kind(paragraph)
+        if kind:
+            for family in counts:
+                for bin_name in BINS:
+                    bucket = counts[family][bin_name]
+                    bucket["rejected_by_rule"][kind] = bucket["rejected_by_rule"].get(kind, 0) + 1
+            continue
+        page = _page_for_span(sidecar, pstart, pend)
+        page_reason = None
+        if page is None:
+            page_reason = "paragraph_not_mapped_to_one_page"
+        elif page.get("source") == "ocr":
+            page_reason = "ocr_page"
+        elif page.get("status") != "exact_match":
+            page_reason = "page_not_exact_match"
+        for local_offset, boundary_kind in _sentence_boundaries(paragraph):
+            offset = pstart + local_offset
+            if boundary_kind == "ambiguous_abbreviation_or_decimal" or boundary_kind == "dotted_leader" or boundary_kind == "initial":
+                for family in counts:
+                    for bin_name in BINS:
+                        bucket = counts[family][bin_name]
+                        bucket["considered"] += 1
+                        bucket["rejected_by_rule"][boundary_kind] = bucket["rejected_by_rule"].get(boundary_kind, 0) + 1
+                continue
+            candidate_id = hashlib.sha256(f"{seed}\0{offset}\0{pstart}".encode()).hexdigest()[:20]
+            structural_reason = page_reason
+            if structural_reason is None:
+                for family_spans in partner_spans.values():
+                    if any(s["start"] < offset < s["end"] for s in family_spans):
+                        structural_reason = "inside_registered_partner_span"
+                        break
+            if structural_reason is None and caption["status"] == "COMPLETE":
+                if any(max(pstart, x["start"]) < min(pend, x["end"]) for x in caption["intervals"]):
+                    structural_reason = "reviewed_exclusion_interval"
+            inserted_prefix = " "
+            plant_results = {}
+            for family_id, family in registry["families"].items():
+                plant = family["plant"]
+                modified = source[:offset] + inserted_prefix + plant + source[offset:]
+                plant_start = offset + len(inserted_prefix)
+                plant_end = plant_start + len(plant)
+                shift = len(inserted_prefix) + len(plant)
+                size, step, chunk_spans = _chunk_spans(modified)
+                plant_chunks = _chunk_ids(chunk_spans, plant_start, plant_end)
+                shifted = []
+                for item in partner_spans[family_id]:
+                    a, b = item["start"], item["end"]
+                    if a >= offset:
+                        a += shift
+                        b += shift
+                    shifted.append({**item, "start": a, "end": b,
+                                    "chunk_ids": _chunk_ids(chunk_spans, a, b)})
+                clear = _boundary_clearance(chunk_spans, plant_start, plant_end, len(modified))
+                geometry = []
+                for item in shifted:
+                    gap = max(0, max(plant_start, item["start"]) - min(plant_end, item["end"]))
+                    # Correct edge-to-edge gap for non-overlapping spans.
+                    if item["end"] <= plant_start:
+                        gap = plant_start - item["end"]
+                    elif item["start"] >= plant_end:
+                        gap = item["start"] - plant_end
+                    else:
+                        gap = 0
+                    shared = bool(set(plant_chunks).intersection(item["chunk_ids"]))
+                    geometry.append({**item, "gap": gap, "shared_chunk": shared})
+                nearest = min(geometry, key=lambda x: x["gap"])
+                same_paragraph = any(
+                    s["start"] >= pstart and s["end"] <= pend and
+                    max(0, max(offset, s["start"]) - min(offset, s["end"])) < 500
+                    for s in partner_spans[family_id]
+                )
+                same_chunk = any(g["shared_chunk"] and g["gap"] >= 500 for g in geometry)
+                adjacent = any(
+                    not g["shared_chunk"] and
+                    min(abs(a-b) for a in plant_chunks for b in g["chunk_ids"]) == 1
+                    for g in geometry if g["chunk_ids"]
+                )
+                far = (all(g["gap"] >= 16000 and not g["shared_chunk"] for g in geometry)
+                       and clear >= 1280)
+                statuses = {
+                    "same_paragraph": same_paragraph,
+                    "same_chunk": same_chunk and not same_paragraph,
+                    "adjacent_chunks": adjacent and not same_paragraph and not same_chunk,
+                    "far": far and not same_paragraph and not same_chunk and not adjacent,
+                }
+                plant_results[family_id] = {
+                    "statuses": statuses, "nearest": nearest, "plant_chunks": plant_chunks,
+                    "partner_chunks": sorted({cid for g in geometry for cid in g["chunk_ids"]}),
+                    "clearance": clear, "chunk_size": size, "chunk_step": step,
+                }
+            for family_id, statuses in plant_results.items():
+                for bin_name, passed in statuses["statuses"].items():
+                    bucket = counts[family_id][bin_name]
+                    bucket["considered"] += 1
+                    if structural_reason:
+                        bucket["rejected_by_rule"][structural_reason] = bucket["rejected_by_rule"].get(structural_reason, 0) + 1
+                    elif not passed:
+                        reason = {
+                            "same_paragraph": "no_partner_within_500_chars_in_same_paragraph",
+                            "same_chunk": "no_partner_500_plus_chars_in_shared_chunk",
+                            "adjacent_chunks": "no_immediately_adjacent_chunk_partner",
+                            "far": "far_distance_chunk_separation_or_boundary_margin_failed",
+                        }[bin_name]
+                        bucket["rejected_by_rule"][reason] = bucket["rejected_by_rule"].get(reason, 0) + 1
+                    else:
+                        bucket["provisional_geometry_pass"] += 1
+                        if caption["status"] == "COMPLETE":
+                            bucket["final_eligible"] += 1
+                        else:
+                            bucket["rejected_by_rule"]["CAPTION_EXCLUSIONS_PENDING"] = bucket["rejected_by_rule"].get("CAPTION_EXCLUSIONS_PENDING", 0) + 1
+                    result = plant_results[family_id]
+                    candidates.append({
+                        "candidate_id": candidate_id, "family": family_id, "bin": bin_name,
+                        "offset": offset, "paragraph_start": pstart, "paragraph_end": pend,
+                        "pdf_page": page.get("pdf_page") if page else None,
+                        "printed_page": page.get("printed_page") if page else None,
+                        "source": page.get("source") if page else None,
+                        "nearest_partner": result["nearest"]["label"],
+                        "nearest_gap": result["nearest"]["gap"],
+                        "plant_chunk_ids": result["plant_chunks"],
+                        "partner_chunk_ids": result["partner_chunks"],
+                        "boundary_clearance": result["clearance"],
+                        "status": ("CAPTION_EXCLUSIONS_PENDING" if caption["status"] != "COMPLETE"
+                                   else ("FINAL_ELIGIBLE" if passed and not structural_reason else
+                                         "REJECTED")),
+                        "structural_rejection": structural_reason,
+                    })
+    return candidates, counts
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--source", required=True)
+    parser.add_argument("--sidecar", required=True)
+    parser.add_argument("--caption-exclusions", default=str(CAPTION_PATH))
+    parser.add_argument("--expected-sidecar-sha256", required=True)
+    parser.add_argument("--expected-registry-sha256", required=True)
+    parser.add_argument("--seed", required=True)
+    parser.add_argument("--output", default="run27-v26-candidate-inventory.json")
+    args = parser.parse_args()
+    source, sidecar, caption, inputs = _load_and_verify(
+        Path(args.source), Path(args.sidecar), REGISTRY_PATH,
+        Path(args.caption_exclusions), args.expected_sidecar_sha256,
+        args.expected_registry_sha256, args.seed,
+    )
+    registry = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
+    candidates, counts = enumerate_inventory(source, sidecar, registry, caption, args.seed)
+    provisional = caption["status"] != "COMPLETE"
+    inventory_hash = canonical_inventory_hash(candidates)
+    report = {
+        "schema_version": "run27-v26-candidate-inventory-v1",
+        "status": "CAPTION_EXCLUSIONS_PENDING" if provisional else "ENUMERATED_REVIEW_REQUIRED",
+        "provisional_inventory_sha256": inventory_hash if provisional else None,
+        "candidate_set_sha256": None if provisional else inventory_hash,
+        "final_eligible_candidates_authorized": not provisional,
+        "inputs": inputs,
+        "paragraph_count": len(list(_paragraphs(source))),
+        "candidate_record_count": len(candidates),
+        "counts_by_family_and_bin": counts,
+        "candidates": candidates,
+        "note": ("All candidates are provisional; none is final-eligible until the reviewed "
+                 "caption/table/chart/callout exclusion list is complete." if provisional else
+                 "Enumeration is complete but candidate review is still required."),
+        "fixtures_created": False,
+        "contexts_created": False,
+        "model_calls": 0,
+    }
+    Path(args.output).write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({
+        "status": report["status"], "candidate_record_count": len(candidates),
+        "counts_by_family_and_bin": counts,
+        "provisional_inventory_sha256": report["provisional_inventory_sha256"],
+        "candidate_set_sha256": report["candidate_set_sha256"],
+        "output": args.output,
+    }, ensure_ascii=False, indent=2))
+
+
+if __name__ == "__main__":
+    main()
