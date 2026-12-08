@@ -252,6 +252,20 @@ The protocol owner must state the actual review-context count explicitly. The ba
 
 
 
+## 10.6 Provisional exhaustive enumeration while caption review is pending
+
+**This amendment supersedes the pending-caption hard-stop in §10.2 for diagnostic candidate enumeration only.** It does not authorize fixtures, review contexts, or model calls.
+
+- The enumerator may run while the caption/table/chart/callout exclusion input has status `PENDING_REVIEW`. Every output must then carry status `CAPTION_EXCLUSIONS_PENDING`; every candidate record is provisional; `final_eligible` must remain zero for every family/bin; and `candidate_set_sha256` must be null.
+- A deterministic `provisional_inventory_sha256` may be emitted for debugging only. It is not the final candidate-set hash and must not be presented as a frozen or meaningful candidate-set identity. Once the reviewed exclusion list is loaded, rebuild the complete inventory and compute the final hash from that rebuilt set.
+- The reviewed exclusion input must be `COMPLETE`, bound to the canonical source hash/length, and include reviewer, review date, and validated intervals before any candidate can be marked final-eligible. An explicitly reviewed empty interval list is permitted.
+- A zero-candidate result is a valid computed result, not an exception. Record the eligible count as exactly zero for each affected family/bin, the total paragraph and sentence-boundary counts, and per-rule rejection counts. Do not manufacture a placement or infer eligibility from a missing output row.
+- The candidate-set hash is SHA-256 over canonical JSON serialization: records sorted by family, bin, and candidate ID; fixed field order; UTF-8; no insignificant whitespace. Add a regression test that independently builds the same inventory twice and asserts identical hashes.
+- Before enumeration starts, hard-verify: canonical text SHA-256 and character count; actual sidecar file SHA-256 plus its canonical-source binding and supported alignment status; registry file SHA-256; and the exact frozen seed `hs-run27-v26-placement-selection-v1-20261208`. Any mismatch is a hard failure before paragraph scanning or candidate enumeration.
+- The enumerator uses the production `compute_pass2_chunk_size` and `chunk_text` functions with the frozen v2.6 settings. It emits the full candidate inventory and rejection ledger only. It creates no fixtures or contexts and makes zero model calls.
+
+The registry file SHA-256 is `aa248a6b1f57128d089317d1f309a3673337c91490bd1c4d71e84cdf5db9b066`. The page-sidecar SHA-256 is an explicit required runtime input and must be recorded in each report; it is not guessed or copied from an earlier artifact.
+
 ## 11. Plant/control/partner source of truth
 
 All exact plant sentences, compatible controls, detection-partner phrases, and the P3 geometry-only anchor are defined only in `docs/experiments/run27-v2-plant-registry-v1.json`. The builder and regression tests load that file. Any Markdown copy is explanatory only and must not become a second editable source. The registry SHA-256 is pinned above and must be recomputed whenever the registry bytes change. The v2.6 builder is currently a registry preflight and deliberately exits before producing feasibility output; exhaustive enumeration and all 12 recomputed cells remain unimplemented.
