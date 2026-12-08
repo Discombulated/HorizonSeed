@@ -36,8 +36,8 @@ def derive_blocks(source: str, sidecar: dict, register: dict) -> list[dict]:
     if register.get("schema_version") != 2:
         raise ValueError("caption exclusion register schema_version must be 2")
     blocks = register.get("blocks")
-    if not isinstance(blocks, list) or len(blocks) != 9:
-        raise ValueError("caption exclusion register must contain exactly nine blocks")
+    if not isinstance(blocks, list) or not blocks:
+        raise ValueError("caption exclusion register must contain at least one block")
     derived = []
     seen_ids = set()
     for block in blocks:
@@ -64,7 +64,7 @@ def derive_blocks(source: str, sidecar: dict, register: dict) -> list[dict]:
             raise ValueError(f"{block_id}: block requires ordered fragments")
         mapped = []
         failure = None
-        previous_start = -1
+        previous_end = -1
         for fragment in fragments:
             text = fragment.get("text", "")
             normalized = normalize(text)
@@ -76,13 +76,13 @@ def derive_blocks(source: str, sidecar: dict, register: dict) -> list[dict]:
                 failure = f"fragment_match_count_{len(matches)}"
                 break
             start, end = matches[0]
-            if start < previous_start:
-                failure = "fragments_out_of_reading_order"
+            if start < previous_end:
+                failure = "fragments_out_of_reading_order_or_overlapping"
                 break
             if not (page["canonical_char_start"] <= start < end <= page["canonical_char_end"]):
                 failure = "fragment_not_on_registered_pdf_page"
                 break
-            previous_start = start
+            previous_end = end
             mapped.append({
                 "id": fragment.get("id"),
                 "text": text,
