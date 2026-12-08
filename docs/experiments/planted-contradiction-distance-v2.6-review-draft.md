@@ -2,7 +2,7 @@
 
 **Status:** REVIEW DRAFT ONLY. Not active and not a protocol freeze. The user has separately authorized the feasibility-only builder/report after review of the v2.6 geometry clarifications. No fixtures, contexts, or model calls are authorized.
 
-**Base protocol:** `docs/experiments/planted-contradiction-distance-v1.md` through v2.5 on `diagnostic/page-mapped-plant-builder-v22`. Exact plants, compatible controls, detection partners, and the P3 geometry anchor are single-sourced in `docs/experiments/run27-v2-plant-registry-v1.json`.
+**Base protocol:** `docs/experiments/planted-contradiction-distance-v1.md` through v2.5 on `diagnostic/page-mapped-plant-builder-v22`. Exact plants, compatible controls, detection partners, and the P3 geometry anchor are single-sourced in `docs/experiments/run27-v2-plant-registry-v1.json`. Registry file SHA-256 (UTF-8 bytes, including trailing newline): `0c1e71d3a74c40b99949e6b3f0e9b67e97fbf3e962bda695fbb00e2b9dab12e7`.
 
 ## 1. Source identity and provenance
 
@@ -254,4 +254,4 @@ The protocol owner must state the actual review-context count explicitly. The ba
 
 ## 11. Plant/control/partner source of truth
 
-All exact plant sentences, compatible controls, detection-partner phrases, and the P3 geometry-only anchor are defined only in `docs/experiments/run27-v2-plant-registry-v1.json`. The builder and regression tests load that file. Any Markdown copy is explanatory only and must not become a second editable source. The v2.6 builder is currently a registry preflight and deliberately exits before producing feasibility output; exhaustive enumeration and all 12 recomputed cells remain unimplemented.
+All exact plant sentences, compatible controls, detection-partner phrases, and the P3 geometry-only anchor are defined only in `docs/experiments/run27-v2-plant-registry-v1.json`. The builder and regression tests load that file. Any Markdown copy is explanatory only and must not become a second editable source. The registry SHA-256 is pinned above and must be recomputed whenever the registry bytes change. The v2.6 builder is currently a registry preflight and deliberately exits before producing feasibility output; exhaustive enumeration and all 12 recomputed cells remain unimplemented.
