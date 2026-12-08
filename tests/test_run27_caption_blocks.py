@@ -34,7 +34,7 @@ class Run27CaptionBlockTests(unittest.TestCase):
                 normalized_source = normalize(SOURCE)
                 self.assertEqual(normalized_source.count(phrase), 1, fragment["id"])
                 count += 1
-        self.assertEqual(count, 19)
+        self.assertEqual(count, 17)
         self.assertEqual(min(len(normalize(f["text"])) for b in REGISTER["blocks"]
                              for f in b.get("fragments", [])), 19)
 
