@@ -34,7 +34,7 @@ def canonical_inventory_hash(records: list[dict]) -> str:
     fields = ("candidate_id", "family", "bin", "offset", "paragraph_start",
               "paragraph_end", "pdf_page", "printed_page", "source",
               "nearest_partner", "nearest_gap", "plant_chunk_ids",
-              "partner_chunk_ids", "boundary_clearance", "status")
+              "partner_chunk_ids", "boundary_clearance", "status", "structural_rejection", "geometry_pass")
     ordered = []
     for row in sorted(records, key=lambda x: (x["family"], x["bin"], x["candidate_id"])):
         ordered.append({key: row.get(key) for key in fields})
@@ -378,6 +378,7 @@ def enumerate_inventory(source: str, sidecar: dict, registry: dict, caption: dic
                                    else ("FINAL_ELIGIBLE" if passed and not structural_reason else
                                          "REJECTED")),
                         "structural_rejection": structural_reason,
+                        "geometry_pass": passed,
                     })
     stats["candidate_record_count"] = len(candidates)
     stats["candidate_boundary_count"] = len({row["candidate_id"] for row in candidates})
