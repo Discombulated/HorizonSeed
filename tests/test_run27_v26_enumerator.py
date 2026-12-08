@@ -286,3 +286,46 @@ class Run27V26EnumeratorTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Run27VisualExclusionRegisterTests(unittest.TestCase):
+    def test_proposed_visual_exclusions_are_exactly_mapped_and_remain_pending(self):
+        source = SOURCE_PATH.read_text(encoding="utf-8")
+        sidecar = json.loads(SIDECAR_PATH.read_text(encoding="utf-8"))
+        exclusions = json.loads(CAPTION_PATH.read_text(encoding="utf-8"))
+        self.assertEqual(exclusions["status"], "PENDING_REVIEW")
+        self.assertIsNone(exclusions["reviewer"])
+        self.assertIsNone(exclusions["reviewed_at"])
+        self.assertEqual(exclusions["canonical_source_sha256"],
+                         "42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb")
+        self.assertEqual(exclusions["canonical_source_chars"], len(source))
+
+        page_rows = {row["pdf_page"]: row for row in sidecar["pages"]}
+        self.assertEqual(len(exclusions["intervals"]), 19)
+        for item in exclusions["intervals"]:
+            start, end, page = item["start"], item["end"], item["pdf_page"]
+            self.assertTrue(0 <= start < end <= len(source), item)
+            self.assertIn(page, page_rows, item)
+            self.assertGreaterEqual(start, page_rows[page]["start_char"], item)
+            self.assertLessEqual(end, page_rows[page]["end_char_exclusive"], item)
+            self.assertTrue(item["reason"], item.get("description"))
+
+            if item["reason"] == "photo_caption_text_fragment":
+                self.assertEqual(source[start:end], item["description"])
+                self.assertEqual(source.count(item["description"]), 1)
+            elif item["reason"] == "callout_panel_body_text":
+                self.assertEqual(" ".join(source[start:end].split()),
+                                 " ".join(item["description"].split()))
+            elif item["reason"] in {"whole_page_ambiguous_pull_quote_fallback",
+                                    "whole_page_chart_ambiguity_fallback"}:
+                self.assertEqual(start, page_rows[page]["start_char"])
+                self.assertEqual(end, page_rows[page]["end_char_exclusive"])
+
+    def test_pre_regeneration_predictions_are_written_to_protocol(self):
+        draft = DRAFT_PATH.read_text(encoding="utf-8")
+        self.assertIn("10.10 Visual-review decisions and pre-regeneration predictions", draft)
+        self.assertIn("PDF pages 17 and 19 will trigger whole-page fallback", draft)
+        self.assertIn("P1 detection partner 3", draft)
+        self.assertIn("PDF page 21 caption fragments", draft)
+        self.assertIn("PDF page 28 caption fragments", draft)
+        self.assertIn("must not be run against it as a final exclusion list", draft)
