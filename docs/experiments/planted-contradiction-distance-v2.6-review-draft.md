@@ -2,7 +2,7 @@
 
 **Status:** REVIEW DRAFT ONLY. Not active and not a protocol freeze. The user has separately authorized the feasibility-only builder/report after review of the v2.6 geometry clarifications. No fixtures, contexts, or model calls are authorized.
 
-**Base protocol:** `docs/experiments/planted-contradiction-distance-v1.md` through v2.5 on `diagnostic/page-mapped-plant-builder-v22`.
+**Base protocol:** `docs/experiments/planted-contradiction-distance-v1.md` through v2.5 on `diagnostic/page-mapped-plant-builder-v22`. Exact plants, compatible controls, detection partners, and the P3 geometry anchor are single-sourced in `docs/experiments/run27-v2-plant-registry-v1.json`.
 
 ## 1. Source identity and provenance
 
@@ -169,17 +169,12 @@ For each plant, "every registered partner" means every occurrence of every partn
 
 The 1,280-character internal chunk-window-boundary clearance applies to the full inserted plant span in the **adjacent_chunks** and **far** bins only. It does not apply to **same_paragraph** or **same_chunk**. For applicable bins, compute the minimum distance from either end of the full plant span to every internal start/end edge of the post-insertion production chunk windows. Do not count document start or document end as internal boundaries.
 
-### P2 source-claim context and page-break scope
-
-The registered P2 source span remains the exact 97-character fragment at canonical offsets [2832, 2929). It begins mid-sentence with "nor will we make up for allied security shortfalls..." The review context must display the full sentence across the page 5/page 6 boundary, with the registered fragment visibly marked, so the preceding "neither America's duty nor in our nation's interest to act everywhere on our own" clause is not hidden.
-
-The recovered page-5 OCR transcription ends this sentence fragment with "nor in"; page 6 continues "our nation's interest to act everywhere on our own, nor will we make up for allied security shortfalls from their leaders’ own irresponsible choices." Page 5 is an OCR page. Its image-level transcription check has **not** been recorded in this amendment. Before fixture/context approval, compare the preceding page-5 wording against the PDF page image and record the result. Do not treat the text-layer/OCR sidecar match as image-level verification.
 
 ## 9. Feasibility-builder contract
 
 The replacement builder must use the canonical text SHA-256 and page sidecar, verify all eight detection phrases and the P3 geometry anchor, use the actual Pass 2 chunk geometry (16,000-character windows, 1,280 overlap, 14,720 stride), and emit all 12 family × bin rows. It must record the complete plant span, nearest partner span and edge-to-edge gap, all family partner chunk IDs, plant chunk IDs, shared chunk IDs, applicable boundary clearances, page, candidate offset, and per-check result.
 
-The builder must check partner inventory per family and apply boundary clearance only to adjacent_chunks and far. The full 12-row output must be compared with the preliminary table; every difference must be explained per cell before any fixture is generated. P2 adjacent's placement in the final short chunk and its 1,644-character boundary clearance (364 above the minimum) must be reported as a position limitation. The two-family support for same_paragraph and far, P3's two detection partners, and P2's OCR-derived source claim must remain explicit limitations.
+The builder must check partner inventory per family and apply boundary clearance only to adjacent_chunks and far. The full 12-row output must be compared with the preliminary table; every difference must be explained per cell before any fixture is generated. P2 adjacent's placement in the final short chunk and its 1,644-character boundary clearance (364 above the minimum) must be reported as a position limitation. The two-family support for same_paragraph and far, and P3's two detection partners must remain explicit limitations. P2's registered partners are the three South Korea passages in the v2 machine-readable registry; the retired allied-shortfalls claim and its OCR-page caveat are not part of this treatment.
 
 The builder is feasibility-only. It must not write fixture documents, contexts, or call models. A successful run is not protocol activation.
 
@@ -245,7 +240,7 @@ The prior replay's 10/12 viable cells plus three controls imply 13 base contexts
 
 The chunk map has starts at 0, 14,720, 29,440, 44,160, and 58,880. The first four windows are 16,000 characters; the final window is only approximately 4,140 characters. Do not describe the map as five fixed 16,000-character windows.
 
-P2's previously reviewed adjacent placement is in this short final chunk and remains a known structural confound. The builder must report the actual final-window length and placement-specific geometry. Do not carry forward the old 10/12 result without recomputation using the exact registered P3 plant.
+All prior P1/P2/P3 placement offsets and geometry results are withdrawn because the replay builder used retired v1 treatments and source-claim placement logic. Recompute all 12 cells from scratch using the exact plants and complete partner registry in `docs/experiments/run27-v2-plant-registry-v1.json`. Do not carry forward the old 10/12 result.
 
 All results apply to the legacy Poppler text identified by SHA-256 `42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb`. Replication on the current production extractor is deferred. Reports must state that no conclusion about current production-extractor behavior is established.
 
@@ -253,3 +248,8 @@ All results apply to the legacy Poppler text identified by SHA-256 `42863194f970
 
 The protocol owner must state the actual review-context count explicitly. The base count is the number of selected plant placements plus three compatible controls; it is not automatically 15 or 13. No context package is generated until the feasibility inventory and selected placements have been reviewed.
 
+
+
+## 11. Plant/control/partner source of truth
+
+All exact plant sentences, compatible controls, detection-partner phrases, and the P3 geometry-only anchor are defined only in `docs/experiments/run27-v2-plant-registry-v1.json`. The builder and regression tests load that file. Any Markdown copy is explanatory only and must not become a second editable source. The v2.6 builder is currently a registry preflight and deliberately exits before producing feasibility output; exhaustive enumeration and all 12 recomputed cells remain unimplemented.
