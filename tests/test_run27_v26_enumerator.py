@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 from tools.enumerate_run27_v26_candidates import (
     canonical_inventory_hash,
@@ -37,6 +38,43 @@ class Run27V26EnumeratorTests(unittest.TestCase):
         ]
         self.assertEqual(canonical_inventory_hash(rows), canonical_inventory_hash(list(reversed(rows))))
         self.assertEqual(canonical_inventory_hash(rows), canonical_inventory_hash(rows))
+
+
+    def test_two_full_inventory_builds_have_identical_hash(self):
+        phrases = [
+            item["text"]
+            for family in REGISTRY["families"].values()
+            for item in family["detection_partners"]
+        ]
+        anchor = REGISTRY["families"]["P3"]["geometry_anchors"][0]["text"]
+        prefix = "This is a synthetic sentence. " + "|".join(phrases) + "|"
+        source = prefix + ("X" * (55766 - len(prefix))) + anchor
+        source += "X" * (63020 - len(source))
+        sidecar = {
+            "alignment_status": "SOURCE_IDENTITY_SUPPORTED_BY_ALIGNMENT",
+            "page_records": [{
+                "pdf_page": 9, "printed_page": 1, "source": "text_layer",
+                "status": "exact_match", "canonical_char_start": 0,
+                "canonical_char_end": len(source),
+            }],
+        }
+        caption = {"status": "PENDING_REVIEW", "intervals": []}
+        fake_chunker = lambda text: (16000, 14720, [(0, len(text))])
+        with patch("tools.enumerate_run27_v26_candidates._chunk_spans", side_effect=fake_chunker):
+            first, _, first_stats = enumerate_inventory(
+                source, sidecar, REGISTRY, caption,
+                "hs-run27-v26-placement-selection-v1-20261208",
+            )
+        with patch("tools.enumerate_run27_v26_candidates._chunk_spans", side_effect=fake_chunker):
+            second, _, second_stats = enumerate_inventory(
+                source, sidecar, REGISTRY, caption,
+                "hs-run27-v26-placement-selection-v1-20261208",
+            )
+        self.assertGreater(first_stats["candidate_boundary_count"], 0)
+        self.assertEqual(first_stats, second_stats)
+        self.assertEqual(canonical_inventory_hash(first), canonical_inventory_hash(second))
+        self.assertTrue(all(row["status"] == "CAPTION_EXCLUSIONS_PENDING" for row in first))
+        self.assertTrue(all(row["geometry_pass"] in (True, False) for row in first))
 
     def test_zero_candidate_result_is_reportable_and_pending_is_never_final(self):
         phrases = [
