@@ -126,7 +126,9 @@ class Run27PlantRegistryTests(unittest.TestCase):
         self.assertEqual(manifest["v2_5_protocol_commit"], V25_COMMIT)
         self.assertEqual(manifest["v2_5_protocol_git_blob"], "50a557a49d33ba3129e36690c11592862f4e3a7e")
         self.assertEqual(hashlib.sha256(V25_PROTOCOL_PATH.read_bytes()).hexdigest(),
-                         manifest["sha256"]["v2_5_protocol_snapshot"])
+                         "8efc7b9a6dec649250a296ad1cec9c44b2392b186b9e80525c9796a0b0c93b9c")
+        self.assertEqual(manifest["sha256"]["v2_5_protocol_snapshot"],
+                         "8efc7b9a6dec649250a296ad1cec9c44b2392b186b9e80525c9796a0b0c93b9c")
 
     def test_provenance_and_canonical_source_are_explicit(self):
         self.assertEqual(
