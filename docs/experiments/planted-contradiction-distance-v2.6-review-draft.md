@@ -332,6 +332,37 @@ The far-rule candidates were checked individually: every P1/P2 far pass has a ne
 
 The full inventory remains provisional. It must be rebuilt after the reviewed caption/table/chart/callout exclusion list is loaded. The provisional hash is not the final candidate-set identity. No fixtures, review contexts, or model calls were created.
 
+
+## 10.9 Caption exclusion boundary margin and audit requirements (2026-12-08)
+
+**Decision frozen before reviewing caption-removal counts:** a candidate insertion boundary is caption-affected and ineligible when its canonical-text boundary offset falls inside an approved caption span or within **300 canonical characters** of either end of that span. The margin is inclusive.
+
+For an approved half-open caption interval [start, end) and candidate boundary offset o, reject when:
+
+- o is within the caption interval; or
+- start - 300 <= o < start; or
+- end <= o <= end + 300.
+
+Equivalently, the minimum character distance from the boundary offset to the caption interval is at most 300. The offset is the existing sentence-boundary position immediately after the terminal punctuation and before following whitespace. The margin is measured in the immutable 63,020-character canonical Poppler text, not PDF coordinates, current-extractor offsets, rendered pixels, or modified-document offsets.
+
+Do not reject an entire paragraph merely because it intersects a caption interval. Apply the interval-plus-margin rule to each candidate boundary independently. Record the nearest approved caption interval, its canonical start/end offsets, the measured boundary distance, and the 300-character rule outcome in the rejection ledger. The constant is frozen as `caption_exclusion_margin_chars = 300`; changing it requires a new protocol version before examining resulting candidate counts.
+
+Only human-approved intervals with a unique, exact mapping into canonical-text coordinates may enter the exclusion list. A caption candidate reported as `NOT_FOUND` or otherwise unmappable must not be assigned a guessed offset. It remains unresolved and blocks completion of caption review until the corresponding rendered page and canonical text have been inspected. A mapped candidate is not automatically approved: the reviewer must confirm that the text is a caption and approve its exact interval and reason.
+
+### Required missed-caption scan
+
+The six pages rendered by the caption-candidate extraction job are not a complete visual audit. In addition to reviewing every proposed candidate block and outlined image, inspect every photo-bearing PDF page identified in the independent text-layer review:
+
+`1–6, 8, 9, 10, 13, 15, 17, 19–21, 23, 25, 28, 30–34`.
+
+For each page, compare the full rendered page with the historical canonical text for that page. Record every visible caption, whether the current extractor flagged it, whether its text appears in the canonical text, and (if present) the exact canonical interval. This is a two-sided review: false-positive filter candidates and captions missed by the current extractor. The current extractor's OCR-page inventory must not be substituted for the historical Poppler sidecar's OCR-page inventory.
+
+### Rejection ledger and replay cross-check
+
+The final enumeration report must contain a machine-readable boundary-event ledger, not only aggregate counters. It must retain every sentence/paragraph-end event and every ambiguous punctuation event, including structurally excluded events, with original canonical offset, paragraph start/end, event kind, paragraph classification, page mapping/source, and explicit rejection reason. For each structurally eligible sentence boundary, record the family/bin geometry outcome and any applicable caption-margin result. The ledger must reconcile to the aggregate counts exactly.
+
+Before final candidate approval, cross-check every representative insertion offset from the withdrawn replay table against the exhaustive enumerator. For each offset, record whether it is an exact candidate boundary, its family/bin geometry, and if absent the specific ledger rejection reason. Do not restore the withdrawn offsets or old counts as authoritative placements; this is a regression check only.
+
 ## 11. Plant/control/partner source of truth
 
 All exact plant sentences, compatible controls, detection-partner phrases, and the P3 geometry-only anchor are defined only in `docs/experiments/run27-v2-plant-registry-v1.json`. The builder and regression tests load that file. Any Markdown copy is explanatory only and must not become a second editable source. The registry SHA-256 is pinned above and must be recomputed whenever the registry bytes change. The v2.6 enumerator now produces a provisional full candidate inventory from the pinned historical source. It does not authorize final eligibility while caption exclusions remain pending. The provisional inventory and rejection ledger require human review before any fixture or context generation.
