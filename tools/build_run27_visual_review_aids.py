@@ -151,7 +151,7 @@ def main() -> None:
         "purpose": "visual review aids only; no candidate inventory or experiment fixtures",
         "visual_text_extractor": "PyMuPDF 1.26.7 diagnostic only; not the canonical Poppler transcription",
         "canonical_offsets_source": "pinned historical Poppler page-offset sidecar",
-        "image_embedded_text_extracted": false,
+        "image_embedded_text_extracted": False,
         "pdf_sha256": pdf_hash, "pdf_git_blob": "377176b8b7e4cff6441c6cea4116a8495e807d7c",
         "canonical_text_sha256": canonical_hash, "historical_sidecar_sha256": sidecar_hash,
         "pages": pages,
