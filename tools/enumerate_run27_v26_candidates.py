@@ -102,8 +102,6 @@ def _load_and_verify(source_path: Path, sidecar_path: Path, registry_path: Path,
 
 def _paragraphs(source: str):
     # Blank-line runs and form feeds terminate paragraphs; offsets remain raw.
-    for match in re.finditer(r"(?s)(?<!^)\A|", ""):
-        pass
     separators = re.compile(r"\n[ \t]*\n|\f+")
     start = 0
     for sep in separators.finditer(source):
@@ -132,26 +130,26 @@ def _paragraph_kind(text: str) -> str | None:
 def _sentence_boundaries(paragraph: str):
     for match in re.finditer(r"[.!?]", paragraph):
         pos = match.end()
-        before = paragraph[:pos]
-        suffix = before[-24:]
+        suffix = paragraph[max(0, pos - 24):pos]
         after = paragraph[pos:]
         char = match.group()
         if char == ".":
-            token_match = re.search(r"(?:[A-Za-z](?:\.[A-Za-z]){0,3}\.|[A-Za-z]+\.)$", before)
+            token_match = re.search(
+                r"(?:[A-Za-z](?:\.[A-Za-z]){0,3}\.|[A-Za-z]+\.)$", suffix
+            )
             token = token_match.group() if token_match else ""
-            if token in ABBREVIATIONS or re.search(r"\d\.\d$", before):
+            if token in ABBREVIATIONS or re.search(r"\d\.\d$", suffix):
                 yield pos, "ambiguous_abbreviation_or_decimal"
                 continue
-            if re.search(r"\.{2,}$", before):
+            if re.search(r"\.{2,}$", suffix):
                 yield pos, "dotted_leader"
                 continue
-            if re.search(r"\b[A-Z]\.$", before):
+            if re.search(r"\b[A-Z]\.$", suffix):
                 yield pos, "initial"
                 continue
         if after and not re.match(r"[ \t\r\n]", after):
             continue
         if after.startswith("\n\n") or after.startswith("\r\n\r\n"):
-            # Paragraph boundary: retain as an end candidate, but don't traverse it.
             yield pos, "paragraph_end"
         else:
             yield pos, "sentence_boundary"
