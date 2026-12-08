@@ -415,3 +415,49 @@ The provisional inventory artifact's event ledger records the two chart-adjacent
 5. Keep the caption/structural exclusion status pending human review until the full visual audit and every mapped interval/page exclusion are confirmed.
 
 No fixture documents, review contexts, or model calls are authorized by this amendment.
+
+
+## Protocol v2.6 amendment: exclusion-driven cell feasibility and region completeness (2026-12-08)
+
+**Status:** specification-only clarification. This amendment is frozen before any candidate counts are regenerated. It does not authorize implementation-side inventory execution, fixture/context creation, or model calls. The structural exclusion register remains pending human visual confirmation.
+
+### Cell feasibility after structural exclusions
+
+Structural exclusions are applied before placement selection and before the per-cell candidate count is reported.
+
+- A plant-family × distance-bin cell with zero eligible candidates is **INFEASIBLE (zero eligible candidates)**. Do not relax the ±300-character margin, reduce boundary clearance, change paragraph/list rules, change page-level fallback, reclassify structural text, or otherwise modify frozen constraints to rescue the cell.
+- If a cell has fewer eligible candidates than the planned placement count (k), select every eligible candidate in that cell. Record the requested (k), eligible count, selected count, and explicit status **K_NOT_REACHED_ALL_ELIGIBLE_USED**. Do not duplicate placements or borrow candidates from another cell.
+- If a cell has at least (k) eligible candidates, apply the already specified deterministic seeded selection rule and record the full eligible and selected counts.
+- Report all 12 family × bin cells, including zero-candidate cells. Distinguish geometry failures, structural exclusions, page-level exclusions, and candidate scarcity. An empty cell is a result, not a reason to revise the protocol.
+- Any change to (k), cell definitions, or eligibility constraints requires a separately versioned preregistration before inspecting new counts.
+
+### Structural exclusions are geometric regions, not title-only strings
+
+The reviewed register must describe the full visual/text region for each structural object. A title or first line alone is insufficient where the object includes a graphic, chart, callout, or pull quote.
+
+For each reviewed page-level object:
+
+1. Record its PDF page number and printed page number separately, plus the object's page-coordinate bounding box and the coordinate convention/source used.
+2. Define the object's visual bounding box from the PDF page. For a chart, the region includes the chart title and the complete graphic area containing labels, tick labels, legends, values, and other chart text. For a pull quote or callout, the region includes the complete box, not merely the first or largest-font line.
+3. Collect every PDF text block whose bounding box intersects or falls within that region. Preserve block coordinates, font-size evidence, reading order, and exact extracted text. The register must also retain the full visual region even if some of its words are embedded in raster/vector artwork and therefore absent from the text layer.
+4. Split every collected text block into line fragments and apply the already frozen two-tier fragment mapping rule: unique ordered line mappings produce a conservative first-fragment-to-last-fragment interval; any missing, ambiguous, or out-of-order fragment triggers whole-PDF-page fallback. Do not infer offsets for image-embedded text.
+5. For the page 19 chart, treat the title, labels, values, and chart graphic as one exclusion region. The generator must not treat the title's text interval as sufficient evidence that the entire chart is covered. If the chart region's text cannot be completely and unambiguously mapped, exclude PDF page 19 through the historical sidecar.
+6. Apply the frozen ±300-character margin to each successfully mapped region interval. Apply page-level fallback to all candidate boundaries mapped to that PDF page. Record the resulting reason and the distinct exclusion mechanism.
+
+This region-based collection applies equally to the page 17 pull quote and page 25 callout. It also applies to captions on pages 10, 13, 20, 21, 28, and 32. The text-layer scan is not a substitute for human inspection of the complete page image: words embedded in images, graphics, or other non-text objects remain a visual-review responsibility.
+
+### Required regression tests
+
+Add deterministic tests before regenerating the candidate inventory:
+
+- **Two-column interleaving:** a synthetic page where caption lines are separated by body-text lines from two columns. Unique, ordered fragment matches must produce one conservative interval from the first caption fragment through the last, including all intervening body text.
+- **Ambiguous fragment:** a fragment with two canonical matches must not choose either occurrence; it must trigger whole-page fallback and record both candidate offsets.
+- **Missing and out-of-order fragments:** either condition must trigger whole-page fallback, with no partial interval and no guessed offsets.
+- **Region completeness:** a synthetic chart bounding box containing title, axis labels, tick labels, legend, and values must collect all intersecting text blocks. Omitting any in-region block must fail the completeness assertion. Equivalent coverage tests apply to pull-quote and callout boxes.
+- **Real canonical P1/chart interaction:** use the frozen canonical source and registered P1 partner phrases to assert their exact canonical occurrence spans and page mappings. Assert that the reviewed page-19 chart region and its frozen ±300 margin are evaluated against the nearby P1 partner cluster and candidate boundaries. The test must derive the relevant spans from the canonical source and reviewed region register; it must not copy offsets from the withdrawn v1 replay table or assert that an unverified withdrawn placement is a valid candidate.
+- **Page-number identity:** assert PDF page 19 maps to printed page 11 in the committed historical sidecar, and retain both fields in every relevant register and ledger record.
+- **Cell scarcity:** zero eligible candidates yields INFEASIBLE; fewer than (k) yields K_NOT_REACHED_ALL_ELIGIBLE_USED and selects all eligible candidates without duplication.
+
+### Execution gate
+
+The next permitted work is review of the complete visual regions on pages 17, 19, and 25, plus confirmation of the full exclusion register. Implementation and tests may be prepared against the frozen rules, but do not regenerate candidate counts until the visual review confirms the regions and the register is complete. Keep the status PENDING_REVIEW. No fixture documents, review contexts, or model calls are authorized.
