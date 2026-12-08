@@ -55,6 +55,11 @@ class Run27CaptionBlockTests(unittest.TestCase):
                     self.assertLess(left["end"], right["start"])
                     self.assertIn(SOURCE[left["end"]:right["start"]], merged)
                     self.assertGreater(right["start"] - left["end"], 0)
+        self.assertIn("around the world, in doing so", SOURCE[blocks["CAP-P10"]["start"]:blocks["CAP-P10"]["end"]])
+        self.assertIn("The core logic of this Strategy", SOURCE[blocks["CAP-P13"]["start"]:blocks["CAP-P13"]["end"]])
+        self.assertIn("obtain a nuclear weapon, including", SOURCE[blocks["CAP-P20"]["start"]:blocks["CAP-P20"]["end"]])
+        self.assertIn("they were partners.", SOURCE[blocks["CAP-P21"]["start"]:blocks["CAP-P21"]["end"]])
+        self.assertIn("In doing so—as President Trump has so", SOURCE[blocks["CAP-P32"]["start"]:blocks["CAP-P32"]["end"]])
 
     def test_sentence_boundary_beside_interior_fragment_uses_merged_block(self):
         source = "A" * 100 + "First caption fragment." + (" body text " * 15) + "Second caption fragment." + "Z" * 100
