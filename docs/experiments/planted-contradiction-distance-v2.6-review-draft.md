@@ -264,7 +264,43 @@ The protocol owner must state the actual review-context count explicitly. The ba
 - Before enumeration starts, hard-verify: canonical text SHA-256 and character count; actual sidecar file SHA-256 plus its canonical-source binding and supported alignment status; registry file SHA-256; and the exact frozen seed `hs-run27-v26-placement-selection-v1-20261208`. Any mismatch is a hard failure before paragraph scanning or candidate enumeration.
 - The enumerator uses the production `compute_pass2_chunk_size` and `chunk_text` functions with the frozen v2.6 settings. It emits the full candidate inventory and rejection ledger only. It creates no fixtures or contexts and makes zero model calls.
 
-The registry file SHA-256 is `aa248a6b1f57128d089317d1f309a3673337c91490bd1c4d71e84cdf5db9b066`. The page-sidecar SHA-256 is an explicit required runtime input and must be recorded in each report; it is not guessed or copied from an earlier artifact.
+The registry file SHA-256 is `aa248a6b1f57128d089317d1f309a3673337c91490bd1c4d71e84cdf5db9b066`. The pinned historical reproduction page-table SHA-256 is `53ca480933e3145af351af2f965711c30e85592d1f6176aeb0aada15d36aeefe`; the canonical source and page table are committed at the paths in §10.7 and are rechecked by SHA-256 at startup.
+
+## 10.7 Recovered and committed canonical reproduction inputs
+
+The enumerator's page-map input is the historical Poppler reproduction artifact, **not** the PyMuPDF canonical alignment overlay. The latter remains diagnostic-only and is excluded from the evidence chain.
+
+Committed immutable experiment inputs:
+
+| Input | Repository path | SHA-256 |
+|---|---|---|
+| Canonical legacy Poppler text (63,020 characters) | `docs/experiments/fixtures/run27-canonical-legacy-poppler.txt` | `42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb` |
+| Historical reproduction page table (34 pages) | `docs/experiments/fixtures/run27-historical-reproduction-page-offsets.json` | `53ca480933e3145af351af2f965711c30e85592d1f6176aeb0aada15d36aeefe` |
+| Pinned v2.5 protocol snapshot | `tests/fixtures/run27-v2.5-protocol.md` | `8efc7b9a6dec649250a296ad1cec9c44b2392b186b9e80525c9796a0b0c93b9c` |
+
+The page table is copied byte-for-byte from workflow run `47847944360`, artifact `16072497246`. The artifact ZIP SHA-256 is `825699e3b5686cf2f8e6e9e721dc20065728748bb34d614059658ab6b5a92830`. The raw table retains its native `page_offsets` and `page_diagnostics_against_recovered_canonical` schema. All 34 pages have exact sequential matches, and the OCR page inventory is `[1, 3, 5, 6]`. The canonical text, raw page table, and v2.5 protocol copy are committed so later runs do not depend on Actions artifact retention. Their paths and SHA-256 values are recorded in `tests/fixtures/run27-pinned-input-manifest.json`.
+
+The enumerator adapts this exact reproduction schema at startup. It validates every page's offset, character count, page SHA-256, separator, and exact-sequential diagnostic before exposing page records to candidate enumeration. It rejects any sidecar other than the pinned reproduction table. The PyMuPDF overlay is not accepted.
+
+### Sentence-splitter audit on the canonical text
+
+The splitter was exercised against the committed 63,020-character canonical text:
+
+- 210 layout paragraphs.
+- 354 punctuation positions classified as sentence or paragraph-end boundaries across the full text.
+- 81 ambiguous punctuation events rejected (abbreviations, initials, dotted leaders, and similar cases).
+- After excluding 122 heading paragraphs and 20 list-item paragraphs: 271 sentence/paragraph-end candidate boundaries across 68 structurally eligible paragraphs, with 36 ambiguous punctuation events.
+
+A sample-page audit of printed page 10 (PDF page 18) found 20 actual sentence/paragraph-end boundaries and 5 ambiguous punctuation events across 7 paragraphs. The regression test pins those counts.
+
+Explicit regression cases cover:
+- `U.S. Homeland` and `DoW`: internal abbreviation punctuation is not treated as a sentence split.
+- Single-newline wrapped sentences and hanging-indented continuation lines.
+- `►` bullet paragraphs, excluded as list items.
+- The line-wrapped compound `resource-\n    sustainable`, preserved without a fabricated sentence boundary.
+- Form-feed page breaks, which terminate paragraphs and are never crossed.
+
+These are parser counts and tests, not a claim that every candidate is semantically suitable. The real-source inventory still requires provisional enumeration and human review.
 
 ## 11. Plant/control/partner source of truth
 
