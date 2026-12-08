@@ -1,6 +1,7 @@
 name: Run27 v2.6 feasibility-only report
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - diagnostic/page-mapped-plant-builder-v22
@@ -14,7 +15,17 @@ permissions:
   actions: read
 
 jobs:
+  dispatch-probe:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confirm manual workflow trigger only
+        run: |
+          echo "workflow_dispatch trigger received."
+          echo "No feasibility builder was run; the current builder is replay-only and is not an exhaustive enumerator."
+
   feasibility-only:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     steps:
       - name: Check out experiment branch
