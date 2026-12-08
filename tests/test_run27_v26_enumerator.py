@@ -90,7 +90,7 @@ class Run27V26EnumeratorTests(unittest.TestCase):
             )
         with patch("tools.enumerate_run27_v26_candidates._chunk_spans", side_effect=fake_chunker):
             second, _, second_stats = enumerate_inventory(
-                source, sidecar, REGISTRY, caption, PINNED_SEED,
+                source, sidecar, synthetic_registry, caption, PINNED_SEED,
             )
         self.assertGreater(first_stats["candidate_boundary_count"], 0)
         self.assertEqual(first_stats, second_stats)
@@ -109,7 +109,7 @@ class Run27V26EnumeratorTests(unittest.TestCase):
             }],
         }
         caption = {"status": "PENDING_REVIEW", "intervals": []}
-        first, counts, stats = enumerate_inventory(source, sidecar, REGISTRY, caption, PINNED_SEED)
+        first, counts, stats = enumerate_inventory(source, sidecar, synthetic_registry, caption, PINNED_SEED)
         second, _, _ = enumerate_inventory(source, sidecar, REGISTRY, caption, PINNED_SEED)
         self.assertEqual(first, second)
         self.assertEqual(canonical_inventory_hash(first), canonical_inventory_hash(second))
