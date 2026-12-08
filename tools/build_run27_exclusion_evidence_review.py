@@ -51,8 +51,9 @@ def main() -> None:
     source = source_bytes.decode("utf-8")
     sidecar = _adapt_reproduction_page_table(json.loads(sidecar_bytes), source_bytes.decode("utf-8"))
     register = json.loads(register_bytes)
-    if register.get("status") != "PENDING_REVIEW":
-        raise SystemExit("Evidence export requires a PENDING_REVIEW register")
+    register_status = register.get("status")
+    if register_status not in {"PENDING_REVIEW", "COMPLETE"}:
+        raise SystemExit("Evidence export requires a valid pending or approved register")
     blocks = derive_blocks(source, sidecar, register)
     if len(blocks) != 9:
         raise SystemExit(f"Expected nine exclusion blocks, got {len(blocks)}")
@@ -124,7 +125,7 @@ pre{{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.4 ui-monospace,mono
 tr{{break-inside:avoid}} @media print{{body{{margin:8mm}} table{{font-size:9pt}} .page-image img{{max-height:180mm;object-fit:contain}}}}
 </style></head><body>
 <h1>Run 27 v2.6 exclusion evidence review</h1>
-<div class="notice"><b>Review status: PENDING_REVIEW.</b> This report maps the nine proposed visual blocks to the immutable legacy Poppler canonical text. Redrawn page thumbnails are from the pinned PDF using PyMuPDF for visual comparison only; all character offsets come from the historical Poppler page-offset sidecar. No counts were regenerated and no exclusions were approved.</div>
+<div class="notice"><b>Register status: {html.escape(register_status)}.</b> This report maps the nine visual blocks to the immutable legacy Poppler canonical text. Redrawn page thumbnails are from the pinned PDF using PyMuPDF for visual comparison only; all character offsets come from the historical Poppler page-offset sidecar. No counts were regenerated and no exclusions were approved.</div>
 <p><b>Canonical SHA-256:</b> {EXPECTED_SOURCE_SHA256}<br>
 <b>PDF SHA-256:</b> {EXPECTED_PDF_SHA256}<br><b>Historical sidecar SHA-256:</b> {EXPECTED_SIDECAR_SHA256}<br>
 <b>Register SHA-256:</b> {digest(register_bytes)}<br>
@@ -135,7 +136,7 @@ tr{{break-inside:avoid}} @media print{{body{{margin:8mm}} table{{font-size:9pt}}
     (args.output_dir / "run27-exclusion-evidence-review.html").write_text(document, encoding="utf-8")
     (args.output_dir / "run27-exclusion-evidence-audit.json").write_text(
         json.dumps({
-            "status": "PENDING_REVIEW",
+            "status": register_status,
             "canonical_sha256": EXPECTED_SOURCE_SHA256,
             "pdf_sha256": EXPECTED_PDF_SHA256,
             "sidecar_sha256": EXPECTED_SIDECAR_SHA256,
