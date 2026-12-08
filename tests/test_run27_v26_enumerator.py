@@ -6,6 +6,7 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 
+from tools.run27_caption_exclusions import derive_blocks
 from tools.enumerate_run27_v26_candidates import (
     PINNED_SEED,
     PINNED_REGISTRY_SHA256,
