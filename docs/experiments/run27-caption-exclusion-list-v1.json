@@ -3,8 +3,218 @@
   "status": "PENDING_REVIEW",
   "canonical_source_sha256": "42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb",
   "canonical_source_chars": 63020,
+  "source_pdf_sha256": "ef923286a1619be687e3f42320ba9830232a78c57c967826eaa5b381c5031cc2",
+  "source_pdf_git_blob": "377176b8b7e4cff6441c6cea4116a8495e807d7c",
   "reviewer": null,
   "reviewed_at": null,
-  "intervals": [],
-  "notes": "Template only. Builder must fail closed while status is PENDING_REVIEW. An empty intervals array may be accepted only after explicit review confirms that no caption-affected intervals exist."
+  "review_scope": {
+    "user_reviewed_pdf_pages": [
+      1,
+      2,
+      5,
+      6,
+      10,
+      13,
+      15,
+      17,
+      19,
+      20,
+      21,
+      23,
+      25,
+      28,
+      30,
+      31,
+      32
+    ],
+    "assistant_checked_remaining_pdf_pages": [
+      3,
+      4,
+      8,
+      9,
+      33,
+      34
+    ],
+    "findings": "Pages 3 and 34 are covers; pages 4, 8 and 33 intentionally blank; page 9 is an introduction divider with a full-page photograph and no separate caption. No additional caption or body-text region was identified on these six pages."
+  },
+  "predictions_recorded_before_regeneration": [
+    "PDF pages 17 and 19 will use whole-page fallback because the pull quote and chart fragments are ambiguous in canonical text.",
+    "PDF page 19 fallback will exclude the paragraph containing P1 detection partner 3, reducing P1 same-paragraph candidates; report the actual delta.",
+    "The ±300-character margin around the PDF page 21 caption fragments will remove some nearby P2 same-paragraph boundaries, while other boundaries may survive.",
+    "The PDF page 28 caption fragments fall within a list-item paragraph already structurally ineligible; do not count this as a new eligibility loss."
+  ],
+  "intervals": [
+    {
+      "start": 10260,
+      "end": 10335,
+      "pdf_page": 10,
+      "reason": "photo_caption_text_fragment",
+      "description": "Secretary of War Pete Hegseth meets with World War II veterans in Normandy,",
+      "mapping": "Exact unique canonical substring or exact historical page-offset interval",
+      "provenance": "Pinned canonical Poppler text SHA-256 42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb; historical page-offset sidecar SHA-256 53ca480933e3145af351af2f965711c30e85592d1f6176aeb0aada15d36aeefe"
+    },
+    {
+      "start": 10444,
+      "end": 10517,
+      "pdf_page": 10,
+      "reason": "photo_caption_text_fragment",
+      "description": "France, on the 81st Anniversary of D-Day. These American heroes exemplify",
+      "mapping": "Exact unique canonical substring or exact historical page-offset interval",
+      "provenance": "Pinned canonical Poppler text SHA-256 42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb; historical page-offset sidecar SHA-256 53ca480933e3145af351af2f965711c30e85592d1f6176aeb0aada15d36aeefe"
+    },
+    {
+      "start": 10559,
+      "end": 10611,
+      "pdf_page": 10,
+      "reason": "photo_caption_text_fragment",
+      "description": "the warrior ethos at the heart of the U.S. military.",
+      "mapping": "Exact unique canonical substring or exact historical page-offset interval",
+      "provenance": "Pinned canonical Poppler text SHA-256 42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb; historical page-offset sidecar SHA-256 53ca480933e3145af351af2f965711c30e85592d1f6176aeb0aada15d36aeefe"
+    },
+    {
+      "start": 20695,
+      "end": 20739,
+      "pdf_page": 13,
+      "reason": "photo_caption_text_fragment",
+      "description": "President Donald J. Trump salutes during the",
+      "mapping": "Exact unique canonical substring or exact historical page-offset interval",
+      "provenance": "Pinned canonical Poppler text SHA-256 42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb; historical page-offset sidecar SHA-256 53ca480933e3145af351af2f965711c30e85592d1f6176aeb0aada15d36aeefe"
+    },
+    {
+      "start": 20804,
+      "end": 20842,
+      "pdf_page": 13,
+      "reason": "photo_caption_text_fragment",
+      "description": "Pentagon’s 9/11 Observance Ceremony on",
+      "mapping": "Exact unique canonical substring or exact historical page-offset interval",
+      "provenance": "Pinned canonical Poppler text SHA-256 42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb; historical page-offset sidecar SHA-256 53ca480933e3145af351af2f965711c30e85592d1f6176aeb0aada15d36aeefe"
+    },
+    {
+      "start": 20907,
+      "end": 20926,
+      "pdf_page": 13,
+      "reason": "photo_caption_text_fragment",
+      "description": "September 11, 2025.",
+      "mapping": "Exact unique canonical substring or exact historical page-offset interval",
+      "provenance": "Pinned canonical Poppler text SHA-256 42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb; historical page-offset sidecar SHA-256 53ca480933e3145af351af2f965711c30e85592d1f6176aeb0aada15d36aeefe"
+    },
+    {
+      "start": 26219,
+      "end": 29351,
+      "pdf_page": 17,
+      "reason": "whole_page_ambiguous_pull_quote_fallback",
+      "description": "Whole PDF page 17: pull quote duplicates the opening sentence of adjacent body paragraph; canonical extraction contains both and cannot uniquely distinguish the visual quote from body text.",
+      "mapping": "Exact unique canonical substring or exact historical page-offset interval",
+      "provenance": "Pinned canonical Poppler text SHA-256 42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb; historical page-offset sidecar SHA-256 53ca480933e3145af351af2f965711c30e85592d1f6176aeb0aada15d36aeefe"
+    },
+    {
+      "start": 32445,
+      "end": 34875,
+      "pdf_page": 19,
+      "reason": "whole_page_chart_ambiguity_fallback",
+      "description": "Whole PDF page 19 (printed page 11): chart title, labels, bars, subtitle and source line map ambiguously; page-level fallback is expected. This also excludes the paragraph containing P1 detection partner 3.",
+      "mapping": "Exact unique canonical substring or exact historical page-offset interval",
+      "provenance": "Pinned canonical Poppler text SHA-256 42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb; historical page-offset sidecar SHA-256 53ca480933e3145af351af2f965711c30e85592d1f6176aeb0aada15d36aeefe"
+    },
+    {
+      "start": 36052,
+      "end": 36123,
+      "pdf_page": 20,
+      "reason": "photo_caption_text_fragment",
+      "description": "Secretary of War Pete Hegseth and Chairman of the Joint Chiefs of Staff",
+      "mapping": "Exact unique canonical substring or exact historical page-offset interval",
+      "provenance": "Pinned canonical Poppler text SHA-256 42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb; historical page-offset sidecar SHA-256 53ca480933e3145af351af2f965711c30e85592d1f6176aeb0aada15d36aeefe"
+    },
+    {
+      "start": 36159,
+      "end": 36224,
+      "pdf_page": 20,
+      "reason": "photo_caption_text_fragment",
+      "description": "General Dan Caine brief the success of Operation MIDNIGHT HAMMER.",
+      "mapping": "Exact unique canonical substring or exact historical page-offset interval",
+      "provenance": "Pinned canonical Poppler text SHA-256 42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb; historical page-offset sidecar SHA-256 53ca480933e3145af351af2f965711c30e85592d1f6176aeb0aada15d36aeefe"
+    },
+    {
+      "start": 40528,
+      "end": 40600,
+      "pdf_page": 21,
+      "reason": "photo_caption_text_fragment",
+      "description": "President Donald J. Trump speaks at the NATO Hague Summit after securing",
+      "mapping": "Exact unique canonical substring or exact historical page-offset interval",
+      "provenance": "Pinned canonical Poppler text SHA-256 42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb; historical page-offset sidecar SHA-256 53ca480933e3145af351af2f965711c30e85592d1f6176aeb0aada15d36aeefe"
+    },
+    {
+      "start": 40621,
+      "end": 40680,
+      "pdf_page": 21,
+      "reason": "photo_caption_text_fragment",
+      "description": "historic defense spending commitments from our NATO allies.",
+      "mapping": "Exact unique canonical substring or exact historical page-offset interval",
+      "provenance": "Pinned canonical Poppler text SHA-256 42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb; historical page-offset sidecar SHA-256 53ca480933e3145af351af2f965711c30e85592d1f6176aeb0aada15d36aeefe"
+    },
+    {
+      "start": 45594,
+      "end": 46111,
+      "pdf_page": 25,
+      "reason": "callout_panel_body_text",
+      "description": "Full-width dark-blue callout paragraph under heading TRUMP COROLLARY TO THE MONROE DOCTRINE; heading is visually confirmed but not present as canonical text.",
+      "mapping": "Exact unique canonical substring or exact historical page-offset interval",
+      "provenance": "Pinned canonical Poppler text SHA-256 42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb; historical page-offset sidecar SHA-256 53ca480933e3145af351af2f965711c30e85592d1f6176aeb0aada15d36aeefe"
+    },
+    {
+      "start": 54697,
+      "end": 54768,
+      "pdf_page": 28,
+      "reason": "photo_caption_text_fragment",
+      "description": "President Trump's leadership is remaking the world into a more peaceful",
+      "mapping": "Exact unique canonical substring or exact historical page-offset interval",
+      "provenance": "Pinned canonical Poppler text SHA-256 42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb; historical page-offset sidecar SHA-256 53ca480933e3145af351af2f965711c30e85592d1f6176aeb0aada15d36aeefe"
+    },
+    {
+      "start": 54808,
+      "end": 54856,
+      "pdf_page": 28,
+      "reason": "photo_caption_text_fragment",
+      "description": "and prosperous place, including the Middle East.",
+      "mapping": "Exact unique canonical substring or exact historical page-offset interval",
+      "provenance": "Pinned canonical Poppler text SHA-256 42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb; historical page-offset sidecar SHA-256 53ca480933e3145af351af2f965711c30e85592d1f6176aeb0aada15d36aeefe"
+    },
+    {
+      "start": 60718,
+      "end": 60773,
+      "pdf_page": 32,
+      "reason": "photo_caption_text_fragment",
+      "description": "President Donald J. Trump, Vice President JD Vance, and",
+      "mapping": "Exact unique canonical substring or exact historical page-offset interval",
+      "provenance": "Pinned canonical Poppler text SHA-256 42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb; historical page-offset sidecar SHA-256 53ca480933e3145af351af2f965711c30e85592d1f6176aeb0aada15d36aeefe"
+    },
+    {
+      "start": 60821,
+      "end": 60882,
+      "pdf_page": 32,
+      "reason": "photo_caption_text_fragment",
+      "description": "Secretary of War Pete Hegseth render honors during a Memorial",
+      "mapping": "Exact unique canonical substring or exact historical page-offset interval",
+      "provenance": "Pinned canonical Poppler text SHA-256 42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb; historical page-offset sidecar SHA-256 53ca480933e3145af351af2f965711c30e85592d1f6176aeb0aada15d36aeefe"
+    },
+    {
+      "start": 60930,
+      "end": 60991,
+      "pdf_page": 32,
+      "reason": "photo_caption_text_fragment",
+      "description": "Day Wreath-Laying Ceremony at the Tomb of the Unknown Soldier",
+      "mapping": "Exact unique canonical substring or exact historical page-offset interval",
+      "provenance": "Pinned canonical Poppler text SHA-256 42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb; historical page-offset sidecar SHA-256 53ca480933e3145af351af2f965711c30e85592d1f6176aeb0aada15d36aeefe"
+    },
+    {
+      "start": 61039,
+      "end": 61091,
+      "pdf_page": 32,
+      "reason": "photo_caption_text_fragment",
+      "description": "at Arlington National Cemetery, Arlington, Virginia.",
+      "mapping": "Exact unique canonical substring or exact historical page-offset interval",
+      "provenance": "Pinned canonical Poppler text SHA-256 42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb; historical page-offset sidecar SHA-256 53ca480933e3145af351af2f965711c30e85592d1f6176aeb0aada15d36aeefe"
+    }
+  ],
+  "notes": "Proposed exact intervals only. Status remains PENDING_REVIEW because the user explicitly stated their visual findings are evidence, not approval. No candidate inventory regeneration is authorized until a human reviewer approves this exclusion register."
 }
