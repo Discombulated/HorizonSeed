@@ -4,14 +4,14 @@ from __future__ import annotations
 import json
 from pathlib import Path
 import hashlib
-import subprocess
 import unittest
 
 from tools import build_run27_v26_feasibility as builder
 
 
 V25_COMMIT = "0e3ab8b12ae6d3b777d1382cc08694a829e590e4"
-V25_PROTOCOL_PATH = "docs/experiments/planted-contradiction-distance-v1.md"
+V25_PROTOCOL_PATH = Path(__file__).resolve().parent / "fixtures/run27-v2.5-protocol.md"
+MANIFEST_PATH = Path(__file__).resolve().parent / "fixtures/run27-pinned-input-manifest.json"
 
 REGISTRY_PATH = (
     Path(__file__).resolve().parents[1]
@@ -26,11 +26,7 @@ class Run27PlantRegistryTests(unittest.TestCase):
 
     @classmethod
     def load_v25_protocol(cls):
-        result = subprocess.run(
-            ["git", "show", f"{V25_COMMIT}:{V25_PROTOCOL_PATH}"],
-            check=True, capture_output=True, text=True, encoding="utf-8",
-        )
-        return result.stdout
+        return V25_PROTOCOL_PATH.read_text(encoding="utf-8")
 
     def test_exact_frozen_plant_sentences(self):
         expected = {
@@ -124,6 +120,13 @@ class Run27PlantRegistryTests(unittest.TestCase):
             anchor["text"],
             "Consistent with this Strategy’s resource-\n    sustainable approach to counterterrorism, we will stand ready to take direct action against\n    Islamic terrorists who are both capable of and intent on striking the U.S. Homeland,\n    including in close coordination with interagency and foreign partners.",
         )
+
+    def test_v25_protocol_fixture_is_pinned_by_sha256_and_git_object(self):
+        manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+        self.assertEqual(manifest["v2_5_protocol_commit"], V25_COMMIT)
+        self.assertEqual(manifest["v2_5_protocol_git_blob"], "50a557a49d33ba3129e36690c11592862f4e3a7e")
+        self.assertEqual(hashlib.sha256(V25_PROTOCOL_PATH.read_bytes()).hexdigest(),
+                         manifest["sha256"]["v2_5_protocol_snapshot"])
 
     def test_provenance_and_canonical_source_are_explicit(self):
         self.assertEqual(
