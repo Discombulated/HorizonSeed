@@ -504,3 +504,22 @@ The workflow execution below occurred before the human reviewer approved the exc
 - A separate verification execution is being performed against the exact frozen implementation commit `682fd15c2113da5499731d99cd1c244fa2452bcd` and the human-approved exclusion register SHA-256 `d6f0726c23dd84c367b11854f3a57d9e1411a7a0256d9699031bd3b2d302f58f`. Only that retained, hash-checked verification artifact may support the final cell eligibility review, subject to all workflow assertions passing.
 
 This disclosure does not activate v2.6 and does not authorize fixture creation, review-context generation, or model calls.
+
+
+## 10.14 Frozen-inventory verification result (2026-12-09)
+
+A single verification execution completed successfully against the exact frozen implementation commit `682fd15c2113da5499731d99cd1c244fa2452bcd` and the human-approved exclusion register SHA-256 `d6f0726c23dd84c367b11854f3a57d9e1411a7a0256d9699031bd3b2d302f58f`.
+
+- GitHub Actions workflow run: **48165059686**, conclusion `success`.
+- Verification PR/workflow branch: `verification/run27-v26-frozen-inventory-20261209`; workflow-only commit `e7d8852718d87350d45e9adc878538ccc4411d24`. The workflow explicitly checked out and asserted implementation commit `682fd15...`.
+- Retained artifact: **16219683159**, `run27-v26-frozen-inventory-verification`, artifact archive SHA-256 `361c2f0088ed051d384cf8dcc6630a38a38d7e52a321c75970455805cfe6f692`.
+- Candidate inventory JSON SHA-256: `8b39f207f95933a9759c74d6a3a2afbfe61e9a9d4919db92c2aa60c7c435b301`.
+- Delta JSON SHA-256: `523a2a124ee37efc1d8f29eb70da3388b9c1abbcbeb99cb3e69c47c74521d21d`.
+- Delta Markdown SHA-256: `10def8af7157737f84919706479baf7adc52c8445ccfdc377defc9937ca1101b`.
+- Candidate-set SHA-256 exactly reproduced: `5e5add850fe8f1c32f187f5895bf7df92bf8cc93c0360998cc6010a6e016407b`.
+- Counts: **3,252 candidate records**, **271 unique candidate boundaries**, with 271 candidate-boundary records in each of the 12 family/bin cells. The 435 considered values are rejection-ledger boundary events and are not the number of candidate rows per cell.
+- All 12 eligible counts exactly matched the prior aggregate log reconstruction: P1 = 6/46/88/32; P2 = 5/81/69/21; P3 = 0/64/111/0 (same paragraph / same chunk / adjacent chunks / far). P3 same-paragraph and far remain zero and infeasible.
+- The baseline comparator completed successfully. The full candidate-level JSON, JSON delta, and Markdown delta were uploaded only after all verification steps succeeded.
+- The workflow recorded zero model calls, no fixtures, and no review contexts.
+
+This verification run supersedes the log-reconstructed counts as the artifact-backed candidate inventory. The pre-approval execution remains disclosed as a process breach and is not used as the authoritative result. This verification does not activate v2.6 and does not authorize fixture creation, review-context generation, or model calls. Candidate placement selection and context counts remain pending review of the retained candidate-level artifact.
