@@ -465,3 +465,20 @@ The candidate enumerator measures distance to the nearest derived block interval
 The exclusion register remains PENDING_REVIEW until the exact nine-block evidence export has been reviewed against the corresponding page images. Approval is recorded in a separate freeze manifest containing the register's SHA-256, reviewer, and date. The enumerator must compare the register's bytes against a pinned SHA-256 constant and verify the freeze manifest before any final enumeration. A different register version must fail closed.
 
 No candidate inventory regeneration, fixture/context generation, or model calls are authorized until this review and freeze gate is complete.
+
+## 10.12 Single post-exclusion inventory and baseline reconciliation (2026-12-09)
+
+The pre-exclusion comparison baseline is pinned at docs/experiments/fixtures/run27-v26-provisional-baseline.json. It records the 3,252 candidate records, 271 unique boundary events, every family/bin rejection counter, and raw geometry-pass counts from provisional workflow run 48160408383 on commit 1adc2fc38400d248c882ddcaa4a6c8c0629e6467 (artifact 16214919137). The provisional inventory hash is 50504a22c627a9a48eeab9c6ad71982ab7a6b10e2e81f8b72cfa55f197662817.
+
+After the exclusion register is approved and hash-pinned, the PR validation workflow performs one post-exclusion inventory run. It then executes tools/compare_run27_v26_post_exclusion_inventory.py against the pinned baseline and emits JSON and Markdown cell-by-cell deltas for all 12 plant-family × distance-bin cells.
+
+The comparison fails closed unless:
+- candidate records remain 3,252 and unique boundaries remain 271;
+- each cell's considered count and raw geometry-pass count are unchanged;
+- all non-caption rejection-rule counts are unchanged;
+- every baseline CAPTION_EXCLUSIONS_PENDING count is reclassified exactly as a reviewed_caption_exclusion_margin rejection;
+- each cell's final eligible count reconciles to its pre-exclusion geometry-pass count minus caption-margin rejections;
+- P3 same-paragraph and far remain computed zero cells;
+- no fixtures, contexts, or model calls are created.
+
+A cell with zero final eligible candidates is reported as infeasible. No threshold, margin, structural rule, partner, bin, or placement rule may be altered in response to the result. The final candidate set remains review-required; this inventory run does not authorize fixture/context generation or model evaluation.
