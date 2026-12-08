@@ -305,7 +305,7 @@ These are parser counts and tests, not a claim that every candidate is semantica
 
 ## 10.8 Provisional real-source inventory result
 
-The read-only provisional enumeration completed against the committed canonical text and the **historical reproduction** page table. Final validated workflow run `48053289695` produced artifact `16164366418` (`run27-v26-provisional-inventory`). The complete JSON inventory is attached to that run; it contains every candidate record and the per-rule rejection ledger.
+The read-only provisional enumeration completed against the committed canonical text and the **historical reproduction** page table. Workflow run `48053889582` on PR head `dc7ef4eb915285677d97b7842028ecb215169fc5` produced artifact `16163458952` (`run27-v26-provisional-inventory`). The JSON contains every candidate record and aggregate per-rule rejection counters. It does **not** contain a per-boundary rejection ledger; that missing audit output is an implementation gap to close before candidate review.
 
 - Status: `CAPTION_EXCLUSIONS_PENDING`
 - Unique sentence-boundary candidates: **271**
