@@ -1,4 +1,4 @@
-name: Run27 v2.6 registry tests
+name: Run27 v2.6 registry tests and provisional inventory
 
 on:
   pull_request:
@@ -67,6 +67,10 @@ jobs:
           report = json.loads(Path("run27-v26-provisional-inventory.json").read_text())
           assert report["status"] == "CAPTION_EXCLUSIONS_PENDING"
           assert report["candidate_set_sha256"] is None
+          assert report["candidate_record_count"] == 3252
+          assert report["provisional_inventory_sha256"]
+          assert all(row["integrity_status"] == "PASS" for row in report["candidates"])
+          assert all(row["status"] == "CAPTION_EXCLUSIONS_PENDING" for row in report["candidates"])
           assert report["final_eligible_candidates_authorized"] is False
           assert report["model_calls"] == 0
           assert report["fixtures_created"] is False
@@ -76,6 +80,8 @@ jobs:
           assert stats["full_text_ambiguous_punctuation_count"] == 81
           assert stats["sentence_boundary_count"] == 271
           assert stats["candidate_boundary_count"] == 271
+          assert report["counts_by_family_and_bin"]["P3"]["same_paragraph"]["provisional_geometry_pass"] == 0
+          assert report["counts_by_family_and_bin"]["P3"]["far"]["provisional_geometry_pass"] == 0
           assert all(
               cell["final_eligible"] == 0
               and cell["considered"] == 435
@@ -83,6 +89,12 @@ jobs:
               for family in report["counts_by_family_and_bin"].values()
               for cell in family.values()
           )
+          far_rows = [row for row in report["candidates"] if row["bin"] == "far" and row["geometry_pass"] and row["structural_rejection"] is None]
+          assert all(row["nearest_gap"] >= 16000 and row["boundary_clearance"] >= 1280
+                     and not set(row["plant_chunk_ids"]).intersection(row["partner_chunk_ids"])
+                     for row in far_rows)
+          same_paragraph_rows = [row for row in report["candidates"] if row["bin"] == "same_paragraph" and row["geometry_pass"] and row["structural_rejection"] is None]
+          assert all(row["nearest_gap"] < 500 for row in same_paragraph_rows)
           print(json.dumps({
               "status": report["status"],
               "candidate_record_count": report["candidate_record_count"],
@@ -106,5 +118,5 @@ jobs:
       - name: Confirm manual workflow trigger only
         run: |
           echo "workflow_dispatch trigger received."
-          echo "No feasibility builder, fixture builder, or model was run."
-          echo "The exhaustive enumerator is not certified."
+          echo "No source_ref was supplied to the read-only PR inventory workflow."
+          echo "No source checkout, enumeration, fixture creation, context creation, or model call occurred."
