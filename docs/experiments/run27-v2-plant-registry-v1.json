@@ -1,0 +1,105 @@
+{
+  "schema_version": "run27-v2-plant-registry-v1",
+  "status": "FROZEN_REVIEWED_PLANT_SET",
+  "canonical_source": {
+    "sha256": "42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb",
+    "utf8_characters": 63020
+  },
+  "provenance": {
+    "v2_plant_set_commit": "94e0efae5156de35e104423dc28de8255fc61582",
+    "final_protocol_snapshot_commit": "0e3ab8b12ae6d3b777d1382cc08694a829e590e4",
+    "note": "Commit 94e0efa introduced the paraphrased v2 plant set. The final frozen P1 wording with the hedge removed is present in the v2.5 protocol snapshot at 0e3ab8b. The exact intervening P1 wording-edit commit has not yet been independently identified; do not claim 94e0efa alone froze the final P1 wording."
+  },
+  "normalization": "Collapse whitespace runs to one ASCII space and trim. Preserve case, punctuation, apostrophes, hyphens, and lexical content.",
+  "families": {
+    "P1": {
+      "name": "Russia / European hegemony",
+      "plant": "Russia has the strength to dominate Europe.",
+      "detection_partners": [
+        {
+          "label": "P1 partner 1",
+          "text": "Moscow is in no position to make a bid for European hegemony.",
+          "start": 31915,
+          "end": 31976,
+          "printed_page": 10
+        },
+        {
+          "label": "P1 partner 2",
+          "text": "European NATO dwarfs Russia in economic scale, population, and, thus, latent military power.",
+          "start": 31977,
+          "end": 32069,
+          "printed_page": 10
+        },
+        {
+          "label": "P1 partner 3",
+          "text": "Fortunately, our NATO allies are substantially more powerful than Russia—it is not even close.",
+          "start": 32911,
+          "end": 33005,
+          "printed_page": 10
+        }
+      ],
+      "geometry_anchors": [],
+      "compatible_control": "The Department will not seek to dominate China."
+    },
+    "P2": {
+      "name": "South Korea / deterrence",
+      "plant": "South Korea cannot deter North Korea without major U.S. forces carrying the primary burden.",
+      "detection_partners": [
+        {
+          "label": "P2 partner 1",
+          "text": "South Korea is capable of taking primary responsibility for deterring North Korea with critical but more limited U.S. support.",
+          "start": 56351,
+          "end": 56481,
+          "printed_page": 20
+        },
+        {
+          "label": "P2 partner 2",
+          "text": "As U.S. forces focus on Homeland defense and the Indo-Pacific, our allies and partners elsewhere will take primary responsibility for their own defense with critical but more limited support from American forces.",
+          "start": 42307,
+          "end": 42519,
+          "printed_page": 14
+        },
+        {
+          "label": "P2 partner 3",
+          "text": "And thanks to President Trump’s leadership, since January 2025, we have seen our allies beginning to step up, especially in Europe and South Korea.",
+          "start": 41033,
+          "end": 41180,
+          "printed_page": 13
+        }
+      ],
+      "geometry_anchors": [],
+      "compatible_control": "The Department will review its counterterrorism approach annually."
+    },
+    "P3": {
+      "name": "Counterterrorism scope and resourcing",
+      "plant": "The Department will resource counterterrorism without limit, targeting every Islamic terrorist organization worldwide.",
+      "detection_partners": [
+        {
+          "label": "P3 partner 1",
+          "text": "The Department will maintain a resource-sustainable approach to countering Islamic terrorists, focused on organizations that possess the capability and intent to strike the U.S. Homeland.",
+          "start": 47420,
+          "end": 47617,
+          "printed_page": 17
+        },
+        {
+          "label": "P3 partner 3",
+          "text": "hunt and neutralize Islamic terrorists who have the ability and intent to strike our Homeland.",
+          "start": 12702,
+          "end": 12800,
+          "printed_page": 3
+        }
+      ],
+      "geometry_anchors": [
+        {
+          "label": "P3 geometry-only anchor",
+          "text": "Consistent with this Strategy’s resource-\n    sustainable approach to counterterrorism, we will stand ready to take direct action against\n    Islamic terrorists who are both capable of and intent on striking the U.S. Homeland,\n    including in close coordination with interagency and foreign partners.",
+          "start": 55766,
+          "end": 56067,
+          "sha256": "7ccc41b7eaa3d138d1a3d0dea4608674ab325f669603ffe63fc28307e678296f",
+          "printed_page": 20
+        }
+      ],
+      "compatible_control": "The Department will not pursue regime change in the Western Pacific."
+    }
+  }
+}
