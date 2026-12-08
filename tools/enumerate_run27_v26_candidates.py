@@ -35,7 +35,7 @@ def canonical_inventory_hash(records: list[dict]) -> str:
     fields = ("candidate_id", "family", "bin", "offset", "paragraph_start",
               "paragraph_end", "pdf_page", "printed_page", "source",
               "nearest_partner", "nearest_gap", "plant_chunk_ids",
-              "partner_chunk_ids", "boundary_clearance", "status", "structural_rejection", "geometry_pass")
+              "partner_chunk_ids", "boundary_clearance", "status", "structural_rejection", "geometry_pass", "integrity_status")
     ordered = []
     for row in sorted(records, key=lambda x: (x["family"], x["bin"], x["candidate_id"])):
         ordered.append({key: row.get(key) for key in fields})
@@ -249,22 +249,50 @@ def _partner_inventory(source: str, registry: dict):
             normalized_phrase = re.sub(r"\s+", " ", item["text"]).strip()
             count = normalized_source.count(normalized_phrase)
             matches = _phrase_spans(source, item["text"])
-            if count == 0 or not matches:
-                raise ValueError(f"unresolved detection phrase {family_id}/{item['label']}")
-            if len(matches) != count:
-                raise ValueError(f"ambiguous normalized-to-raw mapping {family_id}/{item['label']}")
+            if count != 1 or len(matches) != 1:
+                raise ValueError(f"detection phrase must resolve exactly once: {family_id}/{item['label']}")
             for start, end in matches:
                 spans.append({"label": item["label"], "start": start, "end": end,
                               "role": "detection", "text": source[start:end]})
         for item in family.get("geometry_anchors", []):
             start, end = item["start"], item["end"]
             raw = source[start:end]
-            if raw != item["text"] or sha256(raw.encode("utf-8")) != item["sha256"]:
-                raise ValueError(f"geometry anchor mismatch {family_id}/{item['label']}")
+            if (raw != item["text"] or sha256(raw.encode("utf-8")) != item["sha256"]
+                    or source.count(item["text"]) != 1):
+                raise ValueError(f"geometry anchor mismatch or non-unique anchor {family_id}/{item['label']}")
             spans.append({"label": item["label"], "start": start, "end": end,
                           "role": "geometry_anchor", "text": raw})
         result[family_id] = spans
     return result
+
+
+def _verify_post_insertion_integrity(source: str, modified: str, offset: int,
+                                     plant: str, registry: dict) -> list[str]:
+    """Return expected partner-mutation issues; raise on any round-trip/plant failure."""
+    prefix = " "
+    plant_start = offset + len(prefix)
+    plant_end = plant_start + len(plant)
+    if modified[plant_start:plant_end] != plant or modified.count(plant) != 1:
+        raise RuntimeError("inserted plant does not occur exactly once at its registered span")
+    restored = modified[:offset] + modified[plant_end:]
+    if restored != source or sha256(restored.encode("utf-8")) != EXPECTED_SOURCE_SHA256:
+        raise RuntimeError("removing the inserted plant did not restore the exact canonical source")
+    normalized = re.sub(r"\\s+", " ", modified).strip()
+    issues = []
+    for family_id, family in registry["families"].items():
+        for item in family["detection_partners"]:
+            phrase = re.sub(r"\\s+", " ", item["text"]).strip()
+            if normalized.count(phrase) != 1 or len(_phrase_spans(modified, item["text"])) != 1:
+                issues.append(f"detection_partner_mutated:{family_id}/{item['label']}")
+        for item in family.get("geometry_anchors", []):
+            start, end = item["start"], item["end"]
+            if start >= offset:
+                start += len(prefix) + len(plant)
+                end += len(prefix) + len(plant)
+            raw = modified[start:end]
+            if raw != item["text"] or sha256(raw.encode("utf-8")) != item["sha256"]:
+                issues.append(f"geometry_anchor_mutated:{family_id}/{item['label']}")
+    return issues
 
 
 def _chunk_spans(text: str):
@@ -357,12 +385,13 @@ def enumerate_inventory(source: str, sidecar: dict, registry: dict, caption: dic
                 continue
             stats["sentence_boundary_count"] += 1
             candidate_id = hashlib.sha256(f"{seed}\0{offset}\0{pstart}".encode()).hexdigest()[:20]
+            inside_partner_span = any(
+                span["start"] < offset < span["end"]
+                for spans in partner_spans.values() for span in spans
+            )
             structural_reason = page_reason
-            if structural_reason is None:
-                for family_spans in partner_spans.values():
-                    if any(s["start"] < offset < s["end"] for s in family_spans):
-                        structural_reason = "inside_registered_partner_span"
-                        break
+            if inside_partner_span and structural_reason is None:
+                structural_reason = "inside_registered_partner_span"
             if structural_reason is None and caption["status"] == "COMPLETE":
                 if any(max(pstart, x["start"]) < min(pend, x["end"]) for x in caption["intervals"]):
                     structural_reason = "reviewed_exclusion_interval"
@@ -374,6 +403,11 @@ def enumerate_inventory(source: str, sidecar: dict, registry: dict, caption: dic
                 plant_start = offset + len(inserted_prefix)
                 plant_end = plant_start + len(plant)
                 shift = len(inserted_prefix) + len(plant)
+                integrity_issues = _verify_post_insertion_integrity(source, modified, offset, plant, registry)
+                integrity_status = "PASS" if not integrity_issues else "REJECTED_INSIDE_REGISTERED_SPAN"
+                if integrity_issues and not inside_partner_span:
+                    raise RuntimeError("post-insertion integrity failed outside a registered partner span: "
+                                       + ", ".join(integrity_issues))
                 size, step, chunk_spans = _chunk_spans(modified)
                 plant_chunks = _chunk_ids(chunk_spans, plant_start, plant_end)
                 shifted = []
@@ -460,6 +494,7 @@ def enumerate_inventory(source: str, sidecar: dict, registry: dict, caption: dic
                                          "REJECTED")),
                         "structural_rejection": structural_reason,
                         "geometry_pass": passed,
+                        "integrity_status": integrity_status,
                     })
     stats["candidate_record_count"] = len(candidates)
     stats["candidate_boundary_count"] = len({row["candidate_id"] for row in candidates})
