@@ -9,10 +9,9 @@ from pathlib import Path
 import re
 import sys
 
-from tools.run27_caption_exclusions import derive_blocks, find_nearest_exclusion, is_excluded_by_block
-
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from tools.run27_caption_exclusions import derive_blocks, find_nearest_exclusion, is_excluded_by_block
 REGISTRY_PATH = ROOT / "docs/experiments/run27-v2-plant-registry-v1.json"
 CAPTION_PATH = ROOT / "docs/experiments/run27-caption-exclusion-list-v1.json"
 CAPTION_FREEZE_PATH = ROOT / "docs/experiments/run27-caption-exclusion-freeze-v1.json"
