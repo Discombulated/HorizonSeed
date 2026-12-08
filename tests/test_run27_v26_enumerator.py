@@ -27,6 +27,7 @@ SOURCE_PATH = ROOT / "docs/experiments/fixtures/run27-canonical-legacy-poppler.t
 SIDECAR_PATH = ROOT / "docs/experiments/fixtures/run27-historical-reproduction-page-offsets.json"
 CAPTION_PATH = ROOT / "docs/experiments/run27-caption-exclusion-list-v1.json"
 MANIFEST_PATH = ROOT / "tests/fixtures/run27-pinned-input-manifest.json"
+DRAFT_PATH = ROOT / "docs/experiments/planted-contradiction-distance-v2.6-review-draft.md"
 REGISTRY = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
 
 def synthetic_source_and_registry(lead: str = ""):
@@ -232,7 +233,18 @@ class Run27V26EnumeratorTests(unittest.TestCase):
                 self.assertIn(events.get(local_end), {"sentence_boundary", "paragraph_end"},
                               partner["label"])
 
-    def test_pinned_input_manifest_hashes_match_files(self):
+
+    def test_protocol_draft_records_provisional_inventory_and_computed_zero_cells(self):
+        draft = DRAFT_PATH.read_text(encoding="utf-8")
+        self.assertIn("48053289695", draft)
+        self.assertIn("16164366418", draft)
+        self.assertIn("50504a22c627a9a48eeab9c6ad71982ab7a6b10e2e81f8b72cfa55f197662817", draft)
+        self.assertIn("| P1 | 11 | 67 | 114 | 35 |", draft)
+        self.assertIn("| P2 | 8 | 108 | 100 | 24 |", draft)
+        self.assertIn("| P3 | 0 | 71 | 168 | 0 |", draft)
+        self.assertIn("candidate_set_sha256", draft)
+        self.assertIn("computed zero results", draft)
+\n    def test_pinned_input_manifest_hashes_match_files(self):
         manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
         for key, path in manifest["paths"].items():
             self.assertEqual(
