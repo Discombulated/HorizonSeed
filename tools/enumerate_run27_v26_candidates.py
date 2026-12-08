@@ -133,6 +133,7 @@ def _sentence_boundaries(paragraph: str):
     for match in re.finditer(r"[.!?]", paragraph):
         pos = match.end()
         before = paragraph[:pos]
+        suffix = before[-24:]
         after = paragraph[pos:]
         char = match.group()
         if char == ".":
