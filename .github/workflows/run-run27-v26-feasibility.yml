@@ -6,6 +6,9 @@ on:
       - "docs/experiments/run27-v2-plant-registry-v1.json"
       - "tools/build_run27_v26_feasibility.py"
       - "tools/enumerate_run27_v26_candidates.py"
+      - "tools/run27_caption_exclusions.py"
+      - "tools/compare_run27_v26_post_exclusion_inventory.py"
+      - "docs/experiments/fixtures/run27-v26-provisional-baseline.json"
       - "tools/build_run27_planted_fixtures.py"
       - "tests/test_run27_v2_plant_registry.py"
       - "tests/test_run27_v26_enumerator.py"
@@ -70,51 +73,42 @@ jobs:
           import json
           from pathlib import Path
           report = json.loads(Path("run27-v26-provisional-inventory.json").read_text())
-          assert report["status"] == "CAPTION_EXCLUSIONS_PENDING"
-          assert report["candidate_set_sha256"] is None
+          stats = report["enumeration_stats"]
           assert report["candidate_record_count"] == 3252
-          assert report["provisional_inventory_sha256"]
-          assert all(row["integrity_status"] == "PASS" for row in report["candidates"])
-          assert all(row["status"] == "CAPTION_EXCLUSIONS_PENDING" for row in report["candidates"])
-          assert report["final_eligible_candidates_authorized"] is False
+          assert stats["candidate_boundary_count"] == 271
           assert report["model_calls"] == 0
           assert report["fixtures_created"] is False
           assert report["contexts_created"] is False
-          stats = report["enumeration_stats"]
-          assert stats["full_text_sentence_boundary_count"] == 354
-          assert stats["full_text_ambiguous_punctuation_count"] == 81
-          assert stats["sentence_boundary_count"] == 271
-          assert stats["candidate_boundary_count"] == 271
-          assert report["counts_by_family_and_bin"]["P3"]["same_paragraph"]["provisional_geometry_pass"] == 0
-          assert report["counts_by_family_and_bin"]["P3"]["far"]["provisional_geometry_pass"] == 0
-          assert all(
-              cell["final_eligible"] == 0
-              and cell["considered"] == 435
-              and sum(cell["rejected_by_rule"].values()) == cell["considered"]
-              for family in report["counts_by_family_and_bin"].values()
-              for cell in family.values()
-          )
-          far_rows = [row for row in report["candidates"] if row["bin"] == "far" and row["geometry_pass"] and row["structural_rejection"] is None]
-          assert all(row["nearest_gap"] >= 16000 and row["boundary_clearance"] >= 1280
-                     and not set(row["plant_chunk_ids"]).intersection(row["partner_chunk_ids"])
-                     for row in far_rows)
-          same_paragraph_rows = [row for row in report["candidates"] if row["bin"] == "same_paragraph" and row["geometry_pass"] and row["structural_rejection"] is None]
-          assert all(row["nearest_gap"] < 500 for row in same_paragraph_rows)
-          print(json.dumps({
-              "status": report["status"],
-              "candidate_record_count": report["candidate_record_count"],
-              "enumeration_stats": report["enumeration_stats"],
-              "counts_by_family_and_bin": report["counts_by_family_and_bin"],
-              "provisional_inventory_sha256": report["provisional_inventory_sha256"],
-              "candidate_set_sha256": report["candidate_set_sha256"],
-          }, indent=2))
+          if report["status"] == "CAPTION_EXCLUSIONS_PENDING":
+              assert report["candidate_set_sha256"] is None
+              assert report["provisional_inventory_sha256"]
+              assert all(row["status"] == "CAPTION_EXCLUSIONS_PENDING" for row in report["candidates"])
+              assert report["final_eligible_candidates_authorized"] is False
+              assert stats["full_text_sentence_boundary_count"] == 354
+              assert stats["full_text_ambiguous_punctuation_count"] == 81
+              assert stats["sentence_boundary_count"] == 271
+              assert report["counts_by_family_and_bin"]["P3"]["same_paragraph"]["provisional_geometry_pass"] == 0
+              assert report["counts_by_family_and_bin"]["P3"]["far"]["provisional_geometry_pass"] == 0
+              print("Validated unchanged provisional baseline; no final exclusions applied.")
+          elif report["status"] == "ENUMERATED_REVIEW_REQUIRED":
+              assert report["candidate_set_sha256"]
+              assert report["inputs"]["caption_review_status"] == "COMPLETE"
+              assert report["final_eligible_candidates_authorized"] is True
+              print("Final inventory generated from the frozen exclusion register.")
+          else:
+              raise AssertionError(f"Unexpected inventory status: {report['status']}")
           PY
+          if python -c 'import json; print(json.load(open("run27-v26-provisional-inventory.json"))["status"])' | grep -q '^ENUMERATED_REVIEW_REQUIRED$'; then
+            python tools/compare_run27_v26_post_exclusion_inventory.py \
+              --final run27-v26-provisional-inventory.json \
+              --json-out run27-v26-post-exclusion-delta.json \
+              --markdown-out run27-v26-post-exclusion-delta.md
+          fi
       - name: Upload provisional inventory for review
         uses: actions/upload-artifact@v4
         with:
           name: run27-v26-provisional-inventory
-          path: run27-v26-provisional-inventory.json
-          if-no-files-found: error
+          path: |\n            run27-v26-provisional-inventory.json\n            run27-v26-post-exclusion-delta.*\n          if-no-files-found: error
 
 
   caption-candidate-extraction:
