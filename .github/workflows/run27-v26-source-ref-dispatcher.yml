@@ -49,6 +49,8 @@ jobs:
             exit 1
           fi
           ACTUAL_SOURCE_SHA="$(git rev-parse HEAD)"
+          EXPECTED_SOURCE_SHA="${EXPECTED_SOURCE_SHA,,}"
+          ACTUAL_SOURCE_SHA="${ACTUAL_SOURCE_SHA,,}"
           if [[ "$ACTUAL_SOURCE_SHA" != "$EXPECTED_SOURCE_SHA" ]]; then
             echo "Source branch moved or does not match the reviewed commit."
             echo "Expected: $EXPECTED_SOURCE_SHA"
