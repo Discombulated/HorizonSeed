@@ -67,25 +67,49 @@ def main() -> None:
             after = final["counts_by_family_and_bin"][family][bin_name]
             records = rows_by_cell.get(cell_id, [])
             raw_geometry = sum(bool(row["geometry_pass"]) for row in records)
-            if len(records) != before["considered"] or after["considered"] != before["considered"]:
-                raise SystemExit(f"{cell_id}: considered count changed")
+            if len(records) != baseline["candidate_boundary_count"] or after["considered"] != before["considered"]:
+                raise SystemExit(f"{cell_id}: candidate-boundary or considered count changed")
             if raw_geometry != before["raw_geometry_pass"]:
                 raise SystemExit(f"{cell_id}: raw geometry-pass count changed")
             if after["rejected_by_rule"].get("CAPTION_EXCLUSIONS_PENDING", 0) != 0:
                 raise SystemExit(f"{cell_id}: pending exclusion rejection remains in final inventory")
             caption_rejected = after["rejected_by_rule"].get("reviewed_caption_exclusion_margin", 0)
             pending_removed = before["rejected_by_rule"].get("CAPTION_EXCLUSIONS_PENDING", 0)
-            if caption_rejected != pending_removed:
-                raise SystemExit(f"{cell_id}: pending-to-caption rejection reconciliation failed")
+            caption_pass_removed = sum(
+                bool(row["geometry_pass"]) and row["structural_rejection"] == "reviewed_caption_exclusion_margin"
+                for row in records
+            )
+            caption_fail_reclassified = caption_rejected - caption_pass_removed
+            if caption_rejected != sum(
+                row["structural_rejection"] == "reviewed_caption_exclusion_margin" for row in records
+            ):
+                raise SystemExit(f"{cell_id}: caption-margin count does not reconcile to candidate rows")
+            if pending_removed != before["provisional_geometry_pass"] - after["final_eligible"]:
+                raise SystemExit(f"{cell_id}: baseline pending passes do not reconcile to final eligibility")
+            if caption_pass_removed != pending_removed:
+                raise SystemExit(f"{cell_id}: captioned geometry-pass count differs from baseline pending passes")
+            geometry_rule = {
+                "same_paragraph": "no_partner_within_500_chars_in_same_paragraph",
+                "same_chunk": "no_partner_500_plus_chars_in_shared_chunk",
+                "adjacent_chunks": "no_immediately_adjacent_chunk_partner",
+                "far": "far_distance_chunk_separation_or_boundary_margin_failed",
+            }[bin_name]
             for rule in baseline["rule_order"]:
-                if rule in {"CAPTION_EXCLUSIONS_PENDING", "reviewed_caption_exclusion_margin"}:
-                    continue
                 delta = after["rejected_by_rule"].get(rule, 0) - before["rejected_by_rule"].get(rule, 0)
-                if delta != 0:
+                if rule == "reviewed_caption_exclusion_margin":
+                    if delta != caption_rejected:
+                        raise SystemExit(f"{cell_id}: caption-margin rejection delta mismatch")
+                elif rule == "CAPTION_EXCLUSIONS_PENDING":
+                    if delta != -pending_removed:
+                        raise SystemExit(f"{cell_id}: pending rejection delta mismatch")
+                elif rule == geometry_rule:
+                    if delta != -caption_fail_reclassified:
+                        raise SystemExit(f"{cell_id}: geometry-failure reclassification mismatch")
+                elif delta != 0:
                     raise SystemExit(f"{cell_id}: non-caption rejection rule changed: {rule} Δ{delta}")
-            expected_after = before["provisional_geometry_pass"] - caption_rejected
+            expected_after = before["provisional_geometry_pass"] - caption_pass_removed
             if after["final_eligible"] != expected_after:
-                raise SystemExit(f"{cell_id}: eligible count does not reconcile to caption exclusions")
+                raise SystemExit(f"{cell_id}: eligible count does not reconcile to captioned geometry passes")
             if after["provisional_geometry_pass"] != expected_after:
                 raise SystemExit(f"{cell_id}: post-exclusion geometry-pass count does not reconcile")
             results[cell_id] = {
@@ -99,6 +123,9 @@ def main() -> None:
                 "eligible_after_exclusions": after["final_eligible"],
                 "eligible_delta": after["final_eligible"] - before["provisional_geometry_pass"],
                 "caption_margin_rejections": caption_rejected,
+                "captioned_geometry_passes_removed": caption_pass_removed,
+                "captioned_geometry_failures_reclassified": caption_fail_reclassified,
+                "geometry_failure_rule": geometry_rule,
                 "pending_rejections_removed": pending_removed,
                 "rejected_by_rule_delta": {
                     rule: after["rejected_by_rule"].get(rule, 0) - before["rejected_by_rule"].get(rule, 0)
