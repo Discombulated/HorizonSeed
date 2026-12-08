@@ -9,6 +9,10 @@ on:
       - "tools/build_run27_planted_fixtures.py"
       - "tests/test_run27_v2_plant_registry.py"
       - "tests/test_run27_v26_enumerator.py"
+      - "tests/test_run27_caption_exclusion_candidates.py"
+      - "tools/build_run27_caption_exclusion_candidates.py"
+      - "tools/pdf_text_extraction.py"
+      - "data/2026-national-defense-strategyHorizon.pdf"
       - "tests/fixtures/run27-pinned-input-manifest.json"
       - "tests/fixtures/run27-v2.5-protocol.md"
       - "docs/experiments/fixtures/run27-canonical-legacy-poppler.txt"
@@ -109,6 +113,44 @@ jobs:
         with:
           name: run27-v26-provisional-inventory
           path: run27-v26-provisional-inventory.json
+          if-no-files-found: error
+
+
+  caption-candidate-extraction:
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'work/run27-v26-enumeration-amendments-20261208'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the reviewed PR branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install OCR system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils tesseract-ocr tesseract-ocr-eng
+      - name: Install extraction dependencies
+        run: python -m pip install -r requirements-test.txt
+      - name: Test caption mapping rules
+        run: python -m unittest discover -s tests -p 'test_run27_caption_exclusion_candidates.py'
+      - name: Extract current photo-caption candidates and render review pages
+        run: |
+          python tools/build_run27_caption_exclusion_candidates.py \
+            --pdf data/2026-national-defense-strategyHorizon.pdf \
+            --canonical-text docs/experiments/fixtures/run27-canonical-legacy-poppler.txt \
+            --output-dir run27-caption-review
+      - name: Upload caption candidates and page images for human review
+        uses: actions/upload-artifact@v4
+        with:
+          name: run27-caption-exclusion-review-candidates
+          path: run27-caption-review/
           if-no-files-found: error
 
   manual-trigger-probe:
