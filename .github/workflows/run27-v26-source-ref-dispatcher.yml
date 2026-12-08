@@ -7,6 +7,10 @@ on:
         description: "Reviewed diagnostic/PR branch containing the pinned Run 27 v2.6 inputs"
         required: true
         type: string
+      expected_source_sha:
+        description: "Exact 40-character commit SHA reviewed for this dispatch"
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -35,9 +39,27 @@ jobs:
           ref: ${{ inputs.source_ref }}
           persist-credentials: false
 
+      - name: Verify checked-out source commit
+        env:
+          EXPECTED_SOURCE_SHA: ${{ inputs.expected_source_sha }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$EXPECTED_SOURCE_SHA" =~ ^[0-9a-fA-F]{40}$ ]]; then
+            echo "expected_source_sha must be a full 40-character commit SHA"
+            exit 1
+          fi
+          ACTUAL_SOURCE_SHA="$(git rev-parse HEAD)"
+          if [[ "$ACTUAL_SOURCE_SHA" != "$EXPECTED_SOURCE_SHA" ]]; then
+            echo "Source branch moved or does not match the reviewed commit."
+            echo "Expected: $EXPECTED_SOURCE_SHA"
+            echo "Actual:   $ACTUAL_SOURCE_SHA"
+            exit 1
+          fi
+
       - name: Record source-ref identity
         env:
           SOURCE_REF: ${{ inputs.source_ref }}
+          EXPECTED_SOURCE_SHA: ${{ inputs.expected_source_sha }}
           WORKFLOW_REF: ${{ github.ref }}
           WORKFLOW_SHA: ${{ github.sha }}
           RUN_ID: ${{ github.run_id }}
@@ -47,6 +69,7 @@ jobs:
           from pathlib import Path
           metadata = {
               "source_ref": os.environ["SOURCE_REF"],
+              "expected_source_sha": os.environ["EXPECTED_SOURCE_SHA"],
               "source_commit": subprocess.check_output(
                   ["git", "rev-parse", "HEAD"], text=True
               ).strip(),
