@@ -15,7 +15,7 @@ from tools.run27_caption_exclusions import derive_blocks, find_nearest_exclusion
 REGISTRY_PATH = ROOT / "docs/experiments/run27-v2-plant-registry-v1.json"
 CAPTION_PATH = ROOT / "docs/experiments/run27-caption-exclusion-list-v1.json"
 CAPTION_FREEZE_PATH = ROOT / "docs/experiments/run27-caption-exclusion-freeze-v1.json"
-PINNED_CAPTION_EXCLUSIONS_SHA256 = "UNFROZEN_PENDING_REVIEW"
+PINNED_CAPTION_EXCLUSIONS_SHA256 = "76a3874cbde536d9cb7b55e6a1d25c7b0e74b478dd2db79bda96d5a587e8a596"
 PINNED_REGISTRY_SHA256 = "aa248a6b1f57128d089317d1f309a3673337c91490bd1c4d71e84cdf5db9b066"
 PINNED_SIDECAR_SHA256 = "53ca480933e3145af351af2f965711c30e85592d1f6176aeb0aada15d36aeefe"
 PINNED_SEED = "hs-run27-v26-placement-selection-v1-20261208"
