@@ -88,7 +88,7 @@ jobs:
               "sha256": hashes,
               "paths": paths
           }
-          Path("tests/fixtures/run27-pinned-input-manifest.json").write_text(json.dumps(manifest, indent=2) + "\\n")
+          Path("tests/fixtures/run27-pinned-input-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
           PY
           git add docs/experiments/fixtures/run27-canonical-legacy-poppler.txt docs/experiments/fixtures/run27-historical-reproduction-page-offsets.json tests/fixtures/run27-v2.5-protocol.md tests/fixtures/run27-pinned-input-manifest.json
           git config user.name "github-actions[bot]"
