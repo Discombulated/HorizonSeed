@@ -44,7 +44,7 @@ jobs:
 
 
   provisional-enumeration:
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'work/run27-v26-enumeration-amendments-20261208'
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'work/run27-v26-enumeration-amendments-20261208' && github.event.pull_request.head.sha == 'b073e3557b48fadb9e4901d2035e16dead07416b'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
