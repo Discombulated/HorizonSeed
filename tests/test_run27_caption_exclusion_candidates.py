@@ -15,6 +15,9 @@ class Run27CaptionCandidateMappingTests(unittest.TestCase):
         self.assertEqual(result["mapping_status"], "MAPPED_UNIQUE")
         match = result["matches"][0]
         self.assertEqual(canonical[match["start"]:match["end"]], "Photo caption\ncontinues here.")
+        page_local = map_caption_to_canonical("Photo caption continues here.", canonical, base_offset=200)
+        self.assertEqual(page_local["matches"][0]["start"], match["start"] + 200)
+        self.assertEqual(page_local["matches"][0]["end"], match["end"] + 200)
 
     def test_multiple_exact_occurrences_are_ambiguous_not_first_match(self):
         canonical = "Caption repeated.\n\nBody.\n\nCaption repeated."
