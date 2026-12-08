@@ -1,0 +1,10 @@
+{
+  "schema_version": "run27-caption-exclusions-v1",
+  "status": "PENDING_REVIEW",
+  "canonical_source_sha256": "42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb",
+  "canonical_source_chars": 63020,
+  "reviewer": null,
+  "reviewed_at": null,
+  "intervals": [],
+  "notes": "Template only. Builder must fail closed while status is PENDING_REVIEW. An empty intervals array may be accepted only after explicit review confirms that no caption-affected intervals exist."
+}
