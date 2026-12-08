@@ -26,4 +26,4 @@
     "historical_page_table": "docs/experiments/fixtures/run27-historical-reproduction-page-offsets.json",
     "v2_5_protocol_snapshot": "tests/fixtures/run27-v2.5-protocol.md"
   }
-}\n
+}
