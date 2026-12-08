@@ -329,10 +329,13 @@ def enumerate_inventory(source: str, sidecar: dict, registry: dict, caption: dic
         kind = _paragraph_kind(paragraph)
         if kind:
             stats["structurally_rejected_paragraphs"][kind] = stats["structurally_rejected_paragraphs"].get(kind, 0) + 1
-            for family in counts:
-                for bin_name in BINS:
-                    bucket = counts[family][bin_name]
-                    bucket["rejected_by_rule"][kind] = bucket["rejected_by_rule"].get(kind, 0) + 1
+            # Rejection counts are boundary-event counts, not paragraph counts.
+            for _, boundary_kind in events:
+                for family in counts:
+                    for bin_name in BINS:
+                        bucket = counts[family][bin_name]
+                        bucket["considered"] += 1
+                        bucket["rejected_by_rule"][kind] = bucket["rejected_by_rule"].get(kind, 0) + 1
             continue
         page = _page_for_span(sidecar, pstart, pend)
         page_reason = None
