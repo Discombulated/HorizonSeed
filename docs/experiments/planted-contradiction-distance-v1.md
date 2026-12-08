@@ -419,6 +419,8 @@ No fixture documents, review contexts, or model calls are authorized by this ame
 
 ## Protocol v2.6 amendment: exclusion-driven cell feasibility and region completeness (2026-12-08)
 
+This amendment was written after the provisional inventory had been generated and its counts, including P3's zero far-bin result, were visible. It is therefore a post-observation clarification of conservative execution rules, not a blind preregistration of those observed counts. The amendment does not change the provisional inventory or authorize regeneration before the required visual review.
+
 **Status:** specification-only clarification. This amendment is frozen before any candidate counts are regenerated. It does not authorize implementation-side inventory execution, fixture/context creation, or model calls. The structural exclusion register remains pending human visual confirmation.
 
 ### Cell feasibility after structural exclusions
