@@ -148,7 +148,9 @@ def _load_and_verify(source_path: Path, sidecar_path: Path, registry_path: Path,
         "canonical_source_chars": len(source),
         "sidecar_sha256": sidecar_sha,
         "sidecar_status": sidecar["status"],
-        "sidecar_workflow_run_id": sidecar["source_commit"],
+        "sidecar_workflow_run_id": 47847944360,
+        "sidecar_artifact_id": 16072497246,
+        "sidecar_source_commit": sidecar["source_commit"],
         "sidecar_pdf_pages": sidecar["pdf_pages"],
         "sidecar_ocr_pages": sidecar["ocr_pages"],
         "registry_sha256": registry_sha,
@@ -186,12 +188,20 @@ def _paragraph_kind(text: str) -> str | None:
 
 
 def _sentence_boundaries(paragraph: str):
+    """Yield punctuation events; ambiguous abbreviations are never candidates."""
     for match in re.finditer(r"[.!?]", paragraph):
         pos = match.end()
         suffix = paragraph[max(0, pos - 24):pos]
         after = paragraph[pos:]
         char = match.group()
+        # A punctuation mark without following whitespace is internal punctuation,
+        # e.g. the first dot in U.S. or the decimal point in 3.5.
+        if after and not re.match(r"[ \t\r\n]", after):
+            continue
         if char == ".":
+            if re.search(r"\.{2,}$", suffix):
+                yield pos, "dotted_leader"
+                continue
             token_match = re.search(
                 r"(?:[A-Za-z](?:\.[A-Za-z]){0,3}\.|[A-Za-z]+\.)$", suffix
             )
@@ -199,15 +209,10 @@ def _sentence_boundaries(paragraph: str):
             if token in ABBREVIATIONS or re.search(r"\d\.\d$", suffix):
                 yield pos, "ambiguous_abbreviation_or_decimal"
                 continue
-            if re.search(r"\.{2,}$", suffix):
-                yield pos, "dotted_leader"
-                continue
             if re.search(r"\b[A-Z]\.$", suffix):
                 yield pos, "initial"
                 continue
-        if after and not re.match(r"[ \t\r\n]", after):
-            continue
-        if after.startswith("\n\n") or after.startswith("\r\n\r\n"):
+        if after.startswith("\n\n") or after.startswith("\r\n\r\n") or not after:
             yield pos, "paragraph_end"
         else:
             yield pos, "sentence_boundary"
@@ -304,8 +309,16 @@ def enumerate_inventory(source: str, sidecar: dict, registry: dict, caption: dic
                        for bin_name in BINS} for family in registry["families"]}
     candidates = []
     stats = {"paragraph_count": len(paragraphs), "structurally_rejected_paragraphs": {},
+             "full_text_sentence_boundary_count": 0, "full_text_ambiguous_punctuation_count": 0,
              "sentence_boundary_count": 0, "ambiguous_boundary_count": 0}
     for paragraph_index, (pstart, pend, paragraph) in enumerate(paragraphs):
+        events = list(_sentence_boundaries(paragraph))
+        stats["full_text_sentence_boundary_count"] += sum(
+            kind in {"sentence_boundary", "paragraph_end"} for _, kind in events
+        )
+        stats["full_text_ambiguous_punctuation_count"] += sum(
+            kind not in {"sentence_boundary", "paragraph_end"} for _, kind in events
+        )
         kind = _paragraph_kind(paragraph)
         if kind:
             stats["structurally_rejected_paragraphs"][kind] = stats["structurally_rejected_paragraphs"].get(kind, 0) + 1
@@ -322,8 +335,7 @@ def enumerate_inventory(source: str, sidecar: dict, registry: dict, caption: dic
             page_reason = "ocr_page"
         elif page.get("status") != "exact_match":
             page_reason = "page_not_exact_match"
-        for local_offset, boundary_kind in _sentence_boundaries(paragraph):
-            stats["sentence_boundary_count"] += 1
+        for local_offset, boundary_kind in events:
             offset = pstart + local_offset
             if boundary_kind == "ambiguous_abbreviation_or_decimal" or boundary_kind == "dotted_leader" or boundary_kind == "initial":
                 stats["ambiguous_boundary_count"] += 1
