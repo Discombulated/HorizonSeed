@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import argparse
-from collections import Counter
+import hashlib
 import hashlib
 import json
 from pathlib import Path
@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT))
 REGISTRY_PATH = ROOT / "docs/experiments/run27-v2-plant-registry-v1.json"
 CAPTION_PATH = ROOT / "docs/experiments/run27-caption-exclusion-list-v1.json"
 PINNED_REGISTRY_SHA256 = "aa248a6b1f57128d089317d1f309a3673337c91490bd1c4d71e84cdf5db9b066"
+PINNED_SIDECAR_SHA256 = "53ca480933e3145af351af2f965711c30e85592d1f6176aeb0aada15d36aeefe"
 PINNED_SEED = "hs-run27-v26-placement-selection-v1-20261208"
 EXPECTED_SOURCE_SHA256 = "42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb"
 EXPECTED_SOURCE_CHARS = 63020
@@ -42,6 +43,61 @@ def canonical_inventory_hash(records: list[dict]) -> str:
     return sha256(payload.encode("utf-8"))
 
 
+def _adapt_reproduction_page_table(sidecar: dict, source: str) -> dict:
+    """Adapt the historical Poppler reproduction's native page_offsets schema."""
+    if sidecar.get("status") != "PDF_SOURCE_VERIFIED_BY_REPRODUCTION":
+        raise ValueError("page table is not the historical extraction reproduction")
+    checks = sidecar.get("byte_identity_checks")
+    if not isinstance(checks, dict) or not checks or not all(value is True for value in checks.values()):
+        raise ValueError("historical reproduction byte-identity checks are incomplete")
+    offsets = sidecar.get("page_offsets")
+    diagnostics = sidecar.get("page_diagnostics_against_recovered_canonical")
+    if sidecar.get("pdf_pages") != 34 or not isinstance(offsets, list) or len(offsets) != 34:
+        raise ValueError("historical reproduction must contain all 34 page offsets")
+    if not isinstance(diagnostics, list) or len(diagnostics) != 34:
+        raise ValueError("historical reproduction must contain all 34 page diagnostics")
+    ocr_pages = sidecar.get("ocr_pages")
+    if ocr_pages != [1, 3, 5, 6]:
+        raise ValueError("historical OCR page inventory differs from the reproduced source")
+    records = []
+    expected_start = 0
+    for page, diagnostic in zip(offsets, diagnostics):
+        pdf_page = page.get("pdf_page")
+        start = page.get("start_char")
+        end = page.get("end_char_exclusive")
+        if not isinstance(pdf_page, int) or not isinstance(start, int) or not isinstance(end, int):
+            raise ValueError("malformed historical page offset record")
+        if diagnostic.get("pdf_page") != pdf_page or diagnostic.get("exact_sequential_match") is not True:
+            raise ValueError(f"historical page {pdf_page} lacks an exact sequential match")
+        if diagnostic.get("canonical_start_char") != start or diagnostic.get("canonical_end_char_exclusive") != end:
+            raise ValueError(f"historical page {pdf_page} diagnostic offsets disagree")
+        if start != expected_start or not (start < end <= len(source)):
+            raise ValueError(f"historical page {pdf_page} offsets are not a contiguous partition")
+        page_text = source[start:end]
+        if len(page_text) != page.get("page_chars") or sha256(page_text.encode("utf-8")) != page.get("page_sha256"):
+            raise ValueError(f"historical page {pdf_page} character count/hash mismatch")
+        separator = page.get("separator_after", "")
+        if not isinstance(separator, str) or source[end:end + len(separator)] != separator:
+            raise ValueError(f"historical page {pdf_page} separator mismatch")
+        records.append({
+            "pdf_page": pdf_page,
+            "printed_page": pdf_page - 8 if pdf_page >= 9 else None,
+            "canonical_char_start": start,
+            "canonical_char_end": end,
+            "page_chars": page["page_chars"],
+            "page_sha256": page["page_sha256"],
+            "separator_after": separator,
+            "source": "ocr" if pdf_page in ocr_pages else "text_layer",
+            "status": "exact_match",
+        })
+        expected_start = end + len(separator)
+    if expected_start != len(source):
+        raise ValueError("historical page offsets do not cover the complete canonical text")
+    sidecar["alignment_status"] = "SOURCE_IDENTITY_SUPPORTED_BY_ALIGNMENT"
+    sidecar["page_records"] = records
+    return sidecar
+
+
 def _load_and_verify(source_path: Path, sidecar_path: Path, registry_path: Path,
                      caption_path: Path, expected_sidecar_sha256: str,
                      expected_registry_sha256: str, seed: str):
@@ -58,17 +114,15 @@ def _load_and_verify(source_path: Path, sidecar_path: Path, registry_path: Path,
         raise ValueError("placement-selection seed mismatch")
     sidecar_bytes = sidecar_path.read_bytes()
     sidecar_sha = sha256(sidecar_bytes)
-    if not expected_sidecar_sha256 or sidecar_sha != expected_sidecar_sha256:
-        raise ValueError("page-sidecar SHA-256 mismatch")
+    if (not expected_sidecar_sha256 or sidecar_sha != expected_sidecar_sha256
+            or sidecar_sha != PINNED_SIDECAR_SHA256):
+        raise ValueError("historical reproduction page-table SHA-256 mismatch")
     sidecar = json.loads(sidecar_bytes.decode("utf-8"))
     sidecar_source_sha = sidecar.get("canonical_text_sha256", sidecar.get("cleaned_text_sha256"))
     sidecar_chars = sidecar.get("canonical_text_characters", sidecar.get("cleaned_text_chars"))
     if sidecar_source_sha != source_sha or sidecar_chars != len(source):
         raise ValueError("page-sidecar canonical source binding mismatch")
-    if sidecar.get("alignment_status") != "SOURCE_IDENTITY_SUPPORTED_BY_ALIGNMENT":
-        raise ValueError("page-sidecar alignment is not supported")
-    if not isinstance(sidecar.get("page_records"), list) or not sidecar["page_records"]:
-        raise ValueError("page-sidecar page_records missing or malformed")
+    sidecar = _adapt_reproduction_page_table(sidecar, source)
     caption_bytes = caption_path.read_bytes()
     caption = json.loads(caption_bytes.decode("utf-8"))
     if caption.get("canonical_source_sha256") != source_sha or caption.get("canonical_source_chars") != len(source):
@@ -93,6 +147,10 @@ def _load_and_verify(source_path: Path, sidecar_path: Path, registry_path: Path,
         "canonical_source_sha256": source_sha,
         "canonical_source_chars": len(source),
         "sidecar_sha256": sidecar_sha,
+        "sidecar_status": sidecar["status"],
+        "sidecar_workflow_run_id": sidecar["source_commit"],
+        "sidecar_pdf_pages": sidecar["pdf_pages"],
+        "sidecar_ocr_pages": sidecar["ocr_pages"],
         "registry_sha256": registry_sha,
         "caption_exclusions_sha256": sha256(caption_bytes),
         "seed": seed,
