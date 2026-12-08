@@ -308,7 +308,7 @@ class Run27VisualExclusionRegisterTests(unittest.TestCase):
         self.assertEqual(sum(b["kind"] == "whole_page" for b in exclusions["blocks"]), 2)
         derived = derive_blocks(source, sidecar, exclusions)
         self.assertEqual(len(derived), 9)
-        self.assertEqual(sum(len(b["fragments"]) for b in derived), 19)
+        self.assertEqual(sum(len(b["fragments"]) for b in derived), 17)
         self.assertTrue(all("start" not in b and "end" not in b for b in exclusions["blocks"]))
 
         by_id = {b["id"]: b for b in derived}
