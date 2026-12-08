@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build visual-only review aids for NDS PDF pages 17, 19, and 25."""
+"""Build visual-only review aids for all identified photo-bearing pages and text interleavers."""
 from __future__ import annotations
 import argparse, base64, hashlib, html, json
 from pathlib import Path
@@ -9,7 +9,7 @@ import fitz
 EXPECTED_PDF_SHA256 = "ef923286a1619be687e3f42320ba9830232a78c57c967826eaa5b381c5031cc2"
 EXPECTED_CANONICAL_SHA256 = "42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb"
 EXPECTED_SIDECAR_SHA256 = "53ca480933e3145af351af2f965711c30e85592d1f6176aeb0aada15d36aeefe"
-PAGES = (17, 19, 25)
+PAGES = (1, 2, 3, 4, 5, 6, 8, 9, 10, 13, 15, 17, 19, 20, 21, 23, 25, 28, 30, 31, 32, 33, 34)
 PAGE_LABELS = {19: 11}
 
 def sha256_bytes(data: bytes) -> str:
