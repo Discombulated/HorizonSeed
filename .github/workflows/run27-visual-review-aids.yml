@@ -49,6 +49,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: run27-visual-review-aids
-          path: |\n            run27-visual-review/\n            run27-exclusion-evidence/
+          path: |
+            run27-visual-review/
+            run27-exclusion-evidence/
           if-no-files-found: error
           retention-days: 14
