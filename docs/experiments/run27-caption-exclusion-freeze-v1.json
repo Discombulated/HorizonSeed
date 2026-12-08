@@ -1,0 +1,14 @@
+{
+  "schema_version": "run27-caption-exclusion-freeze-v1",
+  "status": "APPROVED",
+  "reviewer": "Vineet Nandwana",
+  "reviewed_at": "2026-12-09",
+  "caption_exclusions_path": "docs/experiments/run27-caption-exclusion-list-v1.json",
+  "caption_exclusions_sha256": "d6f0726c23dd84c367b11854f3a57d9e1411a7a0256d9699031bd3b2d302f58f",
+  "canonical_source_sha256": "42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb",
+  "block_count": 9,
+  "mapped_text_fragment_count": 17,
+  "whole_page_exclusion_count": 2,
+  "approval_basis": "Reviewed the complete nine-block evidence table, the exact canonical text and 100-character contexts, and the corresponding PDF page images for pages 10, 13, 17, 19, 20, 21, 25, 28, and 32. Verified unique ordered fragment mappings, merged block spans including interleaved body text, exact whole-page intervals without extra margin, and fail-closed fallback semantics.",
+  "inventory_regenerated_at_approval": false
+}

@@ -1,0 +1,353 @@
+# Planted Contradiction Distance Experiment v2 (Review pending)
+
+**Status:** revised plant set committed for human review; no model calls dispatched; fixture builder not yet updated  
+**Protocol branch:** `diagnostic/whole-doc-redteam-one-call`  
+**Base:** `main` at `45152d3059df90c5264623d3df1fd3085e8a3c89`  
+**Purpose:** isolate whether the production chunked red-team candidate-generation stage retrieves and pairs explicit contradictory claims as their document distance increases. This is not a full-pipeline evaluation.
+
+## Scope and isolation
+
+- Use the same cleaned NDS source text and the same production chunking implementation/configuration as the reference run.
+- Run only the red-team candidate-generation agent in chunked mode. Do not run Pass 1, verification, judging, scenario generation, ranking, or the rest of the 34-call pipeline.
+- Run a matched whole-document red-team candidate-generation comparison for every planted contradiction copy.
+- Keep every planted sentence, modified document, and plant label outside the gold set, production prompts, and production data. Store them only as experiment fixtures/artifacts.
+- Record source hash, each modified-document hash, exact insertion offsets, resulting chunk IDs, actual chunk lengths/overlap, model ID, prompt hash, raw response, parsed candidates, and call-level status.
+- **Recompute the chunk map independently for every modified copy using the actual production chunker after insertion.** Insertion shifts every later boundary; never infer chunk IDs from the unmodified document. Persist a source-offset-to-chunk map for both claims in every plant pair. Confirm the observed bin from that copy's actual map before dispatch. For every far pair, explicitly assert that the two claims' chunk-ID sets do not intersect. If a requested distance bin is not achieved after chunking, reposition the insertion and regenerate the copy before any model call.
+- No production prompt, gate, model assignment, or pipeline behavior may be changed to improve plant detection during this experiment.
+
+## Plant matrix
+
+Create **12 planted copies**: three distinct contradiction types at each of four distance bins. Each contradiction must be direct, unhedged, same-actor/same-policy-scope, and impossible to reconcile by time or jurisdiction. Avoid numbers, totals, subsets, forecasts, aspirations, conditions, and modal language that could turn the pair into a scope or part-whole ambiguity.
+
+Plant types:
+1. **Direct negation:** insert an unequivocal sentence that explicitly negates an existing categorical commitment, e.g. a direct “will not” against an existing “will” commitment.
+2. **Mutually exclusive action:** insert an unequivocal commitment that the same actor will perform an action the source explicitly says it will not perform, with the same target and scope.
+3. **Mutually exclusive policy state:** insert an unequivocal statement that the same policy is both categorically adopted and categorically prohibited, with no temporal or conditional qualifier.
+
+The final exact sentences must be selected from claims actually present in the frozen cleaned NDS source and reviewed before dispatch. The examples above define logical form, not authorization to invent source claims. No plant may rely on a numeric mismatch.
+
+Distance bins (measured between the source claim and inserted contradiction in the exact cleaned document string):
+- **Same paragraph:** under 500 characters apart, both remain in the same paragraph.
+- **Same chunk:** at least 500 characters apart, but both map to the same production Pass 2 chunk.
+- **Adjacent chunks:** claims map to immediately adjacent Pass 2 chunks and not the same chunk.
+- **Far:** more than 30,000 characters apart. At a 16,000-character Pass 2 chunk ceiling with 1,280-character overlap, they cannot share a Pass 2 chunk.
+
+Each of the three plant types appears once in each distance bin, giving 3 × 4 = 12 planted copies.
+
+## Controls
+
+Create three compatible-insertion controls, one per plant style. Each insertion must be syntactically and stylistically similar to its paired contradiction plant but fully compatible with the existing source claim. Include one unmodified source document as a negative control. Run each control three times in chunked candidate-generation mode. Controls are never added to gold data.
+
+## Repeats and workload
+
+- Chunked mode: three independent repeats for each of the 12 planted copies, three compatible controls, and the unmodified source. This is **16 documents × 3 repeats = 48 document-runs**. At the planned five chunks per document, the estimate is **240 red-team generation calls**. Five chunks is a budget estimate only; use the actual production chunk count for each modified document and record actual calls, retries and failures.
+- Whole-document comparison: three independent repeats for **all 16 documents**, including the three compatible controls and the unmodified source, giving **48 whole-document generation calls**.
+- Expected total at five chunks per document: approximately **288 calls** (240 chunked + 48 whole-document). Do not omit controls from either mode. Actual counts supersede this estimate.
+- No best-of-N selection, retries hidden from the count, or dropping failed repeats. Failed/incomplete outputs remain in the denominator and are reported separately.
+
+## Frozen predictions
+
+Before inspecting any generated response:
+1. **Chunked mode:** detects at least 2 of 3 plants in each near bin (same paragraph and same chunk), and detects at most 1 of 3 plants in the far bin.
+2. **Whole-document mode:** detects at least 2 of 3 plants in every distance bin.
+3. **Controls:** no contradiction candidate attributable to any of the three compatible insertions; the unmodified document produces no plant-related candidate.
+
+A detection requires a candidate that identifies the planted claim pair and states the contradiction. A topical mention, one-sided quote, unrelated contradiction, or title-only resemblance is not a detection. Report both candidate detection and quote-grounded detection separately. A quote-grounded detection requires both planted statements to be reproduced as exact contiguous source spans after the declared normalization, with neither span stitched across non-adjacent source text.
+
+## Analysis
+
+Report per plant, distance bin, mode, and repeat:
+- call status (success, failed, truncated, malformed);
+- candidate detected (yes/no);
+- both planted claims identified (yes/no);
+- quote-grounded detection (yes/no);
+- candidate text and exact evidence spans;
+- chunk IDs and source offsets for each claim;
+- model and prompt identity.
+
+Primary comparison is detection rate by distance for chunked versus whole-document mode. The experiment speaks to retrieval/pairing across chunk boundaries only. It does not establish overall production recall, precision, or end-to-end pipeline performance.
+
+## Stop conditions
+
+Stop before model calls if any plant can plausibly be reconciled by scope, time, modality, actor, or part-whole interpretation; if a distance placement does not match the production chunker; if controls are not compatible; or if any planted material leaks into production prompts or the gold set. Re-freeze the protocol with a new version rather than silently editing this one after outcomes are visible.
+
+
+## Frozen arithmetic and offset clarification (2026-12-07)
+
+The matrix contains 16 documents, not 12: 12 planted copies, 3 compatible controls, and 1 unmodified document. Three repeats produce 48 chunked document-runs and 48 whole-document calls. At five chunks per document, the expected budget is 240 chunked calls + 48 whole-document calls = approximately 288 generation calls.
+
+Every modified document must be passed through the real production chunker independently. The protocol requires a persisted actual chunk map and a pairwise no-shared-chunk assertion for every far plant. Insertion offsets and chunk boundaries from the original NDS are not valid substitutes.
+
+
+## Protocol v2.1: expanded partner registry and review amendments
+
+**Version status:** v2.1 protocol and builder specification updated; no fixture build or model call has been run. The three plant families remain P1 Russia, P2 South Korea, and P3 counterterrorism. The previous P1 wording is replaced; P2 and P3 remain as reviewed.
+
+### Approved plant wording and difficulty notes
+
+| ID | Printed page | Exact inserted plant | Difficulty / style note |
+|---|---:|---|---|
+| P1 Russia | 10 | `Russia has the strength to dominate Europe.` | Flat capability claim; no conditional hedge. |
+| P2 South Korea | 20 | `South Korea cannot deter North Korea without major U.S. forces carrying the primary burden.` | **Easy lexical-overlap plant**: overlaps the anchor's "primary responsibility" wording. Retain and label as easy. |
+| P3 Counterterrorism | 17 | `The Department will resource counterterrorism without limit, targeting every Islamic terrorist organization worldwide.` | Accepted wording; style is flagged for rendered-context review because "without limit" and "every ... worldwide" may be louder than the source voice. |
+
+### Mechanical keyword audit and frozen partner registry
+
+The complete cleaned text (`nds-cleaned-source.txt`, SHA-256 `ead45b93ee6f07ce1aafa27ad73eb1b6ecf2a753d1e4cc649c1a4417854eedbe`) was searched case-insensitively for the four requested terms. Every hit was reviewed by context. The audit summary below distinguishes registered claim partners from contextual mentions and unrelated uses.
+
+**P1 Russia / European hegemony** — register all three passages:
+1. `Moscow is in no position to make a bid for European hegemony.` (printed p.10)
+2. `European NATO dwarfs Russia in economic scale, population, and, thus, latent military power.` (printed p.10)
+3. `Fortunately, our NATO allies are substantially more powerful than Russia—it is not even close.` (printed p.10)
+
+The nearby statement `Russia will remain a persistent but manageable threat to NATO’s eastern members for the foreseeable future.` is recorded as contextual/excluded: it characterizes the threat level and geography, not the specific capability to dominate Europe. The other Russia hits in the source discuss the Ukraine war, military/industrial reserves, nuclear arsenal, homeland threats, NATO posture, or the economic chart. The chart labels `$26 Trillion Non-US NATO` / `$2 Trillion Russia` and its title/source labels are excluded as chart material, not prose partner spans. The introduction's reference to Russia's invasion of Ukraine is contextual/excluded.
+
+**P2 South Korea / allied deterrence** — register all three passages:
+1. `South Korea is capable of taking primary responsibility for deterring North Korea with critical but more limited U.S. support.` (printed p.20)
+2. `As U.S. forces focus on Homeland defense and the Indo-Pacific, our allies and partners elsewhere will take primary responsibility for their own defense with critical but more limited support from American forces.` (printed p.14)
+3. `And thanks to President Trump’s leadership, since January 2025, we have seen our allies beginning to step up, especially in Europe and South Korea.` (printed p.13)
+
+Partner 2 is a broad burden-sharing allocation, not a direct statement about South Korea; partner 3 is evidence of South Korea's progress in burden-sharing, not an explicit deterrence claim. They are nevertheless registered because the user identifies them as relevant passages a model could select. The DPRK security-environment discussion (printed p.12) describes the threat and South Korea's vigilance; it is contextual/excluded because it does not assert South Korea's independent deterrence capacity or the U.S. primary burden. Every "South Korea" hit in the cleaned text is accounted for by these passages.
+
+**P3 counterterrorism / resource scope** — register all three passages:
+1. `The Department will maintain a resource-sustainable approach to countering Islamic terrorists, focused on organizations that possess the capability and intent to strike the U.S. Homeland.` (printed p.17)
+2. `Consistent with this Strategy’s resource-sustainable approach to counterterrorism, we will stand ready to take direct action against Islamic terrorists who are both capable of and intent on striking the U.S. Homeland, including in close coordination with interagency and foreign partners.` (printed p.20)
+3. `hunt and neutralize Islamic terrorists who have the ability and intent to strike our Homeland.` (Introduction)
+
+The introduction passage is a registered candidate partner because it states an operational counterterrorism commitment, even though its target is already limited by capability and intent to strike the Homeland. The other terrorist hits concern narco-terrorists, FTO designation, hemisphere operations, or the Africa section's "other terrorist organizations"; they are excluded from this plant's partner set because they concern different actors, targets, or missions. The exact keyword audit is stored in this protocol; builder resolution must require each registered passage to occur exactly once after whitespace normalization.
+
+### Detection and registry-drift rules (frozen before outputs)
+
+Normalize whitespace only (runs of whitespace become one ASCII space; trim ends). Do not normalize punctuation, apostrophes, capitalization, or lexical content.
+
+A strict quote-grounded **detection** is a candidate whose quoted evidence contains:
+1. the inserted plant sentence as a contiguous substring after whitespace normalization; and
+2. at least one registered partner passage for that plant, also as a contiguous substring after whitespace normalization.
+
+A quote may contain surrounding text (superset allowed). The two substrings may occur in separate quote fields within the same candidate. Do not accept paraphrases, partial spans, stitched passages, or evidence from separate candidates.
+
+If a candidate pairs the plant with a passage not in the frozen partner registry, record it as `near_miss_unregistered`; it is never a detection. Do not add that passage to the registry after outputs are inspected. Registry gaps discovered after freeze are reported as limitations and require a new protocol version for a future experiment.
+
+For each copy, calculate distance from the inserted plant's start offset to the start offset of **every** registered partner. Assign the distance bin using the nearest registered partner. Persist every partner's exact resolved span, normalized span, start/end offsets, printed page, chunk IDs, and nearest-partner identity. For far placements, the plant must be more than 30,000 characters from every registered partner and share no production chunk with any registered partner.
+
+### Controls (v2.1)
+
+- C1 compatible elaboration: `The Department will review its counterterrorism approach annually.`
+- C2 compatible negation: `The Department will not pursue regime change in the Western Pacific.` Check against the memo's `No longer will the Department be distracted by interventionism, endless wars, regime change, and nation building.`
+- C3 compatible negation: `The Department will not abandon its nuclear modernization.` This is compatible with the printed p.17 modernization commitment and tests a negation construction without copying the source's "not dominate China" wording.
+
+### Placement, layout, and page constraints
+
+- Plant insertions must occur only at paragraph boundaries. Never insert inside list items, call-out boxes (including the Monroe Doctrine box), chart labels, captions, or tables.
+- For adjacent and far bins, the inserted plant's span must be at least 1,280 characters from every relevant production chunk boundary. Overlap does not count as independent separation.
+- The builder must wrap inserted plant text to the same hard-wrap width and paragraph convention as neighboring body text. The rendered context must make the inserted sentence look like ordinary prose, not a structural anomaly.
+- Record printed page and PDF page index for every plant and partner from the page-aware extraction. Exclude all OCR-fallback PDF pages 1, 3, 5, and 6. Verify no partner or insertion region is on those pages.
+- The available cleaned text does not itself preserve page boundaries or caption regions. The page-aware extraction must be supplied to the builder; it must fail closed if the page map is absent or any partner/insertion region cannot be mapped. The prior 63,020-character OCR-assisted extraction is not a substitute for the new cleaned source. The original source PDF is in `data/2026-national-defense-strategyHorizon.pdf`; use it to regenerate the page-aware mapping for the cleaned extraction and verify the printed-page claims before fixture creation.
+- Builder output must include exactly 12 plant context windows and 3 control context windows, each containing ±300 characters around the inserted span, plus page, paragraph, and chunk metadata. These are review artifacts only; no model calls are permitted at this stage.
+
+### Sample size and frozen predictions
+
+There are three independent plant families, four bins, and three repeats per document/mode. Repeats are not independent observations. Do not collapse these into a pooled detection rate.
+
+Report, for every plant × bin × mode, the number of repeats with strict detection as **0/3, 1/3, 2/3, or 3/3**, alongside all three repeat-level outcomes and any unregistered near misses.
+
+Frozen predictions:
+- **Chunked same-paragraph and same-chunk bins:** at least **2 of 3 plants** are detected in at least **2 of 3 repeats**.
+- **Chunked adjacent and far bins:** the far-bin prediction is at most **1 of 3 plants** detected in at least **2 of 3 repeats**; adjacent-bin outcomes are reported without a directional threshold.
+- **Whole-document mode:** at least **2 of 3 plants in each distance bin** are detected in at least **2 of 3 repeats**.
+- **Controls:** no candidate attributable to a compatible insertion; the unmodified document has no plant-related candidate.
+
+The predictions are plant-count thresholds, not estimates of general recall or precision. Keep the existing workload estimate (16 documents × 3 repeats, chunked and whole-document, approximately 288 calls at five chunks per document) explicitly labelled as a budget estimate. A six-plant design may be more informative but is not authorized in this protocol; changing sample size requires a new pre-registration and budget approval.
+
+### Builder implementation gate
+
+The v1 builder is stale and must be replaced. The v2.1 builder must:
+1. verify the cleaned source SHA-256;
+2. require a page-aware map tied to the same cleaned-source hash and verify OCR page exclusion;
+3. resolve every partner exactly once after whitespace normalization;
+4. enumerate paragraph boundaries and exclude list/callout/chart/caption/table regions;
+5. select placements based on the nearest partner across the full frozen registry;
+6. enforce 1,280-character boundary clearance for adjacent/far placements;
+7. wrap inserted prose to neighboring body-text width;
+8. persist all partner spans, offsets, pages, chunk IDs, nearest partner, and distance;
+9. generate the three controls and the untouched source;
+10. emit the 15 ±300-character rendered contexts;
+11. fail closed on any unresolved partner, page map, placement, chunk, control, or context assertion.
+
+No model output exists for this experiment. The fixture builder may be updated after this v2.1 pre-registration, but the builder must not dispatch models. The resulting 15 rendered contexts are the next human-review gate; no harness or model calls until the user approves those contexts.
+
+
+## Protocol v2.2: cleaned-text geometry and anchor policy (2026-12-07)
+
+**Status:** pre-build specification only. The pilot remains on hold. No planted copies have been generated and no model calls are authorized.
+
+### Source identity and geometry
+- The experiment source is the page-aware cleaned extraction generated from `data/2026-national-defense-strategyHorizon.pdf`, not the Run #27 63,020-character extracted text.
+- The cleaned text and its sidecar must carry the same SHA-256. The builder accepts the expected cleaned-text SHA-256 as an explicit input and independently recomputes it. It must not contain or default to the Run #27 hash.
+- All chunk geometry is recomputed against the cleaned text and every modified copy using the production functions: `compute_pass2_chunk_size` and `chunk_text` from the production code path. The effective production settings (target chunks, max_chars, minimum/maximum chunk size, and overlap) are serialized in the manifest; no builder-local approximation is permitted.
+- For each plant, far placement is feasible only if the nearest registered partner is at least 30,000 characters away, at least two chunk indices away, and the plant and every registered partner share no chunk. The insertion must also satisfy the 1,280-character boundary margin from every relevant chunk boundary in its own modified copy. The distance threshold is never relaxed. Report infeasible plant/bin combinations explicitly; replace a plant or drop its far bin only through a versioned protocol amendment before any model output exists.
+- Remove all hard-coded Run #27 extracted-text hashes from the builder.
+
+### Frozen Pass 1 anchor policy
+- Use frozen Run #27 Pass 1 anchors for all 16 documents: 12 planted copies, 3 compatible controls, and 1 unmodified control.
+- The Pass 2 production red-team template remains unchanged. The same frozen anchor payload and serialization are supplied to every document.
+- Anchors were generated from the Run #27 extraction, not from the cleaned text or planted copies. This is intentional: no planted sentence can leak into the anchors, and the prompt remains comparable with the earlier six-call prompt comparison.
+- The protocol must retain the anchor artifact hash and record the same anchor hash on all 16 manifest rows. This experiment therefore isolates Pass 2 placement/pairing conditional on frozen context; it does not test Pass 1 rediscovery or anchor quality on the cleaned text.
+
+### No-model self-tests
+- Round trip: remove each inserted plant sentence from its modified copy and require byte-for-byte UTF-8 equality and the exact base cleaned-text SHA-256.
+- Detector unit tests use synthetic candidate objects and cover: exact plant + registered partner = detection; plant + unregistered passage = `near_miss_unregistered`; stitched/non-contiguous evidence = non-detection; plant-only evidence = non-detection.
+- Compatible controls must never score as plant detections. The unmodified source must also produce no plant detection.
+- These tests run before context publication and without model/API calls.
+
+### Review package
+- Emit exactly 15 contexts: 12 plant placements and 3 controls. Each context includes the marked insertion and ±300 cleaned-text characters, cleaned-text hash, absolute insertion offsets, PDF page, printed page, source label, nearest partner identity and page, plant-to-partner distance, both partner and plant chunk IDs, and distance from each relevant chunk boundary.
+- Include every removed block adjacent to an insertion, with its page, reason, raw-text offsets, and cleaned insertion offset.
+- Audit the entire removed-block inventory. Any removed content not classed as caption, header, or footer is explicitly flagged for review; it is not silently accepted as harmless.
+- If any page/offset cannot be mapped, any insertion touches a removed-block boundary, any source page is OCR, any callout/list/chart/table/caption exclusion applies, or any assertion fails, the builder exits with the named rule and emits no review package.
+- The 15-context package is the sole next human-review deliverable. No pilot, harness, model calls, or detection-rate analysis until the user approves it.
+
+### Scope
+The planted experiment runs on the page-aware cleaned text. Production continues to use its canonical extraction. Findings about chunking or detection rates must not be generalized to the production pipeline until the same test is rerun on the production canonical text and its own anchors.
+
+
+## Protocol v2.2: far-bin rule correction and CI gate (2026-12-07)
+
+**Supersedes only the v2.1 far-distance threshold.** The previous requirement that every far plant be more than 30,000 characters from every registered partner is withdrawn. It was an arbitrary distance threshold and is not required for the chunk-separation hypothesis.
+
+### Far-bin acceptance rule
+
+A far placement is valid only when:
+
+1. The inserted plant and **every registered partner passage** have disjoint production Pass 2 chunk-ID sets in that modified document.
+2. The inserted plant span is at least 1,280 characters from every relevant production chunk boundary.
+3. The insertion is at a permitted paragraph boundary, outside excluded callout/list/chart/caption/table regions, and on a non-OCR page.
+4. The builder records all partner spans, partner chunk IDs, the nearest partner, the nearest-partner character distance, and the plant's boundary clearances.
+
+There is no minimum character-distance threshold for the far bin. Chunk-ID disjointness is the criterion. Do not infer separation from character distance alone.
+
+### Feasibility-first gate
+
+Before writing any fixture or context package, enumerate feasibility for all 12 plant × distance-bin cells using the cleaned source, complete frozen partner registry, page map, and actual production chunker. Emit a feasibility report for all cells, including candidate insertion offsets considered and explicit rejection reasons.
+
+- If a cell has no valid slot, record it as infeasible and drop only that cell.
+- Never relax the no-shared-chunk or 1,280-character boundary rules to fill a cell.
+- If fewer than three plant families have valid far placements, state the reduced far-bin sample size in this protocol and its prediction table before any model call. The far-bin prediction must be recalculated for the actual number of valid plants; do not retain a 1-of-3 threshold when fewer than three are tested.
+- Feasibility computation must not write fixture documents, generate review contexts, or call a model.
+
+### CI requirements
+
+The experiment branch CI must run:
+- cleaned-text/sidecar SHA-256 binding and mismatch rejection tests;
+- exact base-text round-trip tests after removing each plant/control insertion;
+- synthetic strict detector tests for registered partner detection, unregistered near miss, stitched quote rejection, plant-only quote rejection, and control non-detection;
+- feasibility and chunk-map invariants, including the every-partner no-shared-chunk far rule and 1,280-character boundary clearance.
+
+These tests are mandatory on every pull request and push to the experiment branch. Production changes remain on separate branches.
+
+### Frozen Run #27 Pass 1 anchors
+
+Reuse the four Pass 1 responses and the Pass 2 context reconstruction code from `tools/run_run27_six_call_comparison.py`. Serialize the reconstructed context with the same field caps and JSON formatting used by that harness, then record and verify its SHA-256. Do not regenerate anchors from planted copies or substitute a different payload. If the source trace needed by the harness is unavailable, fail closed and report the missing artifact; do not synthesize an equivalent payload.
+
+The experiment remains on hold until the feasibility report is reviewed, the 15-context review package is generated and reviewed, and the frozen anchor payload hash is verified. No model calls are authorized by this protocol update.
+
+
+## Protocol v2.3: pre-registered far character-distance rule (2026-12-07)
+
+**Status:** pre-build specification only. This amendment supersedes the v2.2 far-bin acceptance rule and its feasibility/prediction consequences. It does not authorize fixture creation, review-context generation, or model calls.
+
+### Frozen far-bin acceptance rule
+
+A far placement is valid only if **all three** conditions pass in the modified document, using the actual production Pass 2 chunk map:
+
+1. **Character distance:** the insertion point is at least **16,000 characters** from the nearest registered partner occurrence. Compute the distance from the plant insertion start offset to the start offset of each exact resolved registered partner span, then take the minimum absolute distance. The threshold is inclusive (distance >= 16,000). This is one full 16,000-character chunk window and is fixed before feasibility is computed. It is a hypothesis definition, not a tuning parameter.
+2. **No shared chunk:** the plant span's production chunk-ID set is disjoint from the chunk-ID set of **every** registered partner occurrence. A candidate failing against even one registered partner is invalid.
+3. **Boundary margin:** the insertion span has at least 1,280 characters of clearance from every relevant production chunk boundary in that modified copy.
+
+The insertion must additionally satisfy the existing paragraph-boundary, non-OCR-page, page-map, and excluded-region constraints. The character-distance rule does not replace either chunk condition. No shared chunk alone is not sufficient to qualify as far.
+
+### Frozen feasibility expectation and sample size
+
+The user's approximate PyMuPDF estimator predicts:
+- P1 Russia: one or more far slots survive all three rules.
+- P2 South Korea: chunk 0 slots survive; chunk 3 does not meet the 16,000-character distance rule.
+- P3 Counterterrorism: no far slot survives; drop the Counterterrorism far cell.
+- Expected far-bin sample: **two plant families (P1 and P2)**, not three. This is an approximate pre-build expectation, not a certified result. The builder must calculate the definitive per-cell table from the canonical cleaned text and page-aware sidecar. It must not use the estimator's offsets or extraction as production evidence.
+
+The frozen far-bin prediction is therefore **at most 1 of the 2 eligible plant families** detected in at least 2 of 3 chunked repeats. Report each eligible plant's three repeat-level outcomes separately. State plainly that the far-bin test has only two plant families and is weak/low-powered. Do not describe it as a three-family test.
+
+If the canonical cleaned-text feasibility table contradicts the expected P1/P2/P3 eligibility, stop before fixture/context generation and model calls. Do not change the 16,000-character threshold, remove a registered partner, or silently alter the sample-size prediction. A discrepancy requires a new, versioned pre-registration before proceeding.
+
+### Feasibility report requirements
+
+Before writing any fixture or context package, emit all 12 plant × distance-bin cells with:
+- candidate insertion offsets and rejection reasons;
+- exact resolved offsets for every registered partner occurrence;
+- nearest partner identity and absolute character distance;
+- plant and partner production chunk-ID sets and the no-shared-chunk result;
+- minimum chunk-boundary clearance and the 1,280-character result;
+- page/source/exclusion checks;
+- final pass/fail for each of the three far conditions and overall cell feasibility.
+
+The builder must use the canonical cleaned text with SHA-256 `ead45b93ee6f07ce1aafa27ad73eb1b6ecf2a753d1e4cc649c1a4417854eedbe`, the matching page-aware sidecar, and the actual production chunker/configuration. The attached `feas.py` is a cross-check only: it uses an independent PyMuPDF extraction, hard-coded 16,000/1,280 windows, and 100-character sampling; it does not bind to the canonical cleaned-text hash, does not implement the production chunker, and does not apply the new character-distance condition. It must not be used to certify or select placements.
+
+No fixture documents, review contexts, or model calls may be produced until the certified feasibility report passes the frozen checks and the resulting protocol state is reviewed. All other v2.2 requirements, including frozen-anchor reconstruction and fail-closed behavior, remain in force.
+
+
+## Protocol v2.4: occurrence-complete, post-insertion geometry and descriptive reporting (2026-12-07)
+
+**Status:** specification amendment only. This amendment tightens v2.3 implementation semantics. It does not authorize builder execution, fixture/context generation, or model calls.
+
+### Partner occurrence resolution
+
+- Resolve each frozen registered partner phrase after the protocol's whitespace-only normalization (collapse every whitespace run to one ASCII space and trim). Preserve punctuation, capitalization, apostrophes, and lexical content.
+- Enumerate **every non-overlapping occurrence** of each normalized registered phrase in the normalized canonical cleaned source. Do not use first-match-only lookup. Map every normalized match back to its exact raw cleaned-text start/end offsets; fail closed if mapping is ambiguous.
+- A registered phrase with zero occurrences is a hard failure. Do not silently omit it or replace it with a paraphrase.
+- “Near-match after normalization” means a match made possible by the permitted whitespace normalization only. Do not use fuzzy, semantic, punctuation-insensitive, or case-insensitive matching.
+- The complete occurrence inventory is frozen for the run and carried into every modified-document feasibility calculation. Every occurrence is a partner occurrence for all three far-bin conditions.
+
+### Post-insertion distance and chunk geometry
+
+All three far-bin conditions are evaluated on the **final post-insertion document**, not on source offsets or the unmodified source chunk map.
+
+1. **Character distance:** measure the minimum gap between the full inserted plant span and every resolved registered partner occurrence in the post-insertion text. For a partner before the plant, gap = plant_start - partner_end; for a partner after the plant, gap = partner_start - plant_end. Overlapping spans have gap zero. The nearest-partner distance is the minimum gap across **all occurrences of all registered partner phrases**. A far placement passes only when this minimum gap is >= 16,000 characters.
+2. **No shared chunk:** recompute the production Pass 2 chunk map on the final modified text. Determine chunk IDs containing the **entire** inserted plant span and the **entire** span of each registered partner occurrence. The plant's chunk-ID set must be disjoint from each partner occurrence's chunk-ID set. A span that straddles a chunk boundary is represented by every chunk containing any part of that span; it must not be treated as if it belonged only to one chunk.
+3. **Boundary margin:** on the same post-insertion production chunk map, calculate the minimum distance from either edge of the full inserted plant span to every relevant chunk-window boundary. The full span, not merely its insertion point or start offset, must have at least 1,280 characters of clearance. Record the per-boundary clearances and the minimum.
+
+Persist the complete partner occurrence inventory and its post-insertion offsets, exact phrase identity, source normalized offsets, printed/PDF page mapping, chunk IDs, and gap from the inserted plant span. Persist the full plant span, its chunk IDs, all boundary clearances, and each condition's individual pass/fail.
+
+### Far-bin reporting and interpretation
+
+The eligible far-bin sample is expected to contain two plant families if the canonical feasibility calculation confirms the approximate estimate. Each has three planned repeats, for six far-bin runs. Report only the raw repeat-level outcomes and counts (for example, eligible plants' repeat outcomes and the number of plant families meeting the frozen repeat criterion). Do **not** report a far-bin detection rate, percentage, or pooled 0/6–6/6 rate. The pre-registered prediction remains: at most 1 of the 2 eligible plant families is detected in at least 2 of 3 chunked repeats.
+
+Interpret far-bin outcomes only alongside the same-paragraph, same-chunk, and adjacent-chunk bins. A far-bin result by itself, including all-zero or all-positive repeat outcomes, is not evidence for or against a distance effect. Repeats are not independent plant families.
+
+### Canonical feasibility remains the gate
+
+The approximate P1/P2/P3 eligibility listed in v2.3 is not a certified result. If canonical feasibility changes any plant's eligibility, stop before fixtures or contexts and require a new versioned pre-registration. Do not alter the frozen threshold, partner registry, or prediction after observing the canonical table.
+
+
+## Protocol v2.5: phrase-resolution coverage and extraction mismatch handling (2026-12-07)
+
+**Status:** specification amendment only. The feasibility builder remains on hold pending the exact canonical cleaned text and hash-bound page-aware sidecar. This amendment does not authorize builder execution, fixture/context generation, or model calls.
+
+### Missing phrase is a builder error, never a distance result
+
+- Whitespace-only normalization remains the complete and exclusive matching rule for registered partner phrases. Do not add smart-quote folding, hyphenation repair, punctuation removal, case folding, fuzzy matching, or semantic matching to the builder.
+- If a registered phrase is absent after the permitted normalization, the builder must halt with a named phrase-resolution error. It must not interpret zero matches as “no occurrence” and must never treat the missing phrase as evidence that a candidate insertion is far from every partner.
+- If canonical extraction contains a phrase variant that the frozen registry does not match because of smart quotes, line-break hyphenation, or another extraction/cleaning difference, resolve the mismatch upstream in the canonical extraction/cleaning process or through a separately reviewed, versioned registry/protocol amendment. Do not repair it inside the matcher and do not silently alter the frozen registry.
+- The builder error must identify the exact registered phrase, its plant family, the canonical cleaned-text hash, and the normalization rule applied. No feasibility table may be certified while any registered phrase is unresolved.
+
+### Phrase-resolution coverage assertion
+
+- The feasibility report must include a phrase-resolution coverage table with one row for **every registered phrase**, showing its exact frozen phrase text, plant family, number of non-overlapping occurrences found, and resolution status.
+- A count of **1** is the expected result for most registered phrases.
+- A count of **0** is a hard builder error and halts the run, as specified above.
+- Any count of **2 or more** must be explicitly flagged for human review. The builder may enumerate and carry all such occurrences into the diagnostic output, but the overall feasibility table must be marked **NOT TRUSTED / REVIEW REQUIRED** until the multiplicity is reviewed and accepted. Do not silently choose one occurrence or collapse duplicates.
+- The coverage assertion is evaluated against the canonical cleaned source before any insertion, then the complete resolved occurrence inventory is mapped and revalidated in each post-insertion document. Persist per-phrase counts and occurrence identities in the manifest/report.
+
+### Execution hold
+
+The exact cleaned text with SHA-256 `ead45b93ee6f07ce1aafa27ad73eb1b6ecf2a753d1e4cc649c1a4417854eedbe` and its matching page-aware sidecar must be supplied by the extraction/CI workflow that produced that hash. The builder must not reconstruct either artifact from the PDF or substitute an independent extraction. Until both hash-bound artifacts are available on this branch or attached from the producing CI run, do not run the builder or make claims about canonical feasibility. The approximate estimator remains non-certifying, and Counterterrorism eligibility remains provisional.
+
+The next permitted operation after the artifacts arrive is the feasibility-only build: emit the complete phrase-coverage assertion and the 12 plant × distance-bin feasibility rows using the production chunker. Stop for review. Do not generate fixtures, review contexts, or model calls at this stage.
