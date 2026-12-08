@@ -80,6 +80,8 @@ def _load_and_verify(source_path: Path, sidecar_path: Path, registry_path: Path,
     if not isinstance(intervals, list):
         raise ValueError("caption exclusion intervals must be a list")
     if status == "COMPLETE":
+        if not caption.get("reviewer") or not caption.get("reviewed_at"):
+            raise ValueError("COMPLETE caption exclusion list requires reviewer and reviewed_at")
         for item in intervals:
             if not isinstance(item, dict) or not isinstance(item.get("start"), int) or not isinstance(item.get("end"), int):
                 raise ValueError("malformed reviewed caption/exclusion interval")
@@ -198,11 +200,13 @@ def _partner_inventory(source: str, registry: dict):
 
 def _chunk_spans(text: str):
     # Import the exact production helpers; no local chunking approximation.
-    from app import compute_pass2_chunk_size
+    from app import compute_pass2_chunk_size, PASS2_OVERLAP, PASS2_MAX_CHUNK_CHARS
     from contradiction_logic import chunk_text
-    size = min(compute_pass2_chunk_size(len(text), TARGET_CHUNKS), CHUNK_CAP)
-    chunks = list(chunk_text(text, size, overlap=OVERLAP))
-    step = int(size * (1.0 - OVERLAP))
+    if PASS2_OVERLAP != OVERLAP or PASS2_MAX_CHUNK_CHARS != CHUNK_CAP:
+        raise RuntimeError("production Pass 2 chunk configuration differs from frozen v2.6 settings")
+    size = min(compute_pass2_chunk_size(len(text), TARGET_CHUNKS), PASS2_MAX_CHUNK_CHARS)
+    chunks = list(chunk_text(text, size, overlap=PASS2_OVERLAP))
+    step = int(size * (1.0 - PASS2_OVERLAP))
     spans = [(i * step, min(len(text), i * step + size)) for i in range(len(chunks))]
     if any(chunk != text[a:b] for chunk, (a, b) in zip(chunks, spans)):
         raise AssertionError("production chunk_text output differs from calculated chunk spans")
@@ -230,13 +234,24 @@ def enumerate_inventory(source: str, sidecar: dict, registry: dict, caption: dic
                         seed: str):
     partner_spans = _partner_inventory(source, registry)
     paragraphs = list(_paragraphs(source))
+    rule_names = ("heading", "list_item", "paragraph_not_mapped_to_one_page", "ocr_page",
+                  "page_not_exact_match", "inside_registered_partner_span",
+                  "reviewed_exclusion_interval", "ambiguous_abbreviation_or_decimal",
+                  "dotted_leader", "initial", "no_partner_within_500_chars_in_same_paragraph",
+                  "no_partner_500_plus_chars_in_shared_chunk", "no_immediately_adjacent_chunk_partner",
+                  "far_distance_chunk_separation_or_boundary_margin_failed",
+                  "CAPTION_EXCLUSIONS_PENDING")
     counts = {family: {bin_name: {"considered": 0, "provisional_geometry_pass": 0,
-                                  "final_eligible": 0, "rejected_by_rule": {}} 
+                                  "final_eligible": 0,
+                                  "rejected_by_rule": {name: 0 for name in rule_names}}
                        for bin_name in BINS} for family in registry["families"]}
     candidates = []
+    stats = {"paragraph_count": len(paragraphs), "structurally_rejected_paragraphs": {},
+             "sentence_boundary_count": 0, "ambiguous_boundary_count": 0}
     for paragraph_index, (pstart, pend, paragraph) in enumerate(paragraphs):
         kind = _paragraph_kind(paragraph)
         if kind:
+            stats["structurally_rejected_paragraphs"][kind] = stats["structurally_rejected_paragraphs"].get(kind, 0) + 1
             for family in counts:
                 for bin_name in BINS:
                     bucket = counts[family][bin_name]
@@ -251,8 +266,10 @@ def enumerate_inventory(source: str, sidecar: dict, registry: dict, caption: dic
         elif page.get("status") != "exact_match":
             page_reason = "page_not_exact_match"
         for local_offset, boundary_kind in _sentence_boundaries(paragraph):
+            stats["sentence_boundary_count"] += 1
             offset = pstart + local_offset
             if boundary_kind == "ambiguous_abbreviation_or_decimal" or boundary_kind == "dotted_leader" or boundary_kind == "initial":
+                stats["ambiguous_boundary_count"] += 1
                 for family in counts:
                     for bin_name in BINS:
                         bucket = counts[family][bin_name]
@@ -362,7 +379,9 @@ def enumerate_inventory(source: str, sidecar: dict, registry: dict, caption: dic
                                          "REJECTED")),
                         "structural_rejection": structural_reason,
                     })
-    return candidates, counts
+    stats["candidate_record_count"] = len(candidates)
+    stats["candidate_boundary_count"] = len({row["candidate_id"] for row in candidates})
+    return candidates, counts, stats
 
 
 def main():
@@ -381,7 +400,7 @@ def main():
         args.expected_registry_sha256, args.seed,
     )
     registry = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
-    candidates, counts = enumerate_inventory(source, sidecar, registry, caption, args.seed)
+    candidates, counts, stats = enumerate_inventory(source, sidecar, registry, caption, args.seed)
     provisional = caption["status"] != "COMPLETE"
     inventory_hash = canonical_inventory_hash(candidates)
     report = {
@@ -391,7 +410,7 @@ def main():
         "candidate_set_sha256": None if provisional else inventory_hash,
         "final_eligible_candidates_authorized": not provisional,
         "inputs": inputs,
-        "paragraph_count": len(list(_paragraphs(source))),
+        "enumeration_stats": stats,
         "candidate_record_count": len(candidates),
         "counts_by_family_and_bin": counts,
         "candidates": candidates,
@@ -405,6 +424,7 @@ def main():
     Path(args.output).write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({
         "status": report["status"], "candidate_record_count": len(candidates),
+        "enumeration_stats": stats,
         "counts_by_family_and_bin": counts,
         "provisional_inventory_sha256": report["provisional_inventory_sha256"],
         "candidate_set_sha256": report["candidate_set_sha256"],
