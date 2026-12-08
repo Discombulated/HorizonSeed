@@ -2,52 +2,16 @@ name: Run27 v2.6 feasibility-only report
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - diagnostic/page-mapped-plant-builder-v22
-    paths:
-      - "tools/build_run27_v26_feasibility.py"
-      - "docs/experiments/planted-contradiction-distance-v2.6-review-draft.md"
-      - "docs/experiments/run27-caption-exclusion-list-v1.json"
-      - ".github/workflows/run-run27-v26-feasibility.yml"
 
 permissions:
   contents: read
-  actions: read
 
 jobs:
-  dispatch-probe:
-    if: github.event_name == 'workflow_dispatch'
+  registry-preflight-only:
     runs-on: ubuntu-latest
     steps:
       - name: Confirm manual workflow trigger only
         run: |
           echo "workflow_dispatch trigger received."
-          echo "No feasibility builder was run; the current builder is replay-only and is not an exhaustive enumerator."
-
-  feasibility-only:
-    if: github.event_name == 'push'
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check out experiment branch
-        uses: actions/checkout@v4
-      - name: Download retained Run 27 extraction reproduction artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: run27-historical-extraction-reproduction
-          run-id: 47847944360
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          repository: ${{ github.repository }}
-          path: /tmp/run27-reproduction
-      - name: Run feasibility-only builder
-        run: |
-          python tools/build_run27_v26_feasibility.py \
-            --source /tmp/run27-reproduction/original-extractor.txt \
-            --sidecar /tmp/run27-reproduction/page-offsets-and-diagnostics.json \
-            --output run27-v26-feasibility.json
-      - name: Upload feasibility report
-        uses: actions/upload-artifact@v4
-        with:
-          name: run27-v26-feasibility-report
-          path: run27-v26-feasibility.json
-          if-no-files-found: error
+          echo "No feasibility builder, fixture builder, or model was run."
+          echo "The exhaustive enumerator is not certified."
