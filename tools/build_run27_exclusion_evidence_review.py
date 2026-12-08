@@ -8,9 +8,12 @@ import hashlib
 import html
 import json
 from pathlib import Path
+import sys
 
 import fitz
 
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 from tools.enumerate_run27_v26_candidates import _adapt_reproduction_page_table
 from tools.run27_caption_exclusions import derive_blocks
 
