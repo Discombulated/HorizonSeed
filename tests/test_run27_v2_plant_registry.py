@@ -124,8 +124,8 @@ class Run27PlantRegistryTests(unittest.TestCase):
             anchor["text"],
             "Consistent with this Strategy’s resource-\n    sustainable approach to counterterrorism, we will stand ready to take direct action against\n    Islamic terrorists who are both capable of and intent on striking the U.S. Homeland,\n    including in close coordination with interagency and foreign partners.",
         )
-        protocol_normalized = re.sub(r"\\s+", " ", self.load_v25_protocol()).strip()
-        anchor_normalized = re.sub(r"\\s+", " ", anchor["text"]).strip()
+        protocol_normalized = re.sub(r"\s+", " ", self.load_v25_protocol()).strip()
+        anchor_normalized = re.sub(r"\s+", " ", anchor["text"]).strip()
         self.assertIn(anchor_normalized, protocol_normalized)
 
     def test_provenance_and_canonical_source_are_explicit(self):
