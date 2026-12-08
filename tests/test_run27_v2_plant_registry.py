@@ -3,10 +3,15 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import subprocess
 import unittest
+import re
 
 from tools import build_run27_v26_feasibility as builder
 
+
+V25_COMMIT = "0e3ab8b12ae6d3b777d1382cc08694a829e590e4"
+V25_PROTOCOL_PATH = "docs/experiments/planted-contradiction-distance-v1.md"
 
 REGISTRY_PATH = (
     Path(__file__).resolve().parents[1]
@@ -19,6 +24,14 @@ class Run27PlantRegistryTests(unittest.TestCase):
     def setUpClass(cls):
         cls.registry = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
 
+    @classmethod
+    def load_v25_protocol(cls):
+        result = subprocess.run(
+            ["git", "show", f"{V25_COMMIT}:{V25_PROTOCOL_PATH}"],
+            check=True, capture_output=True, text=True, encoding="utf-8",
+        )
+        return result.stdout
+
     def test_exact_frozen_plant_sentences(self):
         expected = {
             "P1": "Russia has the strength to dominate Europe.",
@@ -30,6 +43,9 @@ class Run27PlantRegistryTests(unittest.TestCase):
             expected,
         )
         self.assertEqual(builder.PLANT, expected)
+        protocol = self.load_v25_protocol()
+        for sentence in expected.values():
+            self.assertIn(f"`{sentence}`", protocol)
 
     def test_exact_v2_compatible_controls(self):
         expected = {
@@ -40,6 +56,20 @@ class Run27PlantRegistryTests(unittest.TestCase):
         actual = {item["id"]: item["text"] for item in self.registry["controls"]}
         self.assertEqual(actual, expected)
         self.assertEqual(builder.CONTROLS, expected)
+        # C3 was deliberately replaced after the v2.5 snapshot. Pin both sides
+        # of that change so the retired control cannot silently return.
+        self.assertIn(
+            "`The Department will not abandon its nuclear modernization.`",
+            self.load_v25_protocol(),
+        )
+        self.assertEqual(
+            expected["C3"],
+            "The Department will not seek to dominate China.",
+        )
+        self.assertNotIn(
+            "The Department will not abandon its nuclear modernization.",
+            actual.values(),
+        )
 
     def test_exact_registered_detection_phrases(self):
         expected = {
@@ -63,6 +93,15 @@ class Run27PlantRegistryTests(unittest.TestCase):
             for key, value in self.registry["families"].items()
         }
         self.assertEqual(actual, expected)
+        self.assertEqual(sum(map(len, actual.values())), 8)
+        self.assertEqual(
+            {key: len(value["detection_partners"]) for key, value in self.registry["families"].items()},
+            {"P1": 3, "P2": 3, "P3": 2},
+        )
+        protocol = self.load_v25_protocol()
+        for phrases in expected.values():
+            for phrase in phrases:
+                self.assertIn(f"`{phrase}`", protocol)
         self.assertEqual(
             {
                 key: [item[2] for item in value["d"]]
@@ -85,6 +124,9 @@ class Run27PlantRegistryTests(unittest.TestCase):
             anchor["text"],
             "Consistent with this Strategy’s resource-\n    sustainable approach to counterterrorism, we will stand ready to take direct action against\n    Islamic terrorists who are both capable of and intent on striking the U.S. Homeland,\n    including in close coordination with interagency and foreign partners.",
         )
+        protocol_normalized = re.sub(r"\\s+", " ", self.load_v25_protocol()).strip()
+        anchor_normalized = re.sub(r"\\s+", " ", anchor["text"]).strip()
+        self.assertIn(anchor_normalized, protocol_normalized)
 
     def test_provenance_and_canonical_source_are_explicit(self):
         self.assertEqual(
