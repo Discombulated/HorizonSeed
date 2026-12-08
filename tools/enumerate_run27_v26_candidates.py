@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import hashlib
 import json
 from pathlib import Path
 import re
@@ -23,6 +22,7 @@ CHUNK_CAP = 16000
 TARGET_CHUNKS = 1
 OVERLAP = 0.08
 BINS = ("same_paragraph", "same_chunk", "adjacent_chunks", "far")
+CAPTION_EXCLUSION_MARGIN_CHARS = 300
 ABBREVIATIONS = {"Mr.", "Mrs.", "Ms.", "Dr.", "Prof.", "Gen.", "Sen.", "Rep.", "U.S.", "U.K.", "e.g.", "i.e.", "etc.", "No.", "Fig."}
 
 
@@ -333,7 +333,7 @@ def enumerate_inventory(source: str, sidecar: dict, registry: dict, caption: dic
     paragraphs = list(_paragraphs(source))
     rule_names = ("heading", "list_item", "AMBIGUOUS_HEADING_OR_BODY", "paragraph_not_mapped_to_one_page", "ocr_page",
                   "page_not_exact_match", "inside_registered_partner_span",
-                  "reviewed_exclusion_interval", "ambiguous_abbreviation_or_decimal",
+                  "reviewed_caption_exclusion_margin", "ambiguous_abbreviation_or_decimal",
                   "dotted_leader", "initial", "no_partner_within_500_chars_in_same_paragraph",
                   "no_partner_500_plus_chars_in_shared_chunk", "no_immediately_adjacent_chunk_partner",
                   "far_distance_chunk_separation_or_boundary_margin_failed",
@@ -343,6 +343,7 @@ def enumerate_inventory(source: str, sidecar: dict, registry: dict, caption: dic
                                   "rejected_by_rule": {name: 0 for name in rule_names}}
                        for bin_name in BINS} for family in registry["families"]}
     candidates = []
+    rejection_ledger = []
     stats = {"paragraph_count": len(paragraphs), "structurally_rejected_paragraphs": {},
              "full_text_sentence_boundary_count": 0, "full_text_ambiguous_punctuation_count": 0,
              "sentence_boundary_count": 0, "ambiguous_boundary_count": 0}
@@ -354,17 +355,6 @@ def enumerate_inventory(source: str, sidecar: dict, registry: dict, caption: dic
         stats["full_text_ambiguous_punctuation_count"] += sum(
             kind not in {"sentence_boundary", "paragraph_end"} for _, kind in events
         )
-        kind = _paragraph_kind(paragraph)
-        if kind:
-            stats["structurally_rejected_paragraphs"][kind] = stats["structurally_rejected_paragraphs"].get(kind, 0) + 1
-            # Rejection counts are boundary-event counts, not paragraph counts.
-            for _, boundary_kind in events:
-                for family in counts:
-                    for bin_name in BINS:
-                        bucket = counts[family][bin_name]
-                        bucket["considered"] += 1
-                        bucket["rejected_by_rule"][kind] = bucket["rejected_by_rule"].get(kind, 0) + 1
-            continue
         page = _page_for_span(sidecar, pstart, pend)
         page_reason = None
         if page is None:
@@ -373,15 +363,51 @@ def enumerate_inventory(source: str, sidecar: dict, registry: dict, caption: dic
             page_reason = "ocr_page"
         elif page.get("status") != "exact_match":
             page_reason = "page_not_exact_match"
+        kind = _paragraph_kind(paragraph)
+        if kind:
+            stats["structurally_rejected_paragraphs"][kind] = stats["structurally_rejected_paragraphs"].get(kind, 0) + 1
+            # Rejection counts are boundary-event counts, not paragraph counts.
+            for local_offset, boundary_kind in events:
+                offset = pstart + local_offset
+                outcomes = {}
+                for family in counts:
+                    for bin_name in BINS:
+                        bucket = counts[family][bin_name]
+                        bucket["considered"] += 1
+                        bucket["rejected_by_rule"][kind] = bucket["rejected_by_rule"].get(kind, 0) + 1
+                        outcomes[f"{family}/{bin_name}"] = {"geometry_pass": False, "rejection_reason": kind}
+                rejection_ledger.append({
+                    "offset": offset, "paragraph_start": pstart, "paragraph_end": pend,
+                    "event_kind": boundary_kind, "paragraph_classification": kind,
+                    "pdf_page": page.get("pdf_page") if page else None,
+                    "printed_page": page.get("printed_page") if page else None,
+                    "page_source": page.get("source") if page else None,
+                    "page_mapping_rejection": page_reason,
+                    "context": source[max(pstart, offset - 100):min(pend, offset + 100)],
+                    "family_bin_outcomes": outcomes,
+                })
+            continue
         for local_offset, boundary_kind in events:
             offset = pstart + local_offset
             if boundary_kind == "ambiguous_abbreviation_or_decimal" or boundary_kind == "dotted_leader" or boundary_kind == "initial":
                 stats["ambiguous_boundary_count"] += 1
+                outcomes = {}
                 for family in counts:
                     for bin_name in BINS:
                         bucket = counts[family][bin_name]
                         bucket["considered"] += 1
                         bucket["rejected_by_rule"][boundary_kind] = bucket["rejected_by_rule"].get(boundary_kind, 0) + 1
+                        outcomes[f"{family}/{bin_name}"] = {"geometry_pass": False, "rejection_reason": boundary_kind}
+                rejection_ledger.append({
+                    "offset": offset, "paragraph_start": pstart, "paragraph_end": pend,
+                    "event_kind": boundary_kind, "paragraph_classification": None,
+                    "pdf_page": page.get("pdf_page") if page else None,
+                    "printed_page": page.get("printed_page") if page else None,
+                    "page_source": page.get("source") if page else None,
+                    "page_mapping_rejection": page_reason,
+                    "context": source[max(pstart, offset - 100):min(pend, offset + 100)],
+                    "family_bin_outcomes": outcomes,
+                })
                 continue
             stats["sentence_boundary_count"] += 1
             candidate_id = hashlib.sha256(f"{seed}\0{offset}\0{pstart}".encode()).hexdigest()[:20]
@@ -392,9 +418,18 @@ def enumerate_inventory(source: str, sidecar: dict, registry: dict, caption: dic
             structural_reason = page_reason
             if inside_partner_span and structural_reason is None:
                 structural_reason = "inside_registered_partner_span"
-            if structural_reason is None and caption["status"] == "COMPLETE":
-                if any(max(pstart, x["start"]) < min(pend, x["end"]) for x in caption["intervals"]):
-                    structural_reason = "reviewed_exclusion_interval"
+            nearest_caption = None
+            if caption["status"] == "COMPLETE" and caption["intervals"]:
+                caption_distances = []
+                for interval in caption["intervals"]:
+                    start, end = interval["start"], interval["end"]
+                    distance = 0 if start <= offset <= end else (start - offset if offset < start else offset - end)
+                    caption_distances.append((distance, interval))
+                caption_distance, nearest_caption = min(caption_distances, key=lambda item: item[0])
+                if caption_distance <= CAPTION_EXCLUSION_MARGIN_CHARS and structural_reason is None:
+                    structural_reason = "reviewed_caption_exclusion_margin"
+            else:
+                caption_distance = None
             inserted_prefix = " "
             plant_results = {}
             for family_id, family in registry["families"].items():
@@ -457,26 +492,33 @@ def enumerate_inventory(source: str, sidecar: dict, registry: dict, caption: dic
                     "partner_chunks": sorted({cid for g in geometry for cid in g["chunk_ids"]}),
                     "clearance": clear, "chunk_size": size, "chunk_step": step,
                 }
+            family_bin_outcomes = {}
             for family_id, statuses in plant_results.items():
                 for bin_name, passed in statuses["statuses"].items():
                     bucket = counts[family_id][bin_name]
                     bucket["considered"] += 1
+                    rejection_reason = None
                     if structural_reason:
-                        bucket["rejected_by_rule"][structural_reason] = bucket["rejected_by_rule"].get(structural_reason, 0) + 1
+                        rejection_reason = structural_reason
+                        bucket["rejected_by_rule"][rejection_reason] = bucket["rejected_by_rule"].get(rejection_reason, 0) + 1
                     elif not passed:
-                        reason = {
+                        rejection_reason = {
                             "same_paragraph": "no_partner_within_500_chars_in_same_paragraph",
                             "same_chunk": "no_partner_500_plus_chars_in_shared_chunk",
                             "adjacent_chunks": "no_immediately_adjacent_chunk_partner",
                             "far": "far_distance_chunk_separation_or_boundary_margin_failed",
                         }[bin_name]
-                        bucket["rejected_by_rule"][reason] = bucket["rejected_by_rule"].get(reason, 0) + 1
+                        bucket["rejected_by_rule"][rejection_reason] = bucket["rejected_by_rule"].get(rejection_reason, 0) + 1
+                    elif caption["status"] != "COMPLETE":
+                        bucket["provisional_geometry_pass"] += 1
+                        rejection_reason = "CAPTION_EXCLUSIONS_PENDING"
+                        bucket["rejected_by_rule"][rejection_reason] = bucket["rejected_by_rule"].get(rejection_reason, 0) + 1
                     else:
                         bucket["provisional_geometry_pass"] += 1
-                        if caption["status"] == "COMPLETE":
-                            bucket["final_eligible"] += 1
-                        else:
-                            bucket["rejected_by_rule"]["CAPTION_EXCLUSIONS_PENDING"] = bucket["rejected_by_rule"].get("CAPTION_EXCLUSIONS_PENDING", 0) + 1
+                        bucket["final_eligible"] += 1
+                    family_bin_outcomes[f"{family_id}/{bin_name}"] = {
+                        "geometry_pass": passed, "rejection_reason": rejection_reason,
+                    }
                     result = plant_results[family_id]
                     candidates.append({
                         "candidate_id": candidate_id, "family": family_id, "bin": bin_name,
@@ -493,12 +535,30 @@ def enumerate_inventory(source: str, sidecar: dict, registry: dict, caption: dic
                                    else ("FINAL_ELIGIBLE" if passed and not structural_reason else
                                          "REJECTED")),
                         "structural_rejection": structural_reason,
+                        "caption_exclusion_margin_chars": CAPTION_EXCLUSION_MARGIN_CHARS,
+                        "nearest_caption_interval": nearest_caption,
+                        "caption_boundary_distance": caption_distance,
                         "geometry_pass": passed,
                         "integrity_status": integrity_status,
                     })
+            rejection_ledger.append({
+                "candidate_id": candidate_id, "offset": offset,
+                "paragraph_start": pstart, "paragraph_end": pend,
+                "event_kind": boundary_kind, "paragraph_classification": None,
+                "pdf_page": page.get("pdf_page") if page else None,
+                "printed_page": page.get("printed_page") if page else None,
+                "page_source": page.get("source") if page else None,
+                "page_mapping_rejection": page_reason,
+                "caption_exclusion_margin_chars": CAPTION_EXCLUSION_MARGIN_CHARS,
+                "nearest_caption_interval": nearest_caption,
+                "caption_boundary_distance": caption_distance,
+                "context": source[max(pstart, offset - 100):min(pend, offset + 100)],
+                "family_bin_outcomes": family_bin_outcomes,
+            })
     stats["candidate_record_count"] = len(candidates)
     stats["candidate_boundary_count"] = len({row["candidate_id"] for row in candidates})
-    return candidates, counts, stats
+    stats["rejection_ledger_event_count"] = len(rejection_ledger)
+    return candidates, counts, stats, rejection_ledger
 
 
 def main():
@@ -517,7 +577,7 @@ def main():
         args.expected_registry_sha256, args.seed,
     )
     registry = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
-    candidates, counts, stats = enumerate_inventory(source, sidecar, registry, caption, args.seed)
+    candidates, counts, stats, rejection_ledger = enumerate_inventory(source, sidecar, registry, caption, args.seed)
     provisional = caption["status"] != "COMPLETE"
     inventory_hash = canonical_inventory_hash(candidates)
     report = {
@@ -531,6 +591,7 @@ def main():
         "candidate_record_count": len(candidates),
         "counts_by_family_and_bin": counts,
         "candidates": candidates,
+        "rejection_ledger": rejection_ledger,
         "note": ("All candidates are provisional; none is final-eligible until the reviewed "
                  "caption/table/chart/callout exclusion list is complete." if provisional else
                  "Enumeration is complete but candidate review is still required."),
