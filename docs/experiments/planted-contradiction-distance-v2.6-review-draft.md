@@ -430,3 +430,38 @@ These are directional predictions, not replacement thresholds or guaranteed coun
 ### Approval gate
 
 The proposed intervals are recorded in the exclusion-list file with status `PENDING_REVIEW`. The user explicitly characterized their findings as evidence for the decision, not approval. Therefore the file must not be marked `COMPLETE`, and the enumerator must not be run against it as a final exclusion list, until a human reviewer explicitly approves the exact intervals and reasons. No candidate inventory regeneration, fixture creation, context generation, or model calls are authorized by this review record alone.
+
+
+## 10.11 Block-based exclusion units and deterministic fallback rules (2026-12-09)
+
+This section supersedes any earlier wording that could be read as applying the caption margin independently to individual fragments or leaving an unmappable visual block unresolved without a page-level exclusion. These decisions are frozen before any post-exclusion candidate counts are generated.
+
+### Exclusion units
+
+The register contains exactly nine visual exclusion blocks:
+
+- Six photo-caption blocks: PDF pages 10, 13, 20, 21, 28, and 32.
+- One callout block: PDF page 25.
+- Two whole-page fallback blocks: PDF pages 17 and 19.
+
+Every block has a stable ID, a block kind, a PDF page, and (for text-mapped blocks) an ordered list of exact visible text fragments. Fragments are identifiers and mapping evidence, not independent exclusion units.
+
+For a successfully mapped photo-caption or callout block, derive the merged half-open canonical interval from the start of its first fragment to the end of its last fragment. This merged interval intentionally includes any body-text lines interleaved between the fragments in Poppler layout output. Apply the inclusive ±300 canonical-character margin to the merged interval only. Do not apply separate margins to each fragment.
+
+For a whole-page block, use the exact canonical page interval from the pinned historical Poppler page-offset sidecar. Apply no additional character margin. The page boundary is already the exclusion cut.
+
+### Missing, ambiguous, or misordered fragments
+
+Resolve every fragment independently after whitespace-only normalization (collapse whitespace runs to one ASCII space and trim). Preserve case, punctuation, apostrophes, hyphens, and lexical content. Enumerate every occurrence. Each fragment must have exactly one match, all fragments must map in their declared reading order, and every match must lie within the registered PDF page's exact historical canonical interval.
+
+If any fragment is missing, has multiple matches, is out of order, or cannot be tied to the registered PDF page, exclude the entire corresponding PDF page using the pinned sidecar interval. Do not retain partial fragment mappings as exclusion spans, do not guess offsets, and do not add a ±300 margin to the page-level fallback. If the page cannot be mapped exactly or is a historical OCR fallback page, halt enumeration instead of guessing.
+
+### Deterministic derivation and audit output
+
+The canonical exclusion resolver derives all mapped fragment offsets and merged block intervals from the immutable 63,020-character source at runtime. The register stores fragment text, not hand-authored fragment offsets or merged intervals. The resolver emits each fragment's normalized text, unique-match count, exact raw offsets, and each block's derived merged interval or page fallback interval.
+
+The candidate enumerator measures distance to the nearest derived block interval. The 300-character margin is applied only when the block's kind is a mapped caption/callout; page-level blocks have a zero margin. Persist the nearest block ID, exact interval, margin, and measured distance in each candidate/rejection record.
+
+The exclusion register remains PENDING_REVIEW until the exact nine-block evidence export has been reviewed against the corresponding page images. Approval is recorded in a separate freeze manifest containing the register's SHA-256, reviewer, and date. The enumerator must compare the register's bytes against a pinned SHA-256 constant and verify the freeze manifest before any final enumeration. A different register version must fail closed.
+
+No candidate inventory regeneration, fixture/context generation, or model calls are authorized until this review and freeze gate is complete.
