@@ -5,8 +5,10 @@ on:
     paths:
       - "docs/experiments/run27-v2-plant-registry-v1.json"
       - "tools/build_run27_v26_feasibility.py"
+      - "tools/enumerate_run27_v26_candidates.py"
       - "tools/build_run27_planted_fixtures.py"
       - "tests/test_run27_v2_plant_registry.py"
+      - "tests/test_run27_v26_enumerator.py"
       - ".github/workflows/run-run27-v26-feasibility.yml"
   workflow_dispatch:
 
@@ -22,8 +24,10 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Run exact-string registry regression tests
-        run: python -m unittest discover -s tests -p 'test_run27_v2_plant_registry.py'
+      - name: Run registry and enumerator regression tests
+        run: |
+          python -m unittest discover -s tests -p 'test_run27_v2_plant_registry.py'
+          python -m unittest discover -s tests -p 'test_run27_v26_enumerator.py'
 
   manual-trigger-probe:
     if: github.event_name == 'workflow_dispatch'
