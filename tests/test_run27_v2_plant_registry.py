@@ -83,7 +83,7 @@ class Run27PlantRegistryTests(unittest.TestCase):
         )
         self.assertEqual(
             anchor["text"],
-            "Consistent with this Strategy’s resource-\\n    sustainable approach to counterterrorism, we will stand ready to take direct action against\\n    Islamic terrorists who are both capable of and intent on striking the U.S. Homeland,\\n    including in close coordination with interagency and foreign partners.",
+            "Consistent with this Strategy’s resource-\n    sustainable approach to counterterrorism, we will stand ready to take direct action against\n    Islamic terrorists who are both capable of and intent on striking the U.S. Homeland,\n    including in close coordination with interagency and foreign partners.",
         )
 
     def test_provenance_and_canonical_source_are_explicit(self):
