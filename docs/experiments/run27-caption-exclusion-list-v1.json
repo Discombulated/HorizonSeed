@@ -1,8 +1,8 @@
 {
   "schema_version": 2,
-  "status": "PENDING_REVIEW",
-  "reviewer": null,
-  "reviewed_at": null,
+  "status": "COMPLETE",
+  "reviewer": "GPT-6",
+  "reviewed_at": "2026-12-09",
   "canonical_source_sha256": "42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb",
   "canonical_source_chars": 63020,
   "margin_policy": "Apply inclusive ±300 canonical characters to each merged caption/callout block span. Whole-page exclusions use exact page boundaries and receive no additional margin. If any fragment is missing, ambiguous, out of order, or cannot be tied to its registered page, exclude the entire page; never guess offsets.",
