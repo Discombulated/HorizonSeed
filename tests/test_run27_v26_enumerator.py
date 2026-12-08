@@ -45,7 +45,9 @@ class Run27V26EnumeratorTests(unittest.TestCase):
             for item in family["detection_partners"]
         ]
         anchor = REGISTRY["families"]["P3"]["geometry_anchors"][0]["text"]
-        source = "|".join(phrases + [anchor]) + "|END"
+        prefix = "|".join(phrases) + "|"
+        source = prefix + ("X" * (55766 - len(prefix))) + anchor
+        source += "X" * (63020 - len(source))
         sidecar = {
             "alignment_status": "SOURCE_IDENTITY_SUPPORTED_BY_ALIGNMENT",
             "page_records": [{
@@ -60,6 +62,7 @@ class Run27V26EnumeratorTests(unittest.TestCase):
         second, _, _ = enumerate_inventory(source, sidecar, REGISTRY, caption,
                                            "hs-run27-v26-placement-selection-v1-20261208")
         self.assertEqual(first, second)
+        self.assertEqual(canonical_inventory_hash(first), canonical_inventory_hash(second))
         self.assertEqual(stats["candidate_boundary_count"], 0)
         self.assertEqual(stats["candidate_record_count"], 0)
         self.assertEqual(first, [])
