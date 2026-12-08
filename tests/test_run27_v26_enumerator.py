@@ -291,42 +291,48 @@ if __name__ == "__main__":
 class Run27VisualExclusionRegisterTests(unittest.TestCase):
     def test_proposed_visual_exclusions_are_exactly_mapped_and_remain_pending(self):
         source = SOURCE_PATH.read_text(encoding="utf-8")
-        sidecar = json.loads(SIDECAR_PATH.read_text(encoding="utf-8"))
+        sidecar_raw = json.loads(SIDECAR_PATH.read_text(encoding="utf-8"))
+        sidecar = _adapt_reproduction_page_table(sidecar_raw, source)
         exclusions = json.loads(CAPTION_PATH.read_text(encoding="utf-8"))
+        self.assertEqual(exclusions["schema_version"], 2)
         self.assertEqual(exclusions["status"], "PENDING_REVIEW")
         self.assertIsNone(exclusions["reviewer"])
         self.assertIsNone(exclusions["reviewed_at"])
         self.assertEqual(exclusions["canonical_source_sha256"],
                          "42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb")
         self.assertEqual(exclusions["canonical_source_chars"], len(source))
+        self.assertEqual(len(exclusions["blocks"]), 9)
+        self.assertEqual(sum(b["kind"] == "photo_caption" for b in exclusions["blocks"]), 6)
+        self.assertEqual(sum(b["kind"] == "callout" for b in exclusions["blocks"]), 1)
+        self.assertEqual(sum(b["kind"] == "whole_page" for b in exclusions["blocks"]), 2)
+        derived = derive_blocks(source, sidecar, exclusions)
+        self.assertEqual(len(derived), 9)
+        self.assertEqual(sum(len(b["fragments"]) for b in derived), 19)
+        self.assertTrue(all("start" not in b and "end" not in b for b in exclusions["blocks"]))
 
-        page_rows = {row["pdf_page"]: row for row in sidecar["page_offsets"]}
-        self.assertEqual(len(exclusions["intervals"]), 19)
-        for item in exclusions["intervals"]:
-            start, end, page = item["start"], item["end"], item["pdf_page"]
-            self.assertTrue(0 <= start < end <= len(source), item)
-            self.assertIn(page, page_rows, item)
-            self.assertGreaterEqual(start, page_rows[page]["start_char"], item)
-            self.assertLessEqual(end, page_rows[page]["end_char_exclusive"], item)
-            self.assertTrue(item["reason"], item.get("description"))
-
-            if item["reason"] == "photo_caption_text_fragment":
-                self.assertEqual(source[start:end], item["description"])
-                self.assertEqual(source.count(item["description"]), 1)
-            elif item["reason"] == "callout_panel_body_text":
-                callout_text = " ".join(source[start:end].split())
-                self.assertTrue(callout_text.startswith(
-                    "After years of neglect, the Department of War will restore American military dominance"
-                ))
-                self.assertTrue(callout_text.endswith("consistent with Americans’ interests."))
-            elif item["reason"] in {"whole_page_ambiguous_pull_quote_fallback",
-                                    "whole_page_chart_ambiguity_fallback"}:
-                self.assertEqual(start, page_rows[page]["start_char"])
-                self.assertEqual(end, page_rows[page]["end_char_exclusive"])
+        by_id = {b["id"]: b for b in derived}
+        for block in exclusions["blocks"]:
+            resolved = by_id[block["id"]]
+            if block["kind"] == "whole_page":
+                page = next(p for p in sidecar["page_records"] if p["pdf_page"] == block["pdf_page"])
+                self.assertEqual((resolved["start"], resolved["end"]),
+                                 (page["canonical_char_start"], page["canonical_char_end"]))
+                self.assertEqual(resolved["margin_chars"], 0)
+            else:
+                self.assertFalse(resolved["fallback"])
+                self.assertEqual(resolved["start"], resolved["fragments"][0]["start"])
+                self.assertEqual(resolved["end"], resolved["fragments"][-1]["end"])
+                self.assertEqual(resolved["margin_chars"], 300)
+                for fragment in resolved["fragments"]:
+                    self.assertEqual(fragment["match_count"], 1)
+                    self.assertEqual(" ".join(fragment["text"].split()), fragment["normalized_text"])
 
     def test_pre_regeneration_predictions_are_written_to_protocol(self):
         draft = DRAFT_PATH.read_text(encoding="utf-8")
         self.assertIn("10.10 Visual-review decisions and pre-regeneration predictions", draft)
+        self.assertIn("10.11 Block-based exclusion units and deterministic fallback rules", draft)
+        self.assertIn("Apply the inclusive ±300 canonical-character margin to the merged interval only", draft)
+        self.assertIn("Apply no additional character margin", draft)
         self.assertIn("PDF pages 17 and 19 will trigger whole-page fallback", draft)
         self.assertIn("P1 detection partner 3", draft)
         self.assertIn("PDF page 21 caption fragments", draft)
