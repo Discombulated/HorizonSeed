@@ -17,6 +17,7 @@ import fitz
 ROOT = Path(__file__).resolve().parents[1]
 EXPECTED_PDF_SHA256 = "ef923286a1619be687e3f42320ba9830232a78c57c967826eaa5b381c5031cc2"
 EXPECTED_CANONICAL_SHA256 = "42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb"
+EXPECTED_PAGE_SIDECAR_SHA256 = "53ca480933e3145af351af2f965711c30e85592d1f6176aeb0aada15d36aeefe"
 
 
 def sha256(data: bytes) -> str:
@@ -51,7 +52,7 @@ def _collapse_with_offsets(text: str) -> tuple[str, list[int], list[int]]:
     return "".join(chars), starts, ends
 
 
-def map_caption_to_canonical(caption: str, canonical: str) -> dict:
+def map_caption_to_canonical(caption: str, canonical: str, base_offset: int = 0) -> dict:
     normalized_caption = re.sub(r"\s+", " ", caption).strip()
     normalized_source, starts, ends = _collapse_with_offsets(canonical)
     if not normalized_caption:
@@ -66,8 +67,8 @@ def map_caption_to_canonical(caption: str, canonical: str) -> dict:
         raw_start = starts[position]
         raw_end = ends[finish - 1]
         matches.append({
-            "start": raw_start,
-            "end": raw_end,
+            "start": raw_start + base_offset,
+            "end": raw_end + base_offset,
             "canonical_excerpt": canonical[raw_start:raw_end],
         })
         cursor = position + 1
@@ -80,13 +81,47 @@ def map_caption_to_canonical(caption: str, canonical: str) -> dict:
     return {"mapping_status": status, "matches": matches}
 
 
-def build_caption_candidates(pdf_path: Path, canonical_path: Path, output_dir: Path) -> dict:
+def build_caption_candidates(pdf_path: Path, canonical_path: Path, page_sidecar_path: Path, output_dir: Path) -> dict:
     pdf_path, canonical_path, output_dir = Path(pdf_path).resolve(), Path(canonical_path).resolve(), Path(output_dir).resolve()
     pdf_bytes = pdf_path.read_bytes()
     pdf_sha = sha256(pdf_bytes)
     canonical_bytes = canonical_path.read_bytes()
     canonical_sha = sha256(canonical_bytes)
     canonical = canonical_bytes.decode("utf-8")
+    page_sidecar_bytes = Path(page_sidecar_path).read_bytes()
+    page_sidecar_sha = sha256(page_sidecar_bytes)
+    if page_sidecar_sha != EXPECTED_PAGE_SIDECAR_SHA256:
+        raise ValueError("historical reproduction page-table SHA-256 mismatch")
+    page_sidecar = json.loads(page_sidecar_bytes.decode("utf-8"))
+    if (page_sidecar.get("status") != "PDF_SOURCE_VERIFIED_BY_REPRODUCTION"
+            or page_sidecar.get("cleaned_text_sha256") != canonical_sha
+            or page_sidecar.get("cleaned_text_chars") != len(canonical)
+            or page_sidecar.get("pdf_pages") != 34
+            or not all(page_sidecar.get("byte_identity_checks", {}).values())):
+        raise ValueError("historical reproduction page table is not bound to canonical source")
+    page_offsets = page_sidecar.get("page_offsets", [])
+    page_diagnostics = page_sidecar.get("page_diagnostics_against_recovered_canonical", [])
+    if len(page_offsets) != 34 or len(page_diagnostics) != 34:
+        raise ValueError("historical reproduction page table must cover all 34 pages")
+    page_map = {}
+    expected_start = 0
+    for page, diagnostic in zip(page_offsets, page_diagnostics):
+        start, end = page["start_char"], page["end_char_exclusive"]
+        pdf_page = page["pdf_page"]
+        page_text = canonical[start:end]
+        separator = page.get("separator_after", "")
+        if (start != expected_start or diagnostic.get("pdf_page") != pdf_page
+                or diagnostic.get("exact_sequential_match") is not True
+                or diagnostic.get("canonical_start_char") != start
+                or diagnostic.get("canonical_end_char_exclusive") != end
+                or len(page_text) != page["page_chars"]
+                or sha256(page_text.encode("utf-8")) != page["page_sha256"]
+                or canonical[end:end + len(separator)] != separator):
+            raise ValueError(f"historical page map validation failed on PDF page {pdf_page}")
+        page_map[pdf_page] = {"start": start, "end": end}
+        expected_start = end + len(separator)
+    if expected_start != len(canonical):
+        raise ValueError("historical page map does not cover complete canonical text")
     if pdf_sha != EXPECTED_PDF_SHA256:
         raise ValueError("source PDF SHA-256 mismatch")
     if canonical_sha != EXPECTED_CANONICAL_SHA256 or len(canonical) != 63020:
@@ -115,7 +150,14 @@ def build_caption_candidates(pdf_path: Path, canonical_path: Path, output_dir: P
     candidates = []
     by_page: dict[int, list[dict]] = {}
     for block in caption_blocks:
-        mapped = map_caption_to_canonical(block["text"], canonical)
+        page_record = page_map.get(int(block["page_pdf"]))
+        if page_record is None:
+            mapped = {"mapping_status": "PAGE_NOT_MAPPED", "matches": []}
+        else:
+            mapped = map_caption_to_canonical(
+                block["text"], canonical[page_record["start"]:page_record["end"]],
+                base_offset=page_record["start"],
+            )
         candidate_id = f"pdf{int(block['page_pdf']):02d}-block{int(block['block_no']):03d}"
         row = {
             "candidate_id": candidate_id,
@@ -190,9 +232,10 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--pdf", type=Path, required=True)
     parser.add_argument("--canonical-text", type=Path, required=True)
+    parser.add_argument("--page-sidecar", type=Path, required=True)
     parser.add_argument("--output-dir", type=Path, required=True)
     args = parser.parse_args()
-    result = build_caption_candidates(args.pdf, args.canonical_text, args.output_dir)
+    result = build_caption_candidates(args.pdf, args.canonical_text, args.page_sidecar, args.output_dir)
     print(json.dumps({
         "status": result["status"],
         "caption_candidate_count": result["caption_candidate_count"],
