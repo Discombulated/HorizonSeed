@@ -136,7 +136,7 @@ class Run27V26EnumeratorTests(unittest.TestCase):
                 "canonical_char_end": len(source),
             }],
         }
-        caption = {"status": "COMPLETE", "intervals": [{"start": 0, "end": 10, "reason": "photo_caption"}]}
+        caption = {"schema_version": 2, "status": "COMPLETE", "blocks": [{"id": "SYNTH-CAP", "kind": "photo_caption", "pdf_page": 9, "fragments": [{"id": "SYNTH-F1", "text": "This is a synthetic sentence."}]}]}
         fake_chunker = lambda text: (16000, 14720, [(0, len(text))])
         with patch("tools.enumerate_run27_v26_candidates._chunk_spans", side_effect=fake_chunker):
             candidates, _, stats, ledger = enumerate_inventory(
