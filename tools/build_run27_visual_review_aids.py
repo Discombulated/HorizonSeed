@@ -149,6 +149,9 @@ def main() -> None:
     doc.close()
     manifest = {
         "purpose": "visual review aids only; no candidate inventory or experiment fixtures",
+        "visual_text_extractor": "PyMuPDF 1.26.7 diagnostic only; not the canonical Poppler transcription",
+        "canonical_offsets_source": "pinned historical Poppler page-offset sidecar",
+        "image_embedded_text_extracted": false,
         "pdf_sha256": pdf_hash, "pdf_git_blob": "377176b8b7e4cff6441c6cea4116a8495e807d7c",
         "canonical_text_sha256": canonical_hash, "historical_sidecar_sha256": sidecar_hash,
         "pages": pages,
@@ -177,7 +180,7 @@ table{{border-collapse:collapse;width:100%;margin:1rem 0 2rem}}
 th,td{{border:1px solid #bbb;padding:.45rem;vertical-align:top;text-align:left}}
 th{{background:#eee}} pre{{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font:13px/1.4 ui-monospace,monospace}}
 </style></head><body><h1>Run 27 visual review aids</h1>
-<div class="notice"><strong>Review only.</strong> These aids show source-page text blocks and geometry. They do not approve exclusions, regenerate candidate counts, create fixtures or contexts, or call models.</div>
+<div class="notice"><strong>Review only.</strong> Bounding boxes and block text are PyMuPDF 1.26.7 visual diagnostics, not the historical Poppler canonical transcription. Canonical character offsets come only from the pinned historical Poppler sidecar. Text embedded inside images is not extracted by this tool and still requires visual inspection. These aids do not approve exclusions, regenerate candidate counts, create fixtures or contexts, or call models.</div>
 <nav><h2>Pages</h2><ul>{nav}</ul></nav>{''.join(html_sections)}</body></html>"""
     (args.output_dir / "visual-review.html").write_text(document, encoding="utf-8")
     print(json.dumps({
