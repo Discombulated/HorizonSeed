@@ -80,11 +80,18 @@ def test_valid_signal_reaches_final_with_traced_untraced_parity(app,tmp_path,tex
     def snapshot(cs): return [(c.title,c.finding_class,c._evidence_excerpt,c._confidence_score) for c in cs]
     assert snapshot(cards)==snapshot(plain)==snapshot(broken)
     assert counters==plain_counts==broken_counts
-    assert len(cards)==1 and cards[0].finding_class==kind
+    # The stub deliberately returns no judge dimensions for these signal
+    # prompts. A missing/errored judge is now unscored, never a synthetic 0.60
+    # pass-through and never a shipped finding.
+    assert cards == []
+    assert len(app.st.session_state.get('unscored_findings', [])) == 1
+    assert app.st.session_state['unscored_findings'][0]._publication_status == 'unscored'
+    assert app.st.session_state['run_degraded'] is True
     events=[json.loads(line) for line in trace.path.read_text(encoding='utf-8').splitlines()]
     assert any(e['stage']=='grounding' and e['data']['branch']=='signal_contract' for e in events)
     assert any(e['stage']=='judge_batch_input' for e in events)
-    assert any(e['stage']=='final' and e['status']=='kept' for e in events)
+    assert any(e['stage']=='judge_decision' and e['status']=='unscored' for e in events)
+    assert not any(e['stage']=='final' and e['status']=='kept' for e in events)
 
 def test_invalid_signal_dies_before_dedup_and_judge(app,tmp_path):
     text=('Annual report 2024. Contents 2 3 4 6. '+'Background material. '*110+
@@ -104,10 +111,14 @@ def test_valid_numeric_candidate_retains_lineage_to_final(app,tmp_path,monkeypat
     text='The programme allocates £100 million in 2030.\nThe programme allocates £200 million in 2030.'
     trace=DiscoveryTrace(tmp_path/'numeric.jsonl',case_id='numeric',document_text=text)
     cards,counters=run(app,text,tmp_path,'numeric',trace)
-    assert len(cards)==1 and cards[0].candidate_origin=='miner'
-    assert cards[0].proposal_ids and cards[0].proposal_ids[0].startswith('legacy_numeric:')
+    # The offline judge stub returns no usable score for this miner card.
+    # Preserve it as unscored diagnostics, but never ship it on a fallback score.
+    assert cards == []
+    assert len(app.st.session_state.get('unscored_findings', [])) == 1
+    assert app.st.session_state['unscored_findings'][0].candidate_origin == 'miner'
+    assert app.st.session_state['unscored_findings'][0]._publication_status == 'unscored'
     events=[json.loads(line) for line in trace.path.read_text(encoding='utf-8').splitlines()]
     proposal=next(e for e in events if e['stage']=='miner_candidates_pre_cap')
-    final=next(e for e in events if e['stage']=='final' and e['status']=='kept')
-    assert proposal['item_id'] in final['data']['proposal_ids']
+    unscored=next(e for e in events if e['stage']=='judge_decision' and e['status']=='unscored')
+    assert proposal['item_id'] in unscored['data'].get('proposal_ids', [])
     assert proposal['data']['rank']==1 and proposal['data']['proposer']=='legacy_numeric'
