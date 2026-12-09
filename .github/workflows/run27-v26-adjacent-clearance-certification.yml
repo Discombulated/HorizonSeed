@@ -90,6 +90,11 @@ jobs:
           ]
           assert not bad_clearance, f"Final-eligible adjacent/far records below clearance: {bad_clearance[:5]}"
 
+          def same_record(left, right):
+              left_bytes = json.dumps(left, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+              right_bytes = json.dumps(right, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+              return left_bytes == right_bytes
+
           def keyed(rows):
               result = {}
               for row in rows:
@@ -105,7 +110,7 @@ jobs:
           # Every non-adjacent candidate record must remain byte-for-byte identical.
           non_adjacent = [key for key in old_rows if key[2] != "adjacent_chunks"]
           for key in non_adjacent:
-              assert old_rows[key] == new_rows[key], f"Non-adjacent candidate changed: {key}"
+              assert same_record(old_rows[key], new_rows[key]), f"Non-adjacent candidate changed: {key}"
 
           # Adjacent records may differ only for the 64 predeclared clearance flips.
           expected_flips = {"P1": 22, "P2": 16, "P3": 26}
@@ -120,7 +125,7 @@ jobs:
                   assert old["geometry_pass"] is True and new["geometry_pass"] is False, f"Unexpected geometry transition: {key}"
                   old_without_transition = {k: v for k, v in old.items() if k not in {"status", "geometry_pass"}}
                   new_without_transition = {k: v for k, v in new.items() if k not in {"status", "geometry_pass"}}
-                  assert old_without_transition == new_without_transition, f"Unexpected adjacent field mutation: {key}"
+                  assert same_record(old_without_transition, new_without_transition), f"Unexpected adjacent field mutation: {key}"
                   changed_by_family[key[1]].append(key)
 
           assert {family: len(rows) for family, rows in changed_by_family.items()} == expected_flips, (
@@ -146,7 +151,7 @@ jobs:
                   for candidate_id, _, _ in keys
               }:
                   continue
-              assert old_rows[key] == new_rows[key], f"Unexpected adjacent record change: {key}"
+              assert same_record(old_rows[key], new_rows[key]), f"Unexpected adjacent record change: {key}"
 
           print(json.dumps({
               "status": corrected["status"],
@@ -171,7 +176,7 @@ jobs:
             --json-out run27-v26-corrected-delta.json \
             --markdown-out run27-v26-corrected-delta.md
       - name: Preserve failed inventory for diagnosis (uncertified)
-        if: always()
+        if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: run27-v26-adjacent-clearance-UNCERTIFIED-${{ github.run_id }}
