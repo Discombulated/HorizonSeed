@@ -6,6 +6,7 @@ on:
       - work/run27-v26-enumeration-amendments-20261208
     paths:
       - "tools/enumerate_run27_v26_candidates.py"
+      - "tools/compare_run27_v26_post_exclusion_inventory.py"
       - "tests/test_run27_v26_enumerator.py"
       - "docs/experiments/planted-contradiction-distance-v2.6-review-draft.md"
       - ".github/workflows/run27-v26-adjacent-clearance-certification.yml"
