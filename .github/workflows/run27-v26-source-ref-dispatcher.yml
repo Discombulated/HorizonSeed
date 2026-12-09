@@ -84,7 +84,7 @@ jobs:
               "review_context_creation": False,
           }
           Path("run27-v26-dispatcher-metadata.json").write_text(
-              json.dumps(metadata, indent=2) + "\\n", encoding="utf-8"
+              json.dumps(metadata, indent=2) + "\n", encoding="utf-8"
           )
           PY
 
