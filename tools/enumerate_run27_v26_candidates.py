@@ -324,6 +324,11 @@ def _chunk_ids(spans, start, end):
 
 
 def _boundary_clearance(spans, start, end, doc_len):
+    """Minimum plant-span clearance from every internal edge of every production chunk window.
+
+    Both starts and ends of overlapping chunk windows are relevant boundaries; this
+    deliberately excludes the document endpoints (0 and doc_len).
+    """
     boundaries = sorted({v for pair in spans for v in pair if 0 < v < doc_len})
     distances = []
     for boundary in boundaries:
@@ -347,7 +352,7 @@ def enumerate_inventory(source: str, sidecar: dict, registry: dict, caption: dic
                   "page_not_exact_match", "inside_registered_partner_span",
                   "reviewed_caption_exclusion_margin", "ambiguous_abbreviation_or_decimal",
                   "dotted_leader", "initial", "no_partner_within_500_chars_in_same_paragraph",
-                  "no_partner_500_plus_chars_in_shared_chunk", "no_immediately_adjacent_chunk_partner",
+                  "no_partner_500_plus_chars_in_shared_chunk", "no_immediately_adjacent_chunk_partner", "adjacent_boundary_clearance_failed",
                   "far_distance_chunk_separation_or_boundary_margin_failed",
                   "CAPTION_EXCLUSIONS_PENDING")
     counts = {family: {bin_name: {"considered": 0, "provisional_geometry_pass": 0,
@@ -484,11 +489,15 @@ def enumerate_inventory(source: str, sidecar: dict, registry: dict, caption: dic
                     for item in shifted
                 )
                 same_chunk = any(g["shared_chunk"] and g["gap"] >= 500 for g in geometry)
-                adjacent = any(
+                adjacent_geometry = any(
                     not g["shared_chunk"] and
                     min(abs(a-b) for a in plant_chunks for b in g["chunk_ids"]) == 1
                     for g in geometry if g["chunk_ids"]
                 )
+                # The active protocol applies the same 1,280-character margin
+                # to adjacent and far placements. Keep raw adjacency separate so
+                # a clearance-only rejection receives an honest ledger reason.
+                adjacent = adjacent_geometry and clear >= 1280
                 far = (all(g["gap"] >= 16000 and not g["shared_chunk"] for g in geometry)
                        and clear >= 1280)
                 statuses = {
@@ -515,7 +524,9 @@ def enumerate_inventory(source: str, sidecar: dict, registry: dict, caption: dic
                         rejection_reason = {
                             "same_paragraph": "no_partner_within_500_chars_in_same_paragraph",
                             "same_chunk": "no_partner_500_plus_chars_in_shared_chunk",
-                            "adjacent_chunks": "no_immediately_adjacent_chunk_partner",
+                            "adjacent_chunks": ("adjacent_boundary_clearance_failed"
+                                               if adjacent_geometry and clear < 1280
+                                               else "no_immediately_adjacent_chunk_partner"),
                             "far": "far_distance_chunk_separation_or_boundary_margin_failed",
                         }[bin_name]
                         bucket["rejected_by_rule"][rejection_reason] = bucket["rejected_by_rule"].get(rejection_reason, 0) + 1
