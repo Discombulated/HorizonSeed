@@ -3,7 +3,7 @@ name: Run27 v2.6 adjacent-clearance certification
 on:
   pull_request:
     branches:
-      - diagnostic/page-mapped-plant-builder-v22
+      - work/run27-v26-enumeration-amendments-20261208
     paths:
       - "tools/enumerate_run27_v26_candidates.py"
       - "tests/test_run27_v26_enumerator.py"
@@ -90,30 +90,81 @@ jobs:
           ]
           assert not bad_clearance, f"Final-eligible adjacent/far records below clearance: {bad_clearance[:5]}"
 
-          old_far = sorted(
-              (row for row in baseline["candidates"] if row["bin"] == "far"),
-              key=lambda row: (row["family"], row["candidate_id"]),
-          )
-          new_far = sorted(
-              (row for row in corrected["candidates"] if row["bin"] == "far"),
-              key=lambda row: (row["family"], row["candidate_id"]),
-          )
-          assert json.dumps(old_far, sort_keys=True, separators=(",", ":")) == json.dumps(
-              new_far, sort_keys=True, separators=(",", ":")
-          ), "Far candidate records changed; investigate before certification"
+          def keyed(rows):
+              result = {}
+              for row in rows:
+                  key = (row["candidate_id"], row["family"], row["bin"])
+                  assert key not in result, f"Duplicate candidate record: {key}"
+                  result[key] = row
+              return result
 
-          removed = [
-              row for row in corrected["candidates"]
-              if row["bin"] == "adjacent_chunks"
-              and row["boundary_clearance"] < 1280
-              and row["status"] == "REJECTED"
-          ]
-          assert len(removed) == 64, f"Expected 64 adjacent clearance rejections, got {len(removed)}"
-          assert all(row["structural_rejection"] is None for row in removed)
-          assert all(
-              row["boundary_clearance"] < 1280
-              for row in removed
+          old_rows = keyed(baseline["candidates"])
+          new_rows = keyed(corrected["candidates"])
+          assert old_rows.keys() == new_rows.keys(), "Candidate record key set changed"
+
+          # Every non-adjacent candidate record must remain byte-for-byte identical.
+          non_adjacent = [key for key in old_rows if key[2] != "adjacent_chunks"]
+          for key in non_adjacent:
+              assert old_rows[key] == new_rows[key], f"Non-adjacent candidate changed: {key}"
+
+          # Adjacent records may differ only for the 64 predeclared clearance flips.
+          expected_flips = {"P1": 22, "P2": 16, "P3": 26}
+          changed_by_family = {family: [] for family in expected_flips}
+          for key in old_rows:
+              if key[2] != "adjacent_chunks":
+                  continue
+              old, new = old_rows[key], new_rows[key]
+              if old != new:
+                  assert old["status"] == "FINAL_ELIGIBLE", f"Unexpected old adjacent status: {key}"
+                  assert new["status"] == "REJECTED", f"Unexpected new adjacent status: {key}"
+                  assert old["geometry_pass"] is True and new["geometry_pass"] is False, f"Unexpected geometry transition: {key}"
+                  old_without_transition = {k: v for k, v in old.items() if k not in {"status", "geometry_pass"}}
+                  new_without_transition = {k: v for k, v in new.items() if k not in {"status", "geometry_pass"}}
+                  assert old_without_transition == new_without_transition, f"Unexpected adjacent field mutation: {key}"
+                  changed_by_family[key[1]].append(key)
+
+          assert {family: len(rows) for family, rows in changed_by_family.items()} == expected_flips, (
+              f"Adjacent flip counts differ: { {family: len(rows) for family, rows in changed_by_family.items()} }"
           )
+          assert sum(map(len, changed_by_family.values())) == 64
+
+          # The rejection reason lives in the per-family/bin outcome ledger.
+          ledger = {row["candidate_id"]: row for row in corrected["rejection_ledger"]}
+          for family, keys in changed_by_family.items():
+              for candidate_id, _, _ in keys:
+                  outcome = ledger[candidate_id]["family_bin_outcomes"][f"{family}/adjacent_chunks"]
+                  assert outcome["geometry_pass"] is False, f"Ledger geometry mismatch: {candidate_id}/{family}"
+                  assert outcome["rejection_reason"] == "adjacent_boundary_clearance_failed", (
+                      f"Wrong adjacent clearance rejection reason: {candidate_id}/{family}: {outcome}"
+                  )
+
+          # No unchanged adjacent record may be altered, including its ledger outcome.
+          for key in old_rows:
+              if key[2] != "adjacent_chunks" or key in {
+                  (candidate_id, family, "adjacent_chunks")
+                  for family, keys in changed_by_family.items()
+                  for candidate_id, _, _ in keys
+              }:
+                  continue
+              assert old_rows[key] == new_rows[key], f"Unexpected adjacent record change: {key}"
+
+          print(json.dumps({
+              "status": corrected["status"],
+              "candidate_set_sha256": corrected["candidate_set_sha256"],
+              "candidate_record_count": corrected["candidate_record_count"],
+              "candidate_boundary_count": corrected["enumeration_stats"]["candidate_boundary_count"],
+              "final_eligible_total": 459,
+              "counts_by_family_and_bin": actual,
+              "adjacent_clearance_flips_by_family": {family: len(rows) for family, rows in changed_by_family.items()},
+              "adjacent_clearance_flips_total": 64,
+              "non_adjacent_records_byte_identical": True,
+              "unchanged_adjacent_records_identical": True,
+              "changed_adjacent_reason_verified": True,
+              "final_eligible_adjacent_far_clearance_violations": 0,
+              "model_calls": 0,
+              "fixtures_created": False,
+              "contexts_created": False,
+          }, indent=2))
           print(json.dumps({
               "status": corrected["status"],
               "candidate_set_sha256": corrected["candidate_set_sha256"],
@@ -133,7 +184,19 @@ jobs:
             --final run27-v26-corrected-inventory.json \
             --json-out run27-v26-corrected-delta.json \
             --markdown-out run27-v26-corrected-delta.md
+      - name: Preserve failed inventory for diagnosis (uncertified)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: run27-v26-adjacent-clearance-UNCERTIFIED-${{ github.run_id }}
+          path: |
+            run27-v26-corrected-inventory.json
+            run27-v26-corrected-delta.json
+            run27-v26-corrected-delta.md
+          if-no-files-found: warn
+          retention-days: 30
       - name: Upload corrected certification inventory
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: run27-v26-adjacent-clearance-certified-inventory
