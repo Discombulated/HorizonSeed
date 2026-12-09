@@ -1,0 +1,143 @@
+name: Run27 v2.6 source-ref dispatcher
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: "Reviewed diagnostic/PR branch containing the pinned Run 27 v2.6 inputs"
+        required: true
+        type: string
+      expected_source_sha:
+        description: "Exact 40-character commit SHA reviewed for this dispatch"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  provisional-enumeration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Validate source_ref branch name
+        env:
+          SOURCE_REF: ${{ inputs.source_ref }}
+        run: |
+          set -euo pipefail
+          case "$SOURCE_REF" in
+            diagnostic/*|work/*) ;;
+            *) echo "source_ref must name a branch under diagnostic/ or work/"; exit 1 ;;
+          esac
+          git check-ref-format --branch "$SOURCE_REF"
+
+      - name: Check out requested source branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_ref }}
+          persist-credentials: false
+
+      - name: Verify checked-out source commit
+        env:
+          EXPECTED_SOURCE_SHA: ${{ inputs.expected_source_sha }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$EXPECTED_SOURCE_SHA" =~ ^[0-9a-fA-F]{40}$ ]]; then
+            echo "expected_source_sha must be a full 40-character commit SHA"
+            exit 1
+          fi
+          ACTUAL_SOURCE_SHA="$(git rev-parse HEAD)"
+          EXPECTED_SOURCE_SHA="${EXPECTED_SOURCE_SHA,,}"
+          ACTUAL_SOURCE_SHA="${ACTUAL_SOURCE_SHA,,}"
+          if [[ "$ACTUAL_SOURCE_SHA" != "$EXPECTED_SOURCE_SHA" ]]; then
+            echo "Source branch moved or does not match the reviewed commit."
+            echo "Expected: $EXPECTED_SOURCE_SHA"
+            echo "Actual:   $ACTUAL_SOURCE_SHA"
+            exit 1
+          fi
+
+      - name: Record source-ref identity
+        env:
+          SOURCE_REF: ${{ inputs.source_ref }}
+          EXPECTED_SOURCE_SHA: ${{ inputs.expected_source_sha }}
+          WORKFLOW_REF: ${{ github.ref }}
+          WORKFLOW_SHA: ${{ github.sha }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          python - <<'PY'
+          import json, os, subprocess
+          from pathlib import Path
+          metadata = {
+              "source_ref": os.environ["SOURCE_REF"],
+              "expected_source_sha": os.environ["EXPECTED_SOURCE_SHA"],
+              "source_commit": subprocess.check_output(
+                  ["git", "rev-parse", "HEAD"], text=True
+              ).strip(),
+              "workflow_ref": os.environ["WORKFLOW_REF"],
+              "workflow_commit": os.environ["WORKFLOW_SHA"],
+              "workflow_run_id": int(os.environ["RUN_ID"]),
+              "permissions": "contents:read",
+              "model_calls": 0,
+              "fixture_creation": False,
+              "review_context_creation": False,
+          }
+          Path("run27-v26-dispatcher-metadata.json").write_text(
+              json.dumps(metadata, indent=2) + "\n", encoding="utf-8"
+          )
+          PY
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install test/runtime dependencies
+        run: python -m pip install -r requirements-test.txt
+
+      - name: Revalidate pinned registry, source, and reproduction page table
+        run: |
+          python -m unittest discover -s tests -p 'test_run27_v2_plant_registry.py'
+          python -m unittest discover -s tests -p 'test_run27_v26_enumerator.py'
+
+      - name: Run provisional inventory on requested source_ref
+        run: |
+          python tools/enumerate_run27_v26_candidates.py \
+            --source docs/experiments/fixtures/run27-canonical-legacy-poppler.txt \
+            --sidecar docs/experiments/fixtures/run27-historical-reproduction-page-offsets.json \
+            --expected-sidecar-sha256 53ca480933e3145af351af2f965711c30e85592d1f6176aeb0aada15d36aeefe \
+            --expected-registry-sha256 aa248a6b1f57128d089317d1f309a3673337c91490bd1c4d71e84cdf5db9b066 \
+            --seed hs-run27-v26-placement-selection-v1-20261208 \
+            --output run27-v26-provisional-inventory.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("run27-v26-provisional-inventory.json").read_text())
+          assert report["status"] == "CAPTION_EXCLUSIONS_PENDING"
+          assert report["candidate_set_sha256"] is None
+          assert report["final_eligible_candidates_authorized"] is False
+          assert report["model_calls"] == 0
+          assert report["fixtures_created"] is False
+          assert report["contexts_created"] is False
+          assert all(row["integrity_status"] == "PASS" for row in report["candidates"])
+          assert all(row["status"] == "CAPTION_EXCLUSIONS_PENDING" for row in report["candidates"])
+          assert all(
+              cell["final_eligible"] == 0 and cell["considered"] == 435
+              and sum(cell["rejected_by_rule"].values()) == 435
+              for family in report["counts_by_family_and_bin"].values()
+              for cell in family.values()
+          )
+          assert report["counts_by_family_and_bin"]["P3"]["same_paragraph"]["provisional_geometry_pass"] == 0
+          assert report["counts_by_family_and_bin"]["P3"]["far"]["provisional_geometry_pass"] == 0
+          PY
+
+      - name: Upload provisional inventory and source-ref metadata
+        uses: actions/upload-artifact@v4
+        with:
+          name: run27-v26-source-ref-provisional-inventory
+          path: |
+            run27-v26-provisional-inventory.json
+            run27-v26-dispatcher-metadata.json
+          if-no-files-found: error
