@@ -165,20 +165,6 @@ jobs:
               "fixtures_created": False,
               "contexts_created": False,
           }, indent=2))
-          print(json.dumps({
-              "status": corrected["status"],
-              "candidate_set_sha256": corrected["candidate_set_sha256"],
-              "candidate_record_count": corrected["candidate_record_count"],
-              "candidate_boundary_count": corrected["enumeration_stats"]["candidate_boundary_count"],
-              "final_eligible_total": 459,
-              "counts_by_family_and_bin": actual,
-              "adjacent_clearance_rejections": len(removed),
-              "far_records_byte_identical": True,
-              "final_eligible_adjacent_far_clearance_violations": 0,
-              "model_calls": 0,
-              "fixtures_created": False,
-              "contexts_created": False,
-          }, indent=2))
           PY
           python tools/compare_run27_v26_post_exclusion_inventory.py \
             --final run27-v26-corrected-inventory.json \
