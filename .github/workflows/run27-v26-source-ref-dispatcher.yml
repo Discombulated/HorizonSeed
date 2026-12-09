@@ -104,12 +104,12 @@ jobs:
 
       - name: Re-enumerate and verify the certified inventory
         run: |
-          python tools/enumerate_run27_v26_candidates.py \\
-            --source docs/experiments/fixtures/run27-canonical-legacy-poppler.txt \\
-            --sidecar docs/experiments/fixtures/run27-historical-reproduction-page-offsets.json \\
-            --expected-sidecar-sha256 53ca480933e3145af351af2f965711c30e85592d1f6176aeb0aada15d36aeefe \\
-            --expected-registry-sha256 aa248a6b1f57128d089317d1f309a3673337c91490bd1c4d71e84cdf5db9b066 \\
-            --seed hs-run27-v26-placement-selection-v1-20261208 \\
+          python tools/enumerate_run27_v26_candidates.py \
+            --source docs/experiments/fixtures/run27-canonical-legacy-poppler.txt \
+            --sidecar docs/experiments/fixtures/run27-historical-reproduction-page-offsets.json \
+            --expected-sidecar-sha256 53ca480933e3145af351af2f965711c30e85592d1f6176aeb0aada15d36aeefe \
+            --expected-registry-sha256 aa248a6b1f57128d089317d1f309a3673337c91490bd1c4d71e84cdf5db9b066 \
+            --seed hs-run27-v26-placement-selection-v1-20261208 \
             --output run27-v26-certified-inventory.json
           python - <<'PY'
           import json
