@@ -56,6 +56,39 @@ def synthetic_source_and_registry(lead: str = ""):
 
 
 class Run27V26EnumeratorTests(unittest.TestCase):
+    def test_adjacent_clearance_threshold_and_structural_precedence(self):
+        self.assertFalse(_adjacent_geometry_passes(True, False, False, 1279))
+        self.assertTrue(_adjacent_geometry_passes(True, False, False, 1280))
+        self.assertTrue(_adjacent_geometry_passes(True, False, False, 1281))
+        self.assertFalse(_adjacent_geometry_passes(False, False, False, 2000))
+        self.assertFalse(_adjacent_geometry_passes(True, True, False, 2000))
+        self.assertFalse(_adjacent_geometry_passes(True, False, True, 2000))
+        # An earlier structural exclusion preserves the old geometry diagnostic.
+        self.assertTrue(_adjacent_geometry_passes(
+            True, False, False, 1279, structurally_rejected=True,
+        ))
+
+    def test_adjacent_clearance_rejection_reason_requires_clearance_only_failure(self):
+        self.assertEqual(
+            _adjacent_rejection_reason(True, False, False, 1279),
+            "adjacent_boundary_clearance_failed",
+        )
+        self.assertEqual(
+            _adjacent_rejection_reason(True, False, False, 1280),
+            "no_immediately_adjacent_chunk_partner",
+        )
+        self.assertEqual(
+            _adjacent_rejection_reason(True, True, False, 100),
+            "no_immediately_adjacent_chunk_partner",
+        )
+        self.assertEqual(
+            _adjacent_rejection_reason(True, False, True, 100),
+            "no_immediately_adjacent_chunk_partner",
+        )
+        self.assertEqual(
+            _adjacent_rejection_reason(False, False, False, 100),
+            "no_immediately_adjacent_chunk_partner",
+        )
     def test_candidate_hash_is_order_independent_and_stable(self):
         rows = [
             {
