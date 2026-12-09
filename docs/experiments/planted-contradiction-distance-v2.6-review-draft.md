@@ -523,3 +523,33 @@ A single verification execution completed successfully against the exact frozen 
 - The workflow recorded zero model calls, no fixtures, and no review contexts.
 
 This verification run supersedes the log-reconstructed counts as the artifact-backed candidate inventory. The pre-approval execution remains disclosed as a process breach and is not used as the authoritative result. This verification does not activate v2.6 and does not authorize fixture creation, review-context generation, or model calls. Candidate placement selection and context counts remain pending review of the retained candidate-level artifact.
+
+
+## 10.15 Adjacent-bin boundary-clearance conformance finding (2026-12-09)
+
+The successful verification run **48165059686** established reproducibility of the then-current enumerator output, not conformance with the active protocol. The enumerator omitted the required 1,280-character boundary-clearance gate from the adjacent-bin predicate. Therefore the run reproduced a deterministic implementation defect.
+
+- The prior candidate-set SHA-256 `5e5add850fe8f1c32f187f5895bf7df92bf8cc93c0360998cc6010a6e016407b` is **SUPERSEDED FOR SELECTION**.
+- Preserve the prior run, candidate-set hash, inventory artifact, and reported counts in the audit trail. Do not delete or rewrite them. They are reproducibility evidence for the pre-fix implementation only and must not be used for placement selection, feasibility decisions, context counts, or call-budget calculations.
+- This is a second process finding, distinct from the pre-approval execution breach in §10.13: a verification result was treated as a conformance result without checking every frozen predicate against the active protocol.
+- The adjacent predicate must require both immediate chunk adjacency (no shared chunk, minimum chunk-index separation exactly one) and at least 1,280 characters of clearance from every relevant internal production chunk-window edge, measured from the full inserted plant span.
+- The boundary interpretation is explicit: every internal start or end coordinate of every production chunk window is a relevant boundary. Document endpoints 0 and document length are not chunk-window boundaries for this test. Overlap-zone edges are included.
+- A clearance-only adjacent rejection must be recorded as `adjacent_boundary_clearance_failed`, not `no_immediately_adjacent_chunk_partner`.
+- The far predicate, same-paragraph predicate, same-chunk predicate, chunk geometry, partner registry, plant text, bins, and selection seed remain unchanged.
+
+### Predeclared corrected-inventory cross-check
+
+The correction adds only the adjacent clearance gate. The bins are mutually exclusive, so the corrected inventory must equal the prior inventory with only adjacent candidates below 1,280 clearance removed. Before running the corrected enumerator, the PR must assert these expected final-eligible counts (same paragraph / same chunk / adjacent chunks / far):
+
+| Family | Same paragraph | Same chunk | Adjacent | Far |
+|---|---:|---:|---:|---:|
+| P1 | 6 | 46 | 66 | 32 |
+| P2 | 5 | 81 | 53 | 21 |
+| P3 | 0 | 64 | 85 | 0 |
+
+Expected total final-eligible records: **459** (523 minus 22 P1, 16 P2, and 26 P3 adjacent clearance failures).
+
+The certification workflow must fail closed if any expected cell differs, if the total is not 459, if any final-eligible adjacent/far record has clearance below 1,280, or if any far candidate record differs byte-for-byte from the retained pre-fix inventory. Candidate record count and unique-boundary count are expected to remain 3,252 and 271. The full corrected candidate-level inventory and delta must be retained as an artifact only after all assertions pass.
+
+No fixtures, review contexts, or model calls are authorized by this correction or its verification. The corrected inventory remains review-required.
+
