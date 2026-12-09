@@ -1,0 +1,145 @@
+name: Run27 v2.6 adjacent-clearance certification
+
+on:
+  pull_request:
+    branches:
+      - diagnostic/page-mapped-plant-builder-v22
+    paths:
+      - "tools/enumerate_run27_v26_candidates.py"
+      - "tests/test_run27_v26_enumerator.py"
+      - "docs/experiments/planted-contradiction-distance-v2.6-review-draft.md"
+      - ".github/workflows/run27-v26-adjacent-clearance-certification.yml"
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  certify-corrected-inventory:
+    if: github.event.pull_request.head.ref == 'fix/run27-v26-adjacent-boundary-clearance-20261209'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out exact pull request head
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 1
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install test/runtime dependencies
+        run: python -m pip install -r requirements-test.txt
+      - name: Run enumerator regression tests
+        run: |
+          python -m unittest discover -s tests -p 'test_run27_v26_enumerator.py'
+      - name: Download retained pre-fix verification inventory
+        uses: actions/download-artifact@v4
+        with:
+          name: run27-v26-frozen-inventory-verification
+          repository: ${{ github.repository }}
+          run-id: 48165059686
+          github-token: ${{ github.token }}
+          path: baseline
+      - name: Run corrected inventory and enforce predeclared certification checks
+        run: |
+          set -euo pipefail
+          python tools/enumerate_run27_v26_candidates.py \
+            --source docs/experiments/fixtures/run27-canonical-legacy-poppler.txt \
+            --sidecar docs/experiments/fixtures/run27-historical-reproduction-page-offsets.json \
+            --expected-sidecar-sha256 53ca480933e3145af351af2f965711c30e85592d1f6176aeb0aada15d36aeefe \
+            --expected-registry-sha256 aa248a6b1f57128d089317d1f309a3673337c91490bd1c4d71e84cdf5db9b066 \
+            --seed hs-run27-v26-placement-selection-v1-20261208 \
+            --output run27-v26-corrected-inventory.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          corrected = json.loads(Path("run27-v26-corrected-inventory.json").read_text())
+          baseline_paths = list(Path("baseline").rglob("run27-v26-verification-inventory.json"))
+          assert len(baseline_paths) == 1, f"Expected one retained baseline inventory, found {baseline_paths}"
+          baseline = json.loads(baseline_paths[0].read_text())
+
+          expected = {
+              "P1": {"same_paragraph": 6, "same_chunk": 46, "adjacent_chunks": 66, "far": 32},
+              "P2": {"same_paragraph": 5, "same_chunk": 81, "adjacent_chunks": 53, "far": 21},
+              "P3": {"same_paragraph": 0, "same_chunk": 64, "adjacent_chunks": 85, "far": 0},
+          }
+          actual = {
+              family: {bin_name: cell["final_eligible"]
+                       for bin_name, cell in bins.items()}
+              for family, bins in corrected["counts_by_family_and_bin"].items()
+          }
+          assert actual == expected, f"12-cell count mismatch: {actual}"
+          assert sum(v for bins in actual.values() for v in bins.values()) == 459
+          assert corrected["candidate_record_count"] == 3252
+          assert corrected["enumeration_stats"]["candidate_boundary_count"] == 271
+          assert corrected["status"] == "ENUMERATED_REVIEW_REQUIRED"
+          assert corrected["inputs"]["caption_exclusions_sha256"] == "d6f0726c23dd84c367b11854f3a57d9e1411a7a0256d9699031bd3b2d302f58f"
+          assert corrected["model_calls"] == 0
+          assert corrected["fixtures_created"] is False
+          assert corrected["contexts_created"] is False
+
+          bad_clearance = [
+              row for row in corrected["candidates"]
+              if row["status"] == "FINAL_ELIGIBLE"
+              and row["bin"] in {"adjacent_chunks", "far"}
+              and row["boundary_clearance"] < 1280
+          ]
+          assert not bad_clearance, f"Final-eligible adjacent/far records below clearance: {bad_clearance[:5]}"
+
+          old_far = sorted(
+              (row for row in baseline["candidates"] if row["bin"] == "far"),
+              key=lambda row: (row["family"], row["candidate_id"]),
+          )
+          new_far = sorted(
+              (row for row in corrected["candidates"] if row["bin"] == "far"),
+              key=lambda row: (row["family"], row["candidate_id"]),
+          )
+          assert json.dumps(old_far, sort_keys=True, separators=(",", ":")) == json.dumps(
+              new_far, sort_keys=True, separators=(",", ":")
+          ), "Far candidate records changed; investigate before certification"
+
+          removed = [
+              row for row in corrected["candidates"]
+              if row["bin"] == "adjacent_chunks"
+              and row["boundary_clearance"] < 1280
+              and row["status"] == "REJECTED"
+          ]
+          assert len(removed) == 64, f"Expected 64 adjacent clearance rejections, got {len(removed)}"
+          assert all(row["structural_rejection"] is None for row in removed)
+          assert all(
+              row["boundary_clearance"] < 1280
+              for row in removed
+          )
+          print(json.dumps({
+              "status": corrected["status"],
+              "candidate_set_sha256": corrected["candidate_set_sha256"],
+              "candidate_record_count": corrected["candidate_record_count"],
+              "candidate_boundary_count": corrected["enumeration_stats"]["candidate_boundary_count"],
+              "final_eligible_total": 459,
+              "counts_by_family_and_bin": actual,
+              "adjacent_clearance_rejections": len(removed),
+              "far_records_byte_identical": True,
+              "final_eligible_adjacent_far_clearance_violations": 0,
+              "model_calls": 0,
+              "fixtures_created": False,
+              "contexts_created": False,
+          }, indent=2))
+          PY
+          python tools/compare_run27_v26_post_exclusion_inventory.py \
+            --final run27-v26-corrected-inventory.json \
+            --json-out run27-v26-corrected-delta.json \
+            --markdown-out run27-v26-corrected-delta.md
+      - name: Upload corrected certification inventory
+        uses: actions/upload-artifact@v4
+        with:
+          name: run27-v26-adjacent-clearance-certified-inventory
+          path: |
+            run27-v26-corrected-inventory.json
+            run27-v26-corrected-delta.json
+            run27-v26-corrected-delta.md
+          if-no-files-found: error
+          retention-days: 30
