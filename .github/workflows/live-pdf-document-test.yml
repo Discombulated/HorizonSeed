@@ -86,4 +86,4 @@ jobs:
             live-output/
             data/2026-national-defense-strategyHorizon.pdf
           if-no-files-found: warn
-          retention-days: 1
+          retention-days: 30
