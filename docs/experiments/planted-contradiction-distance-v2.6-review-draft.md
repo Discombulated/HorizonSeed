@@ -554,3 +554,32 @@ The certification workflow must fail closed if any expected cell differs, if the
 
 No fixtures, review contexts, or model calls are authorized by this correction or its verification. The corrected inventory remains review-required.
 
+
+## 10.16 Deterministic placement-selection preview (2026-12-09)
+
+The corrected, certified inventory was independently reproduced locally from the frozen inputs at PR #20 head `90a5d6947715dcf6f54a831666d968041dd21994`. The local candidate-set SHA-256 exactly matches certification run **48222100706**:
+
+`bd6758e8570a4bbf0bd35619b05ed5e1f60613197584488fc8c4c07cc228f982`.
+
+The selection preview applies the existing §10.4 rule to that exact candidate set. The decision is **k = 3 selected placements per viable family × bin cell**, with fewer selected when a cell has fewer than three eligible candidates. This retains the draft's already specified sample size; no threshold, candidate eligibility, or ranking rule is changed.
+
+- Seed: `hs-run27-v26-placement-selection-v1-20261208`.
+- Ranking: ascending SHA-256 of `seed + NUL + candidate_id`, with candidate ID as tie-breaker.
+- Viable cells: **10 of 12**.
+- Selected placement records: **30**.
+- Unique canonical source offsets among those 30 records: **17**.
+- The 17 offsets are: **8214, 9903, 11378, 22080, 22760, 24775, 31914, 31976, 32069, 37577, 39149, 39655, 41032, 42519, 42742, 50360, 62483**.
+
+### Shared offsets across family/bin cells
+
+Shared offsets are an intentional consequence of independent, stratified selection within each family × bin cell. They are **not** deduplicated globally. Each selected cell/candidate is intended to become its own fixture document containing that cell's plant treatment; no fixture document or model input is shared across cells. This creates matched source-position placements across some treatments and must be disclosed in analysis: 30 selected placement records represent 17 unique source locations, not 30 independent source locations. Any inference about placement variability must account for this overlap.
+
+### Geographic/source-position limitation in the far bin
+
+The three selected P2 far placements are offsets **8214, 9903, and 11378**, all in production chunk **0** (PDF pages 10, 10, and 11). This is consistent with the full P2 far candidate cluster at offsets 7,307–12,249; the selection seed cannot remove that structural concentration. The three selected P1 far placements are offsets **8214, 9903, and 62483**, spanning chunk 0 and the final chunk. P3 far remains infeasible.
+
+### Retained preview and authorization boundary
+
+The complete deterministic ranking and selected rows for all 12 cells are retained in `docs/experiments/run27-v26-selection-preview-k3.json` (preview SHA-256 `fef559e8fa6704cadcc77acc650ad477fd5344bb684b8bec8410498c32ab6224`). It binds to certified inventory JSON SHA-256 `9a4f38390ddc3c205ea6010355ff8cea82ee8f716660c45ba917d230360a9578` and candidate-set SHA-256 above.
+
+This is a **selection preview**, not a frozen selection or fixture authorization. The selected IDs remain review-required. No fixtures, review contexts, or model calls are authorized until the protocol activation, dispatch validation, and explicit placement review are complete.
