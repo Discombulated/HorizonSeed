@@ -535,6 +535,7 @@ The successful verification run **48165059686** established reproducibility of t
 - The adjacent predicate must require both immediate chunk adjacency (no shared chunk, minimum chunk-index separation exactly one) and at least 1,280 characters of clearance from every relevant internal production chunk-window edge, measured from the full inserted plant span.
 - The boundary interpretation is explicit: every internal start or end coordinate of every production chunk window is a relevant boundary. Document endpoints 0 and document length are not chunk-window boundaries for this test. Overlap-zone edges are included.
 - A clearance-only adjacent rejection must be recorded as `adjacent_boundary_clearance_failed`, not `no_immediately_adjacent_chunk_partner`.
+- Structural exclusions take precedence over geometry reporting. When a candidate is already rejected by a structural rule, preserve its prior adjacent `geometry_pass` diagnostic and its structural rejection reason; the new clearance gate changes only otherwise structurally eligible adjacent candidates. This prevents a geometry-only diagnostic change from rewriting records whose disposition was already fixed by an earlier gate.
 - The far predicate, same-paragraph predicate, same-chunk predicate, chunk geometry, partner registry, plant text, bins, and selection seed remain unchanged.
 
 ### Predeclared corrected-inventory cross-check
@@ -549,7 +550,7 @@ The correction adds only the adjacent clearance gate. The bins are mutually excl
 
 Expected total final-eligible records: **459** (523 minus 22 P1, 16 P2, and 26 P3 adjacent clearance failures).
 
-The certification workflow must fail closed if any expected cell differs, if the total is not 459, if any final-eligible adjacent/far record has clearance below 1,280, or if any far candidate record differs byte-for-byte from the retained pre-fix inventory. Candidate record count and unique-boundary count are expected to remain 3,252 and 271. The full corrected candidate-level inventory and delta must be retained as an artifact only after all assertions pass.
+The certification workflow must fail closed if any expected cell differs, if the total is not 459, if any final-eligible adjacent/far record has clearance below 1,280, or if candidate-level comparisons fail. Every non-adjacent candidate record (same-paragraph, same-chunk, and far, across all families) must be byte-identical to the retained pre-fix inventory. In the adjacent bin, exactly 64 records must transition from `FINAL_ELIGIBLE` to `REJECTED` (P1 22, P2 16, P3 26), with `adjacent_boundary_clearance_failed` in the family/bin rejection ledger; every other adjacent record must be byte-identical. For the 64 changed records, only `status` and `geometry_pass` may differ. Candidate record count and unique-boundary count are expected to remain 3,252 and 271. If certification assertions fail, preserve the generated inventory under an explicitly `UNCERTIFIED` artifact name for diagnosis. Upload the certified artifact only after every assertion passes.
 
 No fixtures, review contexts, or model calls are authorized by this correction or its verification. The corrected inventory remains review-required.
 
