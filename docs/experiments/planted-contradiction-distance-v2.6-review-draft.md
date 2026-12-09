@@ -580,6 +580,6 @@ The three selected P2 far placements are offsets **8214, 9903, and 11378**, all 
 
 ### Retained preview and authorization boundary
 
-The complete deterministic ranking and selected rows for all 12 cells are retained in `docs/experiments/run27-v26-selection-preview-k3.json` (preview SHA-256 `fef559e8fa6704cadcc77acc650ad477fd5344bb684b8bec8410498c32ab6224`). It binds to certified inventory JSON SHA-256 `9a4f38390ddc3c205ea6010355ff8cea82ee8f716660c45ba917d230360a9578` and candidate-set SHA-256 above.
+The complete deterministic ranking and selected rows for all 12 cells are retained in the companion review artifact `run27-v26-selection-preview-k3.json` (preview SHA-256 `fef559e8fa6704cadcc77acc650ad477fd5344bb684b8bec8410498c32ab6224`). It binds to certified inventory JSON SHA-256 `9a4f38390ddc3c205ea6010355ff8cea82ee8f716660c45ba917d230360a9578` and candidate-set SHA-256 above.
 
 This is a **selection preview**, not a frozen selection or fixture authorization. The selected IDs remain review-required. No fixtures, review contexts, or model calls are authorized until the protocol activation, dispatch validation, and explicit placement review are complete.
