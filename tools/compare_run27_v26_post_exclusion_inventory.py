@@ -11,6 +11,7 @@ BASELINE_PATH = Path("docs/experiments/fixtures/run27-v26-provisional-baseline.j
 EXPECTED_SOURCE_SHA256 = "42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb"
 EXPECTED_REGISTRY_SHA256 = "aa248a6b1f57128d089317d1f309a3673337c91490bd1c4d71e84cdf5db9b066"
 EXPECTED_SIDECAR_SHA256 = "53ca480933e3145af351af2f965711c30e85592d1f6176aeb0aada15d36aeefe"
+EXPECTED_ADJACENT_CLEARANCE_REMOVALS = {"P1": 22, "P2": 16, "P3": 26}
 
 
 def main() -> None:
@@ -67,10 +68,26 @@ def main() -> None:
             after = final["counts_by_family_and_bin"][family][bin_name]
             records = rows_by_cell.get(cell_id, [])
             raw_geometry = sum(bool(row["geometry_pass"]) for row in records)
+            clearance_removed = (
+                EXPECTED_ADJACENT_CLEARANCE_REMOVALS[family]
+                if bin_name == "adjacent_chunks" else 0
+            )
             if len(records) != baseline["candidate_boundary_count"] or after["considered"] != before["considered"]:
                 raise SystemExit(f"{cell_id}: candidate-boundary or considered count changed")
-            if raw_geometry != before["raw_geometry_pass"]:
-                raise SystemExit(f"{cell_id}: raw geometry-pass count changed")
+            if raw_geometry != before["raw_geometry_pass"] - clearance_removed:
+                raise SystemExit(
+                    f"{cell_id}: raw geometry-pass count differs from the predeclared "
+                    f"adjacent-clearance delta ({raw_geometry} vs "
+                    f"{before['raw_geometry_pass'] - clearance_removed})"
+                )
+            recorded_clearance_rejections = after["rejected_by_rule"].get(
+                "adjacent_boundary_clearance_failed", 0
+            )
+            if recorded_clearance_rejections != clearance_removed:
+                raise SystemExit(
+                    f"{cell_id}: adjacent-clearance rejection count mismatch "
+                    f"({recorded_clearance_rejections} vs {clearance_removed})"
+                )
             if after["rejected_by_rule"].get("CAPTION_EXCLUSIONS_PENDING", 0) != 0:
                 raise SystemExit(f"{cell_id}: pending exclusion rejection remains in final inventory")
             caption_rejected = after["rejected_by_rule"].get("reviewed_caption_exclusion_margin", 0)
@@ -84,8 +101,13 @@ def main() -> None:
                 row["structural_rejection"] == "reviewed_caption_exclusion_margin" for row in records
             ):
                 raise SystemExit(f"{cell_id}: caption-margin count does not reconcile to candidate rows")
-            if caption_pass_removed != before["provisional_geometry_pass"] - after["final_eligible"]:
-                raise SystemExit(f"{cell_id}: captioned geometry-pass count does not reconcile to final eligibility")
+            if caption_pass_removed != (
+                before["provisional_geometry_pass"] - after["final_eligible"] - clearance_removed
+            ):
+                raise SystemExit(
+                    f"{cell_id}: captioned geometry-pass count does not reconcile after "
+                    f"the separately counted adjacent-clearance removals"
+                )
             geometry_rule = {
                 "same_paragraph": "no_partner_within_500_chars_in_same_paragraph",
                 "same_chunk": "no_partner_500_plus_chars_in_shared_chunk",
@@ -105,11 +127,17 @@ def main() -> None:
                         raise SystemExit(f"{cell_id}: geometry-failure reclassification mismatch")
                 elif delta != 0:
                     raise SystemExit(f"{cell_id}: non-caption rejection rule changed: {rule} Δ{delta}")
-            expected_after = before["provisional_geometry_pass"] - caption_pass_removed
+            expected_after = before["provisional_geometry_pass"] - caption_pass_removed - clearance_removed
             if after["final_eligible"] != expected_after:
-                raise SystemExit(f"{cell_id}: eligible count does not reconcile to captioned geometry passes")
+                raise SystemExit(
+                    f"{cell_id}: final eligibility does not reconcile to caption and "
+                    f"adjacent-clearance removals"
+                )
             if after["provisional_geometry_pass"] != expected_after:
-                raise SystemExit(f"{cell_id}: post-exclusion geometry-pass count does not reconcile")
+                raise SystemExit(
+                    f"{cell_id}: post-exclusion geometry-pass count does not reconcile "
+                    f"to caption and adjacent-clearance removals"
+                )
             results[cell_id] = {
                 "considered_before": before["considered"],
                 "considered_after": after["considered"],
@@ -123,6 +151,8 @@ def main() -> None:
                 "caption_margin_rejections": caption_rejected,
                 "captioned_geometry_passes_removed": caption_pass_removed,
                 "captioned_geometry_failures_reclassified": caption_fail_reclassified,
+                "adjacent_clearance_eligible_removed": clearance_removed,
+                "adjacent_clearance_rejections": recorded_clearance_rejections,
                 "geometry_failure_rule": geometry_rule,
                 "pending_rejections_removed": pending_removed,
                 "rejected_by_rule_delta": {
@@ -165,8 +195,9 @@ def main() -> None:
         "invariants": {
             "candidate_record_count_unchanged": True,
             "candidate_boundary_count_unchanged": True,
-            "raw_geometry_pass_counts_unchanged": True,
-            "non_caption_rejection_rules_unchanged": True,
+            "raw_geometry_pass_changes_limited_to_predeclared_adjacent_clearance_removals": True,
+            "non_caption_rejection_rules_unchanged_except_adjacent_clearance_rule": True,
+            "adjacent_clearance_rejections_match_predeclared_counts": True,
             "pending_rejections_fully_reclassified_as_caption_margin": True,
             "p3_same_paragraph_zero_preserved": True,
             "p3_far_zero_preserved": True,

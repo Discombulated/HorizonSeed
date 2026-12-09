@@ -523,3 +523,63 @@ A single verification execution completed successfully against the exact frozen 
 - The workflow recorded zero model calls, no fixtures, and no review contexts.
 
 This verification run supersedes the log-reconstructed counts as the artifact-backed candidate inventory. The pre-approval execution remains disclosed as a process breach and is not used as the authoritative result. This verification does not activate v2.6 and does not authorize fixture creation, review-context generation, or model calls. Candidate placement selection and context counts remain pending review of the retained candidate-level artifact.
+
+
+## 10.15 Adjacent-bin boundary-clearance conformance finding (2026-12-09)
+
+The successful verification run **48165059686** established reproducibility of the then-current enumerator output, not conformance with the active protocol. The enumerator omitted the required 1,280-character boundary-clearance gate from the adjacent-bin predicate. Therefore the run reproduced a deterministic implementation defect.
+
+- The prior candidate-set SHA-256 `5e5add850fe8f1c32f187f5895bf7df92bf8cc93c0360998cc6010a6e016407b` is **SUPERSEDED FOR SELECTION**.
+- Preserve the prior run, candidate-set hash, inventory artifact, and reported counts in the audit trail. Do not delete or rewrite them. They are reproducibility evidence for the pre-fix implementation only and must not be used for placement selection, feasibility decisions, context counts, or call-budget calculations.
+- This is a second process finding, distinct from the pre-approval execution breach in §10.13: a verification result was treated as a conformance result without checking every frozen predicate against the active protocol.
+- The adjacent predicate must require both immediate chunk adjacency (no shared chunk, minimum chunk-index separation exactly one) and at least 1,280 characters of clearance from every relevant internal production chunk-window edge, measured from the full inserted plant span.
+- The boundary interpretation is explicit: every internal start or end coordinate of every production chunk window is a relevant boundary. Document endpoints 0 and document length are not chunk-window boundaries for this test. Overlap-zone edges are included.
+- A clearance-only adjacent rejection must be recorded as `adjacent_boundary_clearance_failed`, not `no_immediately_adjacent_chunk_partner`.
+- Structural exclusions take precedence over geometry reporting. When a candidate is already rejected by a structural rule, preserve its prior adjacent `geometry_pass` diagnostic and its structural rejection reason; the new clearance gate changes only otherwise structurally eligible adjacent candidates. This prevents a geometry-only diagnostic change from rewriting records whose disposition was already fixed by an earlier gate.
+- The far predicate, same-paragraph predicate, same-chunk predicate, chunk geometry, partner registry, plant text, bins, and selection seed remain unchanged.
+
+### Predeclared corrected-inventory cross-check
+
+The correction adds only the adjacent clearance gate. The bins are mutually exclusive, so the corrected inventory must equal the prior inventory with only adjacent candidates below 1,280 clearance removed. Before running the corrected enumerator, the PR must assert these expected final-eligible counts (same paragraph / same chunk / adjacent chunks / far):
+
+| Family | Same paragraph | Same chunk | Adjacent | Far |
+|---|---:|---:|---:|---:|
+| P1 | 6 | 46 | 66 | 32 |
+| P2 | 5 | 81 | 53 | 21 |
+| P3 | 0 | 64 | 85 | 0 |
+
+Expected total final-eligible records: **459** (523 minus 22 P1, 16 P2, and 26 P3 adjacent clearance failures).
+
+The certification workflow must fail closed if any expected cell differs, if the total is not 459, if any final-eligible adjacent/far record has clearance below 1,280, or if candidate-level comparisons fail. Every non-adjacent candidate record (same-paragraph, same-chunk, and far, across all families) must be byte-identical to the retained pre-fix inventory. In the adjacent bin, exactly 64 records must transition from `FINAL_ELIGIBLE` to `REJECTED` (P1 22, P2 16, P3 26), with `adjacent_boundary_clearance_failed` in the family/bin rejection ledger; every other adjacent record must be byte-identical. For the 64 changed records, only `status` and `geometry_pass` may differ. Candidate record count and unique-boundary count are expected to remain 3,252 and 271. If certification assertions fail, preserve the generated inventory under an explicitly `UNCERTIFIED` artifact name for diagnosis. Upload the certified artifact only after every assertion passes.
+
+No fixtures, review contexts, or model calls are authorized by this correction or its verification. The corrected inventory remains review-required.
+
+
+## 10.16 Deterministic placement-selection preview (2026-12-09)
+
+The corrected, certified inventory was independently reproduced locally from the frozen inputs at PR #20 head `90a5d6947715dcf6f54a831666d968041dd21994`. The local candidate-set SHA-256 exactly matches certification run **48222100706**:
+
+`bd6758e8570a4bbf0bd35619b05ed5e1f60613197584488fc8c4c07cc228f982`.
+
+The selection preview applies the existing §10.4 rule to that exact candidate set. The decision is **k = 3 selected placements per viable family × bin cell**, with fewer selected when a cell has fewer than three eligible candidates. This retains the draft's already specified sample size; no threshold, candidate eligibility, or ranking rule is changed.
+
+- Seed: `hs-run27-v26-placement-selection-v1-20261208`.
+- Ranking: ascending SHA-256 of `seed + NUL + candidate_id`, with candidate ID as tie-breaker.
+- Viable cells: **10 of 12**.
+- Selected placement records: **30**.
+- Unique canonical source offsets among those 30 records: **17**.
+- The 17 offsets are: **8214, 9903, 11378, 22080, 22760, 24775, 31914, 31976, 32069, 37577, 39149, 39655, 41032, 42519, 42742, 50360, 62483**.
+
+### Shared offsets across family/bin cells
+
+Shared offsets are an intentional consequence of independent, stratified selection within each family × bin cell. They are **not** deduplicated globally. Each selected cell/candidate is intended to become its own fixture document containing that cell's plant treatment; no fixture document or model input is shared across cells. This creates matched source-position placements across some treatments and must be disclosed in analysis: 30 selected placement records represent 17 unique source locations, not 30 independent source locations. Any inference about placement variability must account for this overlap.
+
+### Geographic/source-position limitation in the far bin
+
+The three selected P2 far placements are offsets **8214, 9903, and 11378**, all in production chunk **0** (PDF pages 10, 10, and 11). This is consistent with the full P2 far candidate cluster at offsets 7,307–12,249; the selection seed cannot remove that structural concentration. The three selected P1 far placements are offsets **8214, 9903, and 62483**, spanning chunk 0 and the final chunk. P3 far remains infeasible.
+
+### Retained preview and authorization boundary
+
+The complete deterministic ranking and selected rows for all 12 cells are retained in the companion review artifact `run27-v26-selection-preview-k3.json` (preview SHA-256 `fef559e8fa6704cadcc77acc650ad477fd5344bb684b8bec8410498c32ab6224`). It binds to certified inventory JSON SHA-256 `9a4f38390ddc3c205ea6010355ff8cea82ee8f716660c45ba917d230360a9578` and candidate-set SHA-256 above.
+
+This is a **selection preview**, not a frozen selection or fixture authorization. The selected IDs remain review-required. No fixtures, review contexts, or model calls are authorized until the protocol activation, dispatch validation, and explicit placement review are complete.
