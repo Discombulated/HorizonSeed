@@ -127,7 +127,7 @@ The prior six-call comparison is empirical precedent for the same template on th
 - Repeat index is a repeated inference on the same placement, not an independent sample of source locations.
 - Use sequential execution with one worker.
 - Expand the complete planned request set into atomic request records, one per HTTP call: `{document_id, mode, repeat, chunk_id}`. For the assumed design this is 34 × (5 chunk requests + 1 whole-document request) × 3 repeats = 612 records.
-- Generate the interleaving with the cross-language reproducible **SHA-256 seeded-sort algorithm**. Seed string: `run27-v26-stage-isolated-schedule-v1|20261209`. Canonicalize each request identity as UTF-8 JSON with sorted keys and separators `,:`; compute `SHA256(seed_string + "\\n" + canonical_request_json)`; sort ascending by the 32-byte digest, then by canonical request JSON as a deterministic tie-breaker. This is a deterministic pseudorandom ordering, not Python's version-dependent `random.shuffle`.
+- Generate the interleaving with the cross-language reproducible **SHA-256 seeded-sort algorithm**. Seed string: `run27-v26-stage-isolated-schedule-v1|20261209`. Canonicalize each request identity as UTF-8 JSON with sorted keys and separators `,:`; compute `SHA256(seed_string + "\n" + canonical_request_json)`; sort ascending by the 32-byte digest, then by canonical request JSON as a deterministic tie-breaker. This is a deterministic pseudorandom ordering, not Python's version-dependent `random.shuffle`.
 - Freeze the complete ordered schedule before the first call. Store the seed string, algorithm/version label, canonical request records, each sort digest, and SHA-256 of the final canonical ordered schedule. The schedule hash is computed before execution and recorded in the manifest.
 - Record planned order, actual order, start/end timestamps, and any deviation. Do not reorder based on observed results.
 - No automatic reruns. A later rerun requires separate authorization and a new run ID; preserve the original failure record.
@@ -142,7 +142,7 @@ This is a planning estimate; actual post-insertion chunk counts must be computed
 
 Harness-owned hard limits:
 
-- **Per-document-run cap: 18 HTTP attempts.** One document has at most 6 logical requests per repeat (five chunk calls plus one whole-document call) × 3 repeats. If the verified chunk map yields more than five chunks, recalculate the per-document cap before schedule freeze; do not silently truncate the chunks.
+- **Per-document-run cap: 18 HTTP attempts.** One document has at most 6 logical requests per repeat (five chunk calls plus one whole-document call) × 3 repeats. The frozen chunk map must show no more than five chunks per document. If any document yields more than five, halt before schedule freeze and require a versioned matrix amendment; do not silently raise the 18-call cap or truncate chunks.
 - **Total-run cap: exactly the final frozen planned request count.** For the current five-chunk assumption this is 612. Every HTTP attempt consumes one slot, including failed attempts. No retries, repair calls, hidden SDK retries, or cap resets are permitted. A process restart must resume from the persisted ledger and cannot reset either counter. Any request beyond the frozen schedule is a hard error.
 
 The direct OpenAI-compatible client must be configured with SDK-level retries disabled (`max_retries=0`), as in the six-call script. Each planned request gets one attempt only.
