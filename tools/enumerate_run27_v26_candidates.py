@@ -532,9 +532,12 @@ def enumerate_inventory(source: str, sidecar: dict, registry: dict, caption: dic
                     "statuses": statuses, "nearest": nearest, "plant_chunks": plant_chunks,
                     "partner_chunks": sorted({cid for g in geometry for cid in g["chunk_ids"]}),
                     "clearance": clear, "chunk_size": size, "chunk_step": step,
+                    "same_paragraph": same_paragraph, "same_chunk": same_chunk,
+                    "adjacent_geometry": adjacent_geometry,
                 }
             family_bin_outcomes = {}
             for family_id, statuses in plant_results.items():
+                result = plant_results[family_id]
                 for bin_name, passed in statuses["statuses"].items():
                     bucket = counts[family_id][bin_name]
                     bucket["considered"] += 1
@@ -547,7 +550,8 @@ def enumerate_inventory(source: str, sidecar: dict, registry: dict, caption: dic
                             "same_paragraph": "no_partner_within_500_chars_in_same_paragraph",
                             "same_chunk": "no_partner_500_plus_chars_in_shared_chunk",
                             "adjacent_chunks": _adjacent_rejection_reason(
-                                adjacent_geometry, same_paragraph, same_chunk, clear,
+                                result["adjacent_geometry"], result["same_paragraph"],
+                                result["same_chunk"], result["clearance"],
                             ),
                             "far": "far_distance_chunk_separation_or_boundary_margin_failed",
                         }[bin_name]
@@ -562,7 +566,6 @@ def enumerate_inventory(source: str, sidecar: dict, registry: dict, caption: dic
                     family_bin_outcomes[f"{family_id}/{bin_name}"] = {
                         "geometry_pass": passed, "rejection_reason": rejection_reason,
                     }
-                    result = plant_results[family_id]
                     candidates.append({
                         "candidate_id": candidate_id, "family": family_id, "bin": bin_name,
                         "offset": offset, "paragraph_start": pstart, "paragraph_end": pend,
