@@ -329,6 +329,12 @@ def _adjacent_geometry_passes(raw_adjacent: bool, same_paragraph: bool,
     return raw_adjacent and not same_paragraph and not same_chunk and boundary_clearance >= 1280
 
 
+def _adjacent_rejection_reason(raw_adjacent: bool, boundary_clearance: int) -> str:
+    if raw_adjacent and boundary_clearance < 1280:
+        return "adjacent_boundary_clearance_failed"
+    return "no_immediately_adjacent_chunk_partner"
+
+
 def _boundary_clearance(spans, start, end, doc_len):
     """Minimum plant-span clearance from every internal edge of every production chunk window.
 
@@ -532,9 +538,7 @@ def enumerate_inventory(source: str, sidecar: dict, registry: dict, caption: dic
                         rejection_reason = {
                             "same_paragraph": "no_partner_within_500_chars_in_same_paragraph",
                             "same_chunk": "no_partner_500_plus_chars_in_shared_chunk",
-                            "adjacent_chunks": ("adjacent_boundary_clearance_failed"
-                                               if adjacent_geometry and clear < 1280
-                                               else "no_immediately_adjacent_chunk_partner"),
+                            "adjacent_chunks": _adjacent_rejection_reason(adjacent_geometry, clear),
                             "far": "far_distance_chunk_separation_or_boundary_margin_failed",
                         }[bin_name]
                         bucket["rejected_by_rule"][rejection_reason] = bucket["rejected_by_rule"].get(rejection_reason, 0) + 1
