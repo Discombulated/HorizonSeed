@@ -133,25 +133,46 @@ jobs:
           )
           assert sum(map(len, changed_by_family.values())) == 64
 
-          # The rejection reason lives in the per-family/bin outcome ledger.
-          ledger = {row["candidate_id"]: row for row in corrected["rejection_ledger"]}
-          for family, keys in changed_by_family.items():
-              for candidate_id, _, _ in keys:
-                  outcome = ledger[candidate_id]["family_bin_outcomes"][f"{family}/adjacent_chunks"]
-                  assert outcome["geometry_pass"] is False, f"Ledger geometry mismatch: {candidate_id}/{family}"
-                  assert outcome["rejection_reason"] == "adjacent_boundary_clearance_failed", (
-                      f"Wrong adjacent clearance rejection reason: {candidate_id}/{family}: {outcome}"
-                  )
+          # The rejection ledger is keyed by insertion offset, not candidate_id.
+          old_ledger = {row["offset"]: row for row in baseline["rejection_ledger"]}
+          new_ledger = {row["offset"]: row for row in corrected["rejection_ledger"]}
+          assert old_ledger.keys() == new_ledger.keys(), "Rejection-ledger offset set changed"
+          changed_keys = {
+              (candidate_id, family, "adjacent_chunks")
+              for family, keys in changed_by_family.items()
+              for candidate_id, _, _ in keys
+          }
+          changed_offsets = {
+              (new_rows[key]["offset"], key[1])
+              for key in changed_keys
+          }
+          for offset in old_ledger:
+              old_event, new_event = old_ledger[offset], new_ledger[offset]
+              old_meta = {k: v for k, v in old_event.items() if k != "family_bin_outcomes"}
+              new_meta = {k: v for k, v in new_event.items() if k != "family_bin_outcomes"}
+              assert same_record(old_meta, new_meta), f"Rejection-ledger event changed outside family/bin outcomes: {offset}"
+              for family in expected_flips:
+                  for bin_name in ("same_paragraph", "same_chunk", "adjacent_chunks", "far"):
+                      old_outcome = old_event["family_bin_outcomes"][f"{family}/{bin_name}"]
+                      new_outcome = new_event["family_bin_outcomes"][f"{family}/{bin_name}"]
+                      if bin_name == "adjacent_chunks" and (offset, family) in changed_offsets:
+                          assert old_outcome["geometry_pass"] is True
+                          assert old_outcome["rejection_reason"] is None
+                          assert new_outcome["geometry_pass"] is False
+                          assert new_outcome["rejection_reason"] == "adjacent_boundary_clearance_failed", (
+                              f"Wrong adjacent clearance rejection reason: offset={offset}, family={family}, "
+                              f"outcome={new_outcome}"
+                          )
+                      else:
+                          assert same_record(old_outcome, new_outcome), (
+                              f"Unchanged rejection-ledger outcome changed: offset={offset}, "
+                              f"family={family}, bin={bin_name}"
+                          )
 
-          # No unchanged adjacent record may be altered, including its ledger outcome.
+          # Every adjacent candidate outside the 64 expected flips remains byte-identical.
           for key in old_rows:
-              if key[2] != "adjacent_chunks" or key in {
-                  (candidate_id, family, "adjacent_chunks")
-                  for family, keys in changed_by_family.items()
-                  for candidate_id, _, _ in keys
-              }:
-                  continue
-              assert same_record(old_rows[key], new_rows[key]), f"Unexpected adjacent record change: {key}"
+              if key[2] == "adjacent_chunks" and key not in changed_keys:
+                  assert same_record(old_rows[key], new_rows[key]), f"Unexpected adjacent record change: {key}"
 
           print(json.dumps({
               "status": corrected["status"],
