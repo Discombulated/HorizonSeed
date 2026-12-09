@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 jobs:
-  provisional-enumeration:
+  certified-inventory-verification:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -102,7 +102,7 @@ jobs:
           python -m unittest discover -s tests -p 'test_run27_v2_plant_registry.py'
           python -m unittest discover -s tests -p 'test_run27_v26_enumerator.py'
 
-      - name: Run provisional inventory on requested source_ref
+      - name: Re-enumerate and verify the certified inventory
         run: |
           python tools/enumerate_run27_v26_candidates.py \
             --source docs/experiments/fixtures/run27-canonical-legacy-poppler.txt \
@@ -110,34 +110,44 @@ jobs:
             --expected-sidecar-sha256 53ca480933e3145af351af2f965711c30e85592d1f6176aeb0aada15d36aeefe \
             --expected-registry-sha256 aa248a6b1f57128d089317d1f309a3673337c91490bd1c4d71e84cdf5db9b066 \
             --seed hs-run27-v26-placement-selection-v1-20261208 \
-            --output run27-v26-provisional-inventory.json
+            --output run27-v26-certified-inventory.json
           python - <<'PY'
           import json
           from pathlib import Path
-          report = json.loads(Path("run27-v26-provisional-inventory.json").read_text())
-          assert report["status"] == "CAPTION_EXCLUSIONS_PENDING"
-          assert report["candidate_set_sha256"] is None
-          assert report["final_eligible_candidates_authorized"] is False
+
+          report = json.loads(Path("run27-v26-certified-inventory.json").read_text())
+          expected_cells = {
+              "P1": {"same_paragraph": 6, "same_chunk": 46, "adjacent": 66, "far": 32},
+              "P2": {"same_paragraph": 5, "same_chunk": 81, "adjacent": 53, "far": 21},
+              "P3": {"same_paragraph": 0, "same_chunk": 64, "adjacent": 85, "far": 0},
+          }
+          assert report["status"] == "ENUMERATED_REVIEW_REQUIRED"
+          assert report["candidate_set_sha256"] == (
+              "bd6758e8570a4bbf0bd35619b05ed5e1f60613197584488fc8c4c07cc228f982"
+          )
+          assert len(report["candidates"]) == 3252
+          assert all(row["integrity_status"] == "PASS" for row in report["candidates"])
+          actual_cells = {
+              family: {
+                  bin_name: cell["final_eligible"]
+                  for bin_name, cell in bins.items()
+              }
+              for family, bins in report["counts_by_family_and_bin"].items()
+          }
+          assert actual_cells == expected_cells, actual_cells
+          assert sum(
+              count for bins in actual_cells.values() for count in bins.values()
+          ) == 459
           assert report["model_calls"] == 0
           assert report["fixtures_created"] is False
           assert report["contexts_created"] is False
-          assert all(row["integrity_status"] == "PASS" for row in report["candidates"])
-          assert all(row["status"] == "CAPTION_EXCLUSIONS_PENDING" for row in report["candidates"])
-          assert all(
-              cell["final_eligible"] == 0 and cell["considered"] == 435
-              and sum(cell["rejected_by_rule"].values()) == 435
-              for family in report["counts_by_family_and_bin"].values()
-              for cell in family.values()
-          )
-          assert report["counts_by_family_and_bin"]["P3"]["same_paragraph"]["provisional_geometry_pass"] == 0
-          assert report["counts_by_family_and_bin"]["P3"]["far"]["provisional_geometry_pass"] == 0
           PY
 
-      - name: Upload provisional inventory and source-ref metadata
+      - name: Upload certified inventory and source-ref metadata
         uses: actions/upload-artifact@v4
         with:
-          name: run27-v26-source-ref-provisional-inventory
+          name: run27-v26-source-ref-certified-inventory
           path: |
-            run27-v26-provisional-inventory.json
+            run27-v26-certified-inventory.json
             run27-v26-dispatcher-metadata.json
           if-no-files-found: error
