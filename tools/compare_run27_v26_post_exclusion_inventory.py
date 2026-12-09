@@ -133,12 +133,10 @@ def main() -> None:
                     f"{cell_id}: final eligibility does not reconcile to caption and "
                     f"adjacent-clearance removals"
                 )
-            if after["provisional_geometry_pass"] != (
-                before["provisional_geometry_pass"] - clearance_removed
-            ):
+            if after["provisional_geometry_pass"] != expected_after:
                 raise SystemExit(
                     f"{cell_id}: post-exclusion geometry-pass count does not reconcile "
-                    f"to the adjacent-clearance-only change"
+                    f"to caption and adjacent-clearance removals"
                 )
             results[cell_id] = {
                 "considered_before": before["considered"],
