@@ -18,6 +18,9 @@ from tools.enumerate_run27_v26_candidates import (
     _partner_inventory,
     _sentence_boundaries,
     _verify_post_insertion_integrity,
+    _adjacent_geometry_passes,
+    _adjacent_rejection_reason,
+    _boundary_clearance,
     canonical_inventory_hash,
     enumerate_inventory,
 )
