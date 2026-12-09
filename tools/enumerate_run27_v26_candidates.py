@@ -323,6 +323,12 @@ def _chunk_ids(spans, start, end):
     return [i for i, (a, b) in enumerate(spans) if max(a, start) < min(b, end)]
 
 
+def _adjacent_geometry_passes(raw_adjacent: bool, same_paragraph: bool,
+                              same_chunk: bool, boundary_clearance: int) -> bool:
+    """Apply the frozen adjacent-bin definition and its boundary-margin gate."""
+    return raw_adjacent and not same_paragraph and not same_chunk and boundary_clearance >= 1280
+
+
 def _boundary_clearance(spans, start, end, doc_len):
     """Minimum plant-span clearance from every internal edge of every production chunk window.
 
@@ -497,7 +503,9 @@ def enumerate_inventory(source: str, sidecar: dict, registry: dict, caption: dic
                 # The active protocol applies the same 1,280-character margin
                 # to adjacent and far placements. Keep raw adjacency separate so
                 # a clearance-only rejection receives an honest ledger reason.
-                adjacent = adjacent_geometry and clear >= 1280
+                adjacent = _adjacent_geometry_passes(
+                    adjacent_geometry, same_paragraph, same_chunk, clear,
+                )
                 far = (all(g["gap"] >= 16000 and not g["shared_chunk"] for g in geometry)
                        and clear >= 1280)
                 statuses = {
