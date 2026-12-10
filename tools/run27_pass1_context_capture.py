@@ -269,13 +269,58 @@ def build_context(parsed_chunks: list[dict[str, Any]], unique_fn=None) -> dict[s
     return {
         "actors": merged["actors"][:30],
         "instruments": merged["policy_instruments"][:20] or [{"name": "No instruments extracted", "description": ""}],
-        "elements": trimmed, "domain_snippet": DOMAIN_SNIPPET,
+        "elements": trimmed,
         "dependencies": merged["dependencies"][:30], "constraints": merged["constraints"][:30],
         "preconditions": merged["preconditions"][:30], "mandates": merged["mandates"][:30],
     }
 
 def context_hash(context: dict[str, Any]) -> str:
     return sha256(canonical_bytes(context))
+
+def build_full_template_context(pass1_context: dict[str, Any], text: str,
+                                domain_detector, redteam_template: str) -> dict[str, Any]:
+    elements = {
+        "policy_instruments": pass1_context["instruments"],
+        "actors": pass1_context["actors"],
+        "dependencies": pass1_context["dependencies"],
+        "constraints": pass1_context["constraints"],
+        "numbers": pass1_context["elements"]["numbers"],
+        "timing": pass1_context["elements"]["timing"],
+        "geography": pass1_context["elements"]["geography"],
+    }
+    domain_hints = domain_detector(elements)
+    domain_key = domain_hints["top_domain"]
+    if domain_key not in DOMAIN_SNIPPETS:
+        raise RuntimeError(f"Production domain detector returned unsupported key: {domain_key}")
+    domain_snippet = DOMAIN_SNIPPETS[domain_key]
+    template_inputs = {
+        "text": text,
+        "actors": json.dumps(pass1_context["actors"][:30]),
+        "instruments": json.dumps(
+            pass1_context["instruments"][:20] or
+            [{"name": "No instruments extracted", "description": ""}], indent=2
+        ),
+        "elements": json.dumps(pass1_context["elements"]),
+        "domain_snippet": domain_snippet,
+        "dependencies": json.dumps(pass1_context["dependencies"][:30]),
+        "constraints": json.dumps(pass1_context["constraints"][:30]),
+        "preconditions": json.dumps(pass1_context["preconditions"][:30]),
+        "mandates": json.dumps(pass1_context["mandates"][:30]),
+    }
+    rendered_prompt = redteam_template.format(**template_inputs)
+    payload = {
+        "payload_type": "deterministic_full_template_context",
+        "pass1_context_sha256": context_hash(pass1_context),
+        "domain_key": domain_key,
+        "domain_detection": domain_hints,
+        "domain_snippet": domain_snippet,
+        "template_sha256": sha256(redteam_template.encode("utf-8")),
+        "template_inputs": template_inputs,
+        "rendered_prompt": rendered_prompt,
+        "rendered_prompt_sha256": sha256(rendered_prompt.encode("utf-8")),
+    }
+    payload["payload_sha256"] = context_hash(payload)
+    return payload
 
 def replay(raw_records: list[dict[str, Any]], parser, unique_fn=None,
            mode: str = "chunked_fallback", strip_prose_fn=None,
