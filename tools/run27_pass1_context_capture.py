@@ -376,79 +376,179 @@ def save_partial(out, raw, parsed, attempts):
 def run(source, out: Path) -> dict[str, Any]:
     from openai import OpenAI
     import httpx
+
     key = os.environ.get("NVIDIA_API_KEY", "").strip()
     if not key:
         raise RuntimeError("NVIDIA_API_KEY secret is missing")
     cfg, raw, parsed_log, attempt_log = source["config"], [], [], []
     client = OpenAI(base_url=cfg["api_base_url"], api_key=key,
                     timeout=httpx.Timeout(120.0, connect=30.0), max_retries=0)
-    counter, rate_times, final_by_index = [0], deque(), {}
-    for index, chunk in enumerate(source["chunks"], 1):
-        start, final = (index - 1) * cfg["chunk_step"], None
-        for outer in range(cfg["outer_retries"] + 1):
-            prompt = source["prompt"].replace("{text}", chunk)
-            if outer == 1:
-                prompt += "\n\nCRITICAL: Return ONLY valid JSON in " + "\x60\x60\x60json block."
-            item = {"chunk_index": index, "chunk_start": start, "chunk_end": start + len(chunk),
-                    "outer_attempt": outer, "prompt_sha256": sha256(prompt.encode()), "status": "started"}
-            try:
-                response, inner_count, inner_log = api_call(
-                    client, cfg["model"], prompt, cfg["temperature"], cfg["max_output_tokens"],
-                    cfg["make_api_call_max_retries"], source["max_calls"], counter,
-                    rate_times, source["rpm"], key)
-                content = response.choices[0].message.content or ""
-                value = normalize(source["parser"](content))
-                item.update(status="response_received", inner_api_attempts=inner_count,
-                            inner_attempt_log=inner_log, raw_content=content,
-                            finish_reason=response.choices[0].finish_reason,
-                            response_model=getattr(response, "model", None),
-                            response_id=getattr(response, "id", None),
-                            usage=response.usage.model_dump() if response.usage else None,
-                            parsed=value, parse_valid=value is not None)
-                raw.append(item)
-                parsed_log.append({"chunk_index": index, "outer_attempt": outer, "parsed": value,
-                                   "parse_valid": value is not None})
-                attempt_log.append({k: v for k, v in item.items() if k not in ("raw_content", "parsed")})
-                save_partial(out, raw, parsed_log, attempt_log)
-                if value is not None:
-                    final = value; break
-            except Exception as exc:
-                item.update(status="request_failed", inner_api_attempts=getattr(exc, "attempts", 0),
-                            inner_attempt_log=getattr(exc, "log", []), error_type=type(exc).__name__,
-                            error=redact(str(exc), key)[:2000])
-                raw.append(item)
-                attempt_log.append({k: v for k, v in item.items() if k not in ("raw_content", "parsed")})
-                save_partial(out, raw, parsed_log, attempt_log)
-            if outer < cfg["outer_retries"]:
-                time.sleep(2)
-        if final is None:
-            raise RuntimeError(f"Pass 1 incomplete: chunk {index}/{len(source['chunks'])} has no valid parsed response")
-        final_by_index[index] = final
-    if sorted(final_by_index) != list(range(1, len(source["chunks"]) + 1)):
-        raise RuntimeError("Pass 1 did not complete every chunk")
-    ordered = [final_by_index[i] for i in range(1, len(source["chunks"]) + 1)]
-    context, live_hash = build_context(ordered, source["unique"]), None
+    counter, rate_times = [0], deque()
+    mode = "chunked_fallback"
+    ordered = None
+
+    # Match app.py's actual call path: try the configured whole-document model first.
+    if source["whole_doc_eligible"]:
+        prompt = source["prompt"].replace("{text}", source["text"])
+        item = {
+            "stage": "whole_document", "chunk_index": 0, "chunk_start": 0,
+            "chunk_end": len(source["text"]), "outer_attempt": 0,
+            "prompt_sha256": sha256(prompt.encode()), "status": "started",
+        }
+        try:
+            response, inner_count, inner_log = api_call(
+                client, source["whole_doc_model"], prompt, cfg["temperature"],
+                source["whole_doc_tokens"], cfg["inner_api_retries"], source["max_calls"],
+                counter, rate_times, source["rpm"], key,
+            )
+            content = response.choices[0].message.content or ""
+            cleaned = source["strip_prose"](content)
+            value = normalize(source["parser"](cleaned))
+            accepted = bool(value and any(value.get(field) for field in FIELDS))
+            item.update(
+                status="response_received", inner_api_attempts=inner_count,
+                inner_attempt_log=inner_log, raw_content=content,
+                parser_input_sha256=sha256(cleaned.encode()),
+                finish_reason=response.choices[0].finish_reason,
+                response_model=getattr(response, "model", None),
+                response_id=getattr(response, "id", None),
+                usage=response.usage.model_dump() if response.usage else None,
+                parsed=value, parse_valid=value is not None,
+                accepted_for_context=accepted,
+            )
+            raw.append(item)
+            parsed_log.append({
+                "stage": "whole_document", "chunk_index": 0,
+                "parsed": value, "parse_valid": value is not None,
+                "accepted_for_context": accepted,
+            })
+            attempt_log.append({k: v for k, v in item.items() if k not in ("raw_content", "parsed")})
+            save_partial(out, raw, parsed_log, attempt_log)
+            if accepted:
+                mode, ordered = "whole_document", [value]
+        except Exception as exc:
+            item.update(
+                status="request_failed", inner_api_attempts=getattr(exc, "attempts", 0),
+                inner_attempt_log=getattr(exc, "log", []), error_type=type(exc).__name__,
+                error=redact(str(exc), key)[:2000], accepted_for_context=False,
+            )
+            raw.append(item)
+            attempt_log.append({k: v for k, v in item.items() if k not in ("raw_content", "parsed")})
+            save_partial(out, raw, parsed_log, attempt_log)
+
+    # Empty/invalid whole-document output falls back to the pinned chunked path.
+    if ordered is None:
+        mode = "chunked_fallback"
+        final_by_index = {}
+        for index, chunk in enumerate(source["chunks"], 1):
+            start = (index - 1) * cfg["fallback_chunk_step"]
+            final = None
+            for outer in range(cfg["outer_retries_chunked"] + 1):
+                prompt = source["prompt"].replace("{text}", chunk)
+                if outer == 1:
+                    prompt += "\n\nCRITICAL: Return ONLY valid JSON in " + "\x60\x60\x60json block."
+                item = {
+                    "stage": "chunked_fallback", "chunk_index": index,
+                    "chunk_start": start, "chunk_end": start + len(chunk),
+                    "outer_attempt": outer, "prompt_sha256": sha256(prompt.encode()),
+                    "status": "started",
+                }
+                try:
+                    response, inner_count, inner_log = api_call(
+                        client, cfg["model"], prompt, cfg["temperature"],
+                        cfg["chunked_max_output_tokens"], cfg["inner_api_retries"],
+                        source["max_calls"], counter, rate_times, source["rpm"], key,
+                    )
+                    content = response.choices[0].message.content or ""
+                    value = normalize(source["parser"](content))
+                    item.update(
+                        status="response_received", inner_api_attempts=inner_count,
+                        inner_attempt_log=inner_log, raw_content=content,
+                        finish_reason=response.choices[0].finish_reason,
+                        response_model=getattr(response, "model", None),
+                        response_id=getattr(response, "id", None),
+                        usage=response.usage.model_dump() if response.usage else None,
+                        parsed=value, parse_valid=value is not None,
+                        accepted_for_context=value is not None,
+                    )
+                    raw.append(item)
+                    parsed_log.append({
+                        "stage": "chunked_fallback", "chunk_index": index,
+                        "outer_attempt": outer, "parsed": value,
+                        "parse_valid": value is not None,
+                    })
+                    attempt_log.append({k: v for k, v in item.items() if k not in ("raw_content", "parsed")})
+                    save_partial(out, raw, parsed_log, attempt_log)
+                    if value is not None:
+                        final = value
+                        break
+                except Exception as exc:
+                    item.update(
+                        status="request_failed", inner_api_attempts=getattr(exc, "attempts", 0),
+                        inner_attempt_log=getattr(exc, "log", []), error_type=type(exc).__name__,
+                        error=redact(str(exc), key)[:2000], accepted_for_context=False,
+                    )
+                    raw.append(item)
+                    attempt_log.append({k: v for k, v in item.items() if k not in ("raw_content", "parsed")})
+                    save_partial(out, raw, parsed_log, attempt_log)
+                if outer < cfg["outer_retries_chunked"]:
+                    time.sleep(2)
+            if final is None:
+                raise RuntimeError(
+                    f"Pass 1 incomplete: fallback chunk {index}/{len(source['chunks'])} has no valid parsed response"
+                )
+            final_by_index[index] = final
+        if sorted(final_by_index) != list(range(1, len(source["chunks"]) + 1)):
+            raise RuntimeError("Chunked Pass 1 did not complete every chunk")
+        ordered = [final_by_index[i] for i in range(1, len(source["chunks"]) + 1)]
+
+    context = build_context(ordered, source["unique"])
     live_hash = context_hash(context)
-    replayed, replay_context = replay(raw, source["parser"], source["unique"])
+    replayed, replay_context = replay(
+        raw, source["parser"], source["unique"], mode,
+        source["strip_prose"], len(source["chunks"]),
+    )
     replay_hash = context_hash(replay_context)
     if replayed != ordered or replay_hash != live_hash:
         raise RuntimeError(f"Saved-response replay mismatch: live={live_hash}; replay={replay_hash}")
+
     write_json(out / "context.json", context)
-    write_json(out / "parsed-responses-final.json",
-               [{"chunk_index": i, "parsed": ordered[i - 1]} for i in range(1, len(ordered) + 1)])
-    hashes = {name: sha256((out / name).read_bytes()) for name in
-              ("raw-responses.json", "parsed-responses.json", "parsed-responses-final.json",
-               "attempt-log.json", "declared-settings.json", "context.json")}
+    if mode == "whole_document":
+        final_records = [{"stage": mode, "chunk_index": 0, "parsed": ordered[0]}]
+    else:
+        final_records = [
+            {"stage": mode, "chunk_index": i, "parsed": ordered[i - 1]}
+            for i in range(1, len(ordered) + 1)
+        ]
+    write_json(out / "parsed-responses-final.json", final_records)
+    hashes = {
+        name: sha256((out / name).read_bytes())
+        for name in ("raw-responses.json", "parsed-responses.json",
+                     "parsed-responses-final.json", "attempt-log.json",
+                     "declared-settings.json", "context.json")
+    }
+    chunk_ranges = [] if mode == "whole_document" else [
+        {"chunk_index": i, "start": (i - 1) * cfg["fallback_chunk_step"],
+         "end": (i - 1) * cfg["fallback_chunk_step"] + len(chunk), "chars": len(chunk)}
+        for i, chunk in enumerate(source["chunks"], 1)
+    ]
     manifest = {
-        "status": "PASS1_COMPLETE_CONTEXT_FROZEN", "run_type": "new_current_source_configuration",
-        "not_a_run27_reproduction": True, "first_complete_run_is_frozen": True,
-        "source_commit": cfg["source_commit"], "configuration": cfg,
-        "chunk_ranges": [{"chunk_index": i, "start": (i - 1) * cfg["chunk_step"],
-                          "end": (i - 1) * cfg["chunk_step"] + len(chunk), "chars": len(chunk)}
-                         for i, chunk in enumerate(source["chunks"], 1)],
-        "api_attempt_count": counter[0], "response_record_count": len(raw),
-        "context_sha256": live_hash, "saved_response_replay_context_sha256": replay_hash,
-        "replay_verified": True, "file_sha256": hashes,
+        "status": "PASS1_COMPLETE_CONTEXT_FROZEN",
+        "run_type": "new_current_source_configuration",
+        "not_a_run27_reproduction": True,
+        "first_complete_run_is_frozen": True,
+        "pass1_mode": mode,
+        "whole_document_attempted": source["whole_doc_eligible"],
+        "chunked_fallback_used": mode == "chunked_fallback",
+        "source_commit": cfg["source_commit"],
+        "configuration": cfg,
+        "chunk_ranges": chunk_ranges,
+        "api_attempt_count": counter[0],
+        "response_record_count": len(raw),
+        "context_sha256": live_hash,
+        "saved_response_replay_context_sha256": replay_hash,
+        "replay_verified": True,
+        "file_sha256": hashes,
     }
     write_json(out / "manifest.json", manifest)
     names = ("raw-responses.json", "parsed-responses.json", "parsed-responses-final.json",
