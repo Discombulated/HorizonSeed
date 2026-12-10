@@ -418,16 +418,16 @@ def run(source, out: Path) -> dict[str, Any]:
                 counter, rate_times, source["rpm"], key,
             )
             content = source["get_content"](response)
-            cleaned = source["strip_prose"](content)
             item.update(
                 status="response_received", inner_api_attempts=inner_count,
                 inner_attempt_log=inner_log, raw_content=content,
-                parser_input_sha256=sha256(cleaned.encode()),
                 finish_reason=response_finish_reason(response),
                 response_model=getattr(response, "model", None),
                 response_id=getattr(response, "id", None),
                 usage=response_usage(response),
             )
+            cleaned = source["strip_prose"](content)
+            item["parser_input_sha256"] = sha256(cleaned.encode())
             value = normalize(source["parser"](cleaned))
             accepted = bool(value and any(value.get(field) for field in FIELDS))
             item.update(parsed=value, parse_valid=value is not None, accepted_for_context=accepted)
