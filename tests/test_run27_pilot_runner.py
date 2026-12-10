@@ -1,0 +1,99 @@
+import importlib.util,json,os
+from pathlib import Path
+from types import SimpleNamespace
+
+ROOT=Path(__file__).resolve().parents[1]
+SPEC=importlib.util.spec_from_file_location("run27_pilot_runner",ROOT/"tools"/"run27_pilot_runner.py")
+runner=importlib.util.module_from_spec(SPEC);SPEC.loader.exec_module(runner)
+
+def prepared():
+ inputs={}
+ for i in range(5):
+  cid=f"chunk-{i}";src=f"Sentence A {i}. Sentence B {i}.";prompt=f"prompt-{i}"
+  inputs[cid]={"chunk_id":cid,"mode":"chunked","source_start":0,"source_end":len(src),
+   "source_text":src,"prompt":prompt,"prompt_sha256":runner.sha256(prompt.encode()),"prompt_chars":len(prompt)}
+ src="Sentence A whole. Sentence B whole.";prompt="whole prompt"
+ inputs["whole-document"]={"chunk_id":"whole-document","mode":"whole_document","source_start":0,
+  "source_end":len(src),"source_text":src,"prompt":prompt,"prompt_sha256":runner.sha256(prompt.encode()),"prompt_chars":len(prompt)}
+ return {"inputs":inputs,"source":{"parser":lambda raw:json.loads(raw)},"whole_document_prompt_sha256":"frozen","chunk_prompt_report":[]}
+
+class Raw:
+ status_code=200
+ def __init__(self,response):self.response=response
+ def parse(self):return self.response
+class Client:
+ def __init__(self,outputs=None,error=None,model="private/NVIDIA-Exact-Case"):
+  self.outputs=list(outputs or ['{"insights": []}']);self.error=error;self.model=model;self.calls=0
+  self.chat=self;self.completions=self;self.with_raw_response=self
+ def create(self,**kwargs):
+  self.calls+=1
+  if self.error:raise self.error
+  raw=self.outputs[min(self.calls-1,len(self.outputs)-1)]
+  resp=SimpleNamespace(id=f"response-{self.calls}",model=self.model,
+   choices=[SimpleNamespace(finish_reason="stop",message=SimpleNamespace(content=raw))],
+   usage=SimpleNamespace(prompt_tokens=10,completion_tokens=7))
+  return Raw(resp)
+
+def test_hash_mismatch_fails_closed():
+ try:runner.require_hash("bad","expected","fixture")
+ except RuntimeError as exc:assert "SHA-256 mismatch" in str(exc)
+ else:raise AssertionError("hash mismatch accepted")
+def test_schedule_is_deterministic_and_18_unique():
+ a=runner.make_schedule(prepared()["inputs"]);b=runner.make_schedule(prepared()["inputs"])
+ assert a==b and len(a["requests"])==18 and len({x["request_id"] for x in a["requests"]})==18
+def test_cap_18_is_enforced(tmp_path):
+ p=prepared();s=runner.make_schedule(p["inputs"]);ledger=tmp_path/"ledger.jsonl"
+ for row in s["requests"]:
+  runner.append_event(ledger,{"event":"attempt_started","request_id":row["request_id"],"mode":row["mode"],
+   "repeat":row["repeat"],"chunk_id":row["chunk_id"],"prompt_sha256":row["prompt_sha256"],
+   "prompt_chars":row["prompt_chars"],"start_utc":runner.utc_now()})
+ finished,count=runner.read_ledger(ledger,s)
+ assert count==18 and len(finished)==18
+ try:runner.execute_schedule(p,tmp_path,Client(),"dry-run")
+ except RuntimeError as exc:assert "cap" in str(exc).lower() or "attempt" in str(exc).lower()
+ else:raise AssertionError("19th attempt not blocked")
+def test_resume_preserves_ledger_count_and_skips_consumed_request(tmp_path):
+ p=prepared();s=runner.make_schedule(p["inputs"]);ledger=tmp_path/"ledger.jsonl";first=s["requests"][0]
+ runner.append_event(ledger,{"event":"attempt_started","request_id":first["request_id"],"mode":first["mode"],
+  "repeat":first["repeat"],"chunk_id":first["chunk_id"],"prompt_sha256":first["prompt_sha256"],
+  "prompt_chars":first["prompt_chars"],"start_utc":runner.utc_now()})
+ runner.append_event(ledger,{"event":"attempt_finished","request_id":first["request_id"],"mode":first["mode"],
+  "repeat":first["repeat"],"chunk_id":first["chunk_id"],"prompt_sha256":first["prompt_sha256"],
+  "prompt_chars":first["prompt_chars"],"start_utc":runner.utc_now(),"end_utc":runner.utc_now(),
+  "latency_seconds":0.1,"http_status":200,"finish_reason":"stop","usage":{"prompt_tokens":1,"completion_tokens":1},
+  "configured_model":runner.MODEL,"response_model":"private/model","response_id":"prior",
+  "raw_content":'{"insights": []}',"raw_content_sha256":runner.sha256(b'{"insights": []}'),
+  "category":"valid_non_detection","parsed":{"insights":[]},"quote_grounded_alert_spans":[]})
+ client=Client();result=runner.execute_schedule(p,tmp_path,client,"dry-run")
+ assert result["attempt_count"]==18 and client.calls==17
+ starts=[json.loads(x) for x in ledger.read_text().splitlines() if json.loads(x)["event"]=="attempt_started"]
+ assert len(starts)==18
+def test_four_categories_and_response_model_verbatim(tmp_path):
+ p=prepared();outputs=['{"insights": []}',
+  '{"insights":[{"source_quote_a":"Sentence A 0.","source_quote_b":"Sentence B 0."}]}',"not json"]
+ client=Client(outputs=outputs,model="private/NVIDIA-Exact-Case")
+ runner.execute_schedule(p,tmp_path,client,"dry-run")
+ rows=[json.loads(x) for x in (tmp_path/"ledger.jsonl").read_text().splitlines() if json.loads(x)["event"]=="attempt_finished"]
+ cats={x["category"] for x in rows}
+ assert {"valid_non_detection","valid_detection","unparseable"}<=cats
+ assert all(x["response_model"]=="private/NVIDIA-Exact-Case" for x in rows if x["response_model"])
+def test_transport_failure_is_not_retried(tmp_path):
+ p=prepared();client=Client(error=ConnectionError("offline"))
+ runner.execute_schedule(p,tmp_path,client,"dry-run")
+ rows=[json.loads(x) for x in (tmp_path/"ledger.jsonl").read_text().splitlines() if json.loads(x)["event"]=="attempt_finished"]
+ assert client.calls==1 and rows[0]["category"]=="transport_failure"
+ assert sum(x["category"]=="transport_failure" for x in rows)==18
+def test_validate_and_dry_run_do_not_require_api_key(monkeypatch,tmp_path):
+ monkeypatch.delenv("NVIDIA_API_KEY",raising=False);p=prepared()
+ report=runner.validate_only(p,tmp_path/"validate");assert report["api_key_read"] is False
+ client=runner.MockClient();result=runner.execute_schedule(p,tmp_path/"dry",client,"dry-run")
+ assert result["attempt_count"]==18 and client.calls==18 and "NVIDIA_API_KEY" not in os.environ
+def test_interrupted_attempt_consumes_slot_and_is_not_retried(tmp_path):
+ p=prepared();s=runner.make_schedule(p["inputs"]);ledger=tmp_path/"ledger.jsonl";first=s["requests"][0]
+ runner.append_event(ledger,{"event":"attempt_started","request_id":first["request_id"],"mode":first["mode"],
+  "repeat":first["repeat"],"chunk_id":first["chunk_id"],"prompt_sha256":first["prompt_sha256"],
+  "prompt_chars":first["prompt_chars"],"start_utc":runner.utc_now()})
+ finished,count=runner.read_ledger(ledger,s)
+ assert count==1 and finished[first["request_id"]]["category"]=="transport_failure"
+ client=Client();result=runner.execute_schedule(p,tmp_path,client,"dry-run")
+ assert result["attempt_count"]==18 and client.calls==17
