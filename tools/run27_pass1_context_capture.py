@@ -178,7 +178,8 @@ def load_source(root: Path) -> dict[str, Any]:
         raise RuntimeError("No source-declared context budget for selected Pass 1 model")
     namespace = {"json": json, "re": re, "Optional": Optional, "Any": Any, "CHUNK_OVERLAP": overlap}
     parser_nodes = [function(app_tree, name) for name in
-                    ("_repair_json_text", "_salvage_json_array", "_salvage_insights", "extract_json_from_response")]
+                    ("_repair_json_text", "_salvage_json_array", "_salvage_insights",
+                     "extract_json_from_response", "_get_content")]
     chunk_fn = function(logic_tree, "chunk_text")
     comparison_unique = function(comparison_tree, "unique")
     strip_prose = function(gates_tree, "_strip_prose")
@@ -216,7 +217,8 @@ def load_source(root: Path) -> dict[str, Any]:
     return {
         "text": text, "chunks": chunks, "prompt": prompt, "config": config,
         "parser": namespace["extract_json_from_response"], "unique": namespace["unique"],
-        "strip_prose": namespace["_strip_prose"], "rpm": rpm, "max_calls": max_calls,
+        "strip_prose": namespace["_strip_prose"], "get_content": namespace["_get_content"],
+        "rpm": rpm, "max_calls": max_calls,
         "whole_doc_model": whole_doc_model, "whole_doc_tokens": whole_doc_tokens,
         "whole_doc_eligible": whole_doc_eligible,
     }
@@ -401,7 +403,7 @@ def run(source, out: Path) -> dict[str, Any]:
                 source["whole_doc_tokens"], cfg["inner_api_retries"], source["max_calls"],
                 counter, rate_times, source["rpm"], key,
             )
-            content = response.choices[0].message.content or ""
+            content = source["get_content"](response)
             cleaned = source["strip_prose"](content)
             value = normalize(source["parser"](cleaned))
             accepted = bool(value and any(value.get(field) for field in FIELDS))
@@ -459,7 +461,7 @@ def run(source, out: Path) -> dict[str, Any]:
                         cfg["chunked_max_output_tokens"], cfg["inner_api_retries"],
                         source["max_calls"], counter, rate_times, source["rpm"], key,
                     )
-                    content = response.choices[0].message.content or ""
+                    content = source["get_content"](response)
                     value = normalize(source["parser"](content))
                     item.update(
                         status="response_received", inner_api_attempts=inner_count,
