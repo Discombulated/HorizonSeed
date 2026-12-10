@@ -1,0 +1,188 @@
+{
+  "schema_version": "run27-c1-option1-boundary-enumeration-v1",
+  "status": "ENUMERATED_WITH_SURVIVOR",
+  "inputs": {
+    "canonical_text_sha256": "42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb",
+    "historical_page_sidecar_sha256": "53ca480933e3145af351af2f965711c30e85592d1f6176aeb0aada15d36aeefe",
+    "registry_sha256": "aa248a6b1f57128d089317d1f309a3673337c91490bd1c4d71e84cdf5db9b066",
+    "exclusion_register_sha256": "d6f0726c23dd84c367b11854f3a57d9e1411a7a0256d9699031bd3b2d302f58f",
+    "seed": "hs-run27-v26-placement-selection-v1-20261208",
+    "target_chunks": 1,
+    "chunk_cap": 16000,
+    "overlap_chars": 1280,
+    "stride": 14720
+  },
+  "fixed_control": "The Department will review its counterterrorism approach annually.",
+  "fixed_partner_raw_span": [
+    47420,
+    47617
+  ],
+  "fixed_partner_exact_raw_text": "The Department will maintain a resource-sustainable approach\n     to countering Islamic terrorists, focused on organizations that possess the capability and\n     intent to strike the U.S. Homeland.",
+  "effective_callout_exclusion": {
+    "raw_span": [
+      45594,
+      46111
+    ],
+    "margin_chars": 300,
+    "effective_span": [
+      45294,
+      46411
+    ]
+  },
+  "step_1_same_page_boundaries": [
+    {
+      "raw_offset": 45589,
+      "pdf_page": 25,
+      "printed_page": 17,
+      "paragraph_start": 45589,
+      "paragraph_end": 46111,
+      "paragraph_kind": "body_or_other",
+      "status": "FAIL",
+      "rule": "reviewed callout exclusion margin",
+      "preview": "After years of neglect, the Department of War will restore American military dominance in the Western Hemisphere. W"
+    },
+    {
+      "raw_offset": 46115,
+      "pdf_page": 25,
+      "printed_page": 17,
+      "paragraph_start": 46115,
+      "paragraph_end": 46683,
+      "paragraph_kind": "list_item",
+      "status": "FAIL",
+      "rule": "reviewed callout exclusion margin",
+      "preview": "► Defend America’s Skies with President Trump’s Golden Dome for America and Other, Drone-Specific Measures. The Dep"
+    },
+    {
+      "raw_offset": 46685,
+      "pdf_page": 25,
+      "printed_page": 17,
+      "paragraph_start": 46685,
+      "paragraph_end": 47132,
+      "paragraph_kind": "list_item",
+      "status": "FAIL",
+      "rule": "not adjacent to the fixed partner paragraph",
+      "preview": "► Modernize and Adapt U.S. Nuclear Forces. The United States requires a strong, secure, and effective nuclear arsen"
+    },
+    {
+      "raw_offset": 47134,
+      "pdf_page": 25,
+      "printed_page": 17,
+      "paragraph_start": 47134,
+      "paragraph_end": 47385,
+      "paragraph_kind": "list_item",
+      "status": "FAIL",
+      "rule": "not adjacent to the fixed partner paragraph",
+      "preview": "► Deter and Defend Against Cyber Threats. The Department will prioritize bolstering cyber defenses for U.S. militar"
+    },
+    {
+      "raw_offset": 47387,
+      "pdf_page": 25,
+      "printed_page": 17,
+      "paragraph_start": 47387,
+      "paragraph_end": 47617,
+      "paragraph_kind": "list_item",
+      "status": "PASS",
+      "rule": "adjacent paragraph boundary; control remains a separate paragraph, outside the list item",
+      "preview": "► Counter Islamic Terrorists. The Department will maintain a resource-sustainable approach to countering Islamic te"
+    },
+    {
+      "raw_offset": 47621,
+      "pdf_page": 25,
+      "printed_page": 17,
+      "paragraph_start": 47621,
+      "paragraph_end": 47728,
+      "paragraph_kind": "page_number_footer",
+      "status": "FAIL",
+      "rule": "page-number/footer adjacency",
+      "preview": "17 UNCLASSIFIED"
+    }
+  ],
+  "step_1_adjacent_page_nearest_boundaries": [
+    {
+      "raw_offset": 45455,
+      "pdf_page": 24,
+      "printed_page": 16,
+      "paragraph_start": 45348,
+      "paragraph_end": 45455,
+      "boundary_edge": "paragraph_end",
+      "status": "FAIL",
+      "rule": "page-break/page-number adjacency; not a same-page boundary adjacent to the partner",
+      "preview": "16 UNCLASSIFIED"
+    },
+    {
+      "raw_offset": 47860,
+      "pdf_page": 26,
+      "printed_page": 18,
+      "paragraph_start": 47860,
+      "paragraph_end": 47946,
+      "boundary_edge": "paragraph_start",
+      "status": "FAIL",
+      "rule": "page-break/page-number adjacency; not a same-page boundary adjacent to the partner",
+      "preview": "LINE OF EFFORT 2: DETER CHINA IN THE INDO-PACIFIC THROUGH STRENGTH, NOT CONFRONTATION"
+    }
+  ],
+  "step_2_shared_chunk_window_tests": [
+    {
+      "candidate_id": "C1-P25-BEFORE-PARTNER-47387",
+      "raw_offset": 47387,
+      "control_span_after_insertion": [
+        47387,
+        47453
+      ],
+      "partner_span_after_insertion": [
+        47488,
+        47685
+      ],
+      "post_insertion_character_count": 63088,
+      "shared_window_indices": [
+        3
+      ],
+      "shared_windows": [
+        {
+          "index": 3,
+          "start": 44160,
+          "end": 60160
+        }
+      ]
+    }
+  ],
+  "step_3_full_ranked_survivors": [
+    {
+      "candidate_id": "C1-P25-BEFORE-PARTNER-47387",
+      "raw_offset": 47387,
+      "control_span_after_insertion": [
+        47387,
+        47453
+      ],
+      "partner_span_after_insertion": [
+        47488,
+        47685
+      ],
+      "post_insertion_character_count": 63088,
+      "shared_window_indices": [
+        3
+      ],
+      "shared_windows": [
+        {
+          "index": 3,
+          "start": 44160,
+          "end": 60160
+        }
+      ],
+      "ranking_sha256": "79706da445d9fa449f2f859b48ab82228209c0b0b760475fbbfe4426626e7ecb",
+      "rank": 1
+    }
+  ],
+  "not_performed": [
+    "model calls",
+    "workflow dispatch",
+    "fixtures",
+    "review contexts",
+    "budget calculation",
+    "k selection",
+    "sampling freeze",
+    "v2.6 activation",
+    "registry or exclusion-register changes",
+    "certified inventory enumerator changes"
+  ]
+}
