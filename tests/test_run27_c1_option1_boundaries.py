@@ -25,7 +25,7 @@ class C1Option1RuleTests(unittest.TestCase):
             "C1-P25-AFTER-PARTNER-47617": "5175791d0c122dcb17941c0307420697c727e27f986f7007dbd02ca9c0ca9dfa",
         }
         for cid, digest in expected.items():
-            self.assertEqual(hashlib.sha256((seed + "\\0" + cid).encode()).hexdigest(), digest)
+            self.assertEqual(hashlib.sha256((seed + "\0" + cid).encode()).hexdigest(), digest)
 
     def test_r1_both_candidates_clear_callout_margin(self):
         for offset in (47387,47617):
