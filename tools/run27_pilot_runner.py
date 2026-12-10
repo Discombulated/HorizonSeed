@@ -195,7 +195,15 @@ def read_ledger(path: Path,schedule: dict[str,Any]) -> tuple[dict[str,dict[str,A
 
 def sentence_set(text: str) -> set[str]:
  normalized=re.sub(r"\s+"," ",text).strip()
- return {x.strip() for x in re.split(r"(?<=[.!?])\s+(?=[A-Z0-9“\"‘])",normalized) if x.strip()}
+ abbreviations=("U.S.","U.K.","D.C.","e.g.","i.e.","Mr.","Mrs.","Ms.","Dr.","St.","No.")
+ replacements={}
+ for index,abbreviation in enumerate(abbreviations):
+  token=f"ZZABBREVIATION{index}ZZ"
+  normalized=re.sub(re.escape(abbreviation),token,normalized,flags=re.IGNORECASE)
+  replacements[token]=abbreviation
+ parts=re.split(r"(?<=[.!?])\s+(?=[A-Z0-9“\"‘])",normalized)
+ return {re.sub(r"ZZABBREVIATION(\d+)ZZ",lambda match:replacements[f"ZZABBREVIATION{match.group(1)}ZZ"],part).strip()
+         for part in parts if part.strip()}
 def quote_grounded_spans(parsed: Any,source_text: str) -> list[list[str]]:
  if not isinstance(parsed,dict) or not isinstance(parsed.get("insights"),list): return []
  sentences=sentence_set(source_text); found=set()
