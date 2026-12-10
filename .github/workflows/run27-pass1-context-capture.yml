@@ -154,6 +154,42 @@ jobs:
             --source-root source \
             --output-dir pass1-output \
             --validate-only
+          python - <<'PY'
+          import ast
+          import importlib.util
+          import json
+          from pathlib import Path
+
+          spec = importlib.util.spec_from_file_location(
+              "run27_pass1_context_capture",
+              "tools/run27_pass1_context_capture.py",
+          )
+          runner = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(runner)
+          app_tree = ast.parse(Path("source/app.py").read_text(encoding="utf-8"))
+          run_fn = runner.function(app_tree, "run_pass1")
+          api_fn = runner.function(app_tree, "make_api_call")
+          run_defaults = runner.defaults(run_fn, app_tree)
+          api_defaults = runner.defaults(api_fn, app_tree)
+          assert run_defaults["retries"] == 1
+          assert run_defaults["pass1_workers"] == 1
+          assert api_defaults["max_retries"] == 4
+          assert api_defaults["max_total_calls"] == 350
+
+          settings = json.loads(Path("pass1-output/declared-settings.json").read_text())
+          assert settings["model"] == "nvidia/nemotron-3.5-super-vl-120b-a12b"
+          assert settings["temperature"] == 0.3
+          assert settings["workers"] == 1
+          assert settings["max_total_api_attempts"] == 350
+          assert settings["source_commit"] == "58431f346eba8d23f6d990a365ccd4e223bdaf82"
+          print(json.dumps({
+              "real_pinned_app_defaults": {
+                  "run_pass1": run_defaults,
+                  "make_api_call": api_defaults,
+              },
+              "declared_settings_assertions": "PASS",
+          }, sort_keys=True))
+          PY
 
       - name: Run the single-worker Pass 1 extraction
         id: pass1_run

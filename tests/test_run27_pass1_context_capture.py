@@ -1,3 +1,4 @@
+import ast
 import importlib.util
 import json
 from pathlib import Path
@@ -139,3 +140,20 @@ def test_whole_document_replay_uses_saved_raw_response_and_strip_prose():
 
 def test_git_blob_sha_uses_git_blob_header():
     assert blob_sha(b"test\n") == "9daeafb9864cf43055ae93beb0afd6c7d144bfa4"
+
+
+def test_defaults_resolve_module_level_literal_names_and_fail_closed():
+    module_tree = ast.parse("MAX_CALLS = 350\\ndef example(retries=1, max_total_calls=MAX_CALLS):\\n    pass\\n")
+    fn = next(node for node in module_tree.body
+              if isinstance(node, ast.FunctionDef) and node.name == "example")
+    resolved = MODULE.defaults(fn, module_tree)
+    assert resolved == {"retries": 1, "max_total_calls": 350}
+
+    unresolved_tree = ast.parse("def example(limit=UNDECLARED_LIMIT):\\n    pass\\n")
+    unresolved_fn = unresolved_tree.body[0]
+    try:
+        MODULE.defaults(unresolved_fn, unresolved_tree)
+    except RuntimeError as exc:
+        assert "UNDECLARED_LIMIT" in str(exc)
+    else:
+        raise AssertionError("unresolved Name default must fail closed")
