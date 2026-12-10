@@ -193,9 +193,9 @@ def main():
             boundary_results.append({**row,"candidate_id":None,"status":"FAIL",
                 "rule_id":"R2","rule":"not paragraph-adjacent to the partner paragraph",
                 "basis":"new_C1_only"})
-    survivors=[x for x in candidates if x["status"]=="PASS"]
-    for x in survivors:
+    for x in candidates:
         x["ranking_sha256"]=sha256((SEED+"\0"+x["candidate_id"]).encode("utf-8"))
+    survivors=[x for x in candidates if x["status"]=="PASS"]
     survivors.sort(key=lambda x:(x["ranking_sha256"],x["candidate_id"]))
     for rank,x in enumerate(survivors,1): x["rank"]=rank
     after=next(x for x in candidates if x["side"]=="AFTER")
