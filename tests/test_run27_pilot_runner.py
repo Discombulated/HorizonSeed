@@ -172,3 +172,16 @@ def test_offline_analyzer_reports_repeat_spans_and_failure_rates(tmp_path):
     assert report["http_failure_count"] == 1
     assert report["http_429_5xx_count"] == 1
     assert report["per_mode"]["chunked"]["latency_seconds"]["n"] == 3
+
+
+def test_quote_pair_order_does_not_change_grounded_span_set():
+    source = "Sentence A. Sentence B."
+    forward = runner.quote_grounded_spans(
+        {"insights": [{"source_quote_a": "Sentence A.", "source_quote_b": "Sentence B."}]},
+        source,
+    )
+    reverse = runner.quote_grounded_spans(
+        {"insights": [{"source_quote_a": "Sentence B.", "source_quote_b": "Sentence A."}]},
+        source,
+    )
+    assert forward == reverse
