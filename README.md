@@ -198,5 +198,11 @@ derivative hashes and transformation notes. Hashes establish byte identity,
 not correctness, ownership or historical producer identity. Source-registry
 guidance is in [PROVENANCE](docs/PROVENANCE.md).
 
-No redistribution license is granted for this review candidate; it is not
-presented as open source. See the [explicit license decision](LICENSE_DECISION.md).
+## License and permitted use
+
+**Source available for evaluation.** No project-wide license is granted, and
+this repository does not authorize reuse, modification, redistribution or
+incorporation of the code into another product. It is not open source. Any
+broader use requires a separate written license from the relevant rights
+holders. Third-party dependencies and assets remain subject to their own terms.
+See the [license decision](LICENSE_DECISION.md).
