@@ -41,7 +41,8 @@ def main():
     s = raw["source"].decode("utf-8")
     if len(s) != 63020: raise SystemExit("canonical character count mismatch")
     side, reg, exc = (json.loads(raw[k]) for k in ("sidecar","registry","exclusions"))
-    if side.get("status") != "PDF_SOURCE_VERIFIED_BY_REPRODUCTION" or side.get("canonical_text_sha256") != SOURCE_SHA:
+    side_source_sha = side.get("canonical_text_sha256", side.get("cleaned_text_sha256"))
+    if side.get("status") != "PDF_SOURCE_VERIFIED_BY_REPRODUCTION" or side_source_sha != SOURCE_SHA:
         raise SystemExit("historical sidecar/source binding mismatch")
     po, pd = side.get("page_offsets",[]), side.get("page_diagnostics_against_recovered_canonical",[])
     if len(po)!=34 or len(pd)!=34: raise SystemExit("incomplete historical page map")
