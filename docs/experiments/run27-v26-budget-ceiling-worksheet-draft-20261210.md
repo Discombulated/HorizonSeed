@@ -44,7 +44,7 @@ The longest registered plant or control is P3, at **118 characters**:
 
 `The Department will resource counterterrorism without limit, targeting every Islamic terrorist organization worldwide.`
 
-Including its two-character paragraph separator (`\\n\\n`), the maximum insertion is **120 characters per modified document**. At most 33 of the 34 documents are modified.
+Including its two-character paragraph separator (`\n\n`), the maximum insertion is **120 characters per modified document**. At most 33 of the 34 documents are modified.
 
 The maximum modified document length is therefore `63,020 + 120 = 63,140` characters. A sixth chunk does not begin unless the document exceeds **73,600 characters** (the fifth chunk starts at 58,880 and spans up to 16,000 characters). Since 63,140 is below 73,600, the five-chunk count cannot change under this insertion bound.
 
@@ -212,7 +212,7 @@ for offset in (47387, 47617):
         {"control_id": "C1", "raw_offset": offset},
         separators=(",", ":"),
     )
-    digest = hashlib.sha256((seed + "\\n" + candidate).encode()).hexdigest()
+    digest = hashlib.sha256((seed + "\n" + candidate).encode()).hexdigest()
     print(offset, candidate, digest)
 ```
 
