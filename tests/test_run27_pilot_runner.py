@@ -70,7 +70,7 @@ def test_resume_preserves_ledger_count_and_skips_consumed_request(tmp_path):
  assert len(starts)==18
 def test_four_categories_and_response_model_verbatim(tmp_path):
  p=prepared();outputs=['{"insights": []}',
-  '{"insights":[{"source_quote_a":"Sentence A 0.","source_quote_b":"Sentence B 0."}]}',"not json"]
+  '{"insights":[{"source_quote_a":"Sentence A.","source_quote_b":"Sentence B."}]}',"not json"]
  client=Client(outputs=outputs,model="private/NVIDIA-Exact-Case")
  runner.execute_schedule(p,tmp_path,client,"dry-run")
  rows=[json.loads(x) for x in (tmp_path/"ledger.jsonl").read_text().splitlines() if json.loads(x)["event"]=="attempt_finished"]
