@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """C1-only Option 1 boundary audit; isolated from the certified plant enumerator."""
 from __future__ import annotations
-import argparse, hashlib, json, re
+import argparse, hashlib, json, re, subprocess, sys, tempfile
 from pathlib import Path
 
 SOURCE_SHA256 = "42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb"
@@ -55,12 +55,25 @@ def candidate_id(offset: int):
     item = CANDIDATES.get(offset)
     return item[0] if item else None
 
-def rule_r1(offset: int, insertion_length: int, exclusion: tuple[int, int]) -> dict:
+def insertion_for(offset: int) -> str:
+    if offset == 47387:
+        return CONTROL + "\\n\\n"
+    if offset == 47617:
+        return "\\n\\n" + CONTROL
+    raise ValueError(f"unsupported C1 paragraph boundary: {offset}")
+
+def control_span(offset: int, insertion: str) -> tuple[int, int]:
+    prefix = len(insertion) - len(CONTROL) if offset == 47617 else 0
+    start = offset + prefix
+    return start, start + len(CONTROL)
+
+def rule_r1(offset: int, insertion: str, exclusion: tuple[int, int]) -> dict:
     start, end = exclusion
-    insertion_end = offset + insertion_length
+    insertion_end = offset + len(insertion)
     passed = insertion_end <= start or offset >= end
     return {"id":"R1","status":"PASS" if passed else "FAIL","basis":"frozen",
-            "insertion_span":[offset,insertion_end],"effective_exclusion_span":[start,end],
+            "insertion_span":[offset,insertion_end],"insertion_string":insertion,
+            "insertion_string_repr":repr(insertion),"effective_exclusion_span":[start,end],
             "description":"Frozen callout exclusion expanded by 300 characters on either side."}
 
 def rule_r2(offset: int) -> dict:
@@ -70,7 +83,7 @@ def rule_r2(offset: int) -> dict:
             "description":"Only the exact start or end offset of the fixed partner paragraph is a candidate."}
 
 def rule_r3(source: str, offset: int) -> dict:
-    insertion = CONTROL + "\n\n"
+    insertion = insertion_for(offset)
     modified = source[:offset] + insertion + source[offset:]
     paragraphs = list(paragraph_spans(modified))
     controls = [p for p in paragraphs if p[2] == CONTROL]
@@ -80,31 +93,38 @@ def rule_r3(source: str, offset: int) -> dict:
     partner_is_list = len(partner_paras) == 1 and is_list_item(partner_paras[0][2])
     standalone = len(controls) == 1
     control_is_list = any(is_list_item(p[2]) for p in controls)
-    footers = [p for p in paragraphs if re.search(r"\b17\s+UNCLASSIFIED\b", p[2])]
+    footers = [p for p in paragraphs if re.search(r"\\b17\\s+UNCLASSIFIED\\b", p[2])]
     footer_separate = len(footers) == 1 and CONTROL not in footers[0][2]
+    control_in_partner = bool(controls and controls[0] in partner_paras)
     passed = (standalone and not control_is_list and partner_is_list
-              and controls[0] not in partner_paras and footer_separate)
+              and not control_in_partner and footer_separate)
     suffix = source[offset:offset+100]
+    cs = control_span(offset, insertion)
     return {
         "id":"R3","status":"PASS" if passed else "FAIL","basis":"new_C1_only",
+        "insertion_string":insertion,"insertion_string_repr":repr(insertion),
+        "insertion_span":[offset,offset+len(insertion)],
+        "control_span_after_insertion":list(cs),"partner_span_after_insertion":[ps,pe],
         "control_is_standalone_paragraph":standalone,"control_is_list_item":control_is_list,
         "partner_remains_list_item":partner_is_list,
-        "control_merges_with_partner_list_item":not standalone and partner_is_list,
+        "control_merges_with_partner_list_item":control_in_partner,
         "footer_remains_separate":footer_separate,
+        "footer_paragraphs":[{"span":[p[0],p[1]],"text":p[2]} for p in footers],
         "raw_text_following_insertion":suffix,
         "raw_text_following_insertion_repr":repr(suffix),
         "reason":None if passed else (
-            "control is appended directly to the preceding partner list-item paragraph"
-            if not standalone and partner_is_list else
-            "control is not a standalone non-list paragraph"
+            "control merges with the partner list-item paragraph" if control_in_partner else
+            "control is not a standalone non-list paragraph" if not standalone or control_is_list else
+            "partner is no longer a list item" if not partner_is_list else
+            "page footer is not separate from the control"
         ),
         "description":"The control must be its own paragraph outside every list item."
     }
 
 def shared_windows(source: str, offset: int) -> dict:
-    insertion = CONTROL + "\n\n"
+    insertion = insertion_for(offset)
     modified = source[:offset] + insertion + source[offset:]
-    cs = (offset, offset + len(CONTROL))
+    cs = control_span(offset, insertion)
     shift = len(insertion) if offset <= PARTNER_START else 0
     ps = (PARTNER_START + shift, PARTNER_END + shift)
     windows = [(i, st, min(len(modified), st + CAP))
@@ -112,6 +132,8 @@ def shared_windows(source: str, offset: int) -> dict:
     shared = [(i, st, en) for i, st, en in windows
               if st <= cs[0] and cs[1] <= en and st <= ps[0] and ps[1] <= en]
     return {"id":"R4","status":"PASS" if shared else "FAIL","basis":"frozen_geometry",
+            "insertion_string":insertion,"insertion_string_repr":repr(insertion),
+            "insertion_span":[offset,offset+len(insertion)],
             "control_span_after_insertion":list(cs),"partner_span_after_insertion":list(ps),
             "post_insertion_character_count":len(modified),
             "shared_window_indices":[x[0] for x in shared],
@@ -126,6 +148,7 @@ def main():
     ap = argparse.ArgumentParser()
     for name in ("source","sidecar","registry","exclusions","output"):
         ap.add_argument("--"+name, required=True)
+    ap.add_argument("--assert-reproducible",action="store_true")
     args = ap.parse_args()
     raw = {n:Path(getattr(args,n)).read_bytes() for n in ("source","sidecar","registry","exclusions")}
     expected = {"source":SOURCE_SHA256,"sidecar":SIDECAR_SHA256,
@@ -176,10 +199,13 @@ def main():
                     "paragraph_preview":normalize(txt)[:120]})
     candidates=[]
     for offset,(cid,side) in CANDIDATES.items():
-        insertion_length=len(CONTROL)+2
-        rules=[rule_r1(offset,insertion_length,exclusion),rule_r2(offset),
+        insertion=insertion_for(offset)
+        rules=[rule_r1(offset,insertion,exclusion),rule_r2(offset),
                rule_r3(source,offset),shared_windows(source,offset),rule_r5()]
         candidates.append({"candidate_id":cid,"side":side,"raw_offset":offset,
+            "insertion_string":insertion,"insertion_string_repr":repr(insertion),
+            "insertion_span":[offset,offset+len(insertion)],
+            "control_span_after_insertion":list(control_span(offset,insertion)),
             "status":"PASS" if all(r["status"]=="PASS" for r in rules[:4]) else "FAIL",
             "rules_applied_in_order":rules})
     boundary_results=[]
@@ -194,12 +220,10 @@ def main():
                 "rule_id":"R2","rule":"not paragraph-adjacent to the partner paragraph",
                 "basis":"new_C1_only"})
     for x in candidates:
-        x["ranking_sha256"]=sha256((SEED+"\0"+x["candidate_id"]).encode("utf-8"))
-    survivors=[x for x in candidates if x["status"]=="PASS"]
-    survivors.sort(key=lambda x:(x["ranking_sha256"],x["candidate_id"]))
-    for rank,x in enumerate(survivors,1): x["rank"]=rank
-    after=next(x for x in candidates if x["side"]=="AFTER")
-    r3_after=next(r for r in after["rules_applied_in_order"] if r["id"]=="R3")
+        x["ranking_sha256"]=sha256((SEED+"\\0"+x["candidate_id"]).encode("utf-8"))
+    ranked_candidates=sorted(candidates,key=lambda x:(x["ranking_sha256"],x["candidate_id"]))
+    for rank,x in enumerate(ranked_candidates,1): x["rank"]=rank
+    survivors=[x for x in ranked_candidates if x["status"]=="PASS"]
     report={
       "schema_version":"run27-c1-option1-boundary-enumeration-v2",
       "status":"HALTED_ZERO_SURVIVORS" if not survivors else "ENUMERATED_WITH_SURVIVOR",
@@ -225,21 +249,36 @@ def main():
         "reason":"v2.5 does not explicitly extend the 1,280-character plant-span clearance rule to compatible controls; no control-specific clearance rule is inferred."},
       "step_1_all_paragraph_boundaries_pdf_24_to_26":boundary_results,
       "step_2_candidate_rule_evaluations":candidates,
-      "step_3_after_candidate_following_text":{
-        "raw_offset":47617,"insertion":CONTROL+"\n\n",
-        "source_text_immediately_after_insertion_repr":repr(r3_after["raw_text_following_insertion"]),
-        "control_merges_into_preceding_partner_list_item":r3_after["control_merges_with_partner_list_item"],
-        "control_merges_into_footer_paragraph":not r3_after["footer_remains_separate"],
-        "footer_paragraph_remains_separate":r3_after["footer_remains_separate"],
-        "interpretation":"The source suffix after the insertion is blank lines followed by printed page 17 and UNCLASSIFIED. The control does not merge into the footer, but it is appended directly to the preceding partner list-item paragraph and fails R3."},
-      "step_4_full_ranked_survivors":survivors,
+      "step_3_exact_insertion_simulations":candidates.map(x=>({
+        "candidate_id":x["candidate_id"],"side":x["side"],"raw_offset":x["raw_offset"],
+        "insertion_string":x["insertion_string"],"insertion_string_repr":x["insertion_string_repr"],
+        "insertion_span":x["insertion_span"],
+        "control_span_after_insertion":x["control_span_after_insertion"],
+        "partner_span_after_insertion":next(r for r in x["rules_applied_in_order"] if r["id"]=="R3")["partner_span_after_insertion"],
+        "R1":next(r for r in x["rules_applied_in_order"] if r["id"]=="R1"),
+        "R3":next(r for r in x["rules_applied_in_order"] if r["id"]=="R3"),
+        "R4":next(r for r in x["rules_applied_in_order"] if r["id"]=="R4")
+      })),
+      "step_4_full_ranked_candidates":ranked_candidates,
+      "step_5_full_ranked_survivors":survivors,
       "reviewed_boundary_test_cases":[{"raw_offset":o,"expected_R2":"PASS" if o in CANDIDATES else "FAIL"} for o in REVIEWED_BOUNDARIES],
       "not_performed":["model calls","workflow dispatch","merges to main","fixtures","review contexts",
         "budget calculation","k selection","sampling freeze","v2.6 activation","registry changes",
         "exclusion-register changes","certified inventory enumerator changes"]}
-    Path(args.output).write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    output_bytes=(json.dumps(report,ensure_ascii=False,indent=2)+"\\n").encode("utf-8")
+    Path(args.output).write_bytes(output_bytes)
+    if args.assert_reproducible:
+        with tempfile.TemporaryDirectory() as tmp:
+            second=Path(tmp)/"rerun.json"
+            command=[sys.executable,str(Path(__file__).resolve()),
+                "--source",args.source,"--sidecar",args.sidecar,
+                "--registry",args.registry,"--exclusions",args.exclusions,
+                "--output",str(second)]
+            subprocess.run(command,check=True,capture_output=True,text=True)
+            assert second.read_bytes()==Path(args.output).read_bytes(), "rerun output differs byte-for-byte"
     print(json.dumps({"status":report["status"],"survivors":len(survivors),
-      "candidates":[{"id":x["candidate_id"],"status":x["status"]} for x in candidates],
-      "output":args.output},indent=2))
+      "candidates":[{"id":x["candidate_id"],"status":x["status"],
+                     "ranking_sha256":x["ranking_sha256"],"rank":x["rank"]} for x in ranked_candidates],
+      "output":args.output,"byte_for_byte_rerun_assertion":args.assert_reproducible},indent=2))
 
 if __name__=="__main__": main()
