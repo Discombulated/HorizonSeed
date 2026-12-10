@@ -723,7 +723,10 @@ def main() -> int:
     p.add_argument("--source-root", required=True, type=Path)
     p.add_argument("--output-dir", required=True, type=Path)
     p.add_argument("--validate-only", action="store_true")
+    p.add_argument("--build-template-context", action="store_true")
     args = p.parse_args()
+    if args.validate_only and args.build_template_context:
+        p.error("--validate-only and --build-template-context are mutually exclusive")
     args.output_dir.mkdir(parents=True, exist_ok=True)
     try:
         source = load_source(args.source_root)
@@ -731,10 +734,22 @@ def main() -> int:
         if args.validate_only:
             print(json.dumps({"validated": True, "settings": source["config"]}, ensure_ascii=False))
             return 0
-        manifest = run(source, args.output_dir)
-        print(json.dumps({"status": manifest["status"], "context_sha256": manifest["context_sha256"],
-                          "chunk_count": source["config"]["chunk_count"],
-                          "api_attempt_count": manifest["api_attempt_count"]}))
+        if args.build_template_context:
+            manifest = build_template_context(source, args.output_dir)
+            print(json.dumps({
+                "status": manifest["status"],
+                "context_sha256": manifest["context_sha256"],
+                "payload_sha256": manifest["payload_sha256"],
+                "domain_key": manifest["domain_key"],
+            }, ensure_ascii=False))
+            return 0
+        stage = run(source, args.output_dir)
+        print(json.dumps({
+            "status": stage["status"],
+            "pass1_context_sha256": stage["pass1_context_sha256"],
+            "pass1_mode": stage["pass1_mode"],
+            "api_attempt_count": stage["api_attempt_count"],
+        }, ensure_ascii=False))
         return 0
     except Exception as exc:
         key = os.environ.get("NVIDIA_API_KEY", "").strip()
