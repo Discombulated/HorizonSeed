@@ -6,12 +6,13 @@ import tempfile
 import unittest
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
 from enumerate_run27_c1_option1_boundaries import (
     CONTROL, PARTNER_START, PARTNER_END, PARTNER_PARAGRAPH, SEED,
     insertion_for, rule_r1, rule_r3, shared_windows,
 )
 
-ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "tools" / "enumerate_run27_c1_option1_boundaries.py"
 REPORT = ROOT / "docs" / "experiments" / "run27-c1-option1-boundary-enumeration-20261210.json"
 
