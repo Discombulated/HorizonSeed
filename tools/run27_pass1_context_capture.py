@@ -2,9 +2,9 @@
 """Capture one source-pinned Pass 1 context. No Pass 2 or downstream stages."""
 from __future__ import annotations
 import argparse, ast, hashlib, importlib.metadata, json, os, re, subprocess, sys, time
-from collections import deque
+from collections import deque, defaultdict
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, Dict, Optional
 
 SOURCE_COMMIT = "58431f346eba8d23f6d990a365ccd4e223bdaf82"
 EXPECTED_BLOBS = {
@@ -17,8 +17,14 @@ TEXT_PATH = "docs/experiments/fixtures/run27-canonical-legacy-poppler.txt"
 TEXT_SHA256 = "42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb"
 FIELDS = ("policy_instruments", "actors", "numbers", "timing", "geography",
           "dependencies", "constraints", "preconditions", "mandates")
-DOMAIN_SNIPPET = ("Focus on strategic overreach, capability gaps, escalation triggers, "
-                  "validation mismatches, and burden-sharing contradictions.")
+DOMAIN_SNIPPETS = {
+    "environment": "Focus on carbon‑accounting gaps, offset integrity, biodiversity trade‑offs, adaptation‑mitigation mismatches, and green‑subsidy paradoxes.",
+    "defense": "Focus on strategic overreach, capability gaps, escalation triggers, validation mismatches, and burden‑sharing contradictions.",
+    "finance": "Focus on fiscal illusion, hidden liabilities, tax arbitrage loopholes, policy incoherence, and timeline failures.",
+    "corporate": "Focus on incentive misalignment, governance loopholes, accounting aggressiveness, merger contradictions, and ESG‑washing.",
+    "health": "Focus on capacity‑target mismatches, surveillance gaps, equity contradictions, pharmaceutical incentive failures, and regulatory capture risks.",
+    "general": "Look for self‑contradictions, orphan instruments, and unexpected policy interactions.",
+}
 
 def sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
@@ -83,6 +89,16 @@ def load_source(root: Path) -> dict[str, Any]:
     whole_doc_tokens = literal(app_tree, "PASS1_WHOLE_DOC_MAX_TOKENS")
     whole_doc_model = literal(app_tree, "WHOLE_DOC_EXTRACTION_MODEL")
     prompt = literal(app_tree, "PASS1_PROMPT")
+    redteam_template = literal(app_tree, "ADVERSARIAL_PROMPT_TEMPLATE_REDTEAM")
+    domain_detector_fn = function(logic_tree, "detect_domain_hints")
+    domain_keywords = literal(logic_tree, "DOMAIN_KEYWORDS")
+    domain_namespace = {
+        "defaultdict": defaultdict, "re": re, "Dict": Dict, "Any": Any,
+        "DOMAIN_KEYWORDS": domain_keywords,
+    }
+    exec(compile(ast.Module(body=[domain_detector_fn], type_ignores=[]),
+                 "pinned-domain-detector.py", "exec"), domain_namespace)
+    domain_detector = domain_namespace["detect_domain_hints"]
     margin = literal(app_tree, "PROMPT_SAFETY_MARGIN")
     budgets = literal(app_tree, "MODEL_CONTEXT_CHAR_BUDGET")
     overlap = literal(logic_tree, "CHUNK_OVERLAP")
@@ -218,6 +234,7 @@ def load_source(root: Path) -> dict[str, Any]:
         "text": text, "chunks": chunks, "prompt": prompt, "config": config,
         "parser": namespace["extract_json_from_response"], "unique": namespace["unique"],
         "strip_prose": namespace["_strip_prose"], "get_content": namespace["_get_content"],
+        "domain_detector": domain_detector, "redteam_template": redteam_template,
         "rpm": rpm, "max_calls": max_calls,
         "whole_doc_model": whole_doc_model, "whole_doc_tokens": whole_doc_tokens,
         "whole_doc_eligible": whole_doc_eligible,
