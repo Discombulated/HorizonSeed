@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Capture one source-pinned Pass 1 context. No Pass 2 or downstream stages."""
 from __future__ import annotations
-import argparse, ast, hashlib, json, os, re, subprocess, sys, time
+import argparse, ast, hashlib, importlib.metadata, json, os, re, subprocess, sys, time
 from collections import deque
 from pathlib import Path
 from typing import Any, Optional
@@ -572,6 +572,17 @@ def run(source, out: Path) -> dict[str, Any]:
         "whole_document_attempted": source["whole_doc_eligible"],
         "chunked_fallback_used": mode == "chunked_fallback",
         "source_commit": cfg["source_commit"],
+        "workflow_run": {
+            "run_id": os.environ.get("GITHUB_RUN_ID"),
+            "run_attempt": os.environ.get("GITHUB_RUN_ATTEMPT"),
+            "workflow_sha": os.environ.get("GITHUB_SHA"),
+            "workflow_ref": os.environ.get("GITHUB_REF"),
+        },
+        "runtime": {
+            "python": sys.version,
+            "openai": importlib.metadata.version("openai"),
+            "httpx": importlib.metadata.version("httpx"),
+        },
         "configuration": cfg,
         "chunk_ranges": chunk_ranges,
         "api_attempt_count": counter[0],
