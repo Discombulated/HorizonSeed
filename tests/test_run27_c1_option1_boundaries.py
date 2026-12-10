@@ -17,6 +17,16 @@ class C1Option1RuleTests(unittest.TestCase):
         self.assertEqual(candidate_id(47387),"C1-P25-BEFORE-PARTNER-47387")
         self.assertEqual(candidate_id(47617),"C1-P25-AFTER-PARTNER-47617")
 
+    def test_seeded_hashes_are_recorded_for_both_candidates(self):
+        import hashlib
+        seed = "hs-run27-v26-placement-selection-v1-20261208"
+        expected = {
+            "C1-P25-BEFORE-PARTNER-47387": "79706da445d9fa449f2f859b48ab82228209c0b0b760475fbbfe4426626e7ecb",
+            "C1-P25-AFTER-PARTNER-47617": "5175791d0c122dcb17941c0307420697c727e27f986f7007dbd02ca9c0ca9dfa",
+        }
+        for cid, digest in expected.items():
+            self.assertEqual(hashlib.sha256((seed + "\\0" + cid).encode()).hexdigest(), digest)
+
     def test_r1_both_candidates_clear_callout_margin(self):
         for offset in (47387,47617):
             with self.subTest(offset=offset):
