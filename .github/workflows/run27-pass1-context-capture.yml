@@ -146,7 +146,6 @@ jobs:
 
       - name: Run the single-worker Pass 1 extraction
         id: pass1_run
-        continue-on-error: true
         env:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
         run: |
@@ -171,10 +170,6 @@ jobs:
           path: pass1-output/
           if-no-files-found: warn
           retention-days: 30
-
-      - name: Fail the workflow if Pass 1 did not complete
-        if: steps.pass1_run.outcome != 'success'
-        run: exit 1
 
   commit-context:
     needs: pass1
