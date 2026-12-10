@@ -110,7 +110,7 @@ def load_source(root: Path) -> dict[str, Any]:
         raise RuntimeError("Pass 1 extra-body settings changed")
     if model not in budgets:
         raise RuntimeError("No source-declared context budget for model")
-    namespace = {"json": json, "re": re, "Optional": Optional, "CHUNK_OVERLAP": overlap}
+    namespace = {"json": json, "re": re, "Optional": Optional, "Any": Any, "CHUNK_OVERLAP": overlap}
     nodes = [function(app_tree, name) for name in
              ("_repair_json_text", "_salvage_json_array", "_salvage_insights", "extract_json_from_response")]
     chunk_fn = function(logic_tree, "chunk_text")
