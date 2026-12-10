@@ -11,6 +11,7 @@ EXPECTED_BLOBS = {
     "app.py": "7851f7aaf1b30899ecbed1bca40a9abf50891752",
     "contradiction_logic.py": "45e0bc9ac5e3e0595f359ad326292c8b37622b0d",
     "tools/run_run27_six_call_comparison.py": "898a48ae24b5b2d263587f00195a93a08263c3a1",
+    "gates.py": "5068da23713baad1308d789401fbe81b7660671a",
 }
 TEXT_PATH = "docs/experiments/fixtures/run27-canonical-legacy-poppler.txt"
 TEXT_SHA256 = "42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb"
@@ -70,81 +71,155 @@ def load_source(root: Path) -> dict[str, Any]:
     text_bytes = (root / TEXT_PATH).read_bytes()
     if sha256(text_bytes) != TEXT_SHA256:
         raise RuntimeError("Canonical text SHA-256 mismatch")
+
     app_tree = ast.parse(contents["app.py"].decode("utf-8"))
     logic_tree = ast.parse(contents["contradiction_logic.py"].decode("utf-8"))
     comparison_tree = ast.parse(contents["tools/run_run27_six_call_comparison.py"].decode("utf-8"))
-    model, temperature = literal(app_tree, "DEFAULT_EXTRACTION_MODEL"), literal(app_tree, "TEMPERATURE_PASS1")
-    max_tokens, prompt = literal(app_tree, "MAX_TOKENS_STANDARD"), literal(app_tree, "PASS1_PROMPT")
-    margin, budgets = literal(app_tree, "PROMPT_SAFETY_MARGIN"), literal(app_tree, "MODEL_CONTEXT_CHAR_BUDGET")
-    overlap, rpm = literal(logic_tree, "CHUNK_OVERLAP"), literal(app_tree, "NVIDIA_RPM_LIMIT")
+    gates_tree = ast.parse(contents["gates.py"].decode("utf-8"))
+
+    model = literal(app_tree, "DEFAULT_EXTRACTION_MODEL")
+    temperature = literal(app_tree, "TEMPERATURE_PASS1")
+    chunk_tokens = literal(app_tree, "MAX_TOKENS_STANDARD")
+    whole_doc_tokens = literal(app_tree, "PASS1_WHOLE_DOC_MAX_TOKENS")
+    whole_doc_model = literal(app_tree, "WHOLE_DOC_EXTRACTION_MODEL")
+    prompt = literal(app_tree, "PASS1_PROMPT")
+    margin = literal(app_tree, "PROMPT_SAFETY_MARGIN")
+    budgets = literal(app_tree, "MODEL_CONTEXT_CHAR_BUDGET")
+    overlap = literal(logic_tree, "CHUNK_OVERLAP")
+    rpm = literal(app_tree, "NVIDIA_RPM_LIMIT")
     max_calls = literal(app_tree, "MAX_TOTAL_CALLS_PER_RUN")
+    api_base_url = literal(app_tree, "NVIDIA_BASE_URL")
+
     run_fn, api_fn = function(app_tree, "run_pass1"), function(app_tree, "make_api_call")
     run_defaults, api_defaults = defaults(run_fn), defaults(api_fn)
-    if {k: run_defaults.get(k) for k in ("max_chars", "retries", "whole_doc_model", "pass1_workers")} != {
-        "max_chars": 35000, "retries": 1, "whole_doc_model": None, "pass1_workers": 1
-    }:
-        raise RuntimeError("run_pass1 defaults changed")
+    if run_defaults.get("retries") != 1 or run_defaults.get("pass1_workers") != 1:
+        raise RuntimeError("run_pass1 retry/worker defaults changed")
     if api_defaults.get("max_retries") != 4:
         raise RuntimeError("make_api_call max_retries changed")
+
+    # Verify the actual UI defaults passed into run_pass1, not merely its signature defaults.
+    number_inputs = [
+        n for n in ast.walk(app_tree)
+        if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
+        and n.func.attr == "number_input" and n.args
+        and isinstance(n.args[0], ast.Constant)
+        and n.args[0].value == "Chunk Size (Pass 1 extraction)"
+    ]
+    if len(number_inputs) != 1 or len(number_inputs[0].args) < 4:
+        raise RuntimeError("Cannot uniquely verify the Pass 1 chunk-size UI default")
+    if ast.unparse(number_inputs[0].args[3]) != "min(25000, max_allowed)":
+        raise RuntimeError("Pass 1 chunk-size UI default changed")
+    max_allowed = budgets[model] - margin
+    max_chars = min(25000, max_allowed)
+
+    worker_sliders = [
+        n for n in ast.walk(app_tree)
+        if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute)
+        and n.func.attr == "slider" and n.args
+        and isinstance(n.args[0], ast.Constant)
+        and n.args[0].value == "Parallel Pass 1 calls"
+    ]
+    if len(worker_sliders) != 1 or len(worker_sliders[0].args) < 4:
+        raise RuntimeError("Cannot uniquely verify the Pass 1 worker slider")
+    if ast.literal_eval(worker_sliders[0].args[3]) != 1:
+        raise RuntimeError("Pass 1 worker slider default is no longer one")
+
+    run_calls = [
+        n for n in ast.walk(app_tree)
+        if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "run_pass1"
+    ]
+    if len(run_calls) != 1:
+        raise RuntimeError("Cannot uniquely verify the actual run_pass1 call site")
+    call = run_calls[0]
+    if (len(call.args) < 6 or not isinstance(call.args[2], ast.Name)
+            or call.args[2].id != "DEFAULT_EXTRACTION_MODEL"
+            or not isinstance(call.args[5], ast.Name) or call.args[5].id != "max_chars"):
+        raise RuntimeError("run_pass1 call-site model or chunk-size binding changed")
+    call_kw = {x.arg: x.value for x in call.keywords if x.arg}
+    if not isinstance(call_kw.get("whole_doc_model"), ast.Name) or call_kw["whole_doc_model"].id != "WHOLE_DOC_EXTRACTION_MODEL":
+        raise RuntimeError("run_pass1 whole-document model binding changed")
+    worker_expr = call_kw.get("pass1_workers")
+    if not (isinstance(worker_expr, ast.Call) and isinstance(worker_expr.func, ast.Attribute)
+            and worker_expr.func.attr == "get" and len(worker_expr.args) == 2
+            and ast.literal_eval(worker_expr.args[0]) == "_pass1_workers"
+            and ast.literal_eval(worker_expr.args[1]) == 1):
+        raise RuntimeError("run_pass1 worker binding/default changed")
+
     client_fn = function(app_tree, "get_client")
-    calls = [n for n in ast.walk(client_fn) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "OpenAI"]
-    if len(calls) != 1:
+    client_calls = [n for n in ast.walk(client_fn)
+                    if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "OpenAI"]
+    if len(client_calls) != 1:
         raise RuntimeError("Cannot uniquely verify get_client()")
-    kw = {x.arg: x.value for x in calls[0].keywords if x.arg}
-    if (ast.unparse(kw.get("base_url")) != "NVIDIA_BASE_URL"
-            or ast.unparse(kw.get("timeout")) != "httpx.Timeout(120.0, connect=30.0)"
-            or ast.literal_eval(kw.get("max_retries")) != 0):
+    client_kw = {x.arg: x.value for x in client_calls[0].keywords if x.arg}
+    if (ast.unparse(client_kw.get("base_url")) != "NVIDIA_BASE_URL"
+            or ast.unparse(client_kw.get("timeout")) != "httpx.Timeout(120.0, connect=30.0)"
+            or ast.literal_eval(client_kw.get("max_retries")) != 0):
         raise RuntimeError("get_client() timeout/retry settings changed")
-    chunk_calls = []
-    for n in ast.walk(run_fn):
-        if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "make_api_call":
-            if (len(n.args) >= 5 and isinstance(n.args[1], ast.Name) and n.args[1].id == "model_name"
-                    and isinstance(n.args[3], ast.Name) and n.args[3].id == "TEMPERATURE_PASS1"
-                    and isinstance(n.args[4], ast.Name) and n.args[4].id == "MAX_TOKENS_STANDARD"):
-                chunk_calls.append(n)
-    if len(chunk_calls) != 1:
-        raise RuntimeError("Cannot uniquely verify chunked Pass 1 call")
-    call_kw = {x.arg: x.value for x in chunk_calls[0].keywords if x.arg}
-    if ast.literal_eval(call_kw.get("use_json_mode")) is not True:
-        raise RuntimeError("Pass 1 JSON mode changed")
-    if ast.literal_eval(call_kw.get("extra_kwargs")) != {"chat_template_kwargs": {"enable_thinking": False}}:
-        raise RuntimeError("Pass 1 extra-body settings changed")
-    if model not in budgets:
-        raise RuntimeError("No source-declared context budget for model")
+
+    make_calls = [n for n in ast.walk(run_fn)
+                  if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "make_api_call"]
+    chunk_calls = [n for n in make_calls if len(n.args) >= 5
+                   and isinstance(n.args[1], ast.Name) and n.args[1].id == "model_name"
+                   and isinstance(n.args[3], ast.Name) and n.args[3].id == "TEMPERATURE_PASS1"
+                   and isinstance(n.args[4], ast.Name) and n.args[4].id == "MAX_TOKENS_STANDARD"]
+    whole_calls = [n for n in make_calls if len(n.args) >= 5
+                   and isinstance(n.args[1], ast.Name) and n.args[1].id == "whole_doc_model"
+                   and isinstance(n.args[4], ast.Name) and n.args[4].id == "PASS1_WHOLE_DOC_MAX_TOKENS"]
+    if len(chunk_calls) != 1 or len(whole_calls) != 1:
+        raise RuntimeError("Cannot uniquely verify whole-document and chunked Pass 1 API calls")
+    for request_call in (chunk_calls[0], whole_calls[0]):
+        request_kw = {x.arg: x.value for x in request_call.keywords if x.arg}
+        if ast.literal_eval(request_kw.get("use_json_mode")) is not True:
+            raise RuntimeError("Pass 1 JSON mode changed")
+        if ast.literal_eval(request_kw.get("extra_kwargs")) != {"chat_template_kwargs": {"enable_thinking": False}}:
+            raise RuntimeError("Pass 1 extra-body settings changed")
+
+    if model not in budgets or whole_doc_model not in budgets:
+        raise RuntimeError("No source-declared context budget for selected Pass 1 model")
     namespace = {"json": json, "re": re, "Optional": Optional, "Any": Any, "CHUNK_OVERLAP": overlap}
-    nodes = [function(app_tree, name) for name in
-             ("_repair_json_text", "_salvage_json_array", "_salvage_insights", "extract_json_from_response")]
+    parser_nodes = [function(app_tree, name) for name in
+                    ("_repair_json_text", "_salvage_json_array", "_salvage_insights", "extract_json_from_response")]
     chunk_fn = function(logic_tree, "chunk_text")
     comparison_unique = function(comparison_tree, "unique")
-    exec(compile(ast.Module(body=nodes + [chunk_fn, comparison_unique], type_ignores=[]),
+    strip_prose = function(gates_tree, "_strip_prose")
+    exec(compile(ast.Module(body=parser_nodes + [chunk_fn, comparison_unique, strip_prose], type_ignores=[]),
                  "pinned-source-helpers.py", "exec"), namespace)
+
     text = text_bytes.decode("utf-8")
-    chunk_size = min(run_defaults["max_chars"], max(budgets[model] - margin, 0))
+    whole_doc_eligible = bool(whole_doc_model) and len(text) <= budgets[whole_doc_model] - margin
+    chunk_size = min(max_chars, max(budgets[model] - margin, 0))
     chunks = list(namespace["chunk_text"](text, chunk_size=chunk_size, overlap=overlap))
     if not chunks:
-        raise RuntimeError("Source chunker returned no chunks")
+        raise RuntimeError("Source chunker returned no fallback chunks")
     config = {
-        "configuration_id": "current-source-app-py-58431f3-pass1-one-worker-v1",
+        "configuration_id": "current-source-app-py-58431f3-pass1-one-worker-v2",
         "classification": "new configuration; not a Run #27 reproduction",
         "source_commit": commit, "source_blobs": observed,
         "canonical_text_sha256": TEXT_SHA256, "model": model, "temperature": temperature,
-        "max_output_tokens": max_tokens, "prompt_sha256": sha256(prompt.encode()),
-        "json_mode": True, "extra_body": {"chat_template_kwargs": {"enable_thinking": False}},
+        "whole_doc_model": whole_doc_model, "whole_doc_eligible": whole_doc_eligible,
+        "whole_doc_max_output_tokens": whole_doc_tokens,
+        "chunked_max_output_tokens": chunk_tokens,
+        "prompt_sha256": sha256(prompt.encode()), "json_mode": True,
+        "extra_body": {"chat_template_kwargs": {"enable_thinking": False}},
         "top_p": "omitted; provider default", "seed": "omitted; no seed parameter",
-        "max_chars": run_defaults["max_chars"], "chunk_overlap": overlap,
-        "effective_chunk_size": chunk_size, "chunk_step": int(chunk_size * (1 - overlap)),
-        "chunk_count": len(chunks), "outer_retries": run_defaults["retries"],
-        "make_api_call_max_retries": api_defaults["max_retries"], "workers": 1,
-        "whole_doc_model": None, "model_context_char_budget": budgets[model],
+        "max_chars_ui_default": max_chars, "chunk_overlap": overlap,
+        "fallback_chunk_size": chunk_size, "fallback_chunk_step": int(chunk_size * (1 - overlap)),
+        "fallback_chunk_count": len(chunks), "outer_retries_chunked": run_defaults["retries"],
+        "inner_api_retries": api_defaults["max_retries"], "workers": 1,
+        "model_context_char_budget": budgets[model], "whole_doc_context_char_budget": budgets[whole_doc_model],
         "prompt_safety_margin": margin, "rpm_limit": rpm, "max_total_api_attempts": max_calls,
         "client_timeout_seconds": 120.0, "client_connect_timeout_seconds": 30.0,
-        "openai_sdk_max_retries": 0, "api_base_url": literal(app_tree, "NVIDIA_BASE_URL"),
+        "openai_sdk_max_retries": 0, "api_base_url": api_base_url,
     }
-    if config["api_base_url"] != "https://integrate.api.nvidia.com/v1":
+    if api_base_url != "https://integrate.api.nvidia.com/v1":
         raise RuntimeError("NVIDIA API base URL changed")
-    return {"text": text, "chunks": chunks, "prompt": prompt, "config": config,
-            "parser": namespace["extract_json_from_response"], "unique": namespace["unique"],
-            "rpm": rpm, "max_calls": max_calls}
+    return {
+        "text": text, "chunks": chunks, "prompt": prompt, "config": config,
+        "parser": namespace["extract_json_from_response"], "unique": namespace["unique"],
+        "strip_prose": namespace["_strip_prose"], "rpm": rpm, "max_calls": max_calls,
+        "whole_doc_model": whole_doc_model, "whole_doc_tokens": whole_doc_tokens,
+        "whole_doc_eligible": whole_doc_eligible,
+    }
 
 def normalize(parsed: Any) -> Optional[dict[str, Any]]:
     if isinstance(parsed, list) and parsed and isinstance(parsed[0], dict) and "name" in parsed[0]:
