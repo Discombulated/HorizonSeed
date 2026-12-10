@@ -249,16 +249,18 @@ def main():
         "reason":"v2.5 does not explicitly extend the 1,280-character plant-span clearance rule to compatible controls; no control-specific clearance rule is inferred."},
       "step_1_all_paragraph_boundaries_pdf_24_to_26":boundary_results,
       "step_2_candidate_rule_evaluations":candidates,
-      "step_3_exact_insertion_simulations":candidates.map(x=>({
-        "candidate_id":x["candidate_id"],"side":x["side"],"raw_offset":x["raw_offset"],
-        "insertion_string":x["insertion_string"],"insertion_string_repr":x["insertion_string_repr"],
-        "insertion_span":x["insertion_span"],
-        "control_span_after_insertion":x["control_span_after_insertion"],
-        "partner_span_after_insertion":next(r for r in x["rules_applied_in_order"] if r["id"]=="R3")["partner_span_after_insertion"],
-        "R1":next(r for r in x["rules_applied_in_order"] if r["id"]=="R1"),
-        "R3":next(r for r in x["rules_applied_in_order"] if r["id"]=="R3"),
-        "R4":next(r for r in x["rules_applied_in_order"] if r["id"]=="R4")
-      })),
+      "step_3_exact_insertion_simulations":[
+        {
+          "candidate_id":x["candidate_id"],"side":x["side"],"raw_offset":x["raw_offset"],
+          "insertion_string":x["insertion_string"],"insertion_string_repr":x["insertion_string_repr"],
+          "insertion_span":x["insertion_span"],
+          "control_span_after_insertion":x["control_span_after_insertion"],
+          "partner_span_after_insertion":next(r for r in x["rules_applied_in_order"] if r["id"]=="R3")["partner_span_after_insertion"],
+          "R1":next(r for r in x["rules_applied_in_order"] if r["id"]=="R1"),
+          "R3":next(r for r in x["rules_applied_in_order"] if r["id"]=="R3"),
+          "R4":next(r for r in x["rules_applied_in_order"] if r["id"]=="R4")
+        } for x in candidates
+      ],
       "step_4_full_ranked_candidates":ranked_candidates,
       "step_5_full_ranked_survivors":survivors,
       "reviewed_boundary_test_cases":[{"raw_offset":o,"expected_R2":"PASS" if o in CANDIDATES else "FAIL"} for o in REVIEWED_BOUNDARIES],
