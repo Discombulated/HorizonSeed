@@ -100,7 +100,7 @@ def test_interrupted_attempt_consumes_slot_and_is_not_retried(tmp_path):
  assert result["attempt_count"]==18 and client.calls==17
 
 
-def test_pinned_prompt_hash_acceptance(tmp_path):
+def test_pinned_prompt_hash_acceptance(tmp_path, capsys):
     source_root = tmp_path / "source"
     context_root = tmp_path / "context"
     try:
@@ -115,13 +115,12 @@ def test_pinned_prompt_hash_acceptance(tmp_path):
         assert built["whole_document_prompt_sha256"] == runner.FROZEN_RENDERED_PROMPT_SHA256
         assert [x["prompt_chars"] for x in built["chunk_prompt_report"]] == [24288, 24288, 24288, 24288, 12428]
         assert len({x["prompt_sha256"] for x in built["chunk_prompt_report"]}) == 5
-        with __import__("pytest").CaptureFixture.__mro__[0] if False else open(os.devnull, "w"):
-            pass
-        print(json.dumps({
+        with capsys.disabled():
+            print(json.dumps({
             "prompt_hash_acceptance": "PASS",
             "whole_document_prompt_sha256": built["whole_document_prompt_sha256"],
             "chunk_prompt_report": built["chunk_prompt_report"],
-        }, ensure_ascii=False, sort_keys=True))
+            }, ensure_ascii=False, sort_keys=True))
     finally:
         for path in (source_root, context_root):
             if path.exists():
