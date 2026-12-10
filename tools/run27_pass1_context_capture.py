@@ -419,8 +419,6 @@ def run(source, out: Path) -> dict[str, Any]:
             )
             content = source["get_content"](response)
             cleaned = source["strip_prose"](content)
-            value = normalize(source["parser"](cleaned))
-            accepted = bool(value and any(value.get(field) for field in FIELDS))
             item.update(
                 status="response_received", inner_api_attempts=inner_count,
                 inner_attempt_log=inner_log, raw_content=content,
@@ -429,9 +427,10 @@ def run(source, out: Path) -> dict[str, Any]:
                 response_model=getattr(response, "model", None),
                 response_id=getattr(response, "id", None),
                 usage=response_usage(response),
-                parsed=value, parse_valid=value is not None,
-                accepted_for_context=accepted,
             )
+            value = normalize(source["parser"](cleaned))
+            accepted = bool(value and any(value.get(field) for field in FIELDS))
+            item.update(parsed=value, parse_valid=value is not None, accepted_for_context=accepted)
             raw.append(item)
             parsed_log.append({
                 "stage": "whole_document", "chunk_index": 0,
@@ -443,11 +442,19 @@ def run(source, out: Path) -> dict[str, Any]:
             if accepted:
                 mode, ordered = "whole_document", [value]
         except Exception as exc:
-            item.update(
-                status="request_failed", inner_api_attempts=getattr(exc, "attempts", 0),
-                inner_attempt_log=getattr(exc, "log", []), error_type=type(exc).__name__,
-                error=redact(str(exc), key)[:2000], accepted_for_context=False,
-            )
+            if item.get("status") == "response_received":
+                item.update(
+                    parse_valid=False, accepted_for_context=False,
+                    parse_error=redact(str(exc), key)[:2000], error_type=type(exc).__name__,
+                )
+                parsed_log.append({"stage": "whole_document", "chunk_index": 0,
+                                   "parsed": None, "parse_valid": False, "accepted_for_context": False})
+            else:
+                item.update(
+                    status="request_failed", inner_api_attempts=getattr(exc, "attempts", 0),
+                    inner_attempt_log=getattr(exc, "log", []), error_type=type(exc).__name__,
+                    error=redact(str(exc), key)[:2000], accepted_for_context=False,
+                )
             raw.append(item)
             attempt_log.append({k: v for k, v in item.items() if k not in ("raw_content", "parsed")})
             save_partial(out, raw, parsed_log, attempt_log)
@@ -476,17 +483,17 @@ def run(source, out: Path) -> dict[str, Any]:
                         source["max_calls"], counter, rate_times, source["rpm"], key,
                     )
                     content = source["get_content"](response)
-                    value = normalize(source["parser"](content))
                     item.update(
                         status="response_received", inner_api_attempts=inner_count,
                         inner_attempt_log=inner_log, raw_content=content,
-                        finish_reason=response.choices[0].finish_reason,
+                        finish_reason=response_finish_reason(response),
                         response_model=getattr(response, "model", None),
                         response_id=getattr(response, "id", None),
-                        usage=response.usage.model_dump() if response.usage else None,
-                        parsed=value, parse_valid=value is not None,
-                        accepted_for_context=value is not None,
+                        usage=response_usage(response),
                     )
+                    value = normalize(source["parser"](content))
+                    item.update(parsed=value, parse_valid=value is not None,
+                                accepted_for_context=value is not None)
                     raw.append(item)
                     parsed_log.append({
                         "stage": "chunked_fallback", "chunk_index": index,
@@ -499,11 +506,19 @@ def run(source, out: Path) -> dict[str, Any]:
                         final = value
                         break
                 except Exception as exc:
-                    item.update(
-                        status="request_failed", inner_api_attempts=getattr(exc, "attempts", 0),
-                        inner_attempt_log=getattr(exc, "log", []), error_type=type(exc).__name__,
-                        error=redact(str(exc), key)[:2000], accepted_for_context=False,
-                    )
+                    if item.get("status") == "response_received":
+                        item.update(
+                            parse_valid=False, accepted_for_context=False,
+                            parse_error=redact(str(exc), key)[:2000], error_type=type(exc).__name__,
+                        )
+                        parsed_log.append({"stage": "chunked_fallback", "chunk_index": index,
+                                           "outer_attempt": outer, "parsed": None, "parse_valid": False})
+                    else:
+                        item.update(
+                            status="request_failed", inner_api_attempts=getattr(exc, "attempts", 0),
+                            inner_attempt_log=getattr(exc, "log", []), error_type=type(exc).__name__,
+                            error=redact(str(exc), key)[:2000], accepted_for_context=False,
+                        )
                     raw.append(item)
                     attempt_log.append({k: v for k, v in item.items() if k not in ("raw_content", "parsed")})
                     save_partial(out, raw, parsed_log, attempt_log)
