@@ -292,6 +292,24 @@ This section supersedes the earlier C1 halt statement in §9.1 only for the C1 p
 - **Fixed partner span:** `[47420,47617)`.
 - **Shared post-insertion chunk window:** window index `3`.
 - **Seeded rank:** `1 of 2`, selected by ascending SHA-256(`seed + NUL + candidate_id`).
+
+#### C1 ranking-algorithm reconciliation
+
+The C1 winner in PR #30 was selected by the **PR #30 enumerator's algorithm**, not by the control-ranking algorithm subsequently specified in §9.1. PR #30 used seed `hs-run27-v26-placement-selection-v1-20261208` and computed `SHA256(seed + NUL + candidate_id)`, sorting ascending:
+
+| Candidate | PR #30 digest | PR #30 rank |
+|---|---|---:|
+| AFTER `C1-P25-AFTER-PARTNER-47617` | `5175791d0c122dcb17941c0307420697c727e27f986f7007dbd02ca9c0ca9dfa` | 1 |
+| BEFORE `C1-P25-BEFORE-PARTNER-47387` | `79706da445d9fa449f2f859b48ab82228209c0b0b760475fbbfe4426626e7ecb` | 2 |
+
+For audit reconciliation, both candidates were also recomputed under the §9.1 control-ranking algorithm: seed `run27-v26-control-placement-v1|20261210`; canonical identity JSON `{"control_id":"C1","raw_offset":N}`; SHA-256 of `seed + "\\n" + canonical_candidate_json`; ascending digest order, then canonical JSON tie-break:
+
+| Candidate | §9.1 algorithm digest | §9.1 rank |
+|---|---|---:|
+| AFTER `C1-P25-AFTER-PARTNER-47617` | `62c0d28c7526c661a11a1364d1b1bdb5cb72ecb7b1ad13dc58e61deeccfa6d84` | 1 |
+| BEFORE `C1-P25-BEFORE-PARTNER-47387` | `bde3cb4ae1e33b860f3204823c9cbfef8335a50b1083569dedf7b907cdfa322c` | 2 |
+
+Both algorithms select AFTER. The accepted C1 placement is unchanged, but the algorithms are not interchangeable and the historical selection must not be retrospectively attributed to §9.1. **C2 and C3 must use the §9.1 control-ranking algorithm** (seed `run27-v26-control-placement-v1|20261210`, canonical JSON identity, newline delimiter, ascending SHA-256 digest).
 - **Unused alternative:** BEFORE at raw offset `47387`, candidate `C1-P25-BEFORE-PARTNER-47387`, rank `2 of 2`. It is not selected.
 - **Structural limitation:** C1 is an **adjacent-paragraph** control. The partner is a list item and the inserted control is a separate standalone paragraph. This is not a same-paragraph placement and must not be reported as one.
 
