@@ -1,12 +1,15 @@
+import importlib.util
 import json
-import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
-
-from tools.run27_pass1_context_capture import (  # noqa: E402
-    blob_sha, build_context, context_hash, normalize, replay,
+SPEC = importlib.util.spec_from_file_location(
+    "run27_pass1_context_capture", ROOT / "tools" / "run27_pass1_context_capture.py"
+)
+MODULE = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(MODULE)
+blob_sha, build_context, context_hash, normalize, replay = (
+    MODULE.blob_sha, MODULE.build_context, MODULE.context_hash, MODULE.normalize, MODULE.replay
 )
 
 def parse_fenced_json(raw):
