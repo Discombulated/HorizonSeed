@@ -1,0 +1,276 @@
+name: Run 27 new Pass 1 context capture
+
+on:
+  workflow_dispatch:
+    inputs:
+      retry_approved:
+        description: "Set true only after explicit approval to retry a prior failed attempt"
+        required: false
+        default: false
+        type: boolean
+
+permissions: {}
+
+concurrency:
+  group: run27-pass1-context-capture
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Check frozen-context and prior-attempt guards
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RETRY_APPROVED: ${{ inputs.retry_approved }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import urllib.error
+          import urllib.parse
+          import urllib.request
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          workflow = "run27-pass1-context-capture.yml"
+          token = os.environ["GH_TOKEN"]
+          current_run = int(os.environ["GITHUB_RUN_ID"])
+          current_attempt = int(os.environ.get("GITHUB_RUN_ATTEMPT", "1"))
+          retry_approved = os.environ.get("RETRY_APPROVED", "false").lower() == "true"
+          api = "https://api.github.com"
+
+          def get_json(url):
+              request = urllib.request.Request(
+                  url,
+                  headers={
+                      "Authorization": f"Bearer {token}",
+                      "Accept": "application/vnd.github+json",
+                      "X-GitHub-Api-Version": "2022-11-28",
+                  },
+              )
+              with urllib.request.urlopen(request, timeout=20) as response:
+                  return json.load(response)
+
+          def pass1_state(run_id, attempt):
+              jobs_url = f"{api}/repos/{repo}/actions/runs/{run_id}/attempts/{attempt}/jobs?per_page=100"
+              jobs = get_json(jobs_url).get("jobs", [])
+              for job in jobs:
+                  for step in job.get("steps", []):
+                      if step.get("name") != "Run the single-worker Pass 1 extraction":
+                          continue
+                      if step.get("conclusion") == "success":
+                          return "success"
+                      if (step.get("status") == "in_progress"
+                              or (step.get("status") == "completed"
+                                  and step.get("conclusion") != "skipped")):
+                          return "started"
+              return "not_started"
+
+          runs_url = f"{api}/repos/{repo}/actions/workflows/{workflow}/runs?per_page=100"
+          runs = get_json(runs_url).get("workflow_runs", [])
+          prior_started = []
+          prior_success = []
+          for run in runs:
+              run_id = int(run.get("id", 0))
+              if run_id == current_run:
+                  attempts = range(1, current_attempt)
+              else:
+                  attempts = range(1, int(run.get("run_attempt", 1)) + 1)
+              for attempt in attempts:
+                  state = pass1_state(run_id, attempt)
+                  if state == "success":
+                      prior_success.append((run_id, attempt))
+                  elif state == "started":
+                      prior_started.append((run_id, attempt))
+
+          if prior_success:
+              run_id, attempt = prior_success[0]
+              raise SystemExit(
+                  f"Pass 1 already completed successfully in run {run_id}, attempt {attempt}; "
+                  "the first complete context is frozen and must not be regenerated."
+              )
+          if prior_started and not retry_approved:
+              summary = [{"run_id": run_id, "attempt": attempt}
+                         for run_id, attempt in prior_started[:10]]
+              raise SystemExit(
+                  "A prior run reached the Pass 1 extraction step but did not complete successfully. "
+                  "A retry requires explicit retry_approved=true. "
+                  + json.dumps(summary)
+              )
+
+          branch = "artifacts/run27-pass1-context-frozen"
+          branch_url = f"{api}/repos/{repo}/branches/{urllib.parse.quote(branch, safe='')}"
+          try:
+              get_json(branch_url)
+          except urllib.error.HTTPError as exc:
+              if exc.code != 404:
+                  raise
+          else:
+              raise SystemExit(
+                  f"Frozen context branch already exists ({branch}); the first complete context cannot be replaced."
+              )
+
+          print("Preflight passed: no frozen context exists and retry policy is satisfied.")
+          PY
+
+  pass1:
+    needs: preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      completed: ${{ steps.mark_complete.outputs.completed }}
+    permissions:
+      contents: read
+    steps:
+      - name: Check out workflow and runner code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Check out the pinned source commit
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository }}
+          ref: 58431f346eba8d23f6d990a365ccd4e223bdaf82
+          path: source
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pinned API client
+        run: python -m pip install "openai==1.109.1" "httpx==0.28.1"
+
+      - name: Validate source pins and declared settings (no model calls)
+        run: |
+          python tools/run27_pass1_context_capture.py \
+            --source-root source \
+            --output-dir pass1-output \
+            --validate-only
+
+      - name: Run the single-worker Pass 1 extraction
+        id: pass1_run
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+        run: |
+          python tools/run27_pass1_context_capture.py \
+            --source-root source \
+            --output-dir pass1-output
+
+      - name: Build full-template context from saved Pass 1 output (no model calls)
+        id: template_context
+        if: steps.pass1_run.outcome == 'success'
+        run: |
+          python tools/run27_pass1_context_capture.py \
+            --source-root source \
+            --output-dir pass1-output \
+            --build-template-context
+
+      - name: Mark first complete Pass 1 context
+        id: mark_complete
+        if: steps.template_context.outcome == 'success'
+        run: echo "completed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Upload successful Pass 1 artifacts
+        if: steps.template_context.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: run27-pass1-context-success-${{ github.run_id }}
+          path: pass1-output/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload failed Pass 1 diagnostics
+        if: failure() || steps.pass1_run.outcome == 'failure' || steps.template_context.outcome == 'failure'
+        uses: actions/upload-artifact@v4
+        with:
+          name: run27-pass1-context-failure-${{ github.run_id }}
+          path: pass1-output/
+          if-no-files-found: warn
+          retention-days: 30
+
+  commit-context:
+    needs: pass1
+    if: always() && needs.pass1.outputs.completed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Check out the workflow ref without persisted credentials
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Download the successful Pass 1 artifact
+        id: download_success
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: run27-pass1-context-success-${{ github.run_id }}
+          path: pass1-output
+
+      - name: Recover the failure artifact if the success upload failed
+        if: steps.download_success.outcome != 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: run27-pass1-context-failure-${{ github.run_id }}
+          path: pass1-output
+
+      - name: Verify the downloaded complete context
+        run: |
+          test -s pass1-output/context.json
+          test -s pass1-output/manifest.json
+          grep -q 'PASS1_COMPLETE_CONTEXT_FROZEN' pass1-output/manifest.json
+
+      - name: Commit the first complete frozen context
+        id: commit_context
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          branch="artifacts/run27-pass1-context-frozen"
+          destination="docs/experiments/pass1-contexts/run27-current-source-one-worker"
+          git checkout -b "$branch" "$GITHUB_SHA"
+          if git ls-tree -d HEAD "$destination" | grep -q .; then
+            echo "Frozen context destination already exists; refusing to overwrite."
+            exit 1
+          fi
+          mkdir -p "$destination"
+          cp -a pass1-output/. "$destination/"
+          git add "$destination"
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -m "Freeze first complete Run 27 Pass 1 context"
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -c http.extraheader="AUTHORIZATION: basic $auth" \
+              push origin "HEAD:refs/heads/$branch"
+          echo "Committed frozen context to $branch:$destination"
+
+      - name: Upload commit failure diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: run27-pass1-context-commit-failure-${{ github.run_id }}
+          path: pass1-output/
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Explain frozen-context recovery location
+        if: failure()
+        run: |
+          echo "::error::The Pass 1 context was complete but could not be committed to artifacts/run27-pass1-context-frozen. Recover it from the run artifact run27-pass1-context-success-${GITHUB_RUN_ID} (or the commit-failure diagnostic artifact if upload recovery was needed). Do not rerun Pass 1 without explicit retry approval."
+          {
+            echo "## Frozen context commit failed"
+            echo "The completed context remains in the 30-day run artifact run27-pass1-context-success-${GITHUB_RUN_ID} if its upload succeeded."
+            echo "The intended repository destination is artifacts/run27-pass1-context-frozen:docs/experiments/pass1-contexts/run27-current-source-one-worker/."
+            echo "Do not rerun Pass 1 without explicit retry approval."
+          } >> "$GITHUB_STEP_SUMMARY"
