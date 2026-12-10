@@ -83,6 +83,22 @@ def load_source(root: Path) -> dict[str, Any]:
     comparison_tree = ast.parse(contents["tools/run_run27_six_call_comparison.py"].decode("utf-8"))
     gates_tree = ast.parse(contents["gates.py"].decode("utf-8"))
 
+    app_string_literals = {
+        node.value for node in ast.walk(app_tree)
+        if isinstance(node, ast.Constant) and isinstance(node.value, str)
+    }
+    for domain, snippet in DOMAIN_SNIPPETS.items():
+        if snippet not in app_string_literals:
+            raise RuntimeError(f"Domain snippet for {domain} does not match pinned app.py")
+    production_domain_branches = {
+        ast.unparse(node.test) for node in ast.walk(app_tree)
+        if isinstance(node, ast.If)
+    }
+    for domain in ("environment", "defense", "finance", "corporate", "health"):
+        if f"domain_hints['top_domain'] == '{domain}'" not in production_domain_branches and \
+           f'domain_hints["top_domain"] == "{domain}"' not in production_domain_branches:
+            raise RuntimeError(f"Production domain-snippet branch for {domain} changed")
+
     model = literal(app_tree, "DEFAULT_EXTRACTION_MODEL")
     temperature = literal(app_tree, "TEMPERATURE_PASS1")
     chunk_tokens = literal(app_tree, "MAX_TOKENS_STANDARD")
