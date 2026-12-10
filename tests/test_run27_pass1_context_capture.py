@@ -88,6 +88,19 @@ def test_replay_fails_closed_when_chunk_index_is_missing():
         raise AssertionError("missing chunk must fail closed")
 
 
+
+def test_replay_fails_closed_when_the_final_fallback_chunk_is_missing():
+    raw_records = [{
+        "stage": "chunked_fallback", "chunk_index": 1, "status": "response_received",
+        "raw_content": json.dumps(parsed_chunk("DoW", "Instrument A", "10%")),
+    }]
+    try:
+        replay(raw_records, parse_fenced_json, expected_chunk_count=2)
+    except RuntimeError as exc:
+        assert "expected indices" in str(exc)
+    else:
+        raise AssertionError("missing final chunk must fail closed")
+
 def test_whole_document_replay_uses_saved_raw_response_and_strip_prose():
     whole = parsed_chunk("DoW", "Whole-document instrument", "63,020 chars")
     raw_records = [{
