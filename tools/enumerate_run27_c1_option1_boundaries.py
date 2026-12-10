@@ -57,9 +57,9 @@ def candidate_id(offset: int):
 
 def insertion_for(offset: int) -> str:
     if offset == 47387:
-        return CONTROL + "\\n\\n"
+        return CONTROL + "\n\n"
     if offset == 47617:
-        return "\\n\\n" + CONTROL
+        return "\n\n" + CONTROL
     raise ValueError(f"unsupported C1 paragraph boundary: {offset}")
 
 def control_span(offset: int, insertion: str) -> tuple[int, int]:
@@ -93,7 +93,7 @@ def rule_r3(source: str, offset: int) -> dict:
     partner_is_list = len(partner_paras) == 1 and is_list_item(partner_paras[0][2])
     standalone = len(controls) == 1
     control_is_list = any(is_list_item(p[2]) for p in controls)
-    footers = [p for p in paragraphs if re.search(r"\\b17\\s+UNCLASSIFIED\\b", p[2])]
+    footers = [p for p in paragraphs if re.search(r"\b17\s+UNCLASSIFIED\b", p[2])]
     footer_separate = len(footers) == 1 and CONTROL not in footers[0][2]
     control_in_partner = bool(controls and controls[0] in partner_paras)
     passed = (standalone and not control_is_list and partner_is_list
@@ -220,7 +220,7 @@ def main():
                 "rule_id":"R2","rule":"not paragraph-adjacent to the partner paragraph",
                 "basis":"new_C1_only"})
     for x in candidates:
-        x["ranking_sha256"]=sha256((SEED+"\\0"+x["candidate_id"]).encode("utf-8"))
+        x["ranking_sha256"]=sha256((SEED+"\0"+x["candidate_id"]).encode("utf-8"))
     ranked_candidates=sorted(candidates,key=lambda x:(x["ranking_sha256"],x["candidate_id"]))
     for rank,x in enumerate(ranked_candidates,1): x["rank"]=rank
     survivors=[x for x in ranked_candidates if x["status"]=="PASS"]
@@ -265,7 +265,7 @@ def main():
       "not_performed":["model calls","workflow dispatch","merges to main","fixtures","review contexts",
         "budget calculation","k selection","sampling freeze","v2.6 activation","registry changes",
         "exclusion-register changes","certified inventory enumerator changes"]}
-    output_bytes=(json.dumps(report,ensure_ascii=False,indent=2)+"\\n").encode("utf-8")
+    output_bytes=(json.dumps(report,ensure_ascii=False,indent=2)+"\n").encode("utf-8")
     Path(args.output).write_bytes(output_bytes)
     if args.assert_reproducible:
         with tempfile.TemporaryDirectory() as tmp:
