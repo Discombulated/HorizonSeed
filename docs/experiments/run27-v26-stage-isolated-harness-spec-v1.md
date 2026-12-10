@@ -302,7 +302,7 @@ The C1 winner in PR #30 was selected by the **PR #30 enumerator's algorithm**, n
 | AFTER `C1-P25-AFTER-PARTNER-47617` | `5175791d0c122dcb17941c0307420697c727e27f986f7007dbd02ca9c0ca9dfa` | 1 |
 | BEFORE `C1-P25-BEFORE-PARTNER-47387` | `79706da445d9fa449f2f859b48ab82228209c0b0b760475fbbfe4426626e7ecb` | 2 |
 
-For audit reconciliation, both candidates were also recomputed under the §9.1 control-ranking algorithm: seed `run27-v26-control-placement-v1|20261210`; canonical identity JSON `{"control_id":"C1","raw_offset":N}`; SHA-256 of `seed + "\\n" + canonical_candidate_json`; ascending digest order, then canonical JSON tie-break:
+For audit reconciliation, both candidates were also recomputed under the §9.1 control-ranking algorithm: seed `run27-v26-control-placement-v1|20261210`; canonical identity JSON `{"control_id":"C1","raw_offset":N}`; SHA-256 of `seed + "\n" + canonical_candidate_json`; ascending digest order, then canonical JSON tie-break:
 
 | Candidate | §9.1 algorithm digest | §9.1 rank |
 |---|---|---:|
