@@ -74,6 +74,8 @@ Formula for each row:
 
 The insertion allowance is under 0.2%. The larger uncertainty is the measured character/token ratio, whose observed sample SD is about 0.9% of its mean. Exact per-document chunk maps remain required before execution, but their absence does not prevent this aggregate bound.
 
+For comparison, a **conditional tighter bound** that assumes every insertion appears in exactly one chunk call (rather than allowing duplication in an overlap) adds 240 characters per modified document-repeat. That produces approximately 1.240M, 2.481M, 3.721M, and 6.202M input tokens for k=1/2/3/5, respectively, matching the reviewer's independent check to the displayed precision. Because exact offsets have not yet been frozen and an insertion could fall in a 1,280-character overlap, the main table uses the safer 360-character overlap-aware bound instead.
+
 ## 3. Output-token proxy from six red-team completions
 
 The previous draft incorrectly used the 1,110-token Pass 1 extraction completion. That was not a red-team output and is withdrawn as the expected-case proxy.
