@@ -8,10 +8,12 @@ def sentence_set(text) -> set[str]:
  normalized=re.sub(r"\s+"," ",text).strip()
  abbreviations=("U.S.","U.K.","D.C.","e.g.","i.e.","Mr.","Mrs.","Ms.","Dr.","St.","No.")
  replacements={}
- for index,abbreviation in enumerate(abbreviations):
-  token=f"ZZABBREVIATION{index}ZZ"
-  normalized=re.sub(re.escape(abbreviation),token,normalized,flags=re.IGNORECASE)
-  replacements[token]=abbreviation
+ for abbreviation in abbreviations:
+  def protect(match):
+   token=f"ZZABBREVIATION{len(replacements)}ZZ"
+   replacements[token]=match.group(0)
+   return token
+  normalized=re.sub(re.escape(abbreviation),protect,normalized,flags=re.IGNORECASE)
  parts=re.split(r"(?<=[.!?])\s+(?=[A-Z0-9“\"‘])",normalized)
  return {re.sub(r"ZZABBREVIATION(\d+)ZZ",lambda match:replacements[f"ZZABBREVIATION{match.group(1)}ZZ"],part).strip()
          for part in parts if part.strip()}
