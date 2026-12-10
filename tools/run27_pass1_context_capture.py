@@ -272,7 +272,10 @@ def replay(raw_records: list[dict[str, Any]], parser, unique_fn=None,
             raise RuntimeError(f"Expected exactly one accepted whole-document response, found {len(accepted)}")
         raw = accepted[0].get("raw_content", "")
         cleaned = strip_prose_fn(raw) if strip_prose_fn else raw
-        parsed = normalize(parser(cleaned))
+        try:
+            parsed = normalize(parser(cleaned))
+        except Exception as exc:
+            raise RuntimeError(f"Saved whole-document response parser replay failed: {type(exc).__name__}: {exc}") from exc
         if parsed is None or not any(parsed.get(key) for key in FIELDS):
             raise RuntimeError("Saved whole-document response no longer parses as a non-empty extraction")
         ordered = [parsed]
@@ -282,7 +285,10 @@ def replay(raw_records: list[dict[str, Any]], parser, unique_fn=None,
     for item in raw_records:
         if item.get("stage") != "chunked_fallback" or item.get("status") != "response_received":
             continue
-        parsed = normalize(parser(item.get("raw_content", "")))
+        try:
+            parsed = normalize(parser(item.get("raw_content", "")))
+        except Exception:
+            continue
         if parsed is not None:
             by_index[int(item["chunk_index"])] = parsed
     indices = sorted(by_index)
