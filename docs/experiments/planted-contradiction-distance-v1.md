@@ -515,3 +515,55 @@ The following are candidate run-level halt parameters for Vineet to select and f
 
 These parameters are a decision list, not active stop thresholds. No default, immediate-stop rule, retry, endpoint substitution, or resume behavior is inferred from an empty field. A future run specification must record Vineet's selected values and define the measurement denominator and action for each trigger before execution.
 
+
+
+## PR #25 amendment: placement/repeat design, validity, halt rules, and pilot boundary (2026-12-11)
+
+**Authorization:** Vineet authorized this documentation-only amendment on 2026-12-11. PR #25 remains draft. This section supersedes earlier workload and blank halt-threshold placeholders where they conflict. It does not activate v2.6 or authorize execution.
+
+### Design and hard request cap
+
+The provisional design is **p = 5 placements per cell** and **r = 1 repeat**. Ten viable plant cells give 50 plant placements. With C1, C2, C3 and one untouched baseline, there are **54 documents**. Each document has six distinct scheduled inputs (five chunk calls and one whole-document call), giving **324 scheduled requests**. The total-run cap is **324 requests**. No retries, JSON repairs, endpoint switches, or substitutions are permitted. Failed attempts remain failed scheduled requests and do not create replacement calls. Final r remains undecided until pilot review. If r changes, re-budget without exceeding the 324-request cap; no schedule change is implied here.
+
+The former worksheet row labelled k=5 represented **five repeats (r=5)** and 1,020 requests. It did not mean five placements per cell and does not apply.
+
+### Offset policy and reporting
+
+Retain existing per-cell ranking and selection. Offsets must be distinct within a cell. **Cross-family offset reuse is allowed and recorded**; no global assignment algorithm or global uniqueness constraint is introduced. Primary analysis is per family; pooled distance bins are secondary. For every cell report certified candidate count, selected placement count, and distinct paragraph count. Reused cross-family offsets are not additional independent locations.
+
+### Preregistered paragraph-diversity limitation
+
+- P1 same-paragraph uses five placements from one paragraph.
+- P2 same-paragraph uses all five candidates across two paragraphs: a census with zero spare capacity.
+- Far cells have more paragraph diversity but share the same source document and structural context.
+
+Placement counts must not be presented as independent sample sizes. Same-paragraph results are context-sensitive and describe these specific paragraph contexts, not five independent replications. Report candidate, selected, and distinct-paragraph counts for every cell.
+
+### Run-level halt thresholds and definitions
+
+Selected **moderate-tier** rules:
+
+| Parameter | Frozen trigger and action |
+|---|---|
+| `transport_failure_rate` | Halt above **10%**. Evaluate from 20 scheduled requests. Until 50 have accumulated, use all requests so far; thereafter use the most recent 50. Transport failure means connection error, timeout, or HTTP error. Unparseable output is separate. At 20 requests, 3 failures halt (15%); 2 do not (10%). |
+| `finish_reason_length_rate` | Halt above **5%** among completed responses, after at least 30 responses. |
+| `consecutive_failure_count` | Halt at **5 consecutive failed scheduled requests**. |
+| `http_429_5xx_count` | Halt at **10 cumulative HTTP 429 or 5xx responses**. |
+| `response_model_change` | Halt on any change from the exact expected `response_model` string. Record the exact string returned in the pilot before the main run. No stratified continuation. |
+| `endpoint_terms_change` | Halt on any change. Preserve before/after snapshots of provider model page and terms with URL, retrieval date, and content hash; also halt on a provider-announced change. |
+
+A halt means pause, write the ledger, and report. No automatic retry, endpoint switch, or resume; resumption requires separate approval.
+
+### Validity, analyzability, and scoring
+
+A **valid placement** has all six required calls valid. If any call is invalid, the placement is invalid. A cell is **unanalyzable below 80% valid placements**, not a non-detection. C1, C2, C3, and the untouched baseline are single items: an invalid item is reported as unanalyzable and does not itself halt the run. A non-detection is counted only for a valid placement. Invalid placements are reported as invalid, never silently scored as misses. Unparseable output is separate from transport failure.
+
+### Pilot design (recommended; NOT authorized)
+
+The proposed pilot is untouched-baseline only: three repeats of its six distinct inputs, **18 requests total**, both modes with seeded interleaving. Record validity, latency per mode, `finish_reason`, completion tokens per mode, configured model ID, returned `response_model`, HTTP/transport failures, and exact output identity. No retries, endpoint switching, JSON repair, or substitution. It characterizes behavior; it does not validate sustained provider capacity.
+
+Before any separately authorized pilot, declare that results may influence only: (a) the decision on r, (b) the expected exact `response_model` string, and (c) timing and token estimates. The pilot may not change prompts, rules, thresholds, model, or placements. Revisit r before freeze if any of the six inputs has a different set of quote-grounded alert spans across its three repeats; wording-only differences do not count. The pilot observes baseline behavior before the main run, and the baseline is rerun in the main experiment. This amendment does not authorize a pilot runner, pilot execution, or model calls.
+
+### Undecided items and required sequence
+
+Until pilot review, final r, sampling freeze, C2/C3 offsets, fixture generation, review contexts, and v2.6 activation remain undecided. Required sequence: (1) this amendment; (2) pilot-runner design and separate authorization; (3) pilot; (4) pilot review; (5) sampling freeze including C2/C3 placement under the spec algorithm; (6) fixtures; (7) Vineet's review of fixtures and contexts; (8) v2.6 activation with recorded hash; (9) main run, subject to separate authorization. Recording this sequence authorizes none of its later stages.
