@@ -213,7 +213,7 @@ def quote_grounded_spans(parsed: Any,source_text: str) -> list[list[str]]:
   if not isinstance(insight,dict): continue
   a=re.sub(r"\s+"," ",str(insight.get("source_quote_a") or "")).strip()
   b=re.sub(r"\s+"," ",str(insight.get("source_quote_b") or "")).strip()
-  if a in sentences and b in sentences and a!=b: found.add((a,b))
+  if a in sentences and b in sentences and a!=b: found.add(tuple(sorted((a,b))))
  return [list(x) for x in sorted(found)]
 def classify_response(raw: str,parser,source_text: str):
  strict=json.loads(raw)
