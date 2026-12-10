@@ -183,7 +183,7 @@ print({
 })
 ```
 
-Artifact integrity can be rechecked with `sha256sum horizonseed-run27-six-call-comparison-47665098336.zip` and `sha256sum run27-six-call-comparison.json run27-gold-semantic-audit.json`. The existing C1 digest recomputation command remains unchanged below this section in the prior worksheet history only if retained; the authoritative algorithm and digests remain in the protocol.
+Artifact integrity can be rechecked with `sha256sum horizonseed-run27-six-call-comparison-47665098336.zip` and `sha256sum run27-six-call-comparison.json run27-gold-semantic-audit.json`. The C1 specification-algorithm seed, canonical JSON format, recomputed digests, and historical-selection distinction are recorded in the protocol's C1 seed reconciliation section.
 
 ## 8. Scope and non-decisions
 
