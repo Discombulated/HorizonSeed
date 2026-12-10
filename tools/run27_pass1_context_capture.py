@@ -258,17 +258,35 @@ def build_context(parsed_chunks: list[dict[str, Any]], unique_fn=None) -> dict[s
 def context_hash(context: dict[str, Any]) -> str:
     return sha256(canonical_bytes(context))
 
-def replay(raw_records: list[dict[str, Any]], parser, unique_fn=None) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+def replay(raw_records: list[dict[str, Any]], parser, unique_fn=None,
+           mode: str = "chunked_fallback", strip_prose_fn=None,
+           expected_chunk_count: Optional[int] = None) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    if mode == "whole_document":
+        accepted = [item for item in raw_records
+                    if item.get("stage") == "whole_document"
+                    and item.get("status") == "response_received"
+                    and item.get("accepted_for_context") is True]
+        if len(accepted) != 1:
+            raise RuntimeError(f"Expected exactly one accepted whole-document response, found {len(accepted)}")
+        raw = accepted[0].get("raw_content", "")
+        cleaned = strip_prose_fn(raw) if strip_prose_fn else raw
+        parsed = normalize(parser(cleaned))
+        if parsed is None or not any(parsed.get(key) for key in FIELDS):
+            raise RuntimeError("Saved whole-document response no longer parses as a non-empty extraction")
+        ordered = [parsed]
+        return ordered, build_context(ordered, unique_fn)
+
     by_index = {}
     for item in raw_records:
-        if item.get("status") != "response_received":
+        if item.get("stage") != "chunked_fallback" or item.get("status") != "response_received":
             continue
         parsed = normalize(parser(item.get("raw_content", "")))
         if parsed is not None:
             by_index[int(item["chunk_index"])] = parsed
     indices = sorted(by_index)
-    if not indices or indices != list(range(1, len(indices) + 1)):
-        raise RuntimeError(f"Saved responses have missing chunk indices: {indices}")
+    expected = list(range(1, expected_chunk_count + 1)) if expected_chunk_count is not None else list(range(1, len(indices) + 1))
+    if not indices or indices != expected:
+        raise RuntimeError(f"Saved chunk responses do not cover expected indices: observed={indices}, expected={expected}")
     ordered = [by_index[i] for i in indices]
     return ordered, build_context(ordered, unique_fn)
 
