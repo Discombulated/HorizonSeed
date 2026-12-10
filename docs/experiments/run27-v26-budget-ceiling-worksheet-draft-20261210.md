@@ -24,7 +24,7 @@ For the unmodified canonical document, the frozen geometry gives starts at 0, 14
 | Chunk 4 | 4,140 | 8,288 | 12,428 |
 | Whole document | 63,020 | 8,288 | 71,308 |
 
-These are the **unmodified-source reference lengths**, not the final 34 post-insertion chunk maps. Every modified document must have its own recomputed map. The seeded placement preview and the exact post-insertion maps for all 30 provisional plants, C1, C2, and C3 were not available among the pinned source files retrieved for this worksheet. Therefore the modified-document per-chunk character lengths are **not certified here**. Do not substitute these baseline lengths for the required 34 maps.
+These are the **unmodified-source reference lengths**, not the final 34 post-insertion chunk maps. Every modified document must have its own recomputed map. No frozen seeded placement preview or 30 plant offsets had been generated in the prior audit record. C1 now has its Option 1 offset from PR #30, but C2 and C3 control offsets have not been generated. Consequently, the requested 34-document set is not yet fully instantiated, and exact post-insertion maps for the 30 plants plus C2/C3 do not exist to calculate from. The modified-document per-chunk character lengths are **not computed**. Do not substitute these baseline lengths for the required 34 maps.
 
 ## 2. Measured characters-per-token calibration
 
@@ -78,7 +78,7 @@ At the six-call mean ratio this is **36,436 input tokens per document-repeat** (
 | 3 | 3,716,472 |
 | 5 | 6,194,120 |
 
-These are **not the final experiment input-token totals**. They omit the additional characters inserted into the 33 modified documents and do not replace the 34 post-insertion chunk maps. The exact totals require the frozen seeded placement preview, exact insertion strings for every plant/control, and a deterministic post-insertion chunk-map calculation for each document. The final worksheet must sum the measured prompt characters from those maps and divide by the same measured six-call ratio. Until that input set is available and independently reproduced, the table above is only a baseline reference floor.
+These are **not the final experiment input-token totals**. They omit the additional characters inserted into the 33 modified documents and do not replace the 34 post-insertion chunk maps. The exact totals require a generated and frozen seeded placement preview, exact insertion strings and offsets for every plant/control, C2/C3 control offsets, and a deterministic post-insertion chunk-map calculation for each document. The final worksheet must sum the measured prompt characters from those maps and divide by the same measured six-call ratio. Until those prerequisites exist and are independently reproduced, the table above is only a baseline reference floor.
 
 ## 5. Endpoint pricing, credits, and rate limit
 
@@ -101,7 +101,7 @@ NVIDIA's page also lists paid partner deployments, but those are separate provid
 
 ## 6. What remains unknown / not certified
 
-1. The exact 34-document seeded placement preview offsets and the deterministic post-insertion chunk maps for every document were not available in the retrieved pinned source set. Consequently exact per-chunk prompt character counts and final aggregate input tokens remain uncomputed.
+1. No frozen 30-placement seeded preview or plant offsets had been generated in the prior audit record; C2/C3 control offsets also remain ungenerated. Consequently the 34-document set is not yet fully instantiated, and exact per-chunk prompt character counts and final aggregate input tokens remain uncomputed.
 2. Whether all 34 post-insertion documents retain exactly five chunks must be verified. The harness specification says to halt and amend the matrix if any document exceeds five.
 3. Actual red-team output-token distribution is unknown. 1,110/request is an explicit assumption only; 16,384/request is the requested worst-case cap.
 4. NVIDIA's public prototype terms do not disclose a numeric credit allotment, per-token price, or provider RPM limit for this endpoint. The 40 RPM figure is the local app setting only.
