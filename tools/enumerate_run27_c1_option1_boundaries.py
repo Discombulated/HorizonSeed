@@ -1,103 +1,245 @@
 #!/usr/bin/env python3
-"""C1 Option 1 boundary-only audit. Does not alter the certified plant enumerator."""
+"""C1-only Option 1 boundary audit; isolated from the certified plant enumerator."""
+from __future__ import annotations
 import argparse, hashlib, json, re
 from pathlib import Path
 
-SOURCE_SHA = "42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb"
-SIDECAR_SHA = "53ca480933e3145af351af2f965711c30e85592d1f6176aeb0aada15d36aeefe"
-REGISTRY_SHA = "aa248a6b1f57128d089317d1f309a3673337c91490bd1c4d71e84cdf5db9b066"
-EXCLUSION_SHA = "d6f0726c23dd84c367b11854f3a57d9e1411a7a0256d9699031bd3b2d302f58f"
+SOURCE_SHA256 = "42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb"
+SIDECAR_SHA256 = "53ca480933e3145af351af2f965711c30e85592d1f6176aeb0aada15d36aeefe"
+REGISTRY_SHA256 = "aa248a6b1f57128d089317d1f309a3673337c91490bd1c4d71e84cdf5db9b066"
+EXCLUSION_SHA256 = "d6f0726c23dd84c367b11854f3a57d9e1411a7a0256d9699031bd3b2d302f58f"
 SEED = "hs-run27-v26-placement-selection-v1-20261208"
 CONTROL = "The Department will review its counterterrorism approach annually."
-PARTNER = (47420, 47617)
+PARTNER_START, PARTNER_END = 47420, 47617
+PARTNER_PARAGRAPH = (47387, 47617)
 CAP, OVERLAP, STRIDE, MARGIN = 16000, 1280, 14720, 300
+CANDIDATES = {
+    47387: ("C1-P25-BEFORE-PARTNER-47387", "BEFORE"),
+    47617: ("C1-P25-AFTER-PARTNER-47617", "AFTER"),
+}
+REVIEWED_BOUNDARIES = (45455, 45589, 46115, 46685, 47134, 47387, 47621, 47860, 47617)
 
-def sha(b): return hashlib.sha256(b).hexdigest()
-def norm(s): return re.sub(r"\s+", " ", s).strip()
-def paras(s):
+def sha256(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+def normalize(text: str) -> str:
+    return re.sub(r"\s+", " ", text).strip()
+
+def paragraph_spans(text: str):
     start = 0
-    for m in re.finditer(r"\n[ \t]*\n|\f+", s):
-        if s[start:m.start()].strip(): yield start, m.start(), s[start:m.start()]
-        start = m.end()
-    if s[start:].strip(): yield start, len(s), s[start:]
-def kind(s):
-    lines = [x for x in s.splitlines() if x.strip()]
-    if any(re.match(r"^\s*(?:►|•|▪|◦|-|\*|\d+[.)])\s+", x) for x in lines): return "list_item"
-    if re.match(r"^\s*\d+\s+UNCLASSIFIED\s*$", s, re.I): return "page_number_footer"
+    for match in re.finditer(r"\n[ \t]*\n|\f+", text):
+        if text[start:match.start()].strip():
+            yield start, match.start(), text[start:match.start()]
+        start = match.end()
+    if text[start:].strip():
+        yield start, len(text), text[start:]
+
+def paragraph_kind(text: str) -> str:
+    if is_list_item(text):
+        return "list_item"
+    if re.match(r"^\s*\d+\s+UNCLASSIFIED\s*$", text, re.I):
+        return "page_number_footer"
     return "body_or_other"
-def phrase_spans(s, phrase):
+
+def is_list_item(text: str) -> bool:
+    return any(re.match(r"^\s*(?:►|•|▪|◦|-|\*|\d+[.)])\s+", line)
+               for line in text.splitlines() if line.strip())
+
+def phrase_spans(text: str, phrase: str):
     parts = re.split(r"(\s+)", phrase)
-    pattern = "".join(r"\s+" if p.isspace() else re.escape(p) for p in parts if p)
-    return [m.span(1) for m in re.finditer(f"(?=({pattern}))", s)]
+    pattern = "".join(r"\s+" if part.isspace() else re.escape(part)
+                      for part in parts if part)
+    return [m.span(1) for m in re.finditer(f"(?=({pattern}))", text)]
+
+def candidate_id(offset: int):
+    item = CANDIDATES.get(offset)
+    return item[0] if item else None
+
+def rule_r1(offset: int, insertion_length: int, exclusion: tuple[int, int]) -> dict:
+    start, end = exclusion
+    insertion_end = offset + insertion_length
+    passed = insertion_end <= start or offset >= end
+    return {"id":"R1","status":"PASS" if passed else "FAIL","basis":"frozen",
+            "insertion_span":[offset,insertion_end],"effective_exclusion_span":[start,end],
+            "description":"Frozen callout exclusion expanded by 300 characters on either side."}
+
+def rule_r2(offset: int) -> dict:
+    passed = offset in CANDIDATES
+    return {"id":"R2","status":"PASS" if passed else "FAIL","basis":"new_C1_only",
+            "reason":None if passed else "not paragraph-adjacent to the partner paragraph",
+            "description":"Only the exact start or end offset of the fixed partner paragraph is a candidate."}
+
+def rule_r3(source: str, offset: int) -> dict:
+    insertion = CONTROL + "\n\n"
+    modified = source[:offset] + insertion + source[offset:]
+    paragraphs = list(paragraph_spans(modified))
+    controls = [p for p in paragraphs if p[2] == CONTROL]
+    shift = len(insertion) if offset <= PARTNER_START else 0
+    ps, pe = PARTNER_START + shift, PARTNER_END + shift
+    partner_paras = [p for p in paragraphs if p[0] <= ps and pe <= p[1]]
+    partner_is_list = len(partner_paras) == 1 and is_list_item(partner_paras[0][2])
+    standalone = len(controls) == 1
+    control_is_list = any(is_list_item(p[2]) for p in controls)
+    footers = [p for p in paragraphs if re.search(r"\b17\s+UNCLASSIFIED\b", p[2])]
+    footer_separate = len(footers) == 1 and CONTROL not in footers[0][2]
+    passed = (standalone and not control_is_list and partner_is_list
+              and controls[0] not in partner_paras and footer_separate)
+    suffix = source[offset:offset+100]
+    return {
+        "id":"R3","status":"PASS" if passed else "FAIL","basis":"new_C1_only",
+        "control_is_standalone_paragraph":standalone,"control_is_list_item":control_is_list,
+        "partner_remains_list_item":partner_is_list,
+        "control_merges_with_partner_list_item":not standalone and partner_is_list,
+        "footer_remains_separate":footer_separate,
+        "raw_text_following_insertion":suffix,
+        "raw_text_following_insertion_repr":repr(suffix),
+        "reason":None if passed else (
+            "control is appended directly to the preceding partner list-item paragraph"
+            if not standalone and partner_is_list else
+            "control is not a standalone non-list paragraph"
+        ),
+        "description":"The control must be its own paragraph outside every list item."
+    }
+
+def shared_windows(source: str, offset: int) -> dict:
+    insertion = CONTROL + "\n\n"
+    modified = source[:offset] + insertion + source[offset:]
+    cs = (offset, offset + len(CONTROL))
+    shift = len(insertion) if offset <= PARTNER_START else 0
+    ps = (PARTNER_START + shift, PARTNER_END + shift)
+    windows = [(i, st, min(len(modified), st + CAP))
+               for i, st in enumerate(range(0, len(modified), STRIDE))]
+    shared = [(i, st, en) for i, st, en in windows
+              if st <= cs[0] and cs[1] <= en and st <= ps[0] and ps[1] <= en]
+    return {"id":"R4","status":"PASS" if shared else "FAIL","basis":"frozen_geometry",
+            "control_span_after_insertion":list(cs),"partner_span_after_insertion":list(ps),
+            "post_insertion_character_count":len(modified),
+            "shared_window_indices":[x[0] for x in shared],
+            "shared_windows":[{"index":i,"start":st,"end":en} for i,st,en in shared],
+            "description":"Complete control and partner spans must share an identical post-insertion chunk window."}
+
+def rule_r5() -> dict:
+    return {"id":"R5","status":"NOT_APPLICABLE","basis":"not_frozen_for_controls",
+            "description":"v2.5 specifies 1,280-character clearance for inserted plant spans in adjacent/far bins, not compatible-control insertions."}
 
 def main():
     ap = argparse.ArgumentParser()
-    for name in ("source", "sidecar", "registry", "exclusions", "output"): ap.add_argument("--"+name, required=True)
-    a = ap.parse_args()
-    raw = {k: Path(getattr(a,k)).read_bytes() for k in ("source","sidecar","registry","exclusions")}
-    expected = {"source":SOURCE_SHA,"sidecar":SIDECAR_SHA,"registry":REGISTRY_SHA,"exclusions":EXCLUSION_SHA}
-    for k,b in raw.items():
-        if sha(b) != expected[k]: raise SystemExit(f"{k} SHA-256 mismatch: {sha(b)}")
-    s = raw["source"].decode("utf-8")
-    if len(s) != 63020: raise SystemExit("canonical character count mismatch")
-    side, reg, exc = (json.loads(raw[k]) for k in ("sidecar","registry","exclusions"))
-    side_source_sha = side.get("canonical_text_sha256", side.get("cleaned_text_sha256"))
-    if side.get("status") != "PDF_SOURCE_VERIFIED_BY_REPRODUCTION" or side_source_sha != SOURCE_SHA:
-        raise SystemExit("historical sidecar/source binding mismatch")
-    po, pd = side.get("page_offsets",[]), side.get("page_diagnostics_against_recovered_canonical",[])
-    if len(po)!=34 or len(pd)!=34: raise SystemExit("incomplete historical page map")
-    pages={}
+    for name in ("source","sidecar","registry","exclusions","output"):
+        ap.add_argument("--"+name, required=True)
+    args = ap.parse_args()
+    raw = {n:Path(getattr(args,n)).read_bytes() for n in ("source","sidecar","registry","exclusions")}
+    expected = {"source":SOURCE_SHA256,"sidecar":SIDECAR_SHA256,
+                "registry":REGISTRY_SHA256,"exclusions":EXCLUSION_SHA256}
+    for name,data in raw.items():
+        actual=sha256(data)
+        if actual != expected[name]:
+            raise SystemExit(f"{name} SHA-256 mismatch: {actual} != {expected[name]}")
+    source=raw["source"].decode("utf-8")
+    if len(source)!=63020: raise SystemExit("canonical source character count mismatch")
+    sidecar,registry,exclusions=(json.loads(raw[n]) for n in ("sidecar","registry","exclusions"))
+    if sidecar.get("status")!="PDF_SOURCE_VERIFIED_BY_REPRODUCTION" or sidecar.get("cleaned_text_sha256")!=SOURCE_SHA256:
+        raise SystemExit("historical page sidecar/source binding mismatch")
+    po=sidecar.get("page_offsets",[]); pd=sidecar.get("page_diagnostics_against_recovered_canonical",[])
+    if len(po)!=34 or len(pd)!=34: raise SystemExit("historical page map incomplete")
+    page_map={}
     for p,d in zip(po,pd):
         n=p["pdf_page"]
-        if d.get("pdf_page")!=n or d.get("exact_sequential_match") is not True or d.get("canonical_start_char")!=p["start_char"] or d.get("canonical_end_char_exclusive")!=p["end_char_exclusive"]:
-            raise SystemExit(f"page {n} is not exactly mapped")
-        pages[n]=(p["start_char"],p["end_char_exclusive"])
-    c1=next(x for x in reg["controls"] if x["id"]=="C1")
-    if c1["text"]!=CONTROL: raise SystemExit("C1 text differs from frozen registry")
-    partner=reg["families"]["P3"]["detection_partners"][0]
-    if (partner["start"],partner["end"])!=PARTNER: raise SystemExit("partner offsets differ from registry")
-    raw_partner=s[PARTNER[0]:PARTNER[1]]
-    if norm(raw_partner)!=norm(partner["text"]): raise SystemExit("partner text/source mismatch")
-    block=next(x for x in exc["blocks"] if x["id"]=="CALLOUT-P25")
-    first=phrase_spans(s,norm(block["fragments"][0]["text"]))
-    last=phrase_spans(s,norm(block["fragments"][-1]["text"]))
-    if len(first)!=1 or len(last)!=1: raise SystemExit("callout fragments do not map uniquely")
-    ex0,ex1=first[0][0],last[0][1]
-    lo,hi=ex0-MARGIN,ex1+MARGIN
-    allp=list(paras(s))
-    def onpage(p,n): return pages[n][0] <= p[0] and p[1] <= pages[n][1]
-    p25=[p for p in allp if onpage(p,25)]
-    pp=[p for p in allp if p[0]<=PARTNER[0] and PARTNER[1]<=p[1]]
-    if len(pp)!=1 or kind(pp[0][2])!="list_item": raise SystemExit("partner paragraph mapping/classification mismatch")
-    partner_para=pp[0]
-    rows=[]
-    for st,en,txt in p25:
-        k=kind(txt)
-        if lo<=st<=hi: status,rule="FAIL","reviewed callout exclusion margin"
-        elif st==partner_para[0]: status,rule="PASS","adjacent paragraph boundary; control remains a separate paragraph, outside the list item"
-        elif k=="page_number_footer": status,rule="FAIL","page-number/footer adjacency"
-        else: status,rule="FAIL","not adjacent to the fixed partner paragraph"
-        rows.append({"raw_offset":st,"pdf_page":25,"printed_page":17,"paragraph_start":st,"paragraph_end":en,"paragraph_kind":k,"status":status,"rule":rule,"preview":norm(txt)[:115]})
-    adjacent=[]
-    for n in (24,26):
-        ps=[p for p in allp if onpage(p,n)]
-        opts=[(p[0],p,"paragraph_start") for p in ps]+[(p[1],p,"paragraph_end") for p in ps]
-        off,p,edge=min(opts,key=lambda x:(abs(x[0]-PARTNER[0]),x[0]))
-        adjacent.append({"raw_offset":off,"pdf_page":n,"printed_page":n-8,"paragraph_start":p[0],"paragraph_end":p[1],"boundary_edge":edge,"status":"FAIL","rule":"page-break/page-number adjacency; not a same-page boundary adjacent to the partner","preview":norm(p[2])[:115]})
-    survivors=[]
-    for row in rows:
-        if row["status"]!="PASS": continue
-        off=row["raw_offset"]; ins=CONTROL+"\n\n"; mod=s[:off]+ins+s[off:]
-        cs=(off,off+len(CONTROL)); ps=(PARTNER[0]+len(ins),PARTNER[1]+len(ins))
-        windows=[(i,start,min(len(mod),start+CAP)) for i,start in enumerate(range(0,len(mod),STRIDE))]
-        shared=[i for i,start,end in windows if start<=cs[0] and cs[1]<=end and start<=ps[0] and ps[1]<=end]
-        if not shared:
-            row["status"]="FAIL"; row["rule"]="chunk-window clearance; no shared window contains both complete spans"; continue
-        cid=f"C1-P25-BEFORE-PARTNER-{off}"
-        survivors.append({"candidate_id":cid,"raw_offset":off,"control_span_after_insertion":list(cs),"partner_span_after_insertion":list(ps),"post_insertion_character_count":len(mod),"shared_window_indices":shared,"shared_windows":[{"index":i,"start":st,"end":en} for i,st,en in windows if i in shared],"ranking_sha256":sha((SEED+"\0"+cid).encode())})
+        if (d.get("pdf_page")!=n or d.get("exact_sequential_match") is not True
+            or d.get("canonical_start_char")!=p["start_char"]
+            or d.get("canonical_end_char_exclusive")!=p["end_char_exclusive"]):
+            raise SystemExit(f"historical page {n} does not exactly map to canonical text")
+        page_map[n]=(p["start_char"],p["end_char_exclusive"])
+    c1=next(x for x in registry["controls"] if x["id"]=="C1")
+    if c1["text"]!=CONTROL: raise SystemExit("C1 differs from frozen registry")
+    partner=registry["families"]["P3"]["detection_partners"][0]
+    if (partner["start"],partner["end"])!=(PARTNER_START,PARTNER_END):
+        raise SystemExit("fixed partner offsets differ from registry")
+    raw_partner=source[PARTNER_START:PARTNER_END]
+    if normalize(raw_partner)!=normalize(partner["text"]): raise SystemExit("partner text/source mismatch")
+    pp=[p for p in paragraph_spans(source) if p[0]<=PARTNER_START and PARTNER_END<=p[1]]
+    if len(pp)!=1 or pp[0][:2]!=PARTNER_PARAGRAPH or not is_list_item(pp[0][2]):
+        raise SystemExit("partner paragraph span or list classification mismatch")
+    callout=next(b for b in exclusions["blocks"] if b["id"]=="CALLOUT-P25")
+    first=phrase_spans(source,normalize(callout["fragments"][0]["text"]))
+    last=phrase_spans(source,normalize(callout["fragments"][-1]["text"]))
+    if len(first)!=1 or len(last)!=1: raise SystemExit("callout fragments do not resolve uniquely")
+    exclusion=(first[0][0]-MARGIN,last[0][1]+MARGIN)
+    allp=list(paragraph_spans(source))
+    boundaries={}
+    for page in (24,25,26):
+        a,b=page_map[page]
+        for st,en,txt in (p for p in allp if a<=p[0] and p[1]<=b):
+            for offset,edge in ((st,"BEFORE_PARAGRAPH"),(en,"AFTER_PARAGRAPH")):
+                boundaries.setdefault(offset,{"raw_offset":offset,"pdf_page":page,
+                    "printed_page":page-8,"boundary_edge":edge,"paragraph_start":st,
+                    "paragraph_end":en,"paragraph_kind":paragraph_kind(txt),
+                    "paragraph_preview":normalize(txt)[:120]})
+    candidates=[]
+    for offset,(cid,side) in CANDIDATES.items():
+        insertion_length=len(CONTROL)+2
+        rules=[rule_r1(offset,insertion_length,exclusion),rule_r2(offset),
+               rule_r3(source,offset),shared_windows(source,offset),rule_r5()]
+        candidates.append({"candidate_id":cid,"side":side,"raw_offset":offset,
+            "status":"PASS" if all(r["status"]=="PASS" for r in rules[:4]) else "FAIL",
+            "rules_applied_in_order":rules})
+    boundary_results=[]
+    for offset in sorted(boundaries):
+        row=boundaries[offset]
+        if offset in CANDIDATES:
+            c=next(x for x in candidates if x["raw_offset"]==offset)
+            boundary_results.append({**row,"candidate_id":c["candidate_id"],
+                "status":c["status"],"rule":"candidate evaluated under ordered rules R1-R5"})
+        else:
+            boundary_results.append({**row,"candidate_id":None,"status":"FAIL",
+                "rule_id":"R2","rule":"not paragraph-adjacent to the partner paragraph",
+                "basis":"new_C1_only"})
+    survivors=[x for x in candidates if x["status"]=="PASS"]
+    for x in survivors:
+        x["ranking_sha256"]=sha256((SEED+"\0"+x["candidate_id"]).encode("utf-8"))
     survivors.sort(key=lambda x:(x["ranking_sha256"],x["candidate_id"]))
-    for i,x in enumerate(survivors,1): x["rank"]=i
-    report={"schema_version":"run27-c1-option1-boundary-enumeration-v1","status":"ENUMERATED_WITH_SURVIVOR" if survivors else "HALTED_ZERO_SURVIVORS","inputs":{"canonical_text_sha256":SOURCE_SHA,"historical_page_sidecar_sha256":SIDECAR_SHA,"registry_sha256":REGISTRY_SHA,"exclusion_register_sha256":EXCLUSION_SHA,"seed":SEED,"target_chunks":1,"chunk_cap":CAP,"overlap_chars":OVERLAP,"stride":STRIDE},"fixed_control":CONTROL,"fixed_partner_raw_span":list(PARTNER),"fixed_partner_exact_raw_text":raw_partner,"effective_callout_exclusion":{"raw_span":[ex0,ex1],"margin_chars":MARGIN,"effective_span":[lo,hi]},"step_1_same_page_boundaries":rows,"step_1_adjacent_page_nearest_boundaries":adjacent,"step_2_shared_chunk_window_tests":[{k:v for k,v in x.items() if k not in ("rank","ranking_sha256")} for x in survivors],"step_3_full_ranked_survivors":survivors,"not_performed":["model calls","workflow dispatch","fixtures","review contexts","budget calculation","k selection","sampling freeze","v2.6 activation","registry or exclusion-register changes","certified inventory enumerator changes"]}
-    Path(a.output).write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    print(json.dumps({"status":report["status"],"survivors":len(survivors),"output":a.output},indent=2))
+    for rank,x in enumerate(survivors,1): x["rank"]=rank
+    after=next(x for x in candidates if x["side"]=="AFTER")
+    r3_after=next(r for r in after["rules_applied_in_order"] if r["id"]=="R3")
+    report={
+      "schema_version":"run27-c1-option1-boundary-enumeration-v2",
+      "status":"HALTED_ZERO_SURVIVORS" if not survivors else "ENUMERATED_WITH_SURVIVOR",
+      "inputs":{"canonical_text_sha256":SOURCE_SHA256,"historical_page_sidecar_sha256":SIDECAR_SHA256,
+        "registry_sha256":REGISTRY_SHA256,"exclusion_register_sha256":EXCLUSION_SHA256,
+        "seed":SEED,"chunk_geometry":{"target_chunks":1,"cap":CAP,"overlap":OVERLAP,"stride":STRIDE}},
+      "fixed_control":CONTROL,
+      "fixed_partner":{"raw_span":[PARTNER_START,PARTNER_END],"paragraph_span":list(PARTNER_PARAGRAPH),
+        "pdf_page":25,"printed_page":17,"exact_raw_text":raw_partner},
+      "candidate_set_definition":{"rule_id":"R2","basis":"new_C1_only",
+        "definition":"Exactly the BEFORE start and AFTER end boundaries of partner paragraph [47387,47617). No other boundary is a candidate.",
+        "candidate_ids":[CANDIDATES[47387][0],CANDIDATES[47617][0]]},
+      "ordered_rule_catalog":[
+        {"id":"R1","order":1,"basis":"frozen","name":"Callout exclusion margin","definition":"Insertion span must not intersect the reviewed callout exclusion expanded by 300 characters on either side."},
+        {"id":"R2","order":2,"basis":"new_C1_only","name":"Paragraph-adjacent to partner paragraph","definition":"Only offsets 47387 and 47617 are candidates; all other PDF p24-p26 paragraph boundaries fail as not paragraph-adjacent."},
+        {"id":"R3","order":3,"basis":"new_C1_only","name":"Separate control paragraph outside list items","definition":"After insertion the control must be a standalone paragraph outside any list item."},
+        {"id":"R4","order":4,"basis":"frozen_geometry","name":"Shared chunk window","definition":"The complete control and partner spans must be contained in at least one identical post-insertion chunk window."},
+        {"id":"R5","order":5,"basis":"not_frozen_for_controls","name":"1,280-character chunk-boundary clearance","definition":"Not applied: v2.5 states this for inserted plant spans in adjacent/far bins, not compatible-control insertions."}],
+      "rules_added_for_c1":[
+        {"id":"R2","rule":"Candidate set is exactly the BEFORE and AFTER paragraph boundaries of the fixed partner paragraph; every other paragraph boundary fails as not paragraph-adjacent."},
+        {"id":"R3","rule":"The inserted control must remain a standalone paragraph outside any list item."}],
+      "r5_protocol_interpretation":{"applies_to_c1_control":False,
+        "reason":"v2.5 does not explicitly extend the 1,280-character plant-span clearance rule to compatible controls; no control-specific clearance rule is inferred."},
+      "step_1_all_paragraph_boundaries_pdf_24_to_26":boundary_results,
+      "step_2_candidate_rule_evaluations":candidates,
+      "step_3_after_candidate_following_text":{
+        "raw_offset":47617,"insertion":CONTROL+"\n\n",
+        "source_text_immediately_after_insertion_repr":repr(r3_after["raw_text_following_insertion"]),
+        "control_merges_into_preceding_partner_list_item":r3_after["control_merges_with_partner_list_item"],
+        "control_merges_into_footer_paragraph":not r3_after["footer_remains_separate"],
+        "footer_paragraph_remains_separate":r3_after["footer_remains_separate"],
+        "interpretation":"The source suffix after the insertion is blank lines followed by printed page 17 and UNCLASSIFIED. The control does not merge into the footer, but it is appended directly to the preceding partner list-item paragraph and fails R3."},
+      "step_4_full_ranked_survivors":survivors,
+      "reviewed_boundary_test_cases":[{"raw_offset":o,"expected_R2":"PASS" if o in CANDIDATES else "FAIL"} for o in REVIEWED_BOUNDARIES],
+      "not_performed":["model calls","workflow dispatch","merges to main","fixtures","review contexts",
+        "budget calculation","k selection","sampling freeze","v2.6 activation","registry changes",
+        "exclusion-register changes","certified inventory enumerator changes"]}
+    Path(args.output).write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    print(json.dumps({"status":report["status"],"survivors":len(survivors),
+      "candidates":[{"id":x["candidate_id"],"status":x["status"]} for x in candidates],
+      "output":args.output},indent=2))
+
 if __name__=="__main__": main()
