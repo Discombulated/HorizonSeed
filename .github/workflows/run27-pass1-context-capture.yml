@@ -55,41 +55,50 @@ jobs:
               with urllib.request.urlopen(request, timeout=20) as response:
                   return json.load(response)
 
-          def pass1_succeeded(run_id, attempt=None):
-              if attempt is None:
-                  jobs_url = f"{api}/repos/{repo}/actions/runs/{run_id}/jobs?per_page=100"
-              else:
-                  jobs_url = f"{api}/repos/{repo}/actions/runs/{run_id}/attempts/{attempt}/jobs?per_page=100"
+          def pass1_state(run_id, attempt):
+              jobs_url = f"{api}/repos/{repo}/actions/runs/{run_id}/attempts/{attempt}/jobs?per_page=100"
               jobs = get_json(jobs_url).get("jobs", [])
               for job in jobs:
                   for step in job.get("steps", []):
-                      if (step.get("name") == "Run the single-worker Pass 1 extraction"
-                              and step.get("conclusion") == "success"):
-                          return True
-              return False
+                      if step.get("name") != "Run the single-worker Pass 1 extraction":
+                          continue
+                      if step.get("conclusion") == "success":
+                          return "success"
+                      if (step.get("status") == "in_progress"
+                              or (step.get("status") == "completed"
+                                  and step.get("conclusion") != "skipped")):
+                          return "started"
+              return "not_started"
 
           runs_url = f"{api}/repos/{repo}/actions/workflows/{workflow}/runs?per_page=100"
           runs = get_json(runs_url).get("workflow_runs", [])
-          prior = [run for run in runs if int(run.get("id", 0)) != current_run]
-          for run in prior:
-              if pass1_succeeded(int(run["id"])):
-                  raise SystemExit(
-                      f"Pass 1 already completed successfully in run {run['id']}; "
-                      "the first complete context is frozen and must not be regenerated."
-                  )
-          for attempt in range(1, current_attempt):
-              if pass1_succeeded(current_run, attempt=attempt):
-                  raise SystemExit(
-                      f"Pass 1 already completed successfully in attempt {attempt}; "
-                      "the first complete context is frozen and must not be regenerated."
-                  )
-          if (prior or current_attempt > 1) and not retry_approved:
-              summary = [
-                  {"id": run.get("id"), "status": run.get("status"), "conclusion": run.get("conclusion")}
-                  for run in prior[:10]
-              ]
+          prior_started = []
+          prior_success = []
+          for run in runs:
+              run_id = int(run.get("id", 0))
+              if run_id == current_run:
+                  attempts = range(1, current_attempt)
+              else:
+                  attempts = range(1, int(run.get("run_attempt", 1)) + 1)
+              for attempt in attempts:
+                  state = pass1_state(run_id, attempt)
+                  if state == "success":
+                      prior_success.append((run_id, attempt))
+                  elif state == "started":
+                      prior_started.append((run_id, attempt))
+
+          if prior_success:
+              run_id, attempt = prior_success[0]
               raise SystemExit(
-                  "A prior Pass 1 attempt exists. A rerun requires explicit retry_approved=true. "
+                  f"Pass 1 already completed successfully in run {run_id}, attempt {attempt}; "
+                  "the first complete context is frozen and must not be regenerated."
+              )
+          if prior_started and not retry_approved:
+              summary = [{"run_id": run_id, "attempt": attempt}
+                         for run_id, attempt in prior_started[:10]]
+              raise SystemExit(
+                  "A prior run reached the Pass 1 extraction step but did not complete successfully. "
+                  "A retry requires explicit retry_approved=true. "
                   + json.dumps(summary)
               )
 
