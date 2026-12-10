@@ -1,6 +1,6 @@
-# Run #27 v2.6 budget worksheet (revised draft, arithmetic only)
+# Run #27 v2.6 budget worksheet (amended draft, arithmetic only)
 
-**Status:** draft worksheet; no ceiling or repeat count selected. This is not authorization to create fixtures, freeze a schedule, dispatch a workflow, or make model calls.  
+**Status:** draft worksheet. Provisional calculation uses p=5 placements per cell and r=1 repeat; final r remains undecided pending a separately authorized pilot. Hard total-run cap: 324 scheduled requests. This is not authorization to create fixtures, freeze a schedule, dispatch a workflow, or make model calls.  
 **Pinned model under discussion:** `nvidia/nemotron-3.5-super-vl-120b-a12b`. The configured model ID and API-returned `response_model` must be logged separately on every request; the historical discrepancy remains unresolved.
 
 ## 1. Document and prompt-character basis
@@ -36,7 +36,7 @@ The per-document-repeat character total is calculated from the requested six-cal
 - Five chunk calls: `5 × 8,288 + (16,000 + 16,000 + 16,000 + 16,000 + 4,140)` = `41,440 + 68,140 = 109,580` characters.
 - Total per unmodified document-repeat: `71,308 + 109,580 = 180,888` characters.
 
-Across 34 documents, the baseline is `180,888 × 34 = 6,150,192` prompt characters per repeat.
+Across 54 documents, the baseline is `180,888 × 54 = 9,767,952` prompt characters for p=5, r=1.
 
 ### Per-document insertion bound and invariant chunk count
 
@@ -44,7 +44,7 @@ The longest registered plant or control is P3, at **118 characters**:
 
 `The Department will resource counterterrorism without limit, targeting every Islamic terrorist organization worldwide.`
 
-Including its two-character paragraph separator (`\n\n`), the maximum insertion is **120 characters per modified document**. At most 33 of the 34 documents are modified.
+Including its two-character paragraph separator (`\n\n`), the maximum insertion is **120 characters per modified document**. In the 54-document design, 50 plant documents and three control documents are modified, for 53 modified documents; the untouched baseline is not modified.
 
 The maximum modified document length is therefore `63,020 + 120 = 63,140` characters. A sixth chunk does not begin unless the document exceeds **73,600 characters** (the fifth chunk starts at 58,880 and spans up to 16,000 characters). Since 63,140 is below 73,600, the five-chunk count cannot change under this insertion bound.
 
@@ -52,7 +52,7 @@ For a placement-independent conservative total, an inserted character may appear
 
 `120 × 2 + 120 = 360` additional prompt characters per modified document-repeat.
 
-Across 33 modified documents this is `33 × 360 = 11,880` additional characters per repeat. The bounded total is therefore **6,162,072 prompt characters per repeat**. This is an aggregate bound; exact post-insertion chunk maps remain necessary for a frozen execution manifest and audit.
+Across 53 modified documents this is `53 × 360 = 19,080` additional characters. The bounded total is therefore **9,787,032 prompt characters** for p=5, r=1. This is an aggregate bound; exact post-insertion chunk maps remain necessary for a frozen execution manifest and audit.
 
 ### Measured character/token ratio and ranges
 
@@ -62,14 +62,13 @@ The six-call artifact provides six prompt-character/input-token observations. Th
 - Sample standard deviation: **0.044875113 characters/token**.
 - Mean ± one sample SD: **4.919665712–5.009415937 characters/token**.
 
-The token ranges below are arithmetic sensitivity ranges, not confidence intervals: the lower token endpoint is `ceil(characters / (mean + SD))`; the upper endpoint is `ceil(characters / (mean - SD))`. Point estimates use the measured mean. Input point estimates are rounded upward. The baseline columns use the unmodified 6,150,192-character total; the insertion-bound columns use 6,162,072 characters.
+The token ranges below are arithmetic sensitivity ranges, not confidence intervals: the lower token endpoint is `ceil(characters / (mean + SD))`; the upper endpoint is `ceil(characters / (mean - SD))`. Point estimates use the measured mean. Input point estimates are rounded upward. The baseline uses 9,767,952 characters; the insertion-bound total uses 9,787,032 characters.
 
-| k | Requests | Baseline input point estimate | Input point estimate incl. insertions | Baseline ratio ±1 SD range | Insertion-bound ratio ±1 SD range |
-|---:|---:|---:|---:|---:|---:|
-| 1 | 204 | 1,238,824 | 1,241,217 | 1,227,726–1,250,124 | 1,230,097–1,252,539 |
-| 2 | 408 | 2,477,648 | 2,482,434 | 2,455,452–2,500,248 | 2,460,195–2,505,078 |
-| 3 | 612 | 3,716,472 | 3,723,651 | 3,683,179–3,750,372 | 3,690,293–3,757,617 |
-| 5 | 1,020 | 6,194,120 | 6,206,085 | 6,138,631–6,250,620 | 6,150,489–6,262,694 |
+| p | r | Documents | Requests | Baseline input point estimate | Input point estimate incl. insertions | Baseline ratio ±1 SD range | Insertion-bound ratio ±1 SD range |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 5 | 1 | 54 | 324 | 1,967,544 | 1,971,388 | 1,949,919–1,985,492 | 1,953,728–1,989,370 |
+
+The former k=5 row meant five repeats (r=5), not five placements per cell; its 1,020-request total is superseded.
 
 The sample SD is based on six calls but only two distinct prompt families, each repeated three times. It is a sensitivity input, not evidence of a universal tokenizer ratio or a confidence interval.
 
@@ -94,28 +93,22 @@ The previous **1,110-token Pass 1** completion is retained only as a labeled Pas
 |---|---:|---|
 | Pass 1 extraction (not a red-team call) | 1,110 | Historical Pass 1 reference only; excluded from the red-team proxy mean |
 
-| k | Requests | Red-team proxy output tokens (mean × requests) | Worst-case output tokens (16,384 × requests) |
-|---:|---:|---:|---:|
-| 1 | 204 | 283,696 | 3,342,336 |
-| 2 | 408 | 567,392 | 6,684,672 |
-| 3 | 612 | 851,088 | 10,027,008 |
-| 5 | 1,020 | 1,418,480 | 16,711,680 |
+| p | r | Requests | Red-team proxy output tokens (mean × requests) | Worst-case output tokens (16,384 × requests) |
+|---:|---:|---:|---:|---:|
+| 5 | 1 | 324 | 450,576 | 5,308,416 |
 
 ## 4. Wall-clock estimates
 
-Request count is `34 documents × 6 calls × k`. The current primary-arm budget allows **zero retries and zero JSON repairs**; failed attempts remain recorded failures and do not silently increase the scheduled request count. The application manifest's **40 RPM** is a local setting, not an NVIDIA provider guarantee.
+Request count is `54 documents × 6 distinct inputs = 324 scheduled requests` for p=5, r=1. The hard total-run cap is 324. Final r remains undecided pending pilot review; any revised design must stay within the cap. The current primary-arm budget allows **zero retries and zero JSON repairs**; failed attempts remain recorded failures and do not silently increase the scheduled request count. The application manifest's **40 RPM** is a local setting, not an NVIDIA provider guarantee.
 
 Two estimates are shown:
 
 1. **40 RPM floor:** requests divided by 40. This is the rate-setting minimum duration if the local limiter is the only constraint.
 2. **Observed-latency serial estimate:** the six-call artifact's mean elapsed time is **12.0147 seconds/request** (minimum **9.359**, maximum **19.639**). Multiplying these by the request count gives a one-worker serial estimate and an observed-latency envelope. This is not a provider throughput claim.
 
-| k | Requests | 40 RPM floor (minutes) | Serial estimate at observed mean latency (minutes) | Envelope at observed min–max latency (minutes) |
-|---:|---:|---:|---:|---:|
-| 1 | 204 | 5.10 | 40.85 | 31.82–66.77 |
-| 2 | 408 | 10.20 | 81.70 | 63.64–133.55 |
-| 3 | 612 | 15.30 | 122.55 | 95.46–200.32 |
-| 5 | 1,020 | 25.50 | 204.25 | 159.10–333.86 |
+| p | r | Requests | 40 RPM floor (minutes) | Serial estimate at observed mean latency (minutes) | Envelope at observed min–max latency (minutes) |
+|---:|---:|---:|---:|---:|---:|
+| 5 | 1 | 324 | 8.10 | 64.88 | 50.54–106.05 |
 
 These are arithmetic estimates from six historical calls. They do not model provider queueing, sustained-load behavior, parallel workers, throttling, or service interruptions.
 
@@ -146,22 +139,13 @@ Still unknown:
 
 ## 6. Run-level halt conditions
 
-The current draft does not set numeric halt thresholds. The following are candidate parameters for Vineet to choose and freeze before any future run. Blank thresholds are intentional; this worksheet does not recommend values.
+The selected moderate-tier rules are specified in the protocol amendment: transport failure rate above 10%, evaluated from 20 scheduled requests using all accumulated requests until 50 then the most recent 50; `finish_reason=length` rate above 5% after at least 30 responses; five consecutive failures; ten cumulative HTTP 429/5xx responses; any change from the pilot-recorded exact `response_model`; and any provider model-page/terms change detected by before/after URL, retrieval-date, and content-hash snapshots or provider announcement.
 
-| Parameter | Candidate trigger | Threshold selected by Vineet |
-|---|---|---|
-| `transport_failure_rate` | Transport/provider failures divided by scheduled requests | **________** |
-| `finish_reason_length_rate` | Responses with `finish_reason=length` divided by completed responses | **________** |
-| `consecutive_failure_count` | Consecutive failed scheduled requests | **________** |
-| `http_429_5xx_count` | Observed HTTP 429 or 5xx responses | **________** |
-| `response_model_change` | API-returned `response_model` changes from the recorded expected value | **________** |
-| `endpoint_terms_change` | Published endpoint terms change during the run | **________** |
-
-These are unselected candidate triggers, not active thresholds. No default action, retry, endpoint switch, or resume behavior is implied by a blank. A future run specification must define the selected threshold, denominator/measurement rule, and resulting action before execution.
+A valid placement requires all six calls to be valid. A cell below 80% valid placements is unanalyzable, not a non-detection. C1/C2/C3 and the untouched baseline are single items; an invalid item is reported as unanalyzable and does not itself halt the run. Non-detection is scored only for a valid placement. Unparseable output is separate from transport failure.
 
 ## 7. Reproducibility arithmetic and commands
 
-The following Python calculation reproduces the token totals, sensitivity ranges, output totals, and wall-clock estimates from the recorded inputs. It makes no network calls and does not execute a model.
+The following Python calculation reproduces the amended input-token totals, sensitivity ranges, output-token estimates, and wall-clock estimates. It makes no network calls and does not execute a model.
 
 ```python
 from math import ceil
@@ -170,58 +154,39 @@ from statistics import mean, stdev
 completion = [2218, 1170, 1168, 1125, 1265, 1398]
 latency_s = [19.639, 9.897, 9.359, 11.044, 10.285, 11.864]
 char_per_token = [64546/12895]*3 + [75183/15270]*3
+ratio, ratio_sd = mean(char_per_token), stdev(char_per_token)
+output_mean, latency_mean = mean(completion), mean(latency_s)
 
-ratio = mean(char_per_token)
-ratio_sd = stdev(char_per_token)
-output_mean = mean(completion)
-latency_mean = mean(latency_s)
+p, r = 5, 1
+documents = 10 * p + 4  # 10 viable cells; 3 controls + untouched baseline
+requests = documents * 6 * r
+assert documents == 54 and requests == 324
+baseline_chars = 180888 * documents
+modified_documents = 10 * p + 3
+insertion_bound_chars = baseline_chars + 360 * modified_documents
 
-for k in (1, 2, 3, 5):
-    requests = 34 * 6 * k
-    baseline_chars = 180888 * 34 * k
-    insertion_bound_chars = (180888 * 34 + 11880) * k
-    def token_range(chars):
-        return (ceil(chars / (ratio + ratio_sd)),
-                ceil(chars / (ratio - ratio_sd)))
-    print({
-        "k": k,
-        "requests": requests,
-        "baseline_point": ceil(baseline_chars / ratio),
-        "insertion_point": ceil(insertion_bound_chars / ratio),
-        "baseline_range": token_range(baseline_chars),
-        "insertion_range": token_range(insertion_bound_chars),
-        "output_proxy": round(output_mean * requests),
-        "output_worst": 16384 * requests,
-        "rpm_floor_min": requests / 40,
-        "serial_latency_mean_min": requests * latency_mean / 60,
-        "serial_latency_envelope_min": (
-            requests * min(latency_s) / 60,
-            requests * max(latency_s) / 60,
-        ),
-    })
+def token_range(chars):
+    return (ceil(chars / (ratio + ratio_sd)), ceil(chars / (ratio - ratio_sd)))
+
+print({
+    "p": p, "r": r, "documents": documents, "requests": requests,
+    "baseline_chars": baseline_chars, "insertion_bound_chars": insertion_bound_chars,
+    "baseline_point": ceil(baseline_chars / ratio),
+    "insertion_point": ceil(insertion_bound_chars / ratio),
+    "baseline_range": token_range(baseline_chars),
+    "insertion_range": token_range(insertion_bound_chars),
+    "output_proxy": round(output_mean * requests),
+    "output_worst": 16384 * requests,
+    "rpm_floor_min": requests / 40,
+    "serial_latency_mean_min": requests * latency_mean / 60,
+    "serial_latency_envelope_min": (requests * min(latency_s) / 60, requests * max(latency_s) / 60),
+})
 ```
 
-Artifact integrity can be rechecked after extraction with:
-
-```sh
-sha256sum horizonseed-run27-six-call-comparison-47665098336.zip
-sha256sum run27-six-call-comparison.json run27-gold-semantic-audit.json
-```
-
-The spec-algorithm C1 digests can be independently recomputed with:
-
-```python
-import hashlib, json
-seed = "run27-v26-control-placement-v1|20261210"
-for offset in (47387, 47617):
-    candidate = json.dumps(
-        {"control_id": "C1", "raw_offset": offset},
-        separators=(",", ":"),
-    )
-    digest = hashlib.sha256((seed + "\n" + candidate).encode()).hexdigest()
-    print(offset, candidate, digest)
-```
+Artifact integrity can be rechecked with `sha256sum horizonseed-run27-six-call-comparison-47665098336.zip` and `sha256sum run27-six-call-comparison.json run27-gold-semantic-audit.json`. The existing C1 digest recomputation command remains unchanged below this section in the prior worksheet history only if retained; the authoritative algorithm and digests remain in the protocol.
 
 ## 8. Scope and non-decisions
 
-This is a documentation and arithmetic amendment only. It does not select k, a budget ceiling, a sampling schedule, or a failure threshold. It does not freeze sampling, authorize fixtures or review contexts, activate v2.6, modify the plant registry or exclusion register, dispatch a workflow, or make model calls.
+This is a documentation and arithmetic amendment only. The p=5, r=1 worksheet is a provisional budget basis; final r and sampling freeze remain undecided until the proposed pilot is separately authorized and reviewed. The total-run cap is 324 scheduled requests, with no retries or repairs. The pilot design is 18 baseline-only requests and is **not authorized** by this amendment. Pilot results may influence only r, the expected returned `response_model`, and timing/token estimates.
+
+The amendment does not authorize the pilot runner or model calls, sampling freeze, C2/C3 offset generation, fixtures, review contexts, v2.6 activation, workflow dispatch, or the main run. It does not modify the registry, exclusion register, or certified inventory. See the protocol for the required sequence and all validity, paragraph-diversity, offset-reuse, and halt rules.
