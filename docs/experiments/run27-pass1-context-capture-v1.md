@@ -74,3 +74,28 @@ On success, these files are committed only to the dedicated branch artifacts/run
 NVIDIA_API_KEY is exposed only to the **Run the single-worker Pass 1 extraction** step. The source-validation step and the separate **Build full-template context from saved Pass 1 output** step have no NVIDIA key. The latter runs only deterministic local parsing, domain detection, and prompt rendering. The commit job receives only the GitHub token, and upload steps receive no NVIDIA key. No step after the Pass 1 extraction makes a model call. The workflow has only workflow_dispatch; no automatic dispatch or model execution is configured.
 
 GitHub requires a workflow_dispatch workflow to exist on the repository's default branch before it can be manually dispatched. This PR targets main; no run can be dispatched from this unmerged PR. After the user reviews and merges it, the workflow will be available for manual dispatch.
+
+## Keyless recovery after successful Pass 1
+
+A successful Pass 1 extraction is a one-shot event. If the later **Build full-template context from saved Pass 1 output** step fails, the workflow intentionally blocks another extraction, even when `retry_approved=true`. Do not dispatch the workflow again to recover this condition: that would either be blocked by the success guard or risk violating the one-extraction freeze rule.
+
+Recover the already-saved response data from the failed run's 30-day artifact named `run27-pass1-context-failure-<run_id>`. The extraction step writes its raw and parsed response records and `pass1-context.json` before the separate template-build step runs. Preserve the downloaded artifact unchanged and record its run ID and archive SHA-256 before working on a copy.
+
+Perform recovery offline, with no NVIDIA key and no network/API access:
+
+1. Download the failure artifact from the original workflow run and extract it into a local recovery directory. Verify the artifact's recorded file hashes against `SHA256SUMS`; do not edit or regenerate the saved response files.
+2. Check out the exact workflow/runner revision used by that run (the workflow run's `github.sha`) and check out the pinned source commit `58431f346eba8d23f6d990a365ccd4e223bdaf82` in a separate source directory. Do not substitute the current `main` runner or a newer source revision.
+3. In an offline environment, with `NVIDIA_API_KEY` unset, run the existing keyless builder against the preserved artifact directory:
+   
+   ```bash
+   env -u NVIDIA_API_KEY python tools/run27_pass1_context_capture.py \
+     --source-root source \
+     --output-dir recovery-artifact \
+     --build-template-context
+   ```
+
+4. The builder must replay the saved Pass 1 responses, verify the replay against the saved `pass1-context.json`, and then produce the deterministic full-template `context.json` and updated hashes. It must not make model/API calls. If replay verification or any source/hash check fails, stop and preserve the original artifact; do not manually construct or patch the context.
+5. Retain both the untouched original artifact and the recovered output, with their hashes and provenance recorded. Review the recovered manifest and `SHA256SUMS` before any later repository commit. Recovery does not authorize Pass 2, fixture generation, review-context generation, scoring, or experiment execution.
+
+This is a manual, keyless recovery procedure for the already-completed extraction, not a second Pass 1 run. If the artifact is unavailable, incomplete, or fails replay, halt and return for a separate decision. Do not request another extraction as an automatic fallback.
+
