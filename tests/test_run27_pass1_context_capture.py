@@ -8,8 +8,9 @@ SPEC = importlib.util.spec_from_file_location(
 )
 MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
-blob_sha, build_context, context_hash, normalize, replay = (
-    MODULE.blob_sha, MODULE.build_context, MODULE.context_hash, MODULE.normalize, MODULE.replay
+blob_sha, build_context, build_full_template_context, context_hash, normalize, replay = (
+    MODULE.blob_sha, MODULE.build_context, MODULE.build_full_template_context,
+    MODULE.context_hash, MODULE.normalize, MODULE.replay
 )
 
 def parse_fenced_json(raw):
@@ -47,6 +48,24 @@ def test_context_merge_preserves_chunk_order_and_deduplicates():
     assert context["elements"]["numbers"] == ["10%", "20%"]
     assert "burden-sharing contradictions" in context["domain_snippet"]
 
+
+
+def test_full_template_context_uses_production_domain_result_and_hashes_payload():
+    pass1 = build_context([parsed_chunk("DoW", "Defense procurement", "10%")])
+    seen = {}
+    def detector(elements):
+        seen.update(elements)
+        return {"top_domain": "defense", "confidence": 1.0, "all_signals": {"defense": 4}}
+    template = "Domain={domain_snippet}\\nActors={actors}\\nDoc={text}"
+    payload = build_full_template_context(pass1, "canonical source", detector, template)
+    assert seen["policy_instruments"] == pass1["domain_detection_elements"]["policy_instruments"]
+    assert payload["domain_key"] == "defense"
+    assert "burden‑sharing contradictions" in payload["domain_snippet"]
+    assert payload["template_sha256"] == MODULE.sha256(template.encode("utf-8"))
+    assert payload["rendered_prompt_sha256"] == MODULE.sha256(payload["rendered_prompt"].encode("utf-8"))
+    unhashed = {k: v for k, v in payload.items() if k != "payload_sha256"}
+    assert payload["payload_sha256"] == context_hash(unhashed)
+    assert payload["pass1_context_sha256"] == context_hash(pass1)
 
 def test_context_accepts_the_pinned_comparison_unique_helper():
     calls = []
