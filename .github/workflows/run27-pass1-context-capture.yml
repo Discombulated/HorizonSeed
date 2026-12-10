@@ -25,8 +25,8 @@ jobs:
     steps:
       - name: Check frozen-context and prior-attempt guards
         env:
-          GH_TOKEN: ${{ github.token }
-          RETRY_APPROVED: ${{ inputs.retry_approved }
+          GH_TOKEN: ${{ github.token }}
+          RETRY_APPROVED: ${{ inputs.retry_approved }}
         run: |
           python - <<'PY'
           import json
@@ -118,13 +118,13 @@ jobs:
       - name: Check out workflow and runner code
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }
+          ref: ${{ github.sha }}
           persist-credentials: false
 
       - name: Check out the pinned source commit
         uses: actions/checkout@v4
         with:
-          repository: ${{ github.repository }
+          repository: ${{ github.repository }}
           ref: 58431f346eba8d23f6d990a365ccd4e223bdaf82
           path: source
           persist-credentials: false
@@ -148,7 +148,7 @@ jobs:
         id: pass1_run
         continue-on-error: true
         env:
-          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
         run: |
           python tools/run27_pass1_context_capture.py \
             --source-root source \
@@ -158,7 +158,7 @@ jobs:
         if: steps.pass1_run.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
-          name: run27-pass1-context-success-${{ github.run_id }
+          name: run27-pass1-context-success-${{ github.run_id }}
           path: pass1-output/
           if-no-files-found: error
           retention-days: 30
@@ -167,7 +167,7 @@ jobs:
         if: failure() || steps.pass1_run.outcome == 'failure'
         uses: actions/upload-artifact@v4
         with:
-          name: run27-pass1-context-failure-${{ github.run_id }
+          name: run27-pass1-context-failure-${{ github.run_id }}
           path: pass1-output/
           if-no-files-found: warn
           retention-days: 30
@@ -188,19 +188,19 @@ jobs:
       - name: Check out the workflow ref without persisted credentials
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }
+          ref: ${{ github.sha }}
           persist-credentials: false
 
       - name: Download the successful Pass 1 artifact
         uses: actions/download-artifact@v4
         with:
-          name: run27-pass1-context-success-${{ github.run_id }
+          name: run27-pass1-context-success-${{ github.run_id }}
           path: pass1-output
 
       - name: Commit the first complete frozen context
         id: commit_context
         env:
-          GH_TOKEN: ${{ github.token }
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           branch="artifacts/run27-pass1-context-frozen"
@@ -225,7 +225,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: run27-pass1-context-commit-failure-${{ github.run_id }
+          name: run27-pass1-context-commit-failure-${{ github.run_id }}
           path: pass1-output/
           if-no-files-found: warn
           retention-days: 30
