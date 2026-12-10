@@ -523,7 +523,7 @@ These parameters are a decision list, not active stop thresholds. No default, im
 
 ### Design and hard request cap
 
-The provisional design is **p = 5 placements per cell** and **r = 1 repeat**. Ten viable plant cells give 50 plant placements. With C1, C2, C3 and one untouched baseline, there are **54 documents**. Each document has six distinct scheduled inputs (five chunk calls and one whole-document call), giving **324 scheduled requests**. The total-run cap is **324 requests**. No retries, JSON repairs, endpoint switches, or substitutions are permitted. Failed attempts remain failed scheduled requests and do not create replacement calls. Final r remains undecided until pilot review. If r changes, re-budget without exceeding the 324-request cap; no schedule change is implied here.
+The provisional design is **p = 5 placements per cell** and **r = 1 repeat**. Ten viable plant cells give 50 plant placements. With C1, C2, C3 and one untouched baseline, there are **54 documents**. Each document has six distinct scheduled inputs (five chunk calls and one whole-document call), giving **324 scheduled requests**. The total-run cap is **324 requests**. No retries, JSON repairs, endpoint switches, or substitutions are permitted. Failed attempts remain failed scheduled requests and do not create replacement calls. Final r remains undecided until pilot review. A changed r requires a NEW total-run cap set only by Vineet's explicit approval (for example, r=2 means 648 requests); nothing may exceed the cap in force at the time, and this document changes no cap.
 
 The former worksheet row labelled k=5 represented **five repeats (r=5)** and 1,020 requests. It did not mean five placements per cell and does not apply.
 
