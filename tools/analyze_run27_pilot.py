@@ -38,7 +38,8 @@ def analyze(root: Path):
    "finish_reason_counts":dict(Counter(x.get("finish_reason") or "missing" for x in rows)),
    "attempt_records":len(rows)}
  categories=Counter(x.get("category","missing") for x in records)
- http_errors=sum(1 for x in records if isinstance(x.get("http_status"),int) and (x["http_status"]==429 or x["http_status"]>=500))
+ http_errors=sum(1 for x in records if isinstance(x.get("http_status"),int) and x["http_status"]>=400)
+ http_429_5xx=sum(1 for x in records if isinstance(x.get("http_status"),int) and (x["http_status"]==429 or x["http_status"]>=500))
  models=sorted({x["response_model"] for x in records if isinstance(x.get("response_model"),str)})
  by_input=defaultdict(list)
  for row in records:by_input[row["chunk_id"]].append(row)
@@ -58,7 +59,7 @@ def analyze(root: Path):
   "attempted_requests":attempted,"finished_records":len(records),"hard_attempt_cap":schedule["hard_attempt_cap"],
   "per_mode":modes,"category_counts":dict(categories),
   "transport_failure_rate":categories.get("transport_failure",0)/attempted if attempted else None,
-  "http_429_5xx_count":http_errors,"http_429_5xx_rate":http_errors/attempted if attempted else None,
+  "http_failure_count":http_errors,"http_failure_rate":http_errors/attempted if attempted else None,\n  "http_429_5xx_count":http_429_5xx,"http_429_5xx_rate":http_429_5xx/attempted if attempted else None,
   "distinct_response_model_strings":models,"per_input_repeat_identity_and_quote_spans":repeats,
   "note":"Report only. No revisit-r or other pilot decision is applied."}
 def main():
