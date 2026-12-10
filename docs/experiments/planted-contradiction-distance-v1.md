@@ -487,7 +487,7 @@ For each candidate, construct compact canonical JSON with fields in the stated o
 
 Then compute SHA-256 over the UTF-8 bytes of:
 
-`seed + "\\n" + canonical_candidate_json`
+`seed + "\n" + canonical_candidate_json`
 
 Recomputed under that specification algorithm:
 
