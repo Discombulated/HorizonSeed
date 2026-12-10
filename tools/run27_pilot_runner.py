@@ -90,8 +90,10 @@ def load_source(source_root: Path) -> dict[str,Any]:
          "template_sha256":sha256(template.encode()),"domain_detector":domain_ns["detect_domain_hints"],
          "parser":parser_ns["extract_json_from_response"],"get_content":parser_ns["_get_content"]}
 
-def build_inputs(source_root: Path,context_path: Path) -> dict[str,Any]:
+def build_inputs(source_root: Path,context_path: Path,context_root: Path) -> dict[str,Any]:
  source=load_source(source_root)
+ context_commit=subprocess.check_output(["git","-C",str(context_root.resolve()),"rev-parse","HEAD"],text=True).strip()
+ if context_commit!=FROZEN_CONTEXT_COMMIT: raise RuntimeError(f"Frozen context commit mismatch: {context_commit}")
  raw=context_path.read_bytes()
  require_hash(sha256(raw),FROZEN_CONTEXT_FILE_SHA256,"Frozen context file")
  context=json.loads(raw.decode("utf-8"))
@@ -341,10 +343,11 @@ def main(argv=None):
  group.add_argument("--execute",action="store_true")
  ap.add_argument("--source-root",type=Path,required=True)
  ap.add_argument("--context-path",type=Path,required=True)
+ ap.add_argument("--context-root",type=Path,required=True)
  ap.add_argument("--output-dir",type=Path,required=True)
  args=ap.parse_args(argv)
  try:
-  prepared=build_inputs(args.source_root,args.context_path)
+  prepared=build_inputs(args.source_root,args.context_path,args.context_root)
   if args.validate_only:
    result=validate_only(prepared,args.output_dir); print(json.dumps(result,ensure_ascii=False,indent=2)); return 0
   if args.dry_run:
