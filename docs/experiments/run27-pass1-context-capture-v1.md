@@ -37,7 +37,7 @@ The model context budget is 900,000 characters and the prompt safety margin is 8
 
 ## Context aggregation and replay
 
-The pinned tools/run_run27_six_call_comparison.py file contains its Pass 1 context aggregation inline in main(); it does not define a named context-extraction function. The capture runner factors that exact ordered merge, de-duplication, truncation, fallback-instrument, and fixed-domain-snippet logic into build_context. The pinned comparison-script blob is checked at runtime so the source basis cannot silently drift.
+The pinned tools/run_run27_six_call_comparison.py file contains its full Pass 1 context assembly inline in main(); it does not define a single named context-extraction function. It does define the unique(dst, vals) helper used by that assembly. The capture runner AST-loads and calls that exact helper from the pinned script, and factors the surrounding ordered merge, truncation, fallback-instrument, and fixed-domain-snippet steps into build_context. The pinned comparison-script blob is checked at runtime so the source basis cannot silently drift.
 
 For every chunk attempt, the runner saves the raw response, parsed result (or parse failure), prompt hash, chunk index/range, finish reason, usage, and inner retry details. It then aggregates successful chunk responses in ascending chunk-index order. Before declaring completion, it reparses the saved raw responses and rebuilds the context; the replayed parsed responses and context hash must exactly match the live aggregation.
 
