@@ -49,9 +49,9 @@ def test_cap_18_is_enforced(tmp_path):
    "prompt_chars":row["prompt_chars"],"start_utc":runner.utc_now()})
  finished,count=runner.read_ledger(ledger,s)
  assert count==18 and len(finished)==18
- try:runner.execute_schedule(p,tmp_path,Client(),"dry-run")
- except RuntimeError as exc:assert "cap" in str(exc).lower() or "attempt" in str(exc).lower()
- else:raise AssertionError("19th attempt not blocked")
+ client=Client();result=runner.execute_schedule(p,tmp_path,client,"dry-run")
+ assert result["attempt_count"]==18 and client.calls==0
+ assert len([x for x in ledger.read_text().splitlines() if json.loads(x)["event"]=="attempt_started"])==18
 def test_resume_preserves_ledger_count_and_skips_consumed_request(tmp_path):
  p=prepared();s=runner.make_schedule(p["inputs"]);ledger=tmp_path/"ledger.jsonl";first=s["requests"][0]
  runner.append_event(ledger,{"event":"attempt_started","request_id":first["request_id"],"mode":first["mode"],
@@ -81,8 +81,9 @@ def test_transport_failure_is_not_retried(tmp_path):
  p=prepared();client=Client(error=ConnectionError("offline"))
  runner.execute_schedule(p,tmp_path,client,"dry-run")
  rows=[json.loads(x) for x in (tmp_path/"ledger.jsonl").read_text().splitlines() if json.loads(x)["event"]=="attempt_finished"]
- assert client.calls==1 and rows[0]["category"]=="transport_failure"
+ assert client.calls==18 and rows[0]["category"]=="transport_failure"
  assert sum(x["category"]=="transport_failure" for x in rows)==18
+ assert len([x for x in (tmp_path/"ledger.jsonl").read_text().splitlines() if json.loads(x)["event"]=="attempt_started"])==18
 def test_validate_and_dry_run_do_not_require_api_key(monkeypatch,tmp_path):
  monkeypatch.delenv("NVIDIA_API_KEY",raising=False);p=prepared()
  report=runner.validate_only(p,tmp_path/"validate");assert report["api_key_read"] is False
