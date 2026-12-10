@@ -1,0 +1,87 @@
+{
+  "status": "PASS1_COMPLETE_CONTEXT_FROZEN",
+  "run_type": "new_current_source_configuration",
+  "not_a_run27_reproduction": true,
+  "first_complete_run_is_frozen": true,
+  "pass1_mode": "whole_document",
+  "whole_document_attempted": true,
+  "chunked_fallback_used": false,
+  "source_commit": "58431f346eba8d23f6d990a365ccd4e223bdaf82",
+  "workflow_run": {
+    "run_id": "48528494687",
+    "run_attempt": "1",
+    "workflow_sha": "ac4c0a295dbe2bd5e1183ea0d0f3aecf8c077d78",
+    "workflow_ref": "refs/heads/main"
+  },
+  "runtime": {
+    "python": "3.12.16 (main, Oct 26 2026, 02:48:44) [GCC 15.2.0]",
+    "openai": "1.109.1",
+    "httpx": "0.28.1"
+  },
+  "configuration": {
+    "configuration_id": "current-source-app-py-58431f3-pass1-one-worker-v2",
+    "classification": "new configuration; not a Run #27 reproduction",
+    "source_commit": "58431f346eba8d23f6d990a365ccd4e223bdaf82",
+    "source_blobs": {
+      "app.py": "7851f7aaf1b30899ecbed1bca40a9abf50891752",
+      "contradiction_logic.py": "45e0bc9ac5e3e0595f359ad326292c8b37622b0d",
+      "tools/run_run27_six_call_comparison.py": "898a48ae24b5b2d263587f00195a93a08263c3a1",
+      "gates.py": "5068da23713baad1308d789401fbe81b7660671a"
+    },
+    "canonical_text_sha256": "42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb",
+    "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+    "temperature": 0.3,
+    "whole_doc_model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+    "whole_doc_eligible": true,
+    "whole_doc_max_output_tokens": 8192,
+    "chunked_max_output_tokens": 6144,
+    "prompt_sha256": "b14651dd7545e365b5c12fc92a8922f28d911b08cf7eb4d8c8e79410200d49f2",
+    "json_mode": true,
+    "extra_body": {
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      }
+    },
+    "top_p": "omitted; provider default",
+    "seed": "omitted; no seed parameter",
+    "max_chars_ui_default": 25000,
+    "chunk_overlap": 0.1,
+    "fallback_chunk_size": 25000,
+    "fallback_chunk_step": 22500,
+    "fallback_chunk_count": 3,
+    "outer_retries_chunked": 1,
+    "inner_api_retries": 4,
+    "workers": 1,
+    "model_context_char_budget": 900000,
+    "whole_doc_context_char_budget": 900000,
+    "prompt_safety_margin": 800,
+    "rpm_limit": 40,
+    "max_total_api_attempts": 350,
+    "client_timeout_seconds": 120.0,
+    "client_connect_timeout_seconds": 30.0,
+    "openai_sdk_max_retries": 0,
+    "api_base_url": "https://integrate.api.nvidia.com/v1"
+  },
+  "chunk_ranges": [],
+  "api_attempt_count": 1,
+  "response_record_count": 1,
+  "pass1_context_sha256": "fe6bc8a0baf683b7bdd2da48ade880429cd40daf5dd18f844919e012fbb689d7",
+  "pass1_saved_response_replay_verified": true,
+  "domain_key": "defense",
+  "domain_snippet": "Focus on strategic overreach, capability gaps, escalation triggers, validation mismatches, and burden‑sharing contradictions.",
+  "template_sha256": "617e2a8f5ebdfd7790e533b158c854442f5b7b34f55419c4b5ac7b56ff9a9f02",
+  "payload_sha256": "d9573fc67f6f8a3eefffad0f0f041947ef6ac37e361eb8efa7663795bf646a85",
+  "rendered_prompt_sha256": "47030c5fe33f7399feeddbce3a550cf3e30425ee87f322b7fe9143a1dfee3ead",
+  "context_sha256": "d9573fc67f6f8a3eefffad0f0f041947ef6ac37e361eb8efa7663795bf646a85",
+  "full_template_context_built_in_separate_step": true,
+  "file_sha256": {
+    "raw-responses.json": "b06a37bacd8de217fde51289b728562a2cf8f7a5b6671a91b715a09904472e44",
+    "parsed-responses.json": "967e621b572761385b223ffb9462408c49bdaaf6cd2b32c2b4356d6882a9fee5",
+    "parsed-responses-final.json": "e7571437f8a45de0b548c7247ccc94803df54144af59e6136aba51c5fd739542",
+    "attempt-log.json": "8319b4f1717325770021d1a60b4c456c18d9abe30ce3cbc1d49bdbc4e5a37d51",
+    "declared-settings.json": "6b723fb5adf61e14b641f87a636db947c8b860e020707f369937f6887ff06a0b",
+    "pass1-context.json": "c1ddf98f8cff0980f080df84f988ed64b9be8ad8f463b902b1f426c992dd4243",
+    "pass1-stage.json": "189c1851e0acac17fa6ecbd89587bd97dd964df3faece6fb906d7e5e27cb3c39",
+    "context.json": "5adda5a0cc017c1c41bc397f51be4cf6d05cb4b3f0a080a50ea5067230ea9b53"
+  }
+}

@@ -1,0 +1,162 @@
+{
+  "actors": [
+    "President Trump",
+    "Secretary of War Pete Hegseth",
+    "Department of War (DoW)",
+    "Department of Homeland Security (DHS)",
+    "NATO allies",
+    "People's Liberation Army (PLA)",
+    "Congress",
+    "Joint Chiefs of Staff"
+  ],
+  "instruments": [
+    {
+      "name": "Golden Dome for America",
+      "description": "A homeland air defense system to cost-effectively defeat large missile barrages and other advanced aerial attacks, developed by the Department of War."
+    },
+    {
+      "name": "Trump Corollary to the Monroe Doctrine",
+      "description": "A policy asserting U.S. military enforcement of American interests in the Western Hemisphere, guaranteeing access to key terrain such as Greenland, the Gulf of America, and the Panama Canal."
+    },
+    {
+      "name": "NATO Hague Summit Defense Spending Standard",
+      "description": "A global standard for defense spending set at 3.5% of GDP on core military spending and an additional 1.5% on security-related spending, for a total of 5% of GDP."
+    },
+    {
+      "name": "Operation ABSOLUTE RESOLVE",
+      "description": "A military operation demonstrating decisive action against narco-terrorists, including actions against Nicolas Maduro."
+    },
+    {
+      "name": "Operation MIDNIGHT HAMMER",
+      "description": "A military operation that obliterated Iran's nuclear program and provided critical support to Israel's defense."
+    },
+    {
+      "name": "Operation ROUGH RIDER",
+      "description": "A campaign that degraded the Houthis' strike capabilities and compelled them to sue for peace and stop shooting at U.S. ships."
+    },
+    {
+      "name": "Operation SOUTHERN SPEAR",
+      "description": "An operation showing President Trump's seriousness about preventing narco-terrorists from trafficking lethal narcotics into the United States."
+    },
+    {
+      "name": "Abraham Accords",
+      "description": "A historic initiative to build integration between Israel and Arabian Gulf partners to promote shared interests in the Middle East."
+    }
+  ],
+  "domain_detection_elements": {
+    "policy_instruments": [
+      {
+        "name": "Golden Dome for America",
+        "description": "A homeland air defense system to cost-effectively defeat large missile barrages and other advanced aerial attacks, developed by the Department of War."
+      },
+      {
+        "name": "Trump Corollary to the Monroe Doctrine",
+        "description": "A policy asserting U.S. military enforcement of American interests in the Western Hemisphere, guaranteeing access to key terrain such as Greenland, the Gulf of America, and the Panama Canal."
+      },
+      {
+        "name": "NATO Hague Summit Defense Spending Standard",
+        "description": "A global standard for defense spending set at 3.5% of GDP on core military spending and an additional 1.5% on security-related spending, for a total of 5% of GDP."
+      },
+      {
+        "name": "Operation ABSOLUTE RESOLVE",
+        "description": "A military operation demonstrating decisive action against narco-terrorists, including actions against Nicolas Maduro."
+      },
+      {
+        "name": "Operation MIDNIGHT HAMMER",
+        "description": "A military operation that obliterated Iran's nuclear program and provided critical support to Israel's defense."
+      },
+      {
+        "name": "Operation ROUGH RIDER",
+        "description": "A campaign that degraded the Houthis' strike capabilities and compelled them to sue for peace and stop shooting at U.S. ships."
+      },
+      {
+        "name": "Operation SOUTHERN SPEAR",
+        "description": "An operation showing President Trump's seriousness about preventing narco-terrorists from trafficking lethal narcotics into the United States."
+      },
+      {
+        "name": "Abraham Accords",
+        "description": "A historic initiative to build integration between Israel and Arabian Gulf partners to promote shared interests in the Middle East."
+      }
+    ],
+    "actors": [
+      "President Trump",
+      "Secretary of War Pete Hegseth",
+      "Department of War (DoW)",
+      "Department of Homeland Security (DHS)",
+      "NATO allies",
+      "People's Liberation Army (PLA)",
+      "Congress",
+      "Joint Chiefs of Staff"
+    ],
+    "dependencies": [
+      "The Department's efforts will provide the undergirding strength for this approach.",
+      "Our readiness, lethality, range, and survivability—and, ultimately, the military options we provide—are directly linked to the DIB's ability to securely develop, field, sustain, resupply, and transport the equipment and materiel that affords us our warfighting advantage.",
+      "DoW will therefore prioritize cooperation and engagements with model allies—those who are spending as they need to and visibly doing more against threats in their regions, with critical but limited U.S. support—including through arms sales, defense industrial collaboration, intelligence-sharing, and other activities that leave our nations better off."
+    ],
+    "constraints": [
+      "It is neither America's duty nor in our nation's interest to act everywhere on our own, nor will we make up for allied security shortfalls from their leaders' own irresponsible choices.",
+      "The Department will prioritize the most important, consequential, and dangerous threats to Americans' interests.",
+      "DoW will maintain our ability to take focused, decisive action to defend U.S. interests."
+    ]
+  },
+  "elements": {
+    "numbers": [
+      "3.5% of GDP",
+      "1.5% of GDP",
+      "5% of GDP",
+      "81st Anniversary of D-Day",
+      "12-Day War",
+      "January 2025",
+      "JAN 23 2026",
+      "2026NDS",
+      "1000 DEFENSE PENTAGON",
+      "20301-1000"
+    ],
+    "timing": [
+      "January 2025",
+      "JAN 23 2026",
+      "for decades to come",
+      "over the remainder of the President's term",
+      "since January 2025",
+      "just a year ago"
+    ],
+    "geography": [
+      "Western Hemisphere",
+      "Indo-Pacific",
+      "First Island Chain (FIC)",
+      "Panama Canal",
+      "Gulf of America",
+      "Greenland",
+      "Europe",
+      "Middle East",
+      "Korean Peninsula",
+      "Africa",
+      "Arctic",
+      "South America",
+      "NATO's eastern members",
+      "Eastern Europe",
+      "U.S. Homeland"
+    ]
+  },
+  "dependencies": [
+    "The Department's efforts will provide the undergirding strength for this approach.",
+    "Our readiness, lethality, range, and survivability—and, ultimately, the military options we provide—are directly linked to the DIB's ability to securely develop, field, sustain, resupply, and transport the equipment and materiel that affords us our warfighting advantage.",
+    "DoW will therefore prioritize cooperation and engagements with model allies—those who are spending as they need to and visibly doing more against threats in their regions, with critical but limited U.S. support—including through arms sales, defense industrial collaboration, intelligence-sharing, and other activities that leave our nations better off."
+  ],
+  "constraints": [
+    "It is neither America's duty nor in our nation's interest to act everywhere on our own, nor will we make up for allied security shortfalls from their leaders' own irresponsible choices.",
+    "The Department will prioritize the most important, consequential, and dangerous threats to Americans' interests.",
+    "DoW will maintain our ability to take focused, decisive action to defend U.S. interests."
+  ],
+  "preconditions": [
+    "If our partners cannot or will not do their part, then we will be prepared to act decisively on our own, as the Joint Force demonstrated in Operation ABSOLUTE RESOLVE.",
+    "As President Trump has said, the war in Ukraine must end. As he has also emphasized, however, this is Europe's responsibility first and foremost."
+  ],
+  "mandates": [
+    "All Department of War components will adhere to the guidance and direction enclosed.",
+    "DoW will therefore prioritize efforts to seal our borders, repel forms of invasion, and deport illegal aliens in coordination with the Department of Homeland Security (DHS).",
+    "DoW will therefore provide the President with credible options to guarantee U.S. military and commercial access to key terrain from the Arctic to South America, especially Greenland, the Gulf of America, and the Panama Canal.",
+    "The Department will therefore incentivize and enable NATO allies to take primary responsibility for Europe's conventional defense with critical but more limited U.S. support.",
+    "Central to this effort, DoW will work closely with our allies to ensure that they deliver on the defense spending pledge that they made at the Hague Summit."
+  ]
+}

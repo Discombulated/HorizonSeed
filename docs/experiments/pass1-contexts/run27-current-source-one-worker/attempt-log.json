@@ -1,0 +1,41 @@
+[
+  {
+    "stage": "whole_document",
+    "chunk_index": 0,
+    "chunk_start": 0,
+    "chunk_end": 63020,
+    "outer_attempt": 0,
+    "prompt_sha256": "d1a8de3f4c5e35af1c5ddf9f3ba2e294cb92a22c2c273f78372d36953a5c724e",
+    "status": "response_received",
+    "inner_api_attempts": 1,
+    "inner_attempt_log": [
+      {
+        "inner_attempt": 1,
+        "json_mode": true,
+        "status": "response_received",
+        "response_id": "chatcmpl-49e580f8-d7a7-4f6f-8296-1e2381f45464"
+      }
+    ],
+    "finish_reason": "stop",
+    "response_model": "private/nvidia/nemotron-3.5-super-120b-a12b",
+    "response_id": "chatcmpl-49e580f8-d7a7-4f6f-8296-1e2381f45464",
+    "usage": {
+      "completion_tokens": 1110,
+      "prompt_tokens": 12832,
+      "total_tokens": 13942,
+      "completion_tokens_details": {
+        "accepted_prediction_tokens": null,
+        "audio_tokens": null,
+        "reasoning_tokens": 0,
+        "rejected_prediction_tokens": null
+      },
+      "prompt_tokens_details": {
+        "audio_tokens": null,
+        "cached_tokens": 0
+      }
+    },
+    "parser_input_sha256": "a294e502099baa2ab7c67e43c8be11aed35cb059b13ec1929c9eac3a5ab7581c",
+    "parse_valid": true,
+    "accepted_for_context": true
+  }
+]

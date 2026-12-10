@@ -1,0 +1,44 @@
+{
+  "configuration_id": "current-source-app-py-58431f3-pass1-one-worker-v2",
+  "classification": "new configuration; not a Run #27 reproduction",
+  "source_commit": "58431f346eba8d23f6d990a365ccd4e223bdaf82",
+  "source_blobs": {
+    "app.py": "7851f7aaf1b30899ecbed1bca40a9abf50891752",
+    "contradiction_logic.py": "45e0bc9ac5e3e0595f359ad326292c8b37622b0d",
+    "tools/run_run27_six_call_comparison.py": "898a48ae24b5b2d263587f00195a93a08263c3a1",
+    "gates.py": "5068da23713baad1308d789401fbe81b7660671a"
+  },
+  "canonical_text_sha256": "42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb",
+  "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "temperature": 0.3,
+  "whole_doc_model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "whole_doc_eligible": true,
+  "whole_doc_max_output_tokens": 8192,
+  "chunked_max_output_tokens": 6144,
+  "prompt_sha256": "b14651dd7545e365b5c12fc92a8922f28d911b08cf7eb4d8c8e79410200d49f2",
+  "json_mode": true,
+  "extra_body": {
+    "chat_template_kwargs": {
+      "enable_thinking": false
+    }
+  },
+  "top_p": "omitted; provider default",
+  "seed": "omitted; no seed parameter",
+  "max_chars_ui_default": 25000,
+  "chunk_overlap": 0.1,
+  "fallback_chunk_size": 25000,
+  "fallback_chunk_step": 22500,
+  "fallback_chunk_count": 3,
+  "outer_retries_chunked": 1,
+  "inner_api_retries": 4,
+  "workers": 1,
+  "model_context_char_budget": 900000,
+  "whole_doc_context_char_budget": 900000,
+  "prompt_safety_margin": 800,
+  "rpm_limit": 40,
+  "max_total_api_attempts": 350,
+  "client_timeout_seconds": 120.0,
+  "client_connect_timeout_seconds": 30.0,
+  "openai_sdk_max_retries": 0,
+  "api_base_url": "https://integrate.api.nvidia.com/v1"
+}
