@@ -295,6 +295,14 @@ def replay(raw_records: list[dict[str, Any]], parser, unique_fn=None,
 def redact(message: str, key: str) -> str:
     return message.replace(key, "[REDACTED]") if key else message
 
+def response_finish_reason(response):
+    choices = getattr(response, "choices", None) or []
+    return getattr(choices[0], "finish_reason", None) if choices else None
+
+def response_usage(response):
+    usage = getattr(response, "usage", None)
+    return usage.model_dump() if hasattr(usage, "model_dump") else None
+
 class ApiFailure(RuntimeError):
     def __init__(self, message: str, attempts: int, log: list[dict[str, Any]]):
         super().__init__(message)
@@ -411,10 +419,10 @@ def run(source, out: Path) -> dict[str, Any]:
                 status="response_received", inner_api_attempts=inner_count,
                 inner_attempt_log=inner_log, raw_content=content,
                 parser_input_sha256=sha256(cleaned.encode()),
-                finish_reason=response.choices[0].finish_reason,
+                finish_reason=response_finish_reason(response),
                 response_model=getattr(response, "model", None),
                 response_id=getattr(response, "id", None),
-                usage=response.usage.model_dump() if response.usage else None,
+                usage=response_usage(response),
                 parsed=value, parse_valid=value is not None,
                 accepted_for_context=accepted,
             )
