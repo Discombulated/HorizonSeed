@@ -64,9 +64,9 @@ def test_saved_raw_response_replay_rebuilds_identical_context_hash_in_chunk_orde
     chunk_2 = parsed_chunk("NATO", "Instrument B", "20%")
     fence = chr(96) * 3
     raw_records = [
-        {"chunk_index": 2, "status": "response_received",
+        {"stage": "chunked_fallback", "chunk_index": 2, "status": "response_received",
          "raw_content": fence + "json\n" + json.dumps(chunk_2) + "\n" + fence},
-        {"chunk_index": 1, "status": "response_received",
+        {"stage": "chunked_fallback", "chunk_index": 1, "status": "response_received",
          "raw_content": fence + "json\n" + json.dumps(chunk_1) + "\n" + fence},
         {"chunk_index": 1, "status": "request_failed", "error": "transient"},
     ]
@@ -77,7 +77,7 @@ def test_saved_raw_response_replay_rebuilds_identical_context_hash_in_chunk_orde
 
 def test_replay_fails_closed_when_chunk_index_is_missing():
     raw_records = [{
-        "chunk_index": 2, "status": "response_received",
+        "stage": "chunked_fallback", "chunk_index": 2, "status": "response_received",
         "raw_content": json.dumps(parsed_chunk("NATO", "Instrument B", "20%")),
     }]
     try:
@@ -86,6 +86,21 @@ def test_replay_fails_closed_when_chunk_index_is_missing():
         assert "missing chunk indices" in str(exc)
     else:
         raise AssertionError("missing chunk must fail closed")
+
+
+def test_whole_document_replay_uses_saved_raw_response_and_strip_prose():
+    whole = parsed_chunk("DoW", "Whole-document instrument", "63,020 chars")
+    raw_records = [{
+        "stage": "whole_document", "chunk_index": 0, "status": "response_received",
+        "accepted_for_context": True, "raw_content": "prefix " + json.dumps(whole) + " suffix",
+    }]
+    def strip_prose(raw):
+        return raw[raw.find("{"):raw.rfind("}") + 1]
+    ordered, rebuilt = replay(
+        raw_records, parse_fenced_json, None, "whole_document", strip_prose, 3
+    )
+    assert ordered == [whole]
+    assert context_hash(rebuilt) == context_hash(build_context([whole]))
 
 def test_git_blob_sha_uses_git_blob_header():
     assert blob_sha(b"test\n") == "9daeafb9864cf43055ae93beb0afd6c7d144bfa4"
