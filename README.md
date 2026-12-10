@@ -200,7 +200,3 @@ guidance is in [PROVENANCE](docs/PROVENANCE.md).
 
 No redistribution license is granted for this review candidate; it is not
 presented as open source. See the [explicit license decision](LICENSE_DECISION.md).
-GitHub publication remains subject to owner review, a confirmed licensing
-decision and verification that both previously exposed NVIDIA credentials have
-been revoked or rotated. The owner has now confirmed revocation of the old
-credentials; that confirmation is not an independent provider-side audit.
