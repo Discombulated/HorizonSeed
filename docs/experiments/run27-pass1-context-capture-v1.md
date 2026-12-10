@@ -4,7 +4,11 @@
 
 This workflow performs one new Pass 1 extraction over the pinned canonical legacy-Poppler text. It is **not** a reproduction of Run #27. The configuration is read from app.py at commit 58431f346eba8d23f6d990a365ccd4e223bdaf82. Runtime checks fail closed if the source commit, source blobs, or canonical-text hash differ.
 
-The first complete Pass 1 result, whether from the whole-document request or the chunked fallback, is the frozen context. No Pass 2, red-team analysis, review-context generation, fixture generation, scoring, or downstream pipeline stage is called. A failed attempt retains raw attempt diagnostics in a separately named 30-day artifact. A later attempt is blocked unless the manual workflow dispatch explicitly sets retry_approved=true. Once the frozen-context branch exists, the workflow refuses to replace it, even when retry approval is set. A prior successful Pass 1 step also blocks reruns even if a later artifact or commit step failed.
+The first complete Pass 1 result is frozen, then a separate deterministic, keyless workflow step builds the full-template context from that saved Pass 1 output. The frozen `context.json` is the full-template payload, not merely the Pass 1 extraction fields. The Pass 1-only aggregate is retained separately as `pass1-context.json`. No Pass 2 model call, red-team analysis, review-context generation, fixture generation, scoring, or downstream pipeline stage is called.
+
+The first complete extraction is frozen whether it comes from the whole-document request or the chunked fallback. Run #27's four Pass 1 response records could be consistent with a failed/empty whole-document attempt followed by three chunk responses, but that is unproven. If the new whole-document request succeeds, the new context will be based on one response and will be structurally different. The manifest records the actual path. Neither outcome is labelled a Run #27 reproduction.
+
+A failed attempt retains raw attempt diagnostics in a separately named 30-day artifact. Retry approval is required only if a previous run actually started the Pass 1 extraction step and did not complete it. A run that fails during preflight or source validation before the extraction step starts does not require retry approval. A previous successful Pass 1 step blocks reruns even if later deterministic context construction, artifact upload, or commit fails. Once the frozen-context branch exists, the workflow refuses to replace it, even when retry approval is set.
 
 ## Declared settings
 
@@ -42,9 +46,11 @@ The actual app call site passes the UI value max_chars and WHOLE_DOC_EXTRACTION_
 
 ## Context aggregation and replay
 
-The pinned tools/run_run27_six_call_comparison.py file contains its full Pass 1 context assembly inline in main(); it does not define a single named context-extraction function. It does define the unique(dst, vals) helper used by that assembly. The capture runner AST-loads and calls that exact helper from the pinned script, and factors the surrounding ordered merge, truncation, fallback-instrument, and fixed-domain-snippet steps into build_context. The pinned comparison-script blob is checked at runtime so the source basis cannot silently drift.
+The pinned tools/run_run27_six_call_comparison.py file contains its Pass 1 aggregation inline in main(); it does not define a single named context-extraction function. It does define the unique(dst, vals) helper used by that aggregation. The capture runner AST-loads and calls that exact helper from the pinned script, preserving deterministic chunk-order merging and the existing truncation/fallback-instrument behavior. The pinned comparison-script blob is checked at runtime so the source basis cannot silently drift.
 
-For the whole-document attempt and every fallback chunk attempt, the runner saves the raw response (or failure), parsed result (or parse failure), prompt hash, stage, chunk index/range, finish reason, usage, and inner retry details. If fallback is used, successful chunk responses are aggregated in ascending chunk-index order. Before declaring completion, it reparses the saved raw responses through the same whole-document or chunked path and rebuilds the context; the replayed parsed responses and context hash must exactly match the live aggregation.
+The full-template context is built in a separate workflow step after Pass 1, with no NVIDIA key and no model call. It uses the exact production detect_domain_hints function and DOMAIN_KEYWORDS from the pinned contradiction_logic.py, applied to the complete untruncated Pass 1 domain-detection fields. It then applies the production domain-snippet mapping and the pinned app.py ADVERSARIAL_PROMPT_TEMPLATE_REDTEAM. The resulting context.json contains the domain key, detector output, domain snippet, template SHA-256, all template inputs, rendered prompt, rendered-prompt SHA-256, and a canonical payload SHA-256. The manifest records those hashes. This is deterministic prompt-context construction only; it does not invoke the red-team detector.
+
+For the whole-document attempt and every fallback chunk attempt, the runner saves the raw response (or failure), parsed result (or parse failure), prompt hash, stage, chunk index/range, finish reason, usage, and inner retry details. If fallback is used, successful chunk responses are aggregated in ascending chunk-index order. The Pass 1 extraction step reparses its saved raw responses through the same whole-document or chunked path and verifies the Pass 1 aggregate hash. The separate keyless context-build step repeats that replay from disk, verifies it against pass1-context.json, and only then constructs context.json. It hashes the complete template payload and the rendered prompt independently.
 
 ## Outputs
 
@@ -53,16 +59,18 @@ A complete run writes:
 - raw-responses.json
 - parsed-responses.json
 - parsed-responses-final.json
-- context.json
+- pass1-context.json (Pass 1-only aggregate)
+- pass1-stage.json (extraction-stage marker and replay hash)
+- context.json (full-template context payload)
 - attempt-log.json
 - manifest.json
 - declared-settings.json
 - SHA256SUMS
 
-On success, these files are committed to the dedicated branch artifacts/run27-pass1-context-frozen under docs/experiments/pass1-contexts/run27-current-source-one-worker/, and a success artifact is uploaded with 30-day retention. Failed runs upload a separately named failure artifact with 30-day retention. No failed or partial result is labelled a frozen context.
+On success, these files are committed only to the dedicated branch artifacts/run27-pass1-context-frozen under docs/experiments/pass1-contexts/run27-current-source-one-worker/, and a success artifact is uploaded with 30-day retention. The workflow's only push ref is refs/heads/artifacts/run27-pass1-context-frozen; it does not push main or any other branch. If the push is rejected, the workflow reports the success artifact name and keeps the completed context in the 30-day run artifact. Failed runs upload a separately named failure artifact with 30-day retention. No failed or partial result is labelled a frozen context.
 
 ## Secret and workflow boundary
 
-NVIDIA_API_KEY is exposed only to the **Run the single-worker Pass 1 extraction** step. The source-validation step has no NVIDIA key. The commit job receives only the GitHub token, and upload steps receive no NVIDIA key. No step after Pass 1 makes a model call. The workflow has only workflow_dispatch; no automatic dispatch or model execution is configured.
+NVIDIA_API_KEY is exposed only to the **Run the single-worker Pass 1 extraction** step. The source-validation step and the separate **Build full-template context from saved Pass 1 output** step have no NVIDIA key. The latter runs only deterministic local parsing, domain detection, and prompt rendering. The commit job receives only the GitHub token, and upload steps receive no NVIDIA key. No step after the Pass 1 extraction makes a model call. The workflow has only workflow_dispatch; no automatic dispatch or model execution is configured.
 
 GitHub requires a workflow_dispatch workflow to exist on the repository's default branch before it can be manually dispatched. This PR targets main; no run can be dispatched from this unmerged PR. After the user reviews and merges it, the workflow will be available for manual dispatch.
