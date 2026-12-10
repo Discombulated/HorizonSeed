@@ -17,5 +17,49 @@ jobs:
           cache: pip
       - name: Install test dependencies
         run: python -m pip install -r requirements-test.txt
+      - name: Install pinned Pass 1 validation dependencies
+        run: python -m pip install "openai==1.109.1" "httpx==0.28.1"
+      - name: Check out the exact Pass 1 source commit
+        uses: actions/checkout@v4
+        with:
+          ref: 58431f346eba8d23f6d990a365ccd4e223bdaf82
+          path: source
+          persist-credentials: false
+      - name: Validate declared settings against real pinned app.py (no model calls)
+        run: |
+          python tools/run27_pass1_context_capture.py \
+            --source-root source \
+            --output-dir pass1-validation-output \
+            --validate-only
+          python - <<'PY'
+          import ast
+          import importlib.util
+          import json
+          from pathlib import Path
+
+          spec = importlib.util.spec_from_file_location(
+              "run27_pass1_context_capture",
+              "tools/run27_pass1_context_capture.py",
+          )
+          runner = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(runner)
+          app_tree = ast.parse(Path("source/app.py").read_text(encoding="utf-8"))
+          run_defaults = runner.defaults(runner.function(app_tree, "run_pass1"), app_tree)
+          api_defaults = runner.defaults(runner.function(app_tree, "make_api_call"), app_tree)
+          assert run_defaults["retries"] == 1
+          assert run_defaults["pass1_workers"] == 1
+          assert api_defaults["max_retries"] == 4
+          assert api_defaults["max_total_calls"] == 350
+
+          settings = json.loads(
+              Path("pass1-validation-output/declared-settings.json").read_text()
+          )
+          assert settings["source_commit"] == "58431f346eba8d23f6d990a365ccd4e223bdaf82"
+          assert settings["model"] == "nvidia/nemotron-3.5-super-vl-120b-a12b"
+          assert settings["temperature"] == 0.3
+          assert settings["workers"] == 1
+          assert settings["max_total_api_attempts"] == 350
+          print("Pinned-source validate-only and declared-settings assertions passed.")
+          PY
       - name: Run selected offline regression suite
         run: python tools/run_offline_tests.py
