@@ -46,7 +46,10 @@ def test_context_merge_preserves_chunk_order_and_deduplicates():
     assert context["actors"] == ["DoW", "NATO"]
     assert [x["name"] for x in context["instruments"]] == ["Instrument A", "Instrument B"]
     assert context["elements"]["numbers"] == ["10%", "20%"]
-    assert "burden-sharing contradictions" in context["domain_snippet"]
+    assert context["domain_detection_elements"]["policy_instruments"] == [
+        {"name": "Instrument A", "description": "Mechanism for Instrument A"},
+        {"name": "Instrument B", "description": "Mechanism for Instrument B"},
+    ]
 
 
 
