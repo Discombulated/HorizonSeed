@@ -118,7 +118,7 @@ The frozen Pass 1 manifest records `rpm_limit: 40`. This is the application's lo
 | 3 | 612 | 0 | 612 | 15.30 minutes |
 | 5 | 1,020 | 0 | 1,020 | 25.50 minutes |
 
-These are rate-limit floors only. The six-call artifact observed 10.285–11.864 seconds for its three exact-template whole-document calls and 10.??? seconds for the generic arm; actual end-to-end wall-clock time depends on request latency, throttling, queueing, and service availability. No provider RPM is inferred from the local 40 RPM setting.
+These are rate-limit floors only. The six-call artifact observed 10.285–11.864 seconds for its three exact-template whole-document calls and 9.359–19.639 seconds for the generic arm; actual end-to-end wall-clock time depends on request latency, throttling, queueing, and service availability. No provider RPM is inferred from the local 40 RPM setting.
 
 ## 5. NVIDIA endpoint terms and pricing
 
