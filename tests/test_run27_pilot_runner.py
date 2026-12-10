@@ -126,3 +126,9 @@ def test_pinned_prompt_hash_acceptance(tmp_path, capsys):
             if path.exists():
                 subprocess.run(["git", "-C", str(ROOT), "worktree", "remove", "--force", str(path)],
                                check=False, capture_output=True, text=True)
+
+
+def test_quote_sentence_grounding_does_not_split_common_abbreviations():
+    assert runner.sentence_set("The U.S. military is ready. Allies will help.") == {
+        "The U.S. military is ready.", "Allies will help."
+    }
