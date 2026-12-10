@@ -5,6 +5,8 @@ from types import SimpleNamespace
 ROOT=Path(__file__).resolve().parents[1]
 SPEC=importlib.util.spec_from_file_location("run27_pilot_runner",ROOT/"tools"/"run27_pilot_runner.py")
 runner=importlib.util.module_from_spec(SPEC);SPEC.loader.exec_module(runner)
+ANALYSIS_SPEC=importlib.util.spec_from_file_location("analyze_run27_pilot",ROOT/"tools"/"analyze_run27_pilot.py")
+analysis=importlib.util.module_from_spec(ANALYSIS_SPEC);ANALYSIS_SPEC.loader.exec_module(analysis)
 
 def prepared():
  inputs={}
@@ -132,3 +134,41 @@ def test_quote_sentence_grounding_does_not_split_common_abbreviations():
     assert runner.sentence_set("The U.S. military is ready. Allies will help.") == {
         "The U.S. military is ready.", "Allies will help."
     }
+
+
+def test_offline_analyzer_reports_repeat_spans_and_failure_rates(tmp_path):
+    (tmp_path / "schedule.json").write_text(json.dumps({
+        "requests": [{}, {}, {}, {}], "hard_attempt_cap": 18
+    }), encoding="utf-8")
+    source = "The U.S. military is ready. Allies will help. Partners will contribute."
+    (tmp_path / "inputs.json").write_text(json.dumps({
+        "chunk-0": {"source_text": source},
+        "whole-document": {"source_text": source},
+    }), encoding="utf-8")
+    events = []
+    outputs = [
+        ("chunk-0", 1, '{"insights":[{"source_quote_a":"The U.S. military is ready.","source_quote_b":"Allies will help."}]}', "h1", 200, "private/Model-A"),
+        ("chunk-0", 2, '{"insights":[{"source_quote_a":"The U.S. military is ready.","source_quote_b":"Allies will help."}]}', "h2", 200, "private/Model-A"),
+        ("chunk-0", 3, '{"insights":[{"source_quote_a":"The U.S. military is ready.","source_quote_b":"Partners will contribute."}]}', "h3", 500, "private/Model-B"),
+    ]
+    for i, (chunk_id, repeat, raw, digest, status, model) in enumerate(outputs, 1):
+        rid = f"request-{i}"
+        events.append({"event": "attempt_started", "request_id": rid})
+        events.append({
+            "event": "attempt_finished", "request_id": rid, "mode": "chunked",
+            "repeat": repeat, "chunk_id": chunk_id, "latency_seconds": float(i),
+            "http_status": status, "finish_reason": "stop",
+            "usage": {"prompt_tokens": 100, "completion_tokens": 20 + i},
+            "category": "valid_detection", "response_model": model,
+            "raw_content_sha256": digest, "parsed": json.loads(raw),
+        })
+    ledger = tmp_path / "ledger.jsonl"
+    ledger.write_text("".join(json.dumps(x) + "\n" for x in events), encoding="utf-8")
+    report = analysis.analyze(tmp_path)
+    row = report["per_input_repeat_identity_and_quote_spans"]["chunk-0"]
+    assert row["exact_output_identical_across_three_repeats"] is False
+    assert row["quote_grounded_span_sets_differ_across_repeats"] is True
+    assert report["distinct_response_model_strings"] == ["private/Model-A", "private/Model-B"]
+    assert report["http_failure_count"] == 1
+    assert report["http_429_5xx_count"] == 1
+    assert report["per_mode"]["chunked"]["latency_seconds"]["n"] == 3
