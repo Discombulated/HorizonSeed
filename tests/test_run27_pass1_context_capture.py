@@ -83,7 +83,7 @@ def test_replay_fails_closed_when_chunk_index_is_missing():
     try:
         replay(raw_records, parse_fenced_json)
     except RuntimeError as exc:
-        assert "missing chunk indices" in str(exc)
+        assert "expected indices" in str(exc)
     else:
         raise AssertionError("missing chunk must fail closed")
 
