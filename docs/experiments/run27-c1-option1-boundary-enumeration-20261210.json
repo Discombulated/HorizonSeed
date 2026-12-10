@@ -31,7 +31,7 @@
   "candidate_set_definition": {
     "rule_id": "R2",
     "basis": "new_C1_only",
-    "definition": "Exactly the BEFORE start and AFTER end boundaries of partner paragraph [47387, 47617). No other boundary is a candidate.",
+    "definition": "Exactly the BEFORE start and AFTER end boundaries of partner paragraph [47387,47617). No other boundary is a candidate.",
     "candidate_ids": [
       "C1-P25-BEFORE-PARTNER-47387",
       "C1-P25-AFTER-PARTNER-47617"
