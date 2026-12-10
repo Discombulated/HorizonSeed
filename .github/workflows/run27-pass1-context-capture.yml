@@ -164,13 +164,22 @@ jobs:
             --source-root source \
             --output-dir pass1-output
 
-      - name: Mark first complete Pass 1 result
-        id: mark_complete
+      - name: Build full-template context from saved Pass 1 output (no model calls)
+        id: template_context
         if: steps.pass1_run.outcome == 'success'
+        run: |
+          python tools/run27_pass1_context_capture.py \
+            --source-root source \
+            --output-dir pass1-output \
+            --build-template-context
+
+      - name: Mark first complete Pass 1 context
+        id: mark_complete
+        if: steps.template_context.outcome == 'success'
         run: echo "completed=true" >> "$GITHUB_OUTPUT"
 
       - name: Upload successful Pass 1 artifacts
-        if: steps.pass1_run.outcome == 'success'
+        if: steps.template_context.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: run27-pass1-context-success-${{ github.run_id }}
@@ -179,7 +188,7 @@ jobs:
           retention-days: 30
 
       - name: Upload failed Pass 1 diagnostics
-        if: failure() || steps.pass1_run.outcome == 'failure'
+        if: failure() || steps.pass1_run.outcome == 'failure' || steps.template_context.outcome == 'failure'
         uses: actions/upload-artifact@v4
         with:
           name: run27-pass1-context-failure-${{ github.run_id }}
