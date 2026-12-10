@@ -1,4 +1,4 @@
-import importlib.util,json,os
+import importlib.util,json,os,subprocess
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -9,10 +9,10 @@ runner=importlib.util.module_from_spec(SPEC);SPEC.loader.exec_module(runner)
 def prepared():
  inputs={}
  for i in range(5):
-  cid=f"chunk-{i}";src=f"Sentence A {i}. Sentence B {i}.";prompt=f"prompt-{i}"
+  cid=f"chunk-{i}";src="Sentence A. Sentence B.";prompt=f"prompt-{i}"
   inputs[cid]={"chunk_id":cid,"mode":"chunked","source_start":0,"source_end":len(src),
    "source_text":src,"prompt":prompt,"prompt_sha256":runner.sha256(prompt.encode()),"prompt_chars":len(prompt)}
- src="Sentence A whole. Sentence B whole.";prompt="whole prompt"
+ src="Sentence A. Sentence B.";prompt="whole prompt"
  inputs["whole-document"]={"chunk_id":"whole-document","mode":"whole_document","source_start":0,
   "source_end":len(src),"source_text":src,"prompt":prompt,"prompt_sha256":runner.sha256(prompt.encode()),"prompt_chars":len(prompt)}
  return {"inputs":inputs,"source":{"parser":lambda raw:json.loads(raw)},"whole_document_prompt_sha256":"frozen","chunk_prompt_report":[]}
@@ -98,3 +98,25 @@ def test_interrupted_attempt_consumes_slot_and_is_not_retried(tmp_path):
  assert count==1 and finished[first["request_id"]]["category"]=="transport_failure"
  client=Client();result=runner.execute_schedule(p,tmp_path,client,"dry-run")
  assert result["attempt_count"]==18 and client.calls==17
+
+
+def test_pinned_prompt_hash_acceptance(tmp_path):
+    source_root = tmp_path / "source"
+    context_root = tmp_path / "context"
+    try:
+        subprocess.run(["git", "-C", str(ROOT), "worktree", "add", "--detach",
+                        str(source_root), runner.SOURCE_COMMIT], check=True,
+                       capture_output=True, text=True)
+        subprocess.run(["git", "-C", str(ROOT), "worktree", "add", "--detach",
+                        str(context_root), runner.FROZEN_CONTEXT_COMMIT], check=True,
+                       capture_output=True, text=True)
+        context_path = context_root / "docs/experiments/pass1-contexts/run27-current-source-one-worker/context.json"
+        built = runner.build_inputs(source_root, context_path, context_root)
+        assert built["whole_document_prompt_sha256"] == runner.FROZEN_RENDERED_PROMPT_SHA256
+        assert [x["prompt_chars"] for x in built["chunk_prompt_report"]] == [24288, 24288, 24288, 24288, 12428]
+        assert len({x["prompt_sha256"] for x in built["chunk_prompt_report"]}) == 5
+    finally:
+        for path in (source_root, context_root):
+            if path.exists():
+                subprocess.run(["git", "-C", str(ROOT), "worktree", "remove", "--force", str(path)],
+                               check=False, capture_output=True, text=True)
