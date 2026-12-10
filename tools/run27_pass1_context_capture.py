@@ -53,16 +53,37 @@ def function(tree: ast.Module, name: str) -> ast.FunctionDef:
             return node
     raise RuntimeError("Missing source function: " + name)
 
-def defaults(fn: ast.FunctionDef) -> dict[str, Any]:
+def defaults(fn: ast.FunctionDef, module_tree: ast.Module) -> dict[str, Any]:
+    """Resolve signature defaults from literals or module-level literal names.
+
+    A named default is part of the effective runtime configuration. Never omit
+    it merely because ast.literal_eval cannot evaluate the Name node.
+    """
+    def resolve(node: ast.expr, parameter: str) -> Any:
+        if isinstance(node, ast.Name):
+            try:
+                return literal(module_tree, node.id)
+            except Exception as exc:
+                raise RuntimeError(
+                    f"Cannot resolve default for {parameter}: module name {node.id!r} "
+                    "is missing or is not a literal assignment"
+                ) from exc
+        try:
+            return ast.literal_eval(node)
+        except (ValueError, TypeError) as exc:
+            raise RuntimeError(
+                f"Unsupported non-literal default for {parameter}: {ast.unparse(node)}"
+            ) from exc
+
     args = [*fn.args.posonlyargs, *fn.args.args]
     values = [None] * (len(args) - len(fn.args.defaults)) + list(fn.args.defaults)
     out = {}
     for arg, value in zip(args, values):
         if value is not None:
-            out[arg.arg] = ast.literal_eval(value)
+            out[arg.arg] = resolve(value, arg.arg)
     for arg, value in zip(fn.args.kwonlyargs, fn.args.kw_defaults):
         if value is not None:
-            out[arg.arg] = ast.literal_eval(value)
+            out[arg.arg] = resolve(value, arg.arg)
     return out
 
 def load_source(root: Path) -> dict[str, Any]:
@@ -123,7 +144,7 @@ def load_source(root: Path) -> dict[str, Any]:
     api_base_url = literal(app_tree, "NVIDIA_BASE_URL")
 
     run_fn, api_fn = function(app_tree, "run_pass1"), function(app_tree, "make_api_call")
-    run_defaults, api_defaults = defaults(run_fn), defaults(api_fn)
+    run_defaults, api_defaults = defaults(run_fn, app_tree), defaults(api_fn, app_tree)
     if run_defaults.get("retries") != 1 or run_defaults.get("pass1_workers") != 1:
         raise RuntimeError("run_pass1 retry/worker defaults changed")
     if api_defaults.get("max_retries") != 4:
