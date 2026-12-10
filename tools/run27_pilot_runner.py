@@ -130,6 +130,8 @@ def build_inputs(source_root: Path,context_path: Path) -> dict[str,Any]:
          for k,v in inputs.items() if v["mode"]=="chunked"]
  observed=[x["prompt_chars"] for x in report]
  if observed!=EXPECTED_PROMPT_CHARS:
+  print(json.dumps({"prompt_hash_acceptance":"FAILED","expected_prompt_chars":EXPECTED_PROMPT_CHARS,
+   "observed_chunk_prompts":report,"whole_document_prompt_sha256":whole_hash},ensure_ascii=False,indent=2),file=sys.stderr)
   raise RuntimeError(f"Chunk prompt character-count mismatch; expected worksheet {EXPECTED_PROMPT_CHARS}, observed {observed}; neither side adjusted")
  return {"source":source,"context":context,"canonical_text":text,"inputs":inputs,
          "whole_document_prompt_sha256":whole_hash,"chunk_prompt_report":report}
