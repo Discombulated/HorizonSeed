@@ -278,3 +278,47 @@ No model call may occur until all of the following are true:
 9. The user explicitly authorizes fixture/context creation and model execution as separate steps.
 
 This specification does not activate v2.6, create fixtures, create review contexts, dispatch workflows, or make model calls. v2.5 remains active until separately approved.
+
+
+---
+
+## 10.1 C1 Option 1 placement amendment (2026-12-10; documented before experiment results)
+
+This section supersedes the earlier C1 halt statement in §9.1 only for the C1 placement decision. It does not alter the frozen plant registry, exclusion register, active v2.5 protocol, or the C2/C3 control placements.
+
+- **Selected C1 placement for the provisional 34-document design:** AFTER the partner paragraph at raw insertion offset `47617`.
+- **Exact insertion string:** `"\\n\\n" + CONTROL`, where `CONTROL` is `The Department will review its counterterrorism approach annually.`
+- **Inserted control span:** `[47619,47685)`.
+- **Fixed partner span:** `[47420,47617)`.
+- **Shared post-insertion chunk window:** window index `3`.
+- **Seeded rank:** `1 of 2`, selected by ascending SHA-256(`seed + NUL + candidate_id`).
+- **Unused alternative:** BEFORE at raw offset `47387`, candidate `C1-P25-BEFORE-PARTNER-47387`, rank `2 of 2`. It is not selected.
+- **Structural limitation:** C1 is an **adjacent-paragraph** control. The partner is a list item and the inserted control is a separate standalone paragraph. This is not a same-paragraph placement and must not be reported as one.
+
+The C1-specific rule additions were written before any C1 experiment result:
+
+- **R2 (new, C1-only):** the candidate set is exactly the BEFORE start and AFTER end boundaries of the fixed partner paragraph; no other paragraph boundary is eligible.
+- **R3 (new, C1-only):** after insertion, the control must be a standalone paragraph outside any list item.
+
+R5 remains **not applicable to controls** under the unchanged v2.5 interpretation. Its 1,280-character clearance rule is not extended to compatible-control insertions by inference.
+
+### C1 enumeration provenance
+
+- PR #30 head: `2192019071da63b55cdcac15167abe6513615433`.
+- Enumerator script Git blob: `a21f61cc724045cb85630473e489f4617499189e`.
+- Committed enumeration JSON SHA-256: `5619219892d76b17234c23a7d9920e034f3955fa40ae5377a4e27cd3578aeae7`.
+- PR #30 remains a separate open draft; this amendment records its result and does not merge either PR.
+
+### Frozen Pass 1 provenance hash table
+
+The frozen context is a **new current-source configuration**, not a Run #27 reproduction. The hashes below have different scopes and must not be interchanged.
+
+| Hash | Value | Exact scope |
+|---|---|---|
+| Rendered prompt SHA-256 | `47030c5fe33f7399feeddbce3a550cf3e30425ee87f322b7fe9143a1dfee3ead` | SHA-256 of the exact rendered Pass 1 prompt bytes. The frozen rendered prompt is 71,308 characters. |
+| `context.json` file SHA-256 | `5adda5a0cc017c1c41bc397f51be4cf6d05cb4b3f0a080a50ea5067230ea9b53` | SHA-256 of the complete committed `context.json` file, including metadata and rendered prompt fields. |
+| `pass1-context.json` file SHA-256 | `c1ddf98f8cff0980f080df84f988ed64b9be8ad8f463b902b1f426c992dd4243` | SHA-256 of the complete committed parsed Pass 1 context JSON file. |
+| Payload SHA-256 | `d9573fc67f6a8f3eefffad0f0f041947ef6ac37e361eb8efa7663795bf646a85` | Internal canonical full-template context payload hash recorded in `context.json`; not a file hash. |
+| `pass1_context_sha256` | `fe6bc8a0baf683b7bdd2da48ade880429cd40daf5dd18f844919e012fbb689d7` | Internal Pass 1 context fingerprint field; not the hash of either committed JSON file and not the rendered-prompt hash. |
+
+The configured model ID was `nvidia/nemotron-3.5-super-vl-120b-a12b`, while the API response reported `private/nvidia/nemotron-3.5-super-120b-a12b`. This discrepancy remains unresolved. Do not silently equate the identifiers. **Every future request record must log both the configured `model` and the API-returned `response_model`** (or explicitly record that the response field was absent). This is required per call, not only once in the run manifest.
