@@ -463,3 +463,55 @@ Add deterministic tests before regenerating the candidate inventory:
 ### Execution gate
 
 The next permitted work is review of the complete visual regions on pages 17, 19, and 25, plus confirmation of the full exclusion register. Implementation and tests may be prepared against the frozen rules, but do not regenerate candidate counts until the visual review confirms the regions and the register is complete. Keep the status PENDING_REVIEW. No fixture documents, review contexts, or model calls are authorized.
+
+
+## PR #25 amendment record: control-seed reconciliation and run-level halt conditions (2026-12-11)
+
+**Status:** documentation-only reconciliation for review. C1's accepted placement is retained; this amendment does not re-select C1 or authorize execution.
+
+### C1 seed reconciliation
+
+C1's accepted placement was selected in PR #30 using seed `hs-run27-v26-placement-selection-v1-20261208` and the ranking digest:
+
+`SHA256(seed + NUL + candidate_id)`
+
+That historical selection chose **AFTER, raw offset 47617**. It must remain attributed to the PR #30 algorithm.
+
+The control-ranking algorithm specified for this protocol is distinct. It uses seed:
+
+`run27-v26-control-placement-v1|20261210`
+
+For each candidate, construct compact canonical JSON with fields in the stated order:
+
+`{"control_id":"C1","raw_offset":N}`
+
+Then compute SHA-256 over the UTF-8 bytes of:
+
+`seed + "\\n" + canonical_candidate_json`
+
+Recomputed under that specification algorithm:
+
+| Candidate | Raw offset | Canonical JSON | SHA-256 digest | Ascending rank |
+|---|---:|---|---|---:|
+| BEFORE | 47387 | `{"control_id":"C1","raw_offset":47387}` | `bde3cb4ae1e33b860f3204823c9cbfef8335a50b1083569dedf7b907cdfa322c` | 2 |
+| AFTER | 47617 | `{"control_id":"C1","raw_offset":47617}` | `62c0d28c7526c661a11a1364d1b1bdb5cb72ecb7b1ad13dc58e61deeccfa6d84` | 1 |
+
+Ascending digest order selects AFTER under the specification algorithm as well as under the historical PR #30 algorithm. Therefore the accepted C1 placement remains **AFTER at raw offset 47617**. This agreement does not make the algorithms interchangeable and does not retrospectively attribute the historical choice to the specification algorithm.
+
+**Rule:** retain C1's PR #30 selection without re-selection. C2 and C3 must use the specification algorithm above. Record the seed, canonical candidate JSON, full digest, and rank for every C2/C3 candidate considered.
+
+### Run-level halt conditions
+
+The following are candidate run-level halt parameters for Vineet to select and freeze before any future run. **No thresholds are proposed or implied here.** Blank values are intentionally unresolved.
+
+| Parameter | Trigger measured | Threshold selected by Vineet |
+|---|---|---|
+| `transport_failure_rate` | Fraction of scheduled requests ending in transport/provider failure | **________** |
+| `finish_reason_length_rate` | Fraction of completed responses with `finish_reason=length` | **________** |
+| `consecutive_failure_count` | Consecutive failed scheduled requests | **________** |
+| `http_429_5xx_count` | Observed HTTP 429 or 5xx responses | **________** |
+| `response_model_change` | Change in API-returned `response_model` from the recorded expected value | **________** |
+| `endpoint_terms_change` | Change to the endpoint's published terms during the run | **________** |
+
+These parameters are a decision list, not active stop thresholds. No default, immediate-stop rule, retry, endpoint substitution, or resume behavior is inferred from an empty field. A future run specification must record Vineet's selected values and define the measurement denominator and action for each trigger before execution.
+
