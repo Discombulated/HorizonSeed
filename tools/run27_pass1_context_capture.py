@@ -269,6 +269,12 @@ def build_context(parsed_chunks: list[dict[str, Any]], unique_fn=None) -> dict[s
     return {
         "actors": merged["actors"][:30],
         "instruments": merged["policy_instruments"][:20] or [{"name": "No instruments extracted", "description": ""}],
+        "domain_detection_elements": {
+            "policy_instruments": merged["policy_instruments"],
+            "actors": merged["actors"],
+            "dependencies": merged["dependencies"],
+            "constraints": merged["constraints"],
+        },
         "elements": trimmed,
         "dependencies": merged["dependencies"][:30], "constraints": merged["constraints"][:30],
         "preconditions": merged["preconditions"][:30], "mandates": merged["mandates"][:30],
@@ -279,15 +285,7 @@ def context_hash(context: dict[str, Any]) -> str:
 
 def build_full_template_context(pass1_context: dict[str, Any], text: str,
                                 domain_detector, redteam_template: str) -> dict[str, Any]:
-    elements = {
-        "policy_instruments": pass1_context["instruments"],
-        "actors": pass1_context["actors"],
-        "dependencies": pass1_context["dependencies"],
-        "constraints": pass1_context["constraints"],
-        "numbers": pass1_context["elements"]["numbers"],
-        "timing": pass1_context["elements"]["timing"],
-        "geography": pass1_context["elements"]["geography"],
-    }
+    elements = pass1_context["domain_detection_elements"]
     domain_hints = domain_detector(elements)
     domain_key = domain_hints["top_domain"]
     if domain_key not in DOMAIN_SNIPPETS:
