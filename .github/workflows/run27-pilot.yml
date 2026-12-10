@@ -140,3 +140,4 @@ jobs:
             dry-run-output/
           if-no-files-found: warn
           retention-days: 30
+          overwrite: true
