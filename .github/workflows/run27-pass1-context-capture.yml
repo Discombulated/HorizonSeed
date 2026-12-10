@@ -264,3 +264,13 @@ jobs:
           path: pass1-output/
           if-no-files-found: warn
           retention-days: 30
+      - name: Explain frozen-context recovery location
+        if: failure()
+        run: |
+          echo "::error::The Pass 1 context was complete but could not be committed to artifacts/run27-pass1-context-frozen. Recover it from the run artifact run27-pass1-context-success-${GITHUB_RUN_ID} (or the commit-failure diagnostic artifact if upload recovery was needed). Do not rerun Pass 1 without explicit retry approval."
+          {
+            echo "## Frozen context commit failed"
+            echo "The completed context remains in the 30-day run artifact run27-pass1-context-success-${GITHUB_RUN_ID} if its upload succeeded."
+            echo "The intended repository destination is artifacts/run27-pass1-context-frozen:docs/experiments/pass1-contexts/run27-current-source-one-worker/."
+            echo "Do not rerun Pass 1 without explicit retry approval."
+          } >> "$GITHUB_STEP_SUMMARY"
