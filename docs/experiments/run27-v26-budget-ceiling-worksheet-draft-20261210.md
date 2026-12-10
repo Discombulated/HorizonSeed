@@ -90,6 +90,10 @@ For **n = 6 calls**, completion tokens have mean **1,390.67**, minimum **1,125**
 
 The previous **1,110-token Pass 1** completion is retained only as a labeled Pass 1 reference. It is not the expected red-team output case. The expected-case proxy below uses the six-call red-team mean. The **16,384-token** per-request cap remains the worst case.
 
+| Reference only | Completion tokens | Treatment |
+|---|---:|---|
+| Pass 1 extraction (not a red-team call) | 1,110 | Historical Pass 1 reference only; excluded from the red-team proxy mean |
+
 | k | Requests | Red-team proxy output tokens (mean × requests) | Worst-case output tokens (16,384 × requests) |
 |---:|---:|---:|---:|
 | 1 | 204 | 283,696 | 3,342,336 |
@@ -99,7 +103,7 @@ The previous **1,110-token Pass 1** completion is retained only as a labeled Pas
 
 ## 4. Wall-clock estimates
 
-Request count is `34 documents × 6 calls × k`. The application manifest's **40 RPM** is a local setting, not an NVIDIA provider guarantee.
+Request count is `34 documents × 6 calls × k`. The current primary-arm budget allows **zero retries and zero JSON repairs**; failed attempts remain recorded failures and do not silently increase the scheduled request count. The application manifest's **40 RPM** is a local setting, not an NVIDIA provider guarantee.
 
 Two estimates are shown:
 
@@ -130,6 +134,8 @@ The six-call artifact was retrieved and its archive and member hashes were check
 - A copy of the ZIP was also placed in the ChatGPT Library at `/HorizonSeed/Artifacts/horizonseed-run27-six-call-comparison-47665098336.zip` on 2026-12-11. The hashes above allow the archive and both members to be checked after GitHub artifact expiry.
 
 The second member is a semantic-audit record reporting that the private `nds_gold_set.json` is missing from the artifact. It is not used to compute completion-token statistics.
+
+Official NVIDIA endpoint page retrieved 2026-12-10: `https://build.nvidia.com/nvidia/nemotron-3.5-super-vl-120b-a12b/deploy`. It describes a free prototype endpoint, but publishes no numeric credit allotment, per-token price, or provider RPM. Partner endpoint prices are not interchangeable with this NVIDIA-hosted endpoint.
 
 Still unknown:
 1. The red-team output-length distribution beyond these six observations.
