@@ -595,17 +595,17 @@ def run(source, out: Path) -> dict[str, Any]:
             raise RuntimeError("Chunked Pass 1 did not complete every chunk")
         ordered = [final_by_index[i] for i in range(1, len(source["chunks"]) + 1)]
 
-    context = build_context(ordered, source["unique"])
-    live_hash = context_hash(context)
+    pass1_context = build_context(ordered, source["unique"])
+    pass1_hash = context_hash(pass1_context)
     replayed, replay_context = replay(
         raw, source["parser"], source["unique"], mode,
         source["strip_prose"], len(source["chunks"]),
     )
     replay_hash = context_hash(replay_context)
-    if replayed != ordered or replay_hash != live_hash:
-        raise RuntimeError(f"Saved-response replay mismatch: live={live_hash}; replay={replay_hash}")
+    if replayed != ordered or replay_hash != pass1_hash:
+        raise RuntimeError(f"Saved-response Pass 1 replay mismatch: live={pass1_hash}; replay={replay_hash}")
 
-    write_json(out / "context.json", context)
+    write_json(out / "pass1-context.json", pass1_context)
     if mode == "whole_document":
         final_records = [{"stage": mode, "chunk_index": 0, "parsed": ordered[0]}]
     else:
@@ -614,25 +614,74 @@ def run(source, out: Path) -> dict[str, Any]:
             for i in range(1, len(ordered) + 1)
         ]
     write_json(out / "parsed-responses-final.json", final_records)
+    stage = {
+        "status": "PASS1_EXTRACTION_COMPLETE_AWAITING_TEMPLATE_CONTEXT",
+        "pass1_mode": mode,
+        "whole_document_attempted": source["whole_doc_eligible"],
+        "chunked_fallback_used": mode == "chunked_fallback",
+        "source_commit": cfg["source_commit"],
+        "configuration": cfg,
+        "chunk_ranges": [] if mode == "whole_document" else [
+            {"chunk_index": i, "start": (i - 1) * cfg["fallback_chunk_step"],
+             "end": (i - 1) * cfg["fallback_chunk_step"] + len(chunk), "chars": len(chunk)}
+            for i, chunk in enumerate(source["chunks"], 1)
+        ],
+        "api_attempt_count": counter[0],
+        "response_record_count": len(raw),
+        "pass1_context_sha256": pass1_hash,
+        "saved_response_replay_pass1_context_sha256": replay_hash,
+        "pass1_replay_verified": True,
+    }
+    write_json(out / "pass1-stage.json", stage)
+    return stage
+
+
+def build_template_context(source, out: Path) -> dict[str, Any]:
+    stage_path = out / "pass1-stage.json"
+    raw_path = out / "raw-responses.json"
+    pass1_path = out / "pass1-context.json"
+    for path in (stage_path, raw_path, pass1_path):
+        if not path.is_file():
+            raise RuntimeError(f"Required Pass 1 output is missing: {path.name}")
+    stage = json.loads(stage_path.read_text(encoding="utf-8"))
+    if stage.get("status") != "PASS1_EXTRACTION_COMPLETE_AWAITING_TEMPLATE_CONTEXT":
+        raise RuntimeError("Pass 1 stage marker is missing or has an unexpected status")
+    mode = stage.get("pass1_mode")
+    if mode not in ("whole_document", "chunked_fallback"):
+        raise RuntimeError(f"Unexpected Pass 1 mode in stage marker: {mode}")
+    raw = json.loads(raw_path.read_text(encoding="utf-8"))
+    ordered, replayed_pass1 = replay(
+        raw, source["parser"], source["unique"], mode,
+        source["strip_prose"], len(source["chunks"]),
+    )
+    saved_pass1 = json.loads(pass1_path.read_text(encoding="utf-8"))
+    pass1_hash = context_hash(replayed_pass1)
+    if pass1_hash != stage.get("pass1_context_sha256") or pass1_hash != context_hash(saved_pass1):
+        raise RuntimeError("Pass 1 saved-response replay does not match the frozen Pass 1 context hash")
+
+    payload = build_full_template_context(
+        replayed_pass1, source["text"], source["domain_detector"], source["redteam_template"]
+    )
+    if payload["pass1_context_sha256"] != pass1_hash:
+        raise RuntimeError("Full-template context does not reference the verified Pass 1 context")
+    write_json(out / "context.json", payload)
+
+    cfg = source["config"]
     hashes = {
         name: sha256((out / name).read_bytes())
         for name in ("raw-responses.json", "parsed-responses.json",
                      "parsed-responses-final.json", "attempt-log.json",
-                     "declared-settings.json", "context.json")
+                     "declared-settings.json", "pass1-context.json",
+                     "pass1-stage.json", "context.json")
     }
-    chunk_ranges = [] if mode == "whole_document" else [
-        {"chunk_index": i, "start": (i - 1) * cfg["fallback_chunk_step"],
-         "end": (i - 1) * cfg["fallback_chunk_step"] + len(chunk), "chars": len(chunk)}
-        for i, chunk in enumerate(source["chunks"], 1)
-    ]
     manifest = {
         "status": "PASS1_COMPLETE_CONTEXT_FROZEN",
         "run_type": "new_current_source_configuration",
         "not_a_run27_reproduction": True,
         "first_complete_run_is_frozen": True,
         "pass1_mode": mode,
-        "whole_document_attempted": source["whole_doc_eligible"],
-        "chunked_fallback_used": mode == "chunked_fallback",
+        "whole_document_attempted": stage["whole_document_attempted"],
+        "chunked_fallback_used": stage["chunked_fallback_used"],
         "source_commit": cfg["source_commit"],
         "workflow_run": {
             "run_id": os.environ.get("GITHUB_RUN_ID"),
@@ -646,20 +695,28 @@ def run(source, out: Path) -> dict[str, Any]:
             "httpx": importlib.metadata.version("httpx"),
         },
         "configuration": cfg,
-        "chunk_ranges": chunk_ranges,
-        "api_attempt_count": counter[0],
-        "response_record_count": len(raw),
-        "context_sha256": live_hash,
-        "saved_response_replay_context_sha256": replay_hash,
-        "replay_verified": True,
+        "chunk_ranges": stage["chunk_ranges"],
+        "api_attempt_count": stage["api_attempt_count"],
+        "response_record_count": stage["response_record_count"],
+        "pass1_context_sha256": pass1_hash,
+        "pass1_saved_response_replay_verified": True,
+        "domain_key": payload["domain_key"],
+        "domain_snippet": payload["domain_snippet"],
+        "template_sha256": payload["template_sha256"],
+        "payload_sha256": payload["payload_sha256"],
+        "rendered_prompt_sha256": payload["rendered_prompt_sha256"],
+        "context_sha256": payload["payload_sha256"],
+        "full_template_context_built_in_separate_step": True,
         "file_sha256": hashes,
     }
     write_json(out / "manifest.json", manifest)
     names = ("raw-responses.json", "parsed-responses.json", "parsed-responses-final.json",
-             "context.json", "manifest.json", "attempt-log.json", "declared-settings.json")
+             "pass1-context.json", "pass1-stage.json", "context.json", "manifest.json",
+             "attempt-log.json", "declared-settings.json")
     (out / "SHA256SUMS").write_text("".join(
         f"{sha256((out / name).read_bytes())}  {name}\n" for name in names), encoding="utf-8")
     return manifest
+
 
 def main() -> int:
     p = argparse.ArgumentParser()
