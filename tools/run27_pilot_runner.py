@@ -295,17 +295,25 @@ def execute_schedule(prepared: dict[str,Any],output_dir: Path,client: Any,mode: 
     temperature=TEMPERATURE,max_tokens=MAX_OUTPUT_TOKENS,
     response_format={"type":"json_object"},extra_body=EXTRA_BODY)
    status=field(raw_response,"status_code")
-   response=raw_response.parse()
-   response_model=field(response,"model"); response_id=field(response,"id"); usage=usage_of(response)
-   choices=field(response,"choices",[]) or []
-   if not choices: raise ValueError("Response has no choices")
-   choice=choices[0]; finish=field(choice,"finish_reason"); raw=response_content(response)
-   try: category,parsed,spans=classify_response(raw,prepared["source"]["parser"],item["source_text"])
-   except Exception as exc:
-    category="unparseable"; failure_kind="strict_json_or_schema_or_quote_validation"; error=redact_error(exc,secret)
   except Exception as exc:
    status=field(exc,"status_code"); category="transport_failure"
-   failure_kind="request_or_response_transport_error"; error=redact_error(exc,secret)
+   failure_kind="request_transport_or_http_error"; error=redact_error(exc,secret)
+  else:
+   try:
+    response=raw_response.parse()
+    response_model=field(response,"model"); response_id=field(response,"id"); usage=usage_of(response)
+    choices=field(response,"choices",[]) or []
+    if not choices: raise ValueError("Response contains no choices")
+    choice=choices[0]; finish=field(choice,"finish_reason")
+    content_fn=prepared["source"].get("get_content",response_content)
+    raw=content_fn(response)
+    category,parsed,spans=classify_response(raw,prepared["source"]["parser"],item["source_text"])
+   except Exception as exc:
+    category="unparseable"; failure_kind="response_envelope_json_schema_or_quote_validation"
+    error=redact_error(exc,secret)
+    if raw is None:
+     http_response=field(raw_response,"http_response")
+     raw=field(http_response,"text")
   end=utc_now(); latency=round(time.perf_counter()-clock,6)
   raw_hash=sha256(raw.encode("utf-8")) if isinstance(raw,str) else None
   event={"event":"attempt_finished","request_id":rid,"schedule_order":request["schedule_order"],
