@@ -59,7 +59,8 @@ def analyze(root: Path):
   "attempted_requests":attempted,"finished_records":len(records),"hard_attempt_cap":schedule["hard_attempt_cap"],
   "per_mode":modes,"category_counts":dict(categories),
   "transport_failure_rate":categories.get("transport_failure",0)/attempted if attempted else None,
-  "http_failure_count":http_errors,"http_failure_rate":http_errors/attempted if attempted else None,\n  "http_429_5xx_count":http_429_5xx,"http_429_5xx_rate":http_429_5xx/attempted if attempted else None,
+  "http_failure_count":http_errors,"http_failure_rate":http_errors/attempted if attempted else None,
+  "http_429_5xx_count":http_429_5xx,"http_429_5xx_rate":http_429_5xx/attempted if attempted else None,
   "distinct_response_model_strings":models,"per_input_repeat_identity_and_quote_spans":repeats,
   "note":"Report only. No revisit-r or other pilot decision is applied."}
 def main():
