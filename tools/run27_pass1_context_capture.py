@@ -72,6 +72,7 @@ def load_source(root: Path) -> dict[str, Any]:
         raise RuntimeError("Canonical text SHA-256 mismatch")
     app_tree = ast.parse(contents["app.py"].decode("utf-8"))
     logic_tree = ast.parse(contents["contradiction_logic.py"].decode("utf-8"))
+    comparison_tree = ast.parse(contents["tools/run_run27_six_call_comparison.py"].decode("utf-8"))
     model, temperature = literal(app_tree, "DEFAULT_EXTRACTION_MODEL"), literal(app_tree, "TEMPERATURE_PASS1")
     max_tokens, prompt = literal(app_tree, "MAX_TOKENS_STANDARD"), literal(app_tree, "PASS1_PROMPT")
     margin, budgets = literal(app_tree, "PROMPT_SAFETY_MARGIN"), literal(app_tree, "MODEL_CONTEXT_CHAR_BUDGET")
@@ -114,7 +115,9 @@ def load_source(root: Path) -> dict[str, Any]:
     nodes = [function(app_tree, name) for name in
              ("_repair_json_text", "_salvage_json_array", "_salvage_insights", "extract_json_from_response")]
     chunk_fn = function(logic_tree, "chunk_text")
-    exec(compile(ast.Module(body=nodes + [chunk_fn], type_ignores=[]), "pinned-source-helpers.py", "exec"), namespace)
+    comparison_unique = function(comparison_tree, "unique")
+    exec(compile(ast.Module(body=nodes + [chunk_fn, comparison_unique], type_ignores=[]),
+                 "pinned-source-helpers.py", "exec"), namespace)
     text = text_bytes.decode("utf-8")
     chunk_size = min(run_defaults["max_chars"], max(budgets[model] - margin, 0))
     chunks = list(namespace["chunk_text"](text, chunk_size=chunk_size, overlap=overlap))
@@ -140,7 +143,8 @@ def load_source(root: Path) -> dict[str, Any]:
     if config["api_base_url"] != "https://integrate.api.nvidia.com/v1":
         raise RuntimeError("NVIDIA API base URL changed")
     return {"text": text, "chunks": chunks, "prompt": prompt, "config": config,
-            "parser": namespace["extract_json_from_response"], "rpm": rpm, "max_calls": max_calls}
+            "parser": namespace["extract_json_from_response"], "unique": namespace["unique"],
+            "rpm": rpm, "max_calls": max_calls}
 
 def normalize(parsed: Any) -> Optional[dict[str, Any]]:
     if isinstance(parsed, list) and parsed and isinstance(parsed[0], dict) and "name" in parsed[0]:
@@ -153,16 +157,19 @@ def normalize(parsed: Any) -> Optional[dict[str, Any]]:
         return out
     return None
 
-def build_context(parsed_chunks: list[dict[str, Any]]) -> dict[str, Any]:
-    # Mirrors the inline ordered merge/dedup/truncation logic in the pinned comparison script.
+def build_context(parsed_chunks: list[dict[str, Any]], unique_fn=None) -> dict[str, Any]:
+    # Uses the pinned comparison script's existing unique(dst, vals) helper for ordered de-duplication.
     keys = ("actors", "policy_instruments", "dependencies", "constraints", "preconditions",
             "mandates", "numbers", "timing", "geography")
     merged = {key: [] for key in keys}
     for parsed in parsed_chunks:
         for key in keys:
-            for value in parsed.get(key, []) or []:
-                if value not in merged[key]:
-                    merged[key].append(value)
+            if unique_fn is not None:
+                unique_fn(merged[key], parsed.get(key, []))
+            else:
+                for value in parsed.get(key, []) or []:
+                    if value not in merged[key]:
+                        merged[key].append(value)
     trimmed = {key: list(dict.fromkeys(str(v) for v in merged[key]))[:limit]
                for key, limit in (("numbers", 25), ("timing", 20), ("geography", 15))}
     return {
@@ -176,7 +183,7 @@ def build_context(parsed_chunks: list[dict[str, Any]]) -> dict[str, Any]:
 def context_hash(context: dict[str, Any]) -> str:
     return sha256(canonical_bytes(context))
 
-def replay(raw_records: list[dict[str, Any]], parser) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+def replay(raw_records: list[dict[str, Any]], parser, unique_fn=None) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     by_index = {}
     for item in raw_records:
         if item.get("status") != "response_received":
@@ -188,7 +195,7 @@ def replay(raw_records: list[dict[str, Any]], parser) -> tuple[list[dict[str, An
     if not indices or indices != list(range(1, len(indices) + 1)):
         raise RuntimeError(f"Saved responses have missing chunk indices: {indices}")
     ordered = [by_index[i] for i in indices]
-    return ordered, build_context(ordered)
+    return ordered, build_context(ordered, unique_fn)
 
 def redact(message: str, key: str) -> str:
     return message.replace(key, "[REDACTED]") if key else message
@@ -327,9 +334,9 @@ def run(source, out: Path) -> dict[str, Any]:
     if sorted(final_by_index) != list(range(1, len(source["chunks"]) + 1)):
         raise RuntimeError("Pass 1 did not complete every chunk")
     ordered = [final_by_index[i] for i in range(1, len(source["chunks"]) + 1)]
-    context, live_hash = build_context(ordered), None
+    context, live_hash = build_context(ordered, source["unique"]), None
     live_hash = context_hash(context)
-    replayed, replay_context = replay(raw, source["parser"])
+    replayed, replay_context = replay(raw, source["parser"], source["unique"])
     replay_hash = context_hash(replay_context)
     if replayed != ordered or replay_hash != live_hash:
         raise RuntimeError(f"Saved-response replay mismatch: live={live_hash}; replay={replay_hash}")
