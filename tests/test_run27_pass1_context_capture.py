@@ -60,7 +60,7 @@ def test_full_template_context_uses_production_domain_result_and_hashes_payload(
     def detector(elements):
         seen.update(elements)
         return {"top_domain": "defense", "confidence": 1.0, "all_signals": {"defense": 4}}
-    template = "Domain={domain_snippet}\\nActors={actors}\\nDoc={text}"
+    template = "Domain={domain_snippet}\nActors={actors}\nDoc={text}"
     payload = build_full_template_context(pass1, "canonical source", detector, template)
     assert seen["policy_instruments"] == pass1["domain_detection_elements"]["policy_instruments"]
     assert payload["domain_key"] == "defense"
@@ -143,13 +143,13 @@ def test_git_blob_sha_uses_git_blob_header():
 
 
 def test_defaults_resolve_module_level_literal_names_and_fail_closed():
-    module_tree = ast.parse("MAX_CALLS = 350\\ndef example(retries=1, max_total_calls=MAX_CALLS):\\n    pass\\n")
+    module_tree = ast.parse("MAX_CALLS = 350\ndef example(retries=1, max_total_calls=MAX_CALLS):\n    pass\n")
     fn = next(node for node in module_tree.body
               if isinstance(node, ast.FunctionDef) and node.name == "example")
     resolved = MODULE.defaults(fn, module_tree)
     assert resolved == {"retries": 1, "max_total_calls": 350}
 
-    unresolved_tree = ast.parse("def example(limit=UNDECLARED_LIMIT):\\n    pass\\n")
+    unresolved_tree = ast.parse("def example(limit=UNDECLARED_LIMIT):\n    pass\n")
     unresolved_fn = unresolved_tree.body[0]
     try:
         MODULE.defaults(unresolved_fn, unresolved_tree)
