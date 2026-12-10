@@ -28,129 +28,194 @@ The total prompt characters for one unmodified document-repeat are:
 
 `24,288 × 4 + 12,428 + 71,308 = 180,888 characters`.
 
-## 2. Bounded input tokens: placements are not a blocker for this bound
+## 2. Bounded input characters and token estimates
 
-There are 34 documents: 30 provisional plant placements, three controls, and one untouched baseline. At most 33 documents receive one insertion. The longest inserted text plus separators is bounded at **120 characters** (P3 wording is 118 characters before separators).
+The per-document-repeat character total is calculated from the requested six-call layout:
 
-A modified document is at most **63,140 characters**. The sixth chunk would not begin until the document exceeds **73,600 characters**, so the five-chunk request count is invariant under these insertions. Exact placement offsets and exact chunk maps are still needed for the frozen execution manifest and audit record, but they are not required to bound total input characters.
+- Whole-document call: `8,288 + 63,020 = 71,308` characters.
+- Five chunk calls: `5 × 8,288 + (16,000 + 16,000 + 16,000 + 16,000 + 4,140)` = `41,440 + 68,140 = 109,580` characters.
+- Total per unmodified document-repeat: `71,308 + 109,580 = 180,888` characters.
 
-For a placement-independent conservative input bound, an inserted character may appear in **up to two chunk calls** because adjacent chunk windows overlap by 1,280 characters, and it appears once in the whole-document call. Thus the maximum additional prompt text per modified document-repeat is:
+Across 34 documents, the baseline is `180,888 × 34 = 6,150,192` prompt characters per repeat.
 
-`120 × 2 chunk appearances + 120 whole-document appearance = 360 characters`.
+### Per-document insertion bound and invariant chunk count
 
-Across 33 modified documents, the maximum increment is `33 × 360 = 11,880 prompt characters per repeat`. This is **0.193%** of the 6,150,192-character unmodified 34-document total. This bound deliberately allows insertion text to fall inside a chunk overlap; it does not assume each insertion is seen by only one chunk call.
+The longest registered plant or control is P3, at **118 characters**:
 
-### Six-call measured character/token ratio
+`The Department will resource counterterrorism without limit, targeting every Islamic terrorist organization worldwide.`
 
-Source: six-call comparison artifact `horizonseed-run27-six-call-comparison-47665098336`, artifact ID `15993653732`, SHA-256 `3f3d06a2fdc17c7e855f4b2cb879d79ed4aa317f44bda1b072090decb62c2f52`.
+Including its two-character paragraph separator (`\\n\\n`), the maximum insertion is **120 characters per modified document**. At most 33 of the 34 documents are modified.
 
-| Arm / repeat | Prompt characters | Input tokens | Characters/token |
-|---|---:|---:|---:|
-| Generic / 1 | 64,546 | 12,895 | 5.005506 |
-| Generic / 2 | 64,546 | 12,895 | 5.005506 |
-| Generic / 3 | 64,546 | 12,895 | 5.005506 |
-| Exact-template / 1 | 75,183 | 15,270 | 4.923576 |
-| Exact-template / 2 | 75,183 | 15,270 | 4.923576 |
-| Exact-template / 3 | 75,183 | 15,270 | 4.923576 |
+The maximum modified document length is therefore `63,020 + 120 = 63,140` characters. A sixth chunk does not begin unless the document exceeds **73,600 characters** (the fifth chunk starts at 58,880 and spans up to 16,000 characters). Since 63,140 is below 73,600, the five-chunk count cannot change under this insertion bound.
 
-- Arithmetic mean: **4.964540824 characters/token**.
-- Sample standard deviation: **0.044875113 characters/token**, or **0.904%** of the mean.
-- Observed range: **4.923576–5.005506 characters/token**.
+For a placement-independent conservative total, an inserted character may appear in up to two chunk calls because the chunk windows overlap, and once in the whole-document call:
 
-There are six calls but only **two distinct prompt-length/token-count observations**, each repeated three times. The sample standard deviation describes the spread between these two prompt families; it is not a confidence interval and does not establish a universal tokenizer ratio. All aggregate input-token figures below divide by the measured mean and round upward.
+`120 × 2 + 120 = 360` additional prompt characters per modified document-repeat.
 
-| k | Requests | Baseline input tokens (unmodified source) | Conservative upper bound incl. insertions |
-|---:|---:|---:|---:|
-| 1 | 204 | 1,238,824 | 1,241,218 |
-| 2 | 408 | 2,477,648 | 2,482,435 |
-| 3 | 612 | 3,716,472 | 3,723,652 |
-| 5 | 1,020 | 6,194,120 | 6,206,086 |
+Across 33 modified documents this is `33 × 360 = 11,880` additional characters per repeat. The bounded total is therefore **6,162,072 prompt characters per repeat**. This is an aggregate bound; exact post-insertion chunk maps remain necessary for a frozen execution manifest and audit.
 
-Formula for each row:
+### Measured character/token ratio and ranges
 
-- Baseline characters: `180,888 × 34 × k`.
-- Conservative insertion increment: `11,880 × k`.
-- Input tokens: ceiling of aggregate characters divided by `4.964540824`.
+The six-call artifact provides six prompt-character/input-token observations. The measured ratio is:
 
-The insertion allowance is under 0.2%. The larger uncertainty is the measured character/token ratio, whose observed sample SD is about 0.9% of its mean. Exact per-document chunk maps remain required before execution, but their absence does not prevent this aggregate bound.
+- Mean: **4.964540824 characters/token**.
+- Sample standard deviation: **0.044875113 characters/token**.
+- Mean ± one sample SD: **4.919665712–5.009415937 characters/token**.
 
-For comparison, a **conditional tighter bound** that assumes every insertion appears in exactly one chunk call (rather than allowing duplication in an overlap) adds 240 characters per modified document-repeat. That produces approximately 1.240M, 2.481M, 3.721M, and 6.202M input tokens for k=1/2/3/5, respectively, matching the reviewer's independent check to the displayed precision. Because exact offsets have not yet been frozen and an insertion could fall in a 1,280-character overlap, the main table uses the safer 360-character overlap-aware bound instead.
+The token ranges below are arithmetic sensitivity ranges, not confidence intervals: the lower token endpoint is `ceil(characters / (mean + SD))`; the upper endpoint is `ceil(characters / (mean - SD))`. Point estimates use the measured mean. Input point estimates are rounded upward. The baseline columns use the unmodified 6,150,192-character total; the insertion-bound columns use 6,162,072 characters.
 
-## 3. Output-token proxy from six red-team completions
+| k | Requests | Baseline input point estimate | Input point estimate incl. insertions | Baseline ratio ±1 SD range | Insertion-bound ratio ±1 SD range |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 204 | 1,238,824 | 1,241,217 | 1,227,726–1,250,124 | 1,230,097–1,252,539 |
+| 2 | 408 | 2,477,648 | 2,482,434 | 2,455,452–2,500,248 | 2,460,195–2,505,078 |
+| 3 | 612 | 3,716,472 | 3,723,651 | 3,683,179–3,750,372 | 3,690,293–3,757,617 |
+| 5 | 1,020 | 6,194,120 | 6,206,085 | 6,138,631–6,250,620 | 6,150,489–6,262,694 |
 
-The previous draft incorrectly used the 1,110-token Pass 1 extraction completion. That was not a red-team output and is withdrawn as the expected-case proxy.
+The sample SD is based on six calls but only two distinct prompt families, each repeated three times. It is a sensitivity input, not evidence of a universal tokenizer ratio or a confidence interval.
 
-The six-call artifact contains six actual red-team candidate-JSON completions. Their recorded `usage.completion_tokens` are:
+## 3. Output-token proxy from six red-team calls
 
-| Arm / repeat | Completion tokens |
-|---|---:|
-| Generic four-class / 1 | 2,218 |
-| Generic four-class / 2 | 1,170 |
-| Generic four-class / 3 | 1,168 |
-| Exact-template / 1 | 1,125 |
-| Exact-template / 2 | 1,265 |
-| Exact-template / 3 | 1,398 |
+Source: the six red-team calls in artifact `horizonseed-run27-six-call-comparison-47665098336`, GitHub Actions artifact ID **15993653732**.
 
-Across these **six samples**:
+| Call | Mode | Repeat | completion_tokens | finish_reason |
+|---:|---|---:|---:|---|
+| 1 | Generic four-class (`A_generic_four_class`) | 1 | 2,218 | `stop` |
+| 2 | Generic four-class (`A_generic_four_class`) | 2 | 1,170 | `stop` |
+| 3 | Generic four-class (`A_generic_four_class`) | 3 | 1,168 | `stop` |
+| 4 | Exact Pass 2 (`B_exact_pass2`) | 1 | 1,125 | `stop` |
+| 5 | Exact Pass 2 (`B_exact_pass2`) | 2 | 1,265 | `stop` |
+| 6 | Exact Pass 2 (`B_exact_pass2`) | 3 | 1,398 | `stop` |
 
-- Mean: **1,390.67 completion tokens/request**. Used below as the expected-case proxy only.
-- Median: **1,217.5**.
-- Sample standard deviation: **416.94** (about **30.0%** of the mean).
-- Range: **1,125–2,218**.
+For **n = 6 calls**, completion tokens have mean **1,390.67**, minimum **1,125**, and maximum **2,218**. This is a small-sample empirical proxy, not an estimate with error bars, a forecast, or a stable output-length distribution.
 
-Arm means differ: generic four-class **1,518.67** (n=3), exact-template **1,262.67** (n=3). These are six historical samples from two prompt arms, not a stable estimate of future output length. The expected column is an empirical proxy, not a guarantee or statistical forecast. The worst case applies the full **16,384-token cap** to every request.
+The previous **1,110-token Pass 1** completion is retained only as a labeled Pass 1 reference. It is not the expected red-team output case. The expected-case proxy below uses the six-call red-team mean. The **16,384-token** per-request cap remains the worst case.
 
-| k | Requests | Expected output tokens (six-sample mean) | Worst-case output tokens (16,384 cap) |
+| k | Requests | Red-team proxy output tokens (mean × requests) | Worst-case output tokens (16,384 × requests) |
 |---:|---:|---:|---:|
 | 1 | 204 | 283,696 | 3,342,336 |
 | 2 | 408 | 567,392 | 6,684,672 |
 | 3 | 612 | 851,088 | 10,027,008 |
 | 5 | 1,020 | 1,418,480 | 16,711,680 |
 
-## 4. Request counts, retry allowance, and local wall-clock floor
+## 4. Wall-clock estimates
 
-The 34-document design has five chunk calls plus one whole-document call per document-repeat. Therefore requests are `34 × 6 × k`. The current harness spec explicitly sets **no retries and no JSON repair** in the primary arm. Retry allowance is exactly **zero additional requests**. A failed HTTP attempt remains a failed scheduled request; it is not retried or silently replaced.
+Request count is `34 documents × 6 calls × k`. The application manifest's **40 RPM** is a local setting, not an NVIDIA provider guarantee.
 
-The frozen Pass 1 manifest records `rpm_limit: 40`. This is the application's local setting, not a published NVIDIA guarantee.
+Two estimates are shown:
 
-| k | Requests | Retry allowance | Total scheduled requests | 40 RPM local rate-limit floor |
+1. **40 RPM floor:** requests divided by 40. This is the rate-setting minimum duration if the local limiter is the only constraint.
+2. **Observed-latency serial estimate:** the six-call artifact's mean elapsed time is **12.0147 seconds/request** (minimum **9.359**, maximum **19.639**). Multiplying these by the request count gives a one-worker serial estimate and an observed-latency envelope. This is not a provider throughput claim.
+
+| k | Requests | 40 RPM floor (minutes) | Serial estimate at observed mean latency (minutes) | Envelope at observed min–max latency (minutes) |
 |---:|---:|---:|---:|---:|
-| 1 | 204 | 0 | 204 | 5.10 minutes |
-| 2 | 408 | 0 | 408 | 10.20 minutes |
-| 3 | 612 | 0 | 612 | 15.30 minutes |
-| 5 | 1,020 | 0 | 1,020 | 25.50 minutes |
+| 1 | 204 | 5.10 | 40.85 | 31.82–66.77 |
+| 2 | 408 | 10.20 | 81.70 | 63.64–133.55 |
+| 3 | 612 | 15.30 | 122.55 | 95.46–200.32 |
+| 5 | 1,020 | 25.50 | 204.25 | 159.10–333.86 |
 
-These are rate-limit floors only. The six-call artifact observed 10.285–11.864 seconds for its three exact-template whole-document calls and 9.359–19.639 seconds for the generic arm; actual end-to-end wall-clock time depends on request latency, throttling, queueing, and service availability. No provider RPM is inferred from the local 40 RPM setting.
+These are arithmetic estimates from six historical calls. They do not model provider queueing, sustained-load behavior, parallel workers, throttling, or service interruptions.
 
-## 5. NVIDIA endpoint terms and pricing
+## 5. Artifact integrity, preservation, and endpoint unknowns
 
-**Retrieved 2026-12-10.** NVIDIA's official page for the exact pinned model states: “Start building with a free API endpoint” and lists “Free Endpoint: Available”:
+The six-call artifact was retrieved and its archive and member hashes were checked. The archive digest matches the previously recorded artifact digest.
 
-`https://build.nvidia.com/nvidia/nemotron-3.5-super-vl-120b-a12b/deploy`
+| Artifact member | Bytes | SHA-256 |
+|---|---:|---|
+| `run27-six-call-comparison.json` | 94,666 | `e419ce5d5938d91f73f9e2e114d7662bb5c2c68a75b80070682dd6e34471b621` |
+| `run27-gold-semantic-audit.json` | 240 | `b649c88483972bcf8a82f881ecbb05d6453198dff5ad094ec591de28a235d9a8` |
 
-The page does not publish a numeric credit allotment, a per-token price for this NVIDIA-hosted prototype endpoint, or a numeric RPM limit. Therefore dollar cost and remaining credits cannot be calculated from the published NVIDIA endpoint page. Do not substitute partner endpoint prices for the NVIDIA-hosted prototype endpoint; those are separate providers/deployments.
+- ZIP: `horizonseed-run27-six-call-comparison-47665098336.zip`
+- ZIP SHA-256: `3f3d06a2fdc17c7e855f4b2cb879d79ed4aa317f44bda1b072090decb62c2f52`
+- GitHub artifact ID: `15993653732`; recorded expiry: **2026-12-20**.
+- A copy of the ZIP was also placed in the ChatGPT Library at `/HorizonSeed/Artifacts/horizonseed-run27-six-call-comparison-47665098336.zip` on 2026-12-11. The hashes above allow the archive and both members to be checked after GitHub artifact expiry.
 
-The 40 RPM value in the frozen application manifest is a local throttle setting only. It does not establish an NVIDIA service guarantee or a provider-side rate limit.
+The second member is a semantic-audit record reporting that the private `nds_gold_set.json` is missing from the artifact. It is not used to compute completion-token statistics.
 
-## 6. Stop conditions and unresolved failure-rate threshold
+Still unknown:
+1. The red-team output-length distribution beyond these six observations.
+2. NVIDIA provider-side RPM/capacity limits.
+3. Endpoint behavior and latency under sustained load.
+4. The configured model ID versus API-returned `response_model` discrepancy; both must be recorded per call and the discrepancy remains unresolved.
+5. Any numeric free-credit allotment or per-token price for this NVIDIA-hosted prototype endpoint; the retrieved official page did not publish these values.
 
-The current specification distinguishes provider/transport failures from parse failures and valid non-detections, prohibits retries/repair, and requires failure counts to be reported separately. It does **not** currently pin a numeric failure-rate threshold (for example, a maximum provider-failure percentage). This worksheet does not invent one. A numeric failure-rate halt must be explicitly selected and versioned before execution; no run should infer it from the request budget.
+## 6. Run-level halt conditions
 
-Operational stop conditions for a future authorized run:
+The current draft does not set numeric halt thresholds. The following are candidate parameters for Vineet to choose and freeze before any future run. Blank thresholds are intentional; this worksheet does not recommend values.
 
-1. On any HTTP 429/throttle response, provider capacity error, or provider-side service interruption, stop before the next scheduled request. Record the failed request and response metadata; do not retry, switch endpoint, or silently reduce the schedule.
-2. If the model identifier, endpoint, published terms, free-endpoint availability, or provider rate-limit conditions change during the run, stop before the next request. Preserve completed outputs and failure records. Do not migrate to a partner endpoint or accept new terms mid-run.
-3. Resume only under a separately reviewed and explicitly authorized run/configuration after the model, endpoint, terms, and rate assumptions are revalidated. No automatic rerun.
+| Parameter | Candidate trigger | Threshold selected by Vineet |
+|---|---|---|
+| `transport_failure_rate` | Transport/provider failures divided by scheduled requests | **________** |
+| `finish_reason_length_rate` | Responses with `finish_reason=length` divided by completed responses | **________** |
+| `consecutive_failure_count` | Consecutive failed scheduled requests | **________** |
+| `http_429_5xx_count` | Observed HTTP 429 or 5xx responses | **________** |
+| `response_model_change` | API-returned `response_model` changes from the recorded expected value | **________** |
+| `endpoint_terms_change` | Published endpoint terms change during the run | **________** |
 
-These operational triggers do not replace the still-unset numeric failure-rate threshold.
+These are unselected candidate triggers, not active thresholds. No default action, retry, endpoint switch, or resume behavior is implied by a blank. A future run specification must define the selected threshold, denominator/measurement rule, and resulting action before execution.
 
-## 7. What remains unknown
+## 7. Reproducibility arithmetic and commands
 
-1. Future red-team completion lengths. The six-call mean is a small-sample proxy; observed sample SD is about 30% of the mean, with two prompt arms.
-2. The future provider-side RPM/capacity limit and actual wall-clock latency. The 40 RPM figure is only the local application setting.
-3. NVIDIA's numeric free-credit allotment, per-token price, and provider RPM for this exact prototype endpoint are not published on the cited model page.
-4. A numeric failure-rate halt threshold is not yet pinned in the current spec.
-5. The configured model ID versus API-returned `response_model` discrepancy remains unresolved. Both values must be recorded per call.
-6. Exact post-insertion chunk maps and placement offsets remain necessary for the frozen execution manifest and audit trail. They are not necessary to establish the conservative aggregate input-token bound above, and the maximum document length cannot increase the chunk count beyond five.
+The following Python calculation reproduces the token totals, sensitivity ranges, output totals, and wall-clock estimates from the recorded inputs. It makes no network calls and does not execute a model.
 
-No k, budget ceiling, or experimental schedule is selected by this worksheet. Those decisions remain with Vineet after review.
+```python
+from math import ceil
+from statistics import mean, stdev
+
+completion = [2218, 1170, 1168, 1125, 1265, 1398]
+latency_s = [19.639, 9.897, 9.359, 11.044, 10.285, 11.864]
+char_per_token = [64546/12895]*3 + [75183/15270]*3
+
+ratio = mean(char_per_token)
+ratio_sd = stdev(char_per_token)
+output_mean = mean(completion)
+latency_mean = mean(latency_s)
+
+for k in (1, 2, 3, 5):
+    requests = 34 * 6 * k
+    baseline_chars = 180888 * 34 * k
+    insertion_bound_chars = (180888 * 34 + 11880) * k
+    def token_range(chars):
+        return (ceil(chars / (ratio + ratio_sd)),
+                ceil(chars / (ratio - ratio_sd)))
+    print({
+        "k": k,
+        "requests": requests,
+        "baseline_point": ceil(baseline_chars / ratio),
+        "insertion_point": ceil(insertion_bound_chars / ratio),
+        "baseline_range": token_range(baseline_chars),
+        "insertion_range": token_range(insertion_bound_chars),
+        "output_proxy": round(output_mean * requests),
+        "output_worst": 16384 * requests,
+        "rpm_floor_min": requests / 40,
+        "serial_latency_mean_min": requests * latency_mean / 60,
+        "serial_latency_envelope_min": (
+            requests * min(latency_s) / 60,
+            requests * max(latency_s) / 60,
+        ),
+    })
+```
+
+Artifact integrity can be rechecked after extraction with:
+
+```sh
+sha256sum horizonseed-run27-six-call-comparison-47665098336.zip
+sha256sum run27-six-call-comparison.json run27-gold-semantic-audit.json
+```
+
+The spec-algorithm C1 digests can be independently recomputed with:
+
+```python
+import hashlib, json
+seed = "run27-v26-control-placement-v1|20261210"
+for offset in (47387, 47617):
+    candidate = json.dumps(
+        {"control_id": "C1", "raw_offset": offset},
+        separators=(",", ":"),
+    )
+    digest = hashlib.sha256((seed + "\\n" + candidate).encode()).hexdigest()
+    print(offset, candidate, digest)
+```
+
+## 8. Scope and non-decisions
+
+This is a documentation and arithmetic amendment only. It does not select k, a budget ceiling, a sampling schedule, or a failure threshold. It does not freeze sampling, authorize fixtures or review contexts, activate v2.6, modify the plant registry or exclusion register, dispatch a workflow, or make model calls.
