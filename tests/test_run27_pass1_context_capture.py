@@ -1,0 +1,76 @@
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from tools.run27_pass1_context_capture import (  # noqa: E402
+    blob_sha, build_context, context_hash, normalize, replay,
+)
+
+def parse_fenced_json(raw):
+    raw = raw.strip()
+    fence = chr(96) * 3
+    if raw.startswith(fence + "json"):
+        raw = raw[len(fence + "json"):].strip()
+        if raw.endswith(fence):
+            raw = raw[:-len(fence)].strip()
+    return json.loads(raw)
+
+def parsed_chunk(actor, instrument, number):
+    return {
+        "actors": [actor],
+        "policy_instruments": [{"name": instrument, "description": f"Mechanism for {instrument}"}],
+        "numbers": [number], "timing": [], "geography": [], "dependencies": [],
+        "constraints": [], "preconditions": [], "mandates": [],
+    }
+
+def test_normalize_adds_missing_fields_without_mutating_input():
+    original = {"actors": ["DoW"]}
+    normalized = normalize(original)
+    assert normalized is not None
+    assert normalized["actors"] == ["DoW"]
+    assert normalized["policy_instruments"] == []
+    assert "policy_instruments" not in original
+
+def test_context_merge_preserves_chunk_order_and_deduplicates():
+    first = parsed_chunk("DoW", "Instrument A", "10%")
+    second = parsed_chunk("NATO", "Instrument B", "20%")
+    second["actors"].append("DoW")
+    context = build_context([first, second])
+    assert context["actors"] == ["DoW", "NATO"]
+    assert [x["name"] for x in context["instruments"]] == ["Instrument A", "Instrument B"]
+    assert context["elements"]["numbers"] == ["10%", "20%"]
+    assert "burden-sharing contradictions" in context["domain_snippet"]
+
+def test_saved_raw_response_replay_rebuilds_identical_context_hash_in_chunk_order():
+    chunk_1 = parsed_chunk("DoW", "Instrument A", "10%")
+    chunk_2 = parsed_chunk("NATO", "Instrument B", "20%")
+    fence = chr(96) * 3
+    raw_records = [
+        {"chunk_index": 2, "status": "response_received",
+         "raw_content": fence + "json\n" + json.dumps(chunk_2) + "\n" + fence},
+        {"chunk_index": 1, "status": "response_received",
+         "raw_content": fence + "json\n" + json.dumps(chunk_1) + "\n" + fence},
+        {"chunk_index": 1, "status": "request_failed", "error": "transient"},
+    ]
+    ordered, rebuilt = replay(raw_records, parse_fenced_json)
+    expected = build_context([chunk_1, chunk_2])
+    assert ordered == [chunk_1, chunk_2]
+    assert context_hash(rebuilt) == context_hash(expected)
+
+def test_replay_fails_closed_when_chunk_index_is_missing():
+    raw_records = [{
+        "chunk_index": 2, "status": "response_received",
+        "raw_content": json.dumps(parsed_chunk("NATO", "Instrument B", "20%")),
+    }]
+    try:
+        replay(raw_records, parse_fenced_json)
+    except RuntimeError as exc:
+        assert "missing chunk indices" in str(exc)
+    else:
+        raise AssertionError("missing chunk must fail closed")
+
+def test_git_blob_sha_uses_git_blob_header():
+    assert blob_sha(b"test\n") == "9daeafb9864cf43055ae93beb0afd6c7d144bfa4"
