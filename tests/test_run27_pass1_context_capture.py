@@ -47,6 +47,18 @@ def test_context_merge_preserves_chunk_order_and_deduplicates():
     assert context["elements"]["numbers"] == ["10%", "20%"]
     assert "burden-sharing contradictions" in context["domain_snippet"]
 
+
+def test_context_accepts_the_pinned_comparison_unique_helper():
+    calls = []
+    def comparison_unique(dst, values):
+        calls.append(len(values or []))
+        for value in values or []:
+            if value not in dst:
+                dst.append(value)
+    first = parsed_chunk("DoW", "Instrument A", "10%")
+    build_context([first], comparison_unique)
+    assert len(calls) == 9
+
 def test_saved_raw_response_replay_rebuilds_identical_context_hash_in_chunk_order():
     chunk_1 = parsed_chunk("DoW", "Instrument A", "10%")
     chunk_2 = parsed_chunk("NATO", "Instrument B", "20%")
