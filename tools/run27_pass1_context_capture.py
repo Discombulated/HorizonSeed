@@ -344,7 +344,8 @@ def run(source, out: Path) -> dict[str, Any]:
     write_json(out / "parsed-responses-final.json",
                [{"chunk_index": i, "parsed": ordered[i - 1]} for i in range(1, len(ordered) + 1)])
     hashes = {name: sha256((out / name).read_bytes()) for name in
-              ("raw-responses.json", "parsed-responses.json", "context.json")}
+              ("raw-responses.json", "parsed-responses.json", "parsed-responses-final.json",
+               "attempt-log.json", "declared-settings.json", "context.json")}
     manifest = {
         "status": "PASS1_COMPLETE_CONTEXT_FROZEN", "run_type": "new_current_source_configuration",
         "not_a_run27_reproduction": True, "first_complete_run_is_frozen": True,
@@ -358,7 +359,7 @@ def run(source, out: Path) -> dict[str, Any]:
     }
     write_json(out / "manifest.json", manifest)
     names = ("raw-responses.json", "parsed-responses.json", "parsed-responses-final.json",
-             "context.json", "manifest.json", "attempt-log.json")
+             "context.json", "manifest.json", "attempt-log.json", "declared-settings.json")
     (out / "SHA256SUMS").write_text("".join(
         f"{sha256((out / name).read_bytes())}  {name}\n" for name in names), encoding="utf-8")
     return manifest
