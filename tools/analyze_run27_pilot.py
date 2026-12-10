@@ -24,7 +24,7 @@ def grounded_spans(parsed,source_text):
   if not isinstance(insight,dict): continue
   a=re.sub(r"\s+"," ",str(insight.get("source_quote_a") or "")).strip()
   b=re.sub(r"\s+"," ",str(insight.get("source_quote_b") or "")).strip()
-  if a in sentences and b in sentences and a!=b: found.add((a,b))
+  if a in sentences and b in sentences and a!=b: found.add(tuple(sorted((a,b))))
  return [list(x) for x in sorted(found)]
 def distribution(values):
  vals=[float(x) for x in values if x is not None]
