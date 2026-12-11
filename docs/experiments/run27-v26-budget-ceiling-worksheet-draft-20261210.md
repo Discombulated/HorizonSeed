@@ -1,6 +1,6 @@
 # Run #27 v2.6 budget worksheet (amended draft, arithmetic only)
 
-**Status:** draft worksheet. Provisional calculation uses p=5 placements per cell and r=1 repeat; final r remains undecided pending a separately authorized pilot. Hard total-run cap: 324 scheduled requests. This is not authorization to create fixtures, freeze a schedule, dispatch a workflow, or make model calls.  
+**Status:** draft worksheet. Controlling pilot-review decision: p=5 placements per cell, r=3 repeats, 54 documents, 972 scheduled requests, and a 972-request hard total-run cap set by Vineet. The Run 27 pilot is consumed and closed. This worksheet records pilot-derived estimates; it does not authorize sampling freeze, fixtures, review contexts, v2.6 activation, dispatch, model calls, or the main run.  
 **Pinned model under discussion:** `nvidia/nemotron-3.5-super-vl-120b-a12b`. The configured model ID and API-returned `response_model` must be logged separately on every request; the historical discrepancy remains unresolved.
 
 ## 1. Document and prompt-character basis
@@ -190,3 +190,123 @@ Artifact integrity can be rechecked with `sha256sum horizonseed-run27-six-call-c
 This is a documentation and arithmetic amendment only. The p=5, r=1 worksheet is a provisional budget basis; final r and sampling freeze remain undecided until the proposed pilot is separately authorized and reviewed. The total-run cap is 324 scheduled requests, with no retries or repairs. The pilot design is 18 baseline-only requests and is **not authorized** by this amendment. Pilot results may influence only r, the expected returned `response_model`, and timing/token estimates.
 
 The amendment does not authorize the pilot runner or model calls, sampling freeze, C2/C3 offset generation, fixtures, review contexts, v2.6 activation, workflow dispatch, or the main run. It does not modify the registry, exclusion register, or certified inventory. See the protocol for the required sequence and all validity, paragraph-diversity, offset-reuse, and halt rules.
+
+
+## 9. Pilot review: controlling p/r decision and revised pilot-derived estimates (2026-12-11)
+
+**Current controlling design:** p=5, r=3; 54 documents; **972 scheduled requests**; total-run hard cap **972**, set by Vineet. This section supersedes the p=5, r=1 request totals and the six-call comparison token/latency proxies in Sections 2–4 wherever they conflict. Earlier calculations are retained as historical calculations, not the current budget. No retries or repairs are allowed.
+
+### Pilot provenance and findings
+
+- Run **48716434646**; artifact **run27-pilot-48716434646**.
+- Artifact SHA-256: `2370da9b8bc4fcd5c9302677f70d1a72291607e83d48a110b7cf4b6bed38af9d`.
+- 18/18 scheduled requests attempted once; 6 valid detections; 12 valid non-detections; zero transport/HTTP failures; zero unparseable responses; all 18 finish reasons were `stop`.
+- The revisit-r condition fired: five of six inputs had different quote-grounded alert-span sets across repeats, and those same five differed in raw output hash. Chunk 4 was identical in all three repeats, had empty insights, and used 7 completion tokens.
+- The untouched baseline produced grounded alert pairs in **6/18 responses**. Record this as baseline noise.
+- Configured model: `nvidia/nemotron-3.5-super-vl-120b-a12b`. Exact returned `response_model`: `private/nvidia/nemotron-3.5-super-120b-a12b`. Mapping remains unresolved; no model-identity equivalence is claimed. The exact returned string is the expected string for a future authorized run, subject to the frozen halt-on-change rule.
+
+### Revised workload
+
+| Quantity | Controlling value |
+|---|---:|
+| Plant cells | 10 |
+| Placements per cell (p) | 5 |
+| Plant placements | 50 |
+| Controls and baseline (C1, C2, C3, untouched) | 4 |
+| Documents | 54 |
+| Repeats per placement/item (r) | 3 |
+| Calls per document-repeat | 6 |
+| Scheduled requests / hard total-run cap | **972** |
+| Retries / repairs | **0 / 0** |
+
+### Ledger-verified per-document-repeat estimates
+
+The following means were recomputed from the 18 `attempt_finished` records in `pilot-output/ledger.jsonl`. Prompt-token usage was present on all 18 records and was verified from the ledger, not estimated from prompt characters.
+
+| Metric | Chunked mean per call (n=15) | Whole-document mean per call (n=3) | Per document-repeat estimate |
+|---|---:|---:|---:|
+| Prompt tokens | 4,659.6 | 14,482 | **5 × 4,659.6 + 14,482 = 37,780** |
+| Completion tokens | 643.2667 | 1,470 | **5 × 643.2667 + 1,470 = 4,686.3333** |
+| Latency | 5.6521307 s | 8.637201 s | **5 × 5.6521307 + 8.637201 = 36.8978543 s** |
+
+These are means from a small baseline-only pilot. In particular, the latency estimate is a serial arithmetic estimate and does not establish sustained throughput or provider capacity.
+
+### r=3 totals
+
+There are 54 × 3 = **162 document-repeats** and 972 scheduled calls.
+
+| Metric | Pilot-derived r=3 estimate |
+|---|---:|
+| Scheduled requests | **972** |
+| Prompt tokens | **6,120,360** |
+| Completion tokens | **759,186** |
+| One-worker serial latency | **5,977.4524 s = 99.6242 min** |
+| 40 RPM local-setting floor | **24.30 min** |
+| Worst-case completion tokens at 16,384 per request | **15,925,248** |
+
+The 40 RPM figure is a local-setting floor, not a provider guarantee. The serial estimate is based on pilot mean latency. The expected completion-token estimate is a pilot mean proxy, not a confidence interval or a stable output-length distribution. The **16,384 per-request cap remains the worst case**.
+
+### Reproduction script
+
+Run this script against the downloaded pilot ZIP. It reads the actual ledger and recomputes the per-mode means and r=3 estimates without network access or model execution.
+
+```python
+import json
+import statistics
+import zipfile
+
+artifact = "run27-pilot-48716434646.zip"
+with zipfile.ZipFile(artifact) as archive:
+    lines = archive.read("pilot-output/ledger.jsonl").decode("utf-8").splitlines()
+
+records = [json.loads(line) for line in lines]
+finished = [row for row in records if row["event"] == "attempt_finished"]
+assert len(finished) == 18
+assert all(row.get("usage") for row in finished)
+assert all(row["http_status"] == 200 for row in finished)
+assert all(row["finish_reason"] == "stop" for row in finished)
+
+chunked = [row for row in finished if row["mode"] == "chunked"]
+whole = [row for row in finished if row["mode"] == "whole_document"]
+assert len(chunked) == 15 and len(whole) == 3
+
+def avg(rows, field):
+    return statistics.mean(
+        row["usage"][field] if field in ("prompt_tokens", "completion_tokens")
+        else row[field]
+        for row in rows
+    )
+
+metrics = {}
+for field in ("prompt_tokens", "completion_tokens", "latency_seconds"):
+    chunk_mean = avg(chunked, field)
+    whole_mean = avg(whole, field)
+    per_document_repeat = 5 * chunk_mean + whole_mean
+    total_r3 = per_document_repeat * 54 * 3
+    metrics[field] = {
+        "chunk_mean": chunk_mean,
+        "whole_document_mean": whole_mean,
+        "per_document_repeat": per_document_repeat,
+        "r3_total": total_r3,
+    }
+
+requests = 54 * 3 * 6
+assert requests == 972
+print(json.dumps({
+    "requests": requests,
+    "metrics": metrics,
+    "serial_minutes": metrics["latency_seconds"]["r3_total"] / 60,
+    "40_rpm_floor_minutes": requests / 40,
+    "worst_case_completion_tokens": requests * 16384,
+}, indent=2))
+```
+
+### Scoring and validity for the r=3 design
+
+A valid repeat for a placement requires all six calls in that repeat to be valid. For each placement, calculate its detection proportion across its valid repeats using the frozen mode-specific detection rule; then average placement-level proportions within a cell. Report valid repeats out of three for every placement and the number of placements contributing to each cell average. Repeats are not independent trials.
+
+Each plant cell has 15 scheduled placement-repeats. A cell is unanalyzable below 80% valid repeats (fewer than 12 of 15). A non-detection counts only for a valid repeat. C1, C2, C3, and the untouched baseline each have three repeats and are reported unanalyzable if fewer than two are valid. Invalid repeats are not non-detections.
+
+### Pilot closure and non-actions
+
+The pilot is **consumed and closed**. No rerun without new approval. No retries or repairs occurred. This amendment does not authorize sampling freeze, C2/C3 offset generation, fixture generation, review-context generation, v2.6 activation, workflow dispatch, model calls, or the main run. Remaining sequence: sampling freeze (including C2/C3 under the specification algorithm) → fixtures → Vineet's review → v2.6 activation → separately authorized main run. Each stage requires separate authorization.
