@@ -567,3 +567,67 @@ Before any separately authorized pilot, declare that results may influence only:
 ### Undecided items and required sequence
 
 Until pilot review, final r, sampling freeze, C2/C3 offsets, fixture generation, review contexts, and v2.6 activation remain undecided. Required sequence: (1) this amendment; (2) pilot-runner design and separate authorization; (3) pilot; (4) pilot review; (5) sampling freeze including C2/C3 placement under the spec algorithm; (6) fixtures; (7) Vineet's review of fixtures and contexts; (8) v2.6 activation with recorded hash; (9) main run, subject to separate authorization. Recording this sequence authorizes none of its later stages.
+
+
+## Pilot review amendment: r=3 decision, validity, primary outcome, and pilot closure (2026-12-11)
+
+**Authorization:** Vineet authorized this documentation-only amendment on 2026-12-11. PR #25 remains open and draft. This section records the completed baseline-only pilot review and supersedes the earlier provisional **r=1**, **324-request cap**, and pilot-pending statements wherever they conflict. It does not activate v2.6 or authorize any later execution stage.
+
+### Pilot record and result
+
+- Run: **48716434646**; artifact: `run27-pilot-48716434646`.
+- Artifact SHA-256: `2370da9b8bc4fcd5c9302677f70d1a72291607e83d48a110b7cf4b6bed38af9d`.
+- The pilot is **consumed and closed**. It made 18 scheduled requests and attempted each once: **18/18**.
+- Results: **6 valid detections**, **12 valid non-detections**, **0 transport/HTTP failures**, and **0 unparseable responses**. All 18 responses had `finish_reason=stop`; all HTTP responses were 200.
+- The preregistered revisit-r condition fired: **5 of 6 inputs** had different quote-grounded alert-span sets across the three repeats. The same five inputs also differed in raw output hash. Chunk 4 was identical across all three repeats, had empty insights, and used **7 completion tokens**.
+- The untouched baseline produced quote-grounded alert pairs in **6 of 18 pilot responses**. This is observed baseline noise, not evidence of planted-contradiction detection.
+- The configured model ID was `nvidia/nemotron-3.5-super-vl-120b-a12b`; the API-returned `response_model` was exactly `private/nvidia/nemotron-3.5-super-120b-a12b` on all 18 responses. The configured/returned identifier discrepancy remains unresolved. Record and enforce the exact returned string for the next authorized run; do not claim the two identifiers are identical or establish model identity from this string alone.
+
+### Design decision and request cap
+
+Vineet's decision is **p = 5 placements per cell; r = 3 repeats**.
+
+- Ten viable plant cells × five placements = **50 plant placements**.
+- Add C1, C2, C3, and one untouched baseline = **54 documents**.
+- Each document-repeat has six scheduled inputs: five chunk calls and one whole-document call.
+- Total scheduled requests: **54 × 3 × 6 = 972**.
+- The new total-run hard cap is **972 scheduled requests**, set by Vineet.
+- **Zero retries and zero repairs.** No replacement request, JSON repair, endpoint switch, or substitution is permitted. Failed scheduled calls remain failures and do not create additional attempts.
+
+This decision supersedes the former p=5, r=1, 324-request budget. The former worksheet row that described k=5 as five repeats (r=5) remains historical and does not define the current design.
+
+### Primary outcome and repeat dependence
+
+The primary outcome is the **per-placement detection proportion across that placement's valid repeats, averaged within a cell**.
+
+- Apply the frozen, mode-specific detection rule to each valid repeat. Do not count the six calls within a repeat, or the repeats within a placement, as independent experimental placements.
+- For each placement, calculate its detection proportion using only its valid repeats. Report the number of valid repeats out of three for every placement.
+- Average the placement-level proportions within each cell. Report how many placements contribute to each cell average; a placement with no valid repeats has no estimable proportion and is not scored as a zero.
+- Repeats are repeated observations of the same placement, **not independent trials**. Placement counts must not be inflated by treating repeat counts as independent sample sizes.
+
+### Validity and analyzability
+
+A **valid repeat** for a placement requires **all six calls** in that repeat to be valid. If any of the six calls is invalid, that repeat is invalid. A non-detection counts only for a valid repeat.
+
+- Each plant cell has five placements × three scheduled repeats = **15 scheduled placement-repeats**. A cell is **unanalyzable if fewer than 80% of those repeats are valid**; equivalently, at least 12 of 15 must be valid for the cell to be analyzable.
+- Report valid repeats per placement (0–3), not just a cell-level aggregate. Invalid repeats are not non-detections.
+- C1, C2, C3, and the untouched baseline are single items with three scheduled repeats each. Report an item as **unanalyzable if fewer than two of its three repeats are valid**.
+- Transport/HTTP failure and unparseable output remain separately reported. The pilot's zero transport/HTTP failures and zero unparseable responses do not change the frozen halt rules.
+
+### Pilot-derived planning estimates
+
+The pilot ledger was checked directly. The 18 `attempt_finished` records contain prompt-token usage for all 18 responses; no prompt-token estimate is being inferred from prompt characters. The worksheet records the per-mode means and the r=3 arithmetic. These are **pilot-derived planning estimates**, not provider-capacity guarantees or forecasts of a stable output distribution. Retain the **16,384-token per-request worst-case output cap**.
+
+### Pilot closure and remaining authorization sequence
+
+The Run 27 baseline-only pilot is **closed and consumed**. Do not rerun it without new explicit approval. No retry or repair was performed, and no additional pilot requests are authorized by this amendment.
+
+The remaining sequence is:
+
+1. Sampling freeze, including C2/C3 offsets selected under the existing specification algorithm.
+2. Fixture generation.
+3. Vineet's review of fixtures and review contexts.
+4. v2.6 activation with its recorded hash.
+5. Main run.
+
+Each stage requires separate authorization. This documentation amendment authorizes **none** of those stages. No model calls, dispatches, fixtures, review contexts, sampling freeze, C2/C3 offset generation, v2.6 activation, or merge are authorized here.
