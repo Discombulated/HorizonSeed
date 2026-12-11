@@ -26,6 +26,16 @@ def grounded_spans(parsed,source_text):
   b=re.sub(r"\s+"," ",str(insight.get("source_quote_b") or "")).strip()
   if a in sentences and b in sentences and a!=b: found.add(tuple(sorted((a,b))))
  return [list(x) for x in sorted(found)]
+def ungrounded_count(parsed,source_text):
+ if not isinstance(parsed,dict) or not isinstance(parsed.get("insights"),list): return None
+ sentences=sentence_set(source_text); count=0
+ for insight in parsed["insights"]:
+  if not isinstance(insight,dict):
+   count+=1; continue
+  a=re.sub(r"\\s+"," ",str(insight.get("source_quote_a") or "")).strip()
+  b=re.sub(r"\\s+"," ",str(insight.get("source_quote_b") or "")).strip()
+  if not (a in sentences and b in sentences and a!=b): count+=1
+ return count
 def distribution(values):
  vals=[float(x) for x in values if x is not None]
  if not vals:return {"n":0,"min":None,"median":None,"mean":None,"max":None}
@@ -58,12 +68,15 @@ def analyze(root: Path):
   rows=sorted(by_input.get(chunk_id,[]),key=lambda x:x["repeat"])
   hashes=[x.get("raw_content_sha256") for x in rows]
   span_sets=[grounded_spans(x.get("parsed"),item["source_text"]) for x in rows]
+  ungrounded_counts=[x.get("ungrounded_alert_count",ungrounded_count(x.get("parsed"),item["source_text"])) for x in rows]
+  raw_identity=(len(rows)==3 and all(isinstance(h,str) and h for h in hashes) and len(set(hashes))==1)
+  span_identity=(len(rows)==3 and len({json.dumps(x,ensure_ascii=False,sort_keys=True) for x in span_sets})==1)
   repeats[chunk_id]={"records":len(rows),
-   "exact_output_identical_across_three_repeats":bool(len(rows)==3 and all(hashes) and len(set(hashes))==1),
-   "raw_content_sha256_by_repeat":hashes,"quote_grounded_alert_spans_by_repeat":span_sets,
-   "quote_grounded_span_sets_differ_across_repeats":(
-    len(span_sets)==3 and len({json.dumps(x,ensure_ascii=False,sort_keys=True) for x in span_sets})>1
-   ) if len(rows)==3 else None}
+   "exact_raw_output_identity_across_three_repeats":raw_identity if len(rows)==3 else None,
+   "quote_grounded_span_set_identity_across_three_repeats":span_identity if len(rows)==3 else None,
+   "raw_content_sha256_by_repeat":hashes,
+   "quote_grounded_alert_spans_by_repeat":span_sets,
+   "ungrounded_alert_count_by_repeat":ungrounded_counts}
  attempted=len(starts)
  return {"analysis_type":"descriptive_only_no_decision","scheduled_requests":len(schedule["requests"]),
   "attempted_requests":attempted,"finished_records":len(records),"hard_attempt_cap":schedule["hard_attempt_cap"],
@@ -71,7 +84,7 @@ def analyze(root: Path):
   "transport_failure_rate":categories.get("transport_failure",0)/attempted if attempted else None,
   "http_failure_count":http_errors,"http_failure_rate":http_errors/attempted if attempted else None,
   "http_429_5xx_count":http_429_5xx,"http_429_5xx_rate":http_429_5xx/attempted if attempted else None,
-  "distinct_response_model_strings":models,"per_input_repeat_identity_and_quote_spans":repeats,
+  "distinct_response_model_strings":models,"per_input_repeat_comparison":repeats,
   "note":"Report only. No revisit-r or other pilot decision is applied."}
 def main():
  ap=argparse.ArgumentParser();ap.add_argument("--artifact-dir",type=Path,required=True);ap.add_argument("--output",type=Path)
