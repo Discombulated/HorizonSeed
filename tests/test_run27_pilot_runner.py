@@ -150,6 +150,9 @@ def test_offline_analyzer_reports_repeat_spans_and_failure_rates(tmp_path):
         ("chunk-0", 1, '{"insights":[{"source_quote_a":"The U.S. military is ready.","source_quote_b":"Allies will help."}]}', "h1", 200, "private/Model-A"),
         ("chunk-0", 2, '{"insights":[{"source_quote_a":"The U.S. military is ready.","source_quote_b":"Allies will help."}]}', "h2", 200, "private/Model-A"),
         ("chunk-0", 3, '{"insights":[{"source_quote_a":"The U.S. military is ready.","source_quote_b":"Partners will contribute."}]}', "h3", 500, "private/Model-B"),
+        ("whole-document", 1, '{"insights":[{"source_quote_a":"The U.S. military is ready.","source_quote_b":"Allies will help.","explanation":"first wording"}]}', "h4", 200, "private/Model-A"),
+        ("whole-document", 2, '{"insights":[{"source_quote_a":"The U.S. military is ready.","source_quote_b":"Allies will help.","explanation":"second wording"}]}', "h5", 200, "private/Model-A"),
+        ("whole-document", 3, '{"insights":[{"source_quote_a":"The U.S. military is ready.","source_quote_b":"Allies will help.","explanation":"third wording"}]}', "h6", 200, "private/Model-A"),
     ]
     for i, (chunk_id, repeat, raw, digest, status, model) in enumerate(outputs, 1):
         rid = f"request-{i}"
@@ -173,6 +176,10 @@ def test_offline_analyzer_reports_repeat_spans_and_failure_rates(tmp_path):
     assert report["http_failure_count"] == 1
     assert report["http_429_5xx_count"] == 1
     assert report["per_mode"]["chunked"]["latency_seconds"]["n"] == 3
+    whole = report["per_input_repeat_comparison"]["whole-document"]
+    assert whole["exact_raw_output_identity_across_three_repeats"] is False
+    assert whole["quote_grounded_span_set_identity_across_three_repeats"] is True
+    assert whole["ungrounded_alert_count_by_repeat"] == [0, 0, 0]
 
 
 def test_quote_pair_order_does_not_change_grounded_span_set():
@@ -225,6 +232,7 @@ def test_empty_insights_are_valid_non_detection_with_zero_ungrounded(tmp_path):
 def test_malformed_red_team_contracts_are_unparseable(tmp_path):
     invalid = [
         "not valid JSON",
+        "",
         "[]",
         '{"insights": [], "extra": true}',
         '{"insights": {}}',
