@@ -41,7 +41,7 @@ jobs:
       - name: Enumerate and revalidate proposed placements (no fixtures or model calls)
         run: |
           set -euo pipefail
-          python tools/freeze_run27_v26_sampling.py \
+          python -m tools.freeze_run27_v26_sampling \
             --inventory certified-inventory/run27-v26-corrected-inventory.json \
             --output docs/experiments/run27-v26-sampling-registry-v1.json \
             --halt-report docs/experiments/run27-v26-sampling-freeze-halt-report-v1.json
