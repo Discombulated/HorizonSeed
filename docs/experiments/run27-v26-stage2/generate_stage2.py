@@ -10,8 +10,8 @@ def runner(p):
 def build(repo,src,ctx,out):
  fr=repo/'docs/experiments/run27-v26-fixtures'; raw=(fr/'manifest.json').read_bytes(); assert H(raw)==MANIFEST
  man=json.loads(raw); r=runner(repo/'tools/run27_pilot_runner.py'); cp=ctx/'docs/experiments/pass1-contexts/run27-current-source-one-worker/context.json'; prep=r.build_inputs(src,cp,ctx)
- assert prep['inputs']['whole-document']['prompt_sha256']==WHOLE
- for i,p in enumerate(PREFIX): assert prep['inputs'][f'chunk-{i}']['prompt_sha256'].startswith(p)
+ assert prep['inputs']['whole-document']['prompt_sha256']==WHOLE and prep['inputs']['whole-document']['prompt_chars']==71308
+ for i,p in enumerate(PREFIX):\n  x=prep['inputs'][f'chunk-{i}']; assert x['prompt_sha256'].startswith(p) and x['prompt_chars']==(24288,24288,24288,24288,12428)[i]
  prompts={}; rows=[]
  for e in man['documents']:
   raw=(fr/'documents'/e['filename']).read_bytes(); assert H(raw)==e['sha256']; doc=raw.decode()
