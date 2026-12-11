@@ -32,7 +32,7 @@ COUNTS = {
 }
 CELLS = [(f,b) for f in ("P1","P2","P3") for b in ("same_paragraph","same_chunk","adjacent_chunks","far")]
 CONTROL_SEED = "run27-v26-control-placement-v1|20261210"
-CONTROL_CLEARANCE = 1280
+CONTROL_R5_APPLICABILITY = "NOT_APPLICABLE_TO_CONTROLS_PER_V2_5_R5"
 CONTROL_PREFIX = " "
 CONTROLS = {
  "C1": {
@@ -217,12 +217,13 @@ def controls_for(src,inv,caption,cid,spec):
    shared=sorted(set(cids)&set(pids))
    if not shared:reasons.append("no_fully_contained_shared_chunk")
    clear=_boundary_clearance(w,*cspan,len(mod))
-   # §9.1 control-enumeration step 2 explicitly carries this clearance gate into C2/C3.
-   if clear<CONTROL_CLEARANCE:reasons.append(f"boundary_clearance_below_1280:{clear}")
+   # v2.5 R5 is explicitly not applicable to compatible-control insertions.
    item.update({"control_span_after_insertion":list(cspan),"partner_span_after_insertion":[pa,pb],
     "chunk_size":size,"chunk_stride":stride,"chunk_windows":[list(x) for x in w],
     "control_fully_contained_chunk_ids":cids,"partner_fully_contained_chunk_ids":pids,
-    "shared_window_ids":shared,"boundary_clearance":clear,"post_insertion_document_sha256":H(mod.encode())})
+    "shared_window_ids":shared,"boundary_clearance_diagnostic_only":clear,
+    "boundary_clearance_rule":CONTROL_R5_APPLICABILITY,
+    "post_insertion_document_sha256":H(mod.encode())})
   item["rejection_reasons"]=reasons;item["eligible"]=not reasons;considered.append(item)
   if item["eligible"]:eligible.append(item)
  ranked=sorted(eligible,key=lambda x:(bytes.fromhex(x["ranking_sha256"]),x["canonical_candidate_json"]))
@@ -231,7 +232,7 @@ def controls_for(src,inv,caption,cid,spec):
   "partner_span":spec["partner_span"],"paragraph_scope":spec["scope"],
   "candidate_count_considered":len(considered),"eligible_candidate_count":len(eligible),
   "ranked_eligible_candidates":ranked,"all_considered_candidates":considered,
-  "selected":ranked[0] if ranked else None,"boundary_clearance_requirement":CONTROL_CLEARANCE,
+  "selected":ranked[0] if ranked else None,"boundary_clearance_requirement":CONTROL_R5_APPLICABILITY,
   "page_break_scope_note":spec.get("page_break_scope_note")}
 
 def validate_c1(src,spec):
