@@ -634,3 +634,34 @@ The remaining sequence is:
 5. Main run.
 
 Each stage requires separate authorization. This documentation amendment authorizes **none** of those stages. No model calls, dispatches, fixtures, review contexts, sampling freeze, C2/C3 offset generation, v2.6 activation, or merge are authorized here.
+
+
+## PR #25 amendment: explicit compatible-control clearance decision (2026-12-11)
+
+**Status:** documentation-only protocol decision, recorded after review of the sampling-freeze proposal. PR #25 remains draft and unmerged. This decision resolves a contradiction in the harness specification; it is **not** a claim that the original specification unambiguously permitted the selected C2/C3 placements.
+
+### Decision and chronology
+
+The harness specification contained conflicting instructions. The control-enumeration language in §2 and the candidate-enumeration/halt language in §9 required control candidates to pass the plant boundary-clearance rule and prohibited relaxing a clearance rule. The later C1 amendment in §9.1 stated that R5's 1,280-character clearance was not extended to compatible-control insertions by inference. These passages did not establish one consistent rule for C2/C3.
+
+The first sampling-freeze proposal run halted C2 and C3 under the interpretation that the 1,280-character boundary-clearance rule applied to control candidates. That halt was correct under that interpretation and remains part of the audit trail. After reviewing the conflict, Vineet explicitly decided on 2026-12-11 that the 1,280-character plant boundary-clearance rule does not apply to compatible controls.
+
+**Controlling control-eligibility rule:** a control candidate must satisfy paragraph scope, structural-exclusion rules, exclusion-margin rules, and shared-window compatibility. The control and its fixed partner must be wholly contained in at least one common chunk window in the deterministic post-insertion chunk map. Compatible controls do not inherit the 1,280-character plant boundary-clearance rule. If no candidate passes the control-specific rules, halt; do not widen scope, change the partner, relax an exclusion or shared-window requirement, reclassify ambiguity, or manually relocate a candidate.
+
+**Rationale:** the 1,280-character clearance rule is a plant-placement separation rule for the adjacent and far distance bins. A compatible control has a different placement requirement: its inserted sentence and fixed partner must be visible together. Shared-window containment is the direct test of that requirement. This decision does not alter plant eligibility or plant clearance.
+
+### Control exposure asymmetry
+
+The selected controls have unequal chunk-call exposure in chunked mode. The final report must list these exposure counts per control and must not treat the controls as equivalent in exposure.
+
+| Control | Shared chunk windows | Chunk calls containing both control and partner per document-repeat |
+|---|---|---:|
+| C1 | [3] | 1 |
+| C2 | [1, 2] | 2 |
+| C3 | [0, 1] | 2 |
+
+C2 and C3 are respectively 165 and 136 characters from a chunk boundary. These are diagnostic distances, not eligibility thresholds under this decision. Report exposure counts only. Do not infer or claim doubled detection probability: chunk calls are dependent, and the validity amendment treats repeats as dependent observations.
+
+### Activation boundary
+
+This is a documentation-only decision. It does not activate the proposed sampling registry, authorize fixture or document-file creation, authorize review contexts, activate v2.6, authorize workflow dispatch or model calls, or start the experiment. The registry remains `PROPOSED_NOT_EFFECTIVE_PENDING_VINEET_ACCEPTANCE`. PR #25 and PR #33 remain draft and unmerged pending review.
