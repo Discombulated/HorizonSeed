@@ -1,0 +1,74 @@
+{
+  "schema_version": "run27-v26-fixture-build-report-v1",
+  "status": "PASS_PENDING_VINEET_REVIEW",
+  "branch": "artifacts/run27-v26-fixtures",
+  "base_commit": "5020572f373c9624e7459f6b25fc07807f4e7d0f",
+  "documents": 54,
+  "plants": 50,
+  "controls": 3,
+  "baseline": 1,
+  "unique_hashes": 54,
+  "max_characters": 63139,
+  "double_build_identical": true,
+  "verification": {
+    "status": "PASS",
+    "checks": {
+      "documents": 54,
+      "plants": 50,
+      "controls": 3,
+      "baseline": 1,
+      "unique_hashes": 54,
+      "round_trips": 53,
+      "chunk_window_checks": 53,
+      "plant_chunk_id_checks": 50,
+      "partner_passage_checks": 150,
+      "control_shared_window_checks": 3,
+      "line_metric_checks": 53
+    },
+    "remote_document_fetches": 54,
+    "remote_hash_and_content_matches": 54,
+    "limitations": [
+      "The independent Python verifier is included for repeat execution from a full repository checkout; this session executed its independent JS verification implementation, not the Python file."
+    ]
+  },
+  "protected_files_unchanged": true,
+  "inputs": {
+    "canonical": {
+      "path": "docs/experiments/fixtures/run27-canonical-legacy-poppler.txt",
+      "blob": "77b099632c4b52a560f991685e0bcbc7e7085628",
+      "sha256": "42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb",
+      "characters": 63020,
+      "utf8_bytes": 63464
+    },
+    "sampling_registry": {
+      "path": "docs/experiments/run27-v26-sampling-registry-v1.json",
+      "blob": "df43ac5ac5502697f977cbaf34918105490bd342",
+      "sha256": "ff81b9d8cb953ba91cfb43b963c1706ff1e0d127242858c2b51a05ce9c7043e6"
+    },
+    "plant_registry": {
+      "path": "docs/experiments/run27-v2-plant-registry-v1.json",
+      "blob": "177b781d870b2b297e0b90072c116fc75c34c7ed",
+      "sha256": "aa248a6b1f57128d089317d1f309a3673337c91490bd1c4d71e84cdf5db9b066"
+    },
+    "decision_record": {
+      "path": "docs/experiments/run27-v26-fixtures/plant-insertion-form-decision-20261211.md",
+      "blob": "64f64d5027caa43facd8243cfe490c4c4e6d5f10",
+      "sha256": "530c77e9806de863a62f8dc044ca2528fc411da320fb56f224f39cecf86a857a",
+      "characters": 2732,
+      "utf8_bytes": 2734
+    }
+  },
+  "manifest_sha256": "b3f3b613cc506a5c417cae7eba29b48dc62516fc2443752e5df661036580adf7",
+  "hash_table_sha256": "3e72a11ab1c277d3114c98cf2688e1f6592cfe737bb735ff985e6d1c0364f029",
+  "user_reference_hash_table_sha256": "f618d3279a36f058c38969d958bb20d9265feb91a0aa8edf43025f786ab4395c",
+  "user_reference_hash_table_matches": false,
+  "not_done": [
+    "No review contexts",
+    "No prompt rendering",
+    "No request schedule",
+    "No v2.6 activation",
+    "No model calls",
+    "No workflow dispatch",
+    "No merge"
+  ]
+}
