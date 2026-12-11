@@ -1,0 +1,56 @@
+name: Build Run 27 visual review aids
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render-review-aids:
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'work/run27-v26-enumeration-amendments-20261208')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out selected branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned PDF renderer
+        run: python -m pip install --disable-pip-version-check PyMuPDF==1.26.7
+      - name: Render visual review aids from pinned source inputs
+        run: |
+          set -euo pipefail
+          python tools/build_run27_visual_review_aids.py \
+            --pdf data/2026-national-defense-strategyHorizon.pdf \
+            --sidecar docs/experiments/fixtures/run27-historical-reproduction-page-offsets.json \
+            --canonical docs/experiments/fixtures/run27-canonical-legacy-poppler.txt \
+            --output-dir run27-visual-review
+          test -s run27-visual-review/run27-visual-review-annotated.pdf
+          test -s run27-visual-review/visual-review.html
+          test -s run27-visual-review/review-manifest.json
+      - name: Build nine-block exclusion evidence report
+        run: |
+          set -euo pipefail
+          python tools/build_run27_exclusion_evidence_review.py \
+            --pdf data/2026-national-defense-strategyHorizon.pdf \
+            --sidecar docs/experiments/fixtures/run27-historical-reproduction-page-offsets.json \
+            --canonical docs/experiments/fixtures/run27-canonical-legacy-poppler.txt \
+            --register docs/experiments/run27-caption-exclusion-list-v1.json \
+            --output-dir run27-exclusion-evidence
+          test -s run27-exclusion-evidence/run27-exclusion-evidence-review.html
+          test -s run27-exclusion-evidence/run27-exclusion-evidence-audit.json
+      - name: Upload review package
+        uses: actions/upload-artifact@v4
+        with:
+          name: run27-visual-review-aids
+          path: |
+            run27-visual-review/
+            run27-exclusion-evidence/
+          if-no-files-found: error
+          retention-days: 14

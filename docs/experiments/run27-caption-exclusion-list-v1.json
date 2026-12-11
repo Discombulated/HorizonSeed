@@ -1,0 +1,148 @@
+{
+  "schema_version": 2,
+  "status": "COMPLETE",
+  "reviewer": "Vineet Nandwana",
+  "reviewed_at": "2026-12-09",
+  "canonical_source_sha256": "42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb",
+  "canonical_source_chars": 63020,
+  "margin_policy": "Apply inclusive ±300 canonical characters to each merged caption/callout block span. Whole-page exclusions use exact page boundaries and receive no additional margin. If any fragment is missing, ambiguous, out of order, or cannot be tied to its registered page, exclude the entire page; never guess offsets.",
+  "fragment_normalization": "Collapse whitespace runs to one ASCII space and trim; preserve case, punctuation, apostrophes, hyphens and lexical content.",
+  "blocks": [
+    {
+      "id": "CAP-P10",
+      "kind": "photo_caption",
+      "pdf_page": 10,
+      "reason": "Photo caption beneath the Normandy veterans photograph.",
+      "fragments": [
+        {
+          "id": "CAP-P10-F1",
+          "text": "Secretary of War Pete Hegseth meets with World War II veterans in Normandy,"
+        },
+        {
+          "id": "CAP-P10-F2",
+          "text": "France, on the 81st Anniversary of D-Day. These American heroes exemplify"
+        },
+        {
+          "id": "CAP-P10-F3",
+          "text": "the warrior ethos at the heart of the U.S. military."
+        }
+      ]
+    },
+    {
+      "id": "CAP-P13",
+      "kind": "photo_caption",
+      "pdf_page": 13,
+      "reason": "Photo caption beneath the 9/11 observance photograph.",
+      "fragments": [
+        {
+          "id": "CAP-P13-F1",
+          "text": "President Donald J. Trump salutes during the"
+        },
+        {
+          "id": "CAP-P13-F2",
+          "text": "Pentagon’s 9/11 Observance Ceremony on"
+        },
+        {
+          "id": "CAP-P13-F3",
+          "text": "September 11, 2025."
+        }
+      ]
+    },
+    {
+      "id": "CAP-P20",
+      "kind": "photo_caption",
+      "pdf_page": 20,
+      "reason": "Photo caption beneath the Operation MIDNIGHT HAMMER briefing photograph.",
+      "fragments": [
+        {
+          "id": "CAP-P20-F1",
+          "text": "Secretary of War Pete Hegseth and Chairman of the Joint Chiefs of Staff"
+        },
+        {
+          "id": "CAP-P20-F2",
+          "text": "General Dan Caine brief the success of Operation MIDNIGHT HAMMER."
+        }
+      ]
+    },
+    {
+      "id": "CAP-P21",
+      "kind": "photo_caption",
+      "pdf_page": 21,
+      "reason": "Photo caption beneath the NATO Hague Summit photograph.",
+      "fragments": [
+        {
+          "id": "CAP-P21-F1",
+          "text": "President Donald J. Trump speaks at the NATO Hague Summit after securing"
+        },
+        {
+          "id": "CAP-P21-F2",
+          "text": "historic defense spending commitments from our NATO allies."
+        }
+      ]
+    },
+    {
+      "id": "CAP-P28",
+      "kind": "photo_caption",
+      "pdf_page": 28,
+      "reason": "Photo caption beside the Middle East photograph.",
+      "fragments": [
+        {
+          "id": "CAP-P28-F1",
+          "text": "President Trump's leadership is remaking the world into a more peaceful"
+        },
+        {
+          "id": "CAP-P28-F2",
+          "text": "and prosperous place, including the Middle East."
+        }
+      ]
+    },
+    {
+      "id": "CAP-P32",
+      "kind": "photo_caption",
+      "pdf_page": 32,
+      "reason": "Photo caption beneath the Arlington wreath-laying photograph.",
+      "fragments": [
+        {
+          "id": "CAP-P32-F1",
+          "text": "President Donald J. Trump, Vice President JD Vance, and"
+        },
+        {
+          "id": "CAP-P32-F2",
+          "text": "Secretary of War Pete Hegseth render honors during a Memorial"
+        },
+        {
+          "id": "CAP-P32-F3",
+          "text": "Day Wreath-Laying Ceremony at the Tomb of the Unknown Soldier"
+        },
+        {
+          "id": "CAP-P32-F4",
+          "text": "at Arlington National Cemetery, Arlington, Virginia."
+        }
+      ]
+    },
+    {
+      "id": "CALLOUT-P25",
+      "kind": "callout",
+      "pdf_page": 25,
+      "reason": "Body paragraph in the full-width dark-blue Trump Corollary callout; heading is image text and has no canonical text offset.",
+      "fragments": [
+        {
+          "id": "CALLOUT-P25-F1",
+          "text": "After years of neglect, the Department of War will restore American military dominance in\n    the Western Hemisphere. We will use it to protect our Homeland and our access to key\n    terrain throughout the region. We will also deny adversaries’ ability to position forces or\n    other threatening capabilities in our hemisphere. This is the Trump Corollary to the Monroe\n    Doctrine—a commonsense and potent restoration of American power and prerogatives in\n    this hemisphere, consistent with Americans’ interests."
+        }
+      ]
+    },
+    {
+      "id": "WHOLE-P17",
+      "kind": "whole_page",
+      "pdf_page": 17,
+      "reason": "The italic pull quote duplicates the opening sentence of adjacent body text; visual quote cannot be uniquely distinguished in canonical extraction."
+    },
+    {
+      "id": "WHOLE-P19",
+      "kind": "whole_page",
+      "pdf_page": 19,
+      "reason": "Chart title, labels, values, subtitle and source line are ambiguous in canonical extraction; whole page is excluded."
+    }
+  ]
+}
