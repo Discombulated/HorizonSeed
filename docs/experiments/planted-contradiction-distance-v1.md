@@ -463,3 +463,205 @@ Add deterministic tests before regenerating the candidate inventory:
 ### Execution gate
 
 The next permitted work is review of the complete visual regions on pages 17, 19, and 25, plus confirmation of the full exclusion register. Implementation and tests may be prepared against the frozen rules, but do not regenerate candidate counts until the visual review confirms the regions and the register is complete. Keep the status PENDING_REVIEW. No fixture documents, review contexts, or model calls are authorized.
+
+
+## PR #25 amendment record: control-seed reconciliation and run-level halt conditions (2026-12-11)
+
+**Status:** documentation-only reconciliation for review. C1's accepted placement is retained; this amendment does not re-select C1 or authorize execution.
+
+### C1 seed reconciliation
+
+C1's accepted placement was selected in PR #30 using seed `hs-run27-v26-placement-selection-v1-20261208` and the ranking digest:
+
+`SHA256(seed + NUL + candidate_id)`
+
+That historical selection chose **AFTER, raw offset 47617**. It must remain attributed to the PR #30 algorithm.
+
+The control-ranking algorithm specified for this protocol is distinct. It uses seed:
+
+`run27-v26-control-placement-v1|20261210`
+
+For each candidate, construct compact canonical JSON with fields in the stated order:
+
+`{"control_id":"C1","raw_offset":N}`
+
+Then compute SHA-256 over the UTF-8 bytes of:
+
+`seed + "\n" + canonical_candidate_json`
+
+Recomputed under that specification algorithm:
+
+| Candidate | Raw offset | Canonical JSON | SHA-256 digest | Ascending rank |
+|---|---:|---|---|---:|
+| BEFORE | 47387 | `{"control_id":"C1","raw_offset":47387}` | `bde3cb4ae1e33b860f3204823c9cbfef8335a50b1083569dedf7b907cdfa322c` | 2 |
+| AFTER | 47617 | `{"control_id":"C1","raw_offset":47617}` | `62c0d28c7526c661a11a1364d1b1bdb5cb72ecb7b1ad13dc58e61deeccfa6d84` | 1 |
+
+Ascending digest order selects AFTER under the specification algorithm as well as under the historical PR #30 algorithm. Therefore the accepted C1 placement remains **AFTER at raw offset 47617**. This agreement does not make the algorithms interchangeable and does not retrospectively attribute the historical choice to the specification algorithm.
+
+**Rule:** retain C1's PR #30 selection without re-selection. C2 and C3 must use the specification algorithm above. Record the seed, canonical candidate JSON, full digest, and rank for every C2/C3 candidate considered.
+
+### Run-level halt conditions
+
+The following are candidate run-level halt parameters for Vineet to select and freeze before any future run. **No thresholds are proposed or implied here.** Blank values are intentionally unresolved.
+
+| Parameter | Trigger measured | Threshold selected by Vineet |
+|---|---|---|
+| `transport_failure_rate` | Fraction of scheduled requests ending in transport/provider failure | **________** |
+| `finish_reason_length_rate` | Fraction of completed responses with `finish_reason=length` | **________** |
+| `consecutive_failure_count` | Consecutive failed scheduled requests | **________** |
+| `http_429_5xx_count` | Observed HTTP 429 or 5xx responses | **________** |
+| `response_model_change` | Change in API-returned `response_model` from the recorded expected value | **________** |
+| `endpoint_terms_change` | Change to the endpoint's published terms during the run | **________** |
+
+These parameters are a decision list, not active stop thresholds. No default, immediate-stop rule, retry, endpoint substitution, or resume behavior is inferred from an empty field. A future run specification must record Vineet's selected values and define the measurement denominator and action for each trigger before execution.
+
+
+
+## PR #25 amendment: placement/repeat design, validity, halt rules, and pilot boundary (2026-12-11)
+
+**Authorization:** Vineet authorized this documentation-only amendment on 2026-12-11. PR #25 remains draft. This section supersedes earlier workload and blank halt-threshold placeholders where they conflict. It does not activate v2.6 or authorize execution.
+
+### Design and hard request cap
+
+The provisional design is **p = 5 placements per cell** and **r = 1 repeat**. Ten viable plant cells give 50 plant placements. With C1, C2, C3 and one untouched baseline, there are **54 documents**. Each document has six distinct scheduled inputs (five chunk calls and one whole-document call), giving **324 scheduled requests**. The total-run cap is **324 requests**. No retries, JSON repairs, endpoint switches, or substitutions are permitted. Failed attempts remain failed scheduled requests and do not create replacement calls. Final r remains undecided until pilot review. A changed r requires a NEW total-run cap set only by Vineet's explicit approval (for example, r=2 means 648 requests); nothing may exceed the cap in force at the time, and this document changes no cap.
+
+The former worksheet row labelled k=5 represented **five repeats (r=5)** and 1,020 requests. It did not mean five placements per cell and does not apply.
+
+### Offset policy and reporting
+
+Retain existing per-cell ranking and selection. Offsets must be distinct within a cell. **Cross-family offset reuse is allowed and recorded**; no global assignment algorithm or global uniqueness constraint is introduced. Primary analysis is per family; pooled distance bins are secondary. For every cell report certified candidate count, selected placement count, and distinct paragraph count. Reused cross-family offsets are not additional independent locations.
+
+### Preregistered paragraph-diversity limitation
+
+- P1 same-paragraph uses five placements from one paragraph.
+- P2 same-paragraph uses all five candidates across two paragraphs: a census with zero spare capacity.
+- Far cells have more paragraph diversity but share the same source document and structural context.
+
+Placement counts must not be presented as independent sample sizes. Same-paragraph results are context-sensitive and describe these specific paragraph contexts, not five independent replications. Report candidate, selected, and distinct-paragraph counts for every cell.
+
+### Run-level halt thresholds and definitions
+
+Selected **moderate-tier** rules:
+
+| Parameter | Frozen trigger and action |
+|---|---|
+| `transport_failure_rate` | Halt above **10%**. Evaluate from 20 scheduled requests. Until 50 have accumulated, use all requests so far; thereafter use the most recent 50. Transport failure means connection error, timeout, or HTTP error. Unparseable output is separate. At 20 requests, 3 failures halt (15%); 2 do not (10%). |
+| `finish_reason_length_rate` | Halt above **5%** among completed responses, after at least 30 responses. |
+| `consecutive_failure_count` | Halt at **5 consecutive failed scheduled requests**. |
+| `http_429_5xx_count` | Halt at **10 cumulative HTTP 429 or 5xx responses**. |
+| `response_model_change` | Halt on any change from the exact expected `response_model` string. Record the exact string returned in the pilot before the main run. No stratified continuation. |
+| `endpoint_terms_change` | Halt on any change. Preserve before/after snapshots of provider model page and terms with URL, retrieval date, and content hash; also halt on a provider-announced change. |
+
+A halt means pause, write the ledger, and report. No automatic retry, endpoint switch, or resume; resumption requires separate approval.
+
+### Validity, analyzability, and scoring
+
+A **valid placement** has all six required calls valid. If any call is invalid, the placement is invalid. A cell is **unanalyzable below 80% valid placements**, not a non-detection. C1, C2, C3, and the untouched baseline are single items: an invalid item is reported as unanalyzable and does not itself halt the run. A non-detection is counted only for a valid placement. Invalid placements are reported as invalid, never silently scored as misses. Unparseable output is separate from transport failure.
+
+### Pilot design (recommended; NOT authorized)
+
+The proposed pilot is untouched-baseline only: three repeats of its six distinct inputs, **18 requests total**, both modes with seeded interleaving. Record validity, latency per mode, `finish_reason`, completion tokens per mode, configured model ID, returned `response_model`, HTTP/transport failures, and exact output identity. No retries, endpoint switching, JSON repair, or substitution. It characterizes behavior; it does not validate sustained provider capacity.
+
+Before any separately authorized pilot, declare that results may influence only: (a) the decision on r, (b) the expected exact `response_model` string, and (c) timing and token estimates. The pilot may not change prompts, rules, thresholds, model, or placements. Revisit r before freeze if any of the six inputs has a different set of quote-grounded alert spans across its three repeats; wording-only differences do not count. The pilot observes baseline behavior before the main run, and the baseline is rerun in the main experiment. This amendment does not authorize a pilot runner, pilot execution, or model calls.
+
+### Undecided items and required sequence
+
+Until pilot review, final r, sampling freeze, C2/C3 offsets, fixture generation, review contexts, and v2.6 activation remain undecided. Required sequence: (1) this amendment; (2) pilot-runner design and separate authorization; (3) pilot; (4) pilot review; (5) sampling freeze including C2/C3 placement under the spec algorithm; (6) fixtures; (7) Vineet's review of fixtures and contexts; (8) v2.6 activation with recorded hash; (9) main run, subject to separate authorization. Recording this sequence authorizes none of its later stages.
+
+
+## Pilot review amendment: r=3 decision, validity, primary outcome, and pilot closure (2026-12-11)
+
+**Authorization:** Vineet authorized this documentation-only amendment on 2026-12-11. PR #25 remains open and draft. This section records the completed baseline-only pilot review and supersedes the earlier provisional **r=1**, **324-request cap**, and pilot-pending statements wherever they conflict. It does not activate v2.6 or authorize any later execution stage.
+
+### Pilot record and result
+
+- Run: **48716434646**; artifact: `run27-pilot-48716434646`.
+- Artifact SHA-256: `2370da9b8bc4fcd5c9302677f70d1a72291607e83d48a110b7cf4b6bed38af9d`.
+- The pilot is **consumed and closed**. It made 18 scheduled requests and attempted each once: **18/18**.
+- Results: **6 valid detections**, **12 valid non-detections**, **0 transport/HTTP failures**, and **0 unparseable responses**. All 18 responses had `finish_reason=stop`; all HTTP responses were 200.
+- The preregistered revisit-r condition fired: **5 of 6 inputs** had different quote-grounded alert-span sets across the three repeats. The same five inputs also differed in raw output hash. Chunk 4 was identical across all three repeats, had empty insights, and used **7 completion tokens**.
+- The untouched baseline produced quote-grounded alert pairs in **6 of 18 pilot responses**. This is observed baseline noise, not evidence of planted-contradiction detection.
+- The configured model ID was `nvidia/nemotron-3.5-super-vl-120b-a12b`; the API-returned `response_model` was exactly `private/nvidia/nemotron-3.5-super-120b-a12b` on all 18 responses. The configured/returned identifier discrepancy remains unresolved. Record and enforce the exact returned string for the next authorized run; do not claim the two identifiers are identical or establish model identity from this string alone.
+
+### Design decision and request cap
+
+Vineet's decision is **p = 5 placements per cell; r = 3 repeats**.
+
+- Ten viable plant cells × five placements = **50 plant placements**.
+- Add C1, C2, C3, and one untouched baseline = **54 documents**.
+- Each document-repeat has six scheduled inputs: five chunk calls and one whole-document call.
+- Total scheduled requests: **54 × 3 × 6 = 972**.
+- The new total-run hard cap is **972 scheduled requests**, set by Vineet.
+- **Zero retries and zero repairs.** No replacement request, JSON repair, endpoint switch, or substitution is permitted. Failed scheduled calls remain failures and do not create additional attempts.
+
+This decision supersedes the former p=5, r=1, 324-request budget. The former worksheet row that described k=5 as five repeats (r=5) remains historical and does not define the current design.
+
+### Primary outcome and repeat dependence
+
+The primary outcome is the **per-placement detection proportion across that placement's valid repeats, averaged within a cell**.
+
+- Apply the frozen, mode-specific detection rule to each valid repeat. Do not count the six calls within a repeat, or the repeats within a placement, as independent experimental placements.
+- For each placement, calculate its detection proportion using only its valid repeats. Report the number of valid repeats out of three for every placement.
+- Average the placement-level proportions within each cell. Report how many placements contribute to each cell average; a placement with no valid repeats has no estimable proportion and is not scored as a zero.
+- Repeats are repeated observations of the same placement, **not independent trials**. Placement counts must not be inflated by treating repeat counts as independent sample sizes.
+
+### Validity and analyzability
+
+**Validity is assessed separately by mode.** A chunked-mode repeat for a placement is valid when all five chunk calls for that placement-repeat are valid. A whole-document-mode repeat for that placement is valid when its single whole-document call is valid. A failure in one mode does not invalidate the other mode's repeat for the same placement. A non-detection counts only for a valid repeat in that mode.
+
+- Each plant cell has five placements × three scheduled repeats = **15 scheduled placement-repeats per mode**. Assess the 80% threshold separately for each mode. A cell-mode is **unanalyzable if fewer than 80% of that mode's 15 repeats are valid**; equivalently, at least 12 of 15 must be valid in that mode.
+- Report valid repeats per placement separately for chunked and whole-document modes (0–3 each). Invalid repeats are not non-detections. Do not require a placement's two modes to have matching validity.
+- C1, C2, C3, and the untouched baseline are single items with three scheduled repeats each. Assess each mode separately; report that item-mode as **unanalyzable if fewer than two of its three repeats are valid**.
+- The primary outcome remains the per-placement detection proportion across valid repeats **within each mode**, averaged across placements within the cell. Report the contributing placement count separately by mode. Repeats remain dependent observations of the same placement, not independent trials.
+- Transport/HTTP failure and unparseable output remain separately reported and continue to feed the existing run-level halt rules using their already specified denominators. The pilot's zero transport/HTTP failures and zero unparseable responses do not change those halt rules.
+
+This is a pre-main-run validity amendment selected before any main-run data exist. It supersedes the all-six-calls-per-repeat and pooled-across-modes validity language in earlier protocol amendments. It does not change p=5, r=3, the 972-request cap, the zero-retry/zero-repair rule, the plant/control eligibility rules, or any sampling input.
+
+### Pilot-derived planning estimates
+
+The pilot ledger was checked directly. The 18 `attempt_finished` records contain prompt-token usage for all 18 responses; no prompt-token estimate is being inferred from prompt characters. The worksheet records the per-mode means and the r=3 arithmetic. These are **pilot-derived planning estimates**, not provider-capacity guarantees or forecasts of a stable output distribution. Retain the **16,384-token per-request worst-case output cap**.
+
+### Pilot closure and remaining authorization sequence
+
+The Run 27 baseline-only pilot is **closed and consumed**. Do not rerun it without new explicit approval. No retry or repair was performed, and no additional pilot requests are authorized by this amendment.
+
+The remaining sequence is:
+
+1. Sampling freeze, including C2/C3 offsets selected under the existing specification algorithm.
+2. Fixture generation.
+3. Vineet's review of fixtures and review contexts.
+4. v2.6 activation with its recorded hash.
+5. Main run.
+
+Each stage requires separate authorization. This documentation amendment authorizes **none** of those stages. No model calls, dispatches, fixtures, review contexts, sampling freeze, C2/C3 offset generation, v2.6 activation, or merge are authorized here.
+
+
+## PR #25 amendment: explicit compatible-control clearance decision (2026-12-11)
+
+**Status:** documentation-only protocol decision, recorded after review of the sampling-freeze proposal. PR #25 remains draft and unmerged. This decision resolves a contradiction in the harness specification; it is **not** a claim that the original specification unambiguously permitted the selected C2/C3 placements.
+
+### Decision and chronology
+
+The harness specification contained conflicting instructions. The control-enumeration language in §2 and the candidate-enumeration/halt language in §9 required control candidates to pass the plant boundary-clearance rule and prohibited relaxing a clearance rule. The later C1 amendment in §9.1 stated that R5's 1,280-character clearance was not extended to compatible-control insertions by inference. These passages did not establish one consistent rule for C2/C3.
+
+The first sampling-freeze proposal run (workflow run `48723031467`) halted C2 and C3 under the interpretation that the 1,280-character boundary-clearance rule applied to control candidates. That halt was correct under that interpretation and remains part of the audit trail. Its output artifact remains preserved: artifact ID `16491252141`, SHA-256 `33753757c774c90ec8a1cf1b2cd69b3ee1c13ac0cb6845ae182780c6b4c4ade0`. After reviewing the conflict, Vineet explicitly decided on 2026-12-11 that the 1,280-character plant boundary-clearance rule does not apply to compatible controls.
+
+**Controlling control-eligibility rule:** a control candidate must satisfy paragraph scope, structural-exclusion rules, exclusion-margin rules, and shared-window compatibility. The control and its fixed partner must be wholly contained in at least one common chunk window in the deterministic post-insertion chunk map. Compatible controls do not inherit the 1,280-character plant boundary-clearance rule. If no candidate passes the control-specific rules, halt; do not widen scope, change the partner, relax an exclusion or shared-window requirement, reclassify ambiguity, or manually relocate a candidate.
+
+**Rationale:** the 1,280-character clearance rule is a plant-placement separation rule for the adjacent and far distance bins. A compatible control has a different placement requirement: its inserted sentence and fixed partner must be visible together. Shared-window containment is the direct test of that requirement. This decision does not alter plant eligibility or plant clearance.
+
+### Control exposure asymmetry
+
+The selected controls have unequal chunk-call exposure in chunked mode. The final report must list these exposure counts per control and must not treat the controls as equivalent in exposure.
+
+| Control | Shared chunk windows | Chunk calls containing both control and partner per document-repeat |
+|---|---|---:|
+| C1 | [3] | 1 |
+| C2 | [1, 2] | 2 |
+| C3 | [0, 1] | 2 |
+
+C2 and C3 are respectively 165 and 136 characters from a chunk boundary. These are diagnostic distances, not eligibility thresholds under this decision. Report exposure counts only. Do not infer or claim doubled detection probability: chunk calls are dependent, and the validity amendment treats repeats as dependent observations.
+
+### Activation boundary
+
+This is a documentation-only decision. It does not activate the proposed sampling registry, authorize fixture or document-file creation, authorize review contexts, activate v2.6, authorize workflow dispatch or model calls, or start the experiment. The registry remains `PROPOSED_NOT_EFFECTIVE_PENDING_VINEET_ACCEPTANCE`. PR #25 and PR #33 remain draft and unmerged pending review.
