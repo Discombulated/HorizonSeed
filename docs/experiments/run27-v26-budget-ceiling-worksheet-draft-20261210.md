@@ -141,7 +141,7 @@ Still unknown:
 
 The selected moderate-tier rules are specified in the protocol amendment: transport failure rate above 10%, evaluated from 20 scheduled requests using all accumulated requests until 50 then the most recent 50; `finish_reason=length` rate above 5% after at least 30 responses; five consecutive failures; ten cumulative HTTP 429/5xx responses; any change from the pilot-recorded exact `response_model`; and any provider model-page/terms change detected by before/after URL, retrieval-date, and content-hash snapshots or provider announcement.
 
-A valid placement requires all six calls to be valid. A cell below 80% valid placements is unanalyzable, not a non-detection. C1/C2/C3 and the untouched baseline are single items; an invalid item is reported as unanalyzable and does not itself halt the run. Non-detection is scored only for a valid placement. Unparseable output is separate from transport failure.
+Validity is assessed separately by mode. A chunked-mode repeat is valid when all five chunk calls for that placement-repeat are valid; a whole-document-mode repeat is valid when its single whole-document call is valid. Failure in one mode does not invalidate the other. Each cell has 15 placement-repeats per mode; fewer than 12/15 valid repeats makes that cell-mode unanalyzable. C1/C2/C3 and baseline each have three repeats; fewer than 2/3 valid repeats makes that item-mode unanalyzable. Non-detection counts only for a valid repeat in that mode. Unparseable output remains separate from transport failure.
 
 ## 7. Reproducibility arithmetic and commands
 
@@ -303,9 +303,11 @@ print(json.dumps({
 
 ### Scoring and validity for the r=3 design
 
-A valid repeat for a placement requires all six calls in that repeat to be valid. For each placement, calculate its detection proportion across its valid repeats using the frozen mode-specific detection rule; then average placement-level proportions within a cell. Report valid repeats out of three for every placement and the number of placements contributing to each cell average. Repeats are not independent trials.
+Option B is the controlling pre-main-run validity rule. Validity is assessed separately by mode: a chunked-mode repeat is valid when all five chunk calls for that placement-repeat are valid; a whole-document-mode repeat is valid when its single whole-document call is valid. Failure in one mode does not invalidate the other mode's repeat.
 
-Each plant cell has 15 scheduled placement-repeats. A cell is unanalyzable below 80% valid repeats (fewer than 12 of 15). A non-detection counts only for a valid repeat. C1, C2, C3, and the untouched baseline each have three repeats and are reported unanalyzable if fewer than two are valid. Invalid repeats are not non-detections.
+For each placement and each mode, calculate the detection proportion across that placement's valid repeats using the frozen mode-specific detection rule; then average placement-level proportions within a cell and mode. Report valid repeats out of three for every placement separately by mode, plus the number of placements contributing to each cell-mode average. Repeats are not independent trials.
+
+Each plant cell has 15 scheduled placement-repeats per mode. A cell-mode is unanalyzable below 80% valid repeats (fewer than 12 of 15). C1, C2, C3, and the untouched baseline each have three repeats; each item-mode is reported unanalyzable if fewer than two of its three repeats are valid. A non-detection counts only for a valid repeat in that mode. Invalid repeats are not non-detections.
 
 ### Pilot closure and non-actions
 
