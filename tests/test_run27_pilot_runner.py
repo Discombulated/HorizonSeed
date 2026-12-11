@@ -222,6 +222,7 @@ def test_repeat_identity_null_handling_and_failed_records():
  for category in ("unparseable","transport_failure"):
   failed=[dict(row,category=category) for row in rows]
   assert analysis.repeat_identity(failed,empty_spans,span_sets=True)=="not_evaluable"
+  assert analysis.repeat_identity(failed,["same","same","same"]) is True
 
 
 def test_quote_pair_order_does_not_change_grounded_span_set():
