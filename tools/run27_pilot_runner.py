@@ -5,6 +5,7 @@ import argparse, ast, hashlib, json, os, re, subprocess, sys, time
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any, Dict, Optional
 
 SOURCE_COMMIT = "58431f346eba8d23f6d990a365ccd4e223bdaf82"
@@ -253,18 +254,20 @@ def redact_error(exc,secret):
  return value.replace(secret,"[REDACTED]") if secret else value
 
 class MockClient:
+ """SDK-shaped, network-free client; all returned content is synthetic."""
  def __init__(self):
   self.calls=0; self.chat=self; self.completions=self; self.with_raw_response=self
  def create(self,**kwargs):
   self.calls+=1; call_no=self.calls
-  class Response:
-   id=f"dry-run-{call_no}"; model=MODEL
-   choices=[{"finish_reason":"stop","message":{"content":'{"insights": []}'}}]
-   usage={"prompt_tokens":1,"completion_tokens":1}
-  class Raw:
+  response=SimpleNamespace(
+   id=f"mock-output-{call_no}",model=MODEL,
+   choices=[SimpleNamespace(finish_reason="stop",
+    message=SimpleNamespace(content='{"insights": []}'))],
+   usage=SimpleNamespace(prompt_tokens=1,completion_tokens=1))
+  class RawResponse:
    status_code=200
-   def parse(self): return Response()
-  return Raw()
+   def parse(self): return response
+  return RawResponse()
 
 def response_content(response):
  choices=field(response,"choices",[]) or []
@@ -288,6 +291,7 @@ def execute_schedule(prepared: dict[str,Any],output_dir: Path,client: Any,mode: 
   if inputs_path.read_bytes()!=input_bytes: raise RuntimeError("Existing input/prompt bundle mismatch; refusing resume")
  else: write_json(inputs_path,input_payload)
  manifest={"experiment":"run27_untouched_baseline_pilot","source_commit":SOURCE_COMMIT,
+  "data_provenance":"synthetic_mock_output" if mode=="dry-run" else "provider_response",
   "frozen_context_commit":FROZEN_CONTEXT_COMMIT,"canonical_text_sha256":CANONICAL_TEXT_SHA256,
   "frozen_context_file_sha256":FROZEN_CONTEXT_FILE_SHA256,
   "whole_document_prompt_sha256":prepared["whole_document_prompt_sha256"],
@@ -303,6 +307,12 @@ def execute_schedule(prepared: dict[str,Any],output_dir: Path,client: Any,mode: 
             "whole_document_prompt_sha256","configured_model","hard_attempt_cap"):
    if old.get(k)!=manifest.get(k): raise RuntimeError(f"Existing manifest pin mismatch: {k}")
  else: write_json(manifest_path,manifest)
+ if mode=="dry-run":
+  (output_dir/"README.md").write_text(
+   "# Synthetic mock output\n\n"
+   "This directory contains network-free synthetic mock output only. "
+   "It is not pilot data and contains no provider responses.\n",
+   encoding="utf-8")
  finished,attempts=read_ledger(ledger_path,schedule)
  for request in schedule["requests"]:
   rid=request["request_id"]
@@ -359,7 +369,9 @@ def execute_schedule(prepared: dict[str,Any],output_dir: Path,client: Any,mode: 
   append_event(ledger_path,event); finished[rid]=event
  if attempts>MAX_ATTEMPTS: raise RuntimeError("Hard pilot attempt cap exceeded")
  return {"attempt_count":attempts,"scheduled_requests":len(schedule["requests"]),
-  "finished_records":len(finished),"ledger_path":str(ledger_path),
+  "finished_records":len(finished),"output_label":"SYNTHETIC MOCK OUTPUT" if mode=="dry-run" else "PILOT OUTPUT",
+  "data_provenance":"synthetic_mock_output" if mode=="dry-run" else "provider_response",
+  "ledger_path":str(ledger_path),
   "schedule_path":str(schedule_path),"manifest_path":str(manifest_path),
   "mock_calls":getattr(client,"calls",None)}
 
