@@ -235,8 +235,8 @@ def classify_response(raw: str,parser,source_text: str):
  for index,insight in enumerate(parsed["insights"]):
   quotes={key:value for key,value in insight.items() if "quote" in key.lower()} if isinstance(insight,dict) else {}
   raw_quotes.append({"insight_index":index,"quotes":quotes})
-  a=re.sub(r"\\s+"," ",str((insight or {}).get("source_quote_a") or "")).strip() if isinstance(insight,dict) else ""
-  b=re.sub(r"\\s+"," ",str((insight or {}).get("source_quote_b") or "")).strip() if isinstance(insight,dict) else ""
+  a=re.sub(r"\s+"," ",str((insight or {}).get("source_quote_a") or "")).strip() if isinstance(insight,dict) else ""
+  b=re.sub(r"\s+"," ",str((insight or {}).get("source_quote_b") or "")).strip() if isinstance(insight,dict) else ""
   if not (a and b and a!=b and tuple(sorted((a,b))) in grounded_pairs):
    ungrounded.append(index)
  category="valid_detection" if spans else "valid_non_detection"
