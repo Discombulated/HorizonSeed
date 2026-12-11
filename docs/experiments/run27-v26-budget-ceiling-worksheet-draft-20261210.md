@@ -28,7 +28,7 @@ The total prompt characters for one unmodified document-repeat are:
 
 `24,288 × 4 + 12,428 + 71,308 = 180,888 characters`.
 
-## 2. Bounded input characters and token estimates
+## 2. Historical bounded input-character and character-ratio token estimates (r=1; superseded by Section 9)
 
 The per-document-repeat character total is calculated from the requested six-call layout:
 
@@ -72,7 +72,7 @@ The former k=5 row meant five repeats (r=5), not five placements per cell; its 1
 
 The sample SD is based on six calls but only two distinct prompt families, each repeated three times. It is a sensitivity input, not evidence of a universal tokenizer ratio or a confidence interval.
 
-## 3. Output-token proxy from six red-team calls
+## 3. Historical six-call output-token proxy (r=1; superseded by Section 9)
 
 Source: the six red-team calls in artifact `horizonseed-run27-six-call-comparison-47665098336`, GitHub Actions artifact ID **15993653732**.
 
@@ -97,7 +97,7 @@ The previous **1,110-token Pass 1** completion is retained only as a labeled Pas
 |---:|---:|---:|---:|---:|
 | 5 | 1 | 324 | 450,576 | 5,308,416 |
 
-## 4. Wall-clock estimates
+## 4. Historical wall-clock estimates (r=1; superseded by Section 9)
 
 Request count is `54 documents × 6 distinct inputs = 324 scheduled requests` for p=5, r=1. The hard total-run cap is 324. Final r remains undecided pending pilot review; any revised design must stay within the cap. The current primary-arm budget allows **zero retries and zero JSON repairs**; failed attempts remain recorded failures and do not silently increase the scheduled request count. The application manifest's **40 RPM** is a local setting, not an NVIDIA provider guarantee.
 
@@ -187,9 +187,9 @@ Artifact integrity can be rechecked with `sha256sum horizonseed-run27-six-call-c
 
 ## 8. Scope and non-decisions
 
-This is a documentation and arithmetic amendment only. The p=5, r=1 worksheet is a provisional budget basis; final r and sampling freeze remain undecided until the proposed pilot is separately authorized and reviewed. The total-run cap is 324 scheduled requests, with no retries or repairs. The pilot design is 18 baseline-only requests and is **not authorized** by this amendment. Pilot results may influence only r, the expected returned `response_model`, and timing/token estimates.
+This is a documentation-only pilot-review amendment. The controlling design is p=5, r=3, 54 documents, 972 scheduled requests, and a 972-request hard total-run cap set by Vineet. The Run 27 baseline-only pilot has been consumed and closed; it must not be rerun without new approval. Pilot-derived token and latency estimates are recorded in Section 9. No retries or repairs are permitted.
 
-The amendment does not authorize the pilot runner or model calls, sampling freeze, C2/C3 offset generation, fixtures, review contexts, v2.6 activation, workflow dispatch, or the main run. It does not modify the registry, exclusion register, or certified inventory. See the protocol for the required sequence and all validity, paragraph-diversity, offset-reuse, and halt rules.
+This amendment does not authorize sampling freeze, C2/C3 offset generation, fixtures, review contexts, v2.6 activation, workflow dispatch, additional model calls, or the main run. It does not modify the registry, exclusion register, certified inventory, frozen Pass 1 context, or production files. Remaining sequence: sampling freeze (including C2/C3 under the specification algorithm) → fixtures → Vineet's review → v2.6 activation → separately authorized main run. Each stage requires separate authorization.
 
 
 ## 9. Pilot review: controlling p/r decision and revised pilot-derived estimates (2026-12-11)
