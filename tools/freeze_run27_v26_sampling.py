@@ -57,7 +57,7 @@ CONTROLS = {
   "partner_span":[14764,14813],"scope":[14407,15842],"pdf_page":20,"printed_page":12,
   "page_break_scope_note":(
    "The frozen C3 paragraph [14407, 15842) begins with a continuation of a sentence that began "
-   "on PDF page 19. The canonical layout places the printed-page footer, UNCLASSIFIED marker, "
+   "on PDF page 11. The canonical layout places the printed-page footer, UNCLASSIFIED marker, "
    "and page-12 running header in separate paragraphs. The parser splits on blank-line runs "
    "and form feeds; it does not reconstruct a sentence across those page-furniture paragraphs. "
    "Preserve that behavior. Do not strip headers or stitch text across the page break."
