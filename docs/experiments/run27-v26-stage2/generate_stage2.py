@@ -7,11 +7,25 @@ VALID={'chunked':'All five chunk calls in that document-repeat must be valid.','
 def H(b): return hashlib.sha256(b).hexdigest()
 def runner(p):
  s=importlib.util.spec_from_file_location('pilot_runner_unchanged',p);m=importlib.util.module_from_spec(s);sys.modules[s.name]=m;s.loader.exec_module(m);return m
+def check_baseline_rows(fr,man,prep,r):
+ e=next(x for x in man['documents'] if x['id']=='BASELINE')
+ doc=(fr/'documents'/e['filename']).read_bytes().decode()
+ values=prep['context']['template_inputs']; template=prep['source']['template']
+ whole=template.format(**{**values,'text':doc})
+ assert H(whole.encode())==WHOLE
+ spans=[(s,min(len(doc),s+r.CHUNK_CAP)) for s in range(0,len(doc),r.CHUNK_STRIDE)]
+ assert len(spans)==5
+ for i,(start,end) in enumerate(spans):
+  prompt=template.format(**{**values,'text':doc[start:end]})
+  assert H(prompt.encode()).startswith(PREFIX[i])
+
 def build(repo,src,ctx,out):
  fr=repo/'docs/experiments/run27-v26-fixtures'; raw=(fr/'manifest.json').read_bytes(); assert H(raw)==MANIFEST
  man=json.loads(raw); r=runner(repo/'tools/run27_pilot_runner.py'); cp=ctx/'docs/experiments/pass1-contexts/run27-current-source-one-worker/context.json'; prep=r.build_inputs(src,cp,ctx)
+ check_baseline_rows(fr,man,prep,r)
  assert prep['inputs']['whole-document']['prompt_sha256']==WHOLE and prep['inputs']['whole-document']['prompt_chars']==71308
- for i,p in enumerate(PREFIX):\n  x=prep['inputs'][f'chunk-{i}']; assert x['prompt_sha256'].startswith(p) and x['prompt_chars']==(24288,24288,24288,24288,12428)[i]
+ for i,p in enumerate(PREFIX):
+  x=prep['inputs'][f'chunk-{i}']; assert x['prompt_sha256'].startswith(p) and x['prompt_chars']==(24288,24288,24288,24288,12428)[i]
  prompts={}; rows=[]
  for e in man['documents']:
   raw=(fr/'documents'/e['filename']).read_bytes(); assert H(raw)==e['sha256']; doc=raw.decode()

@@ -3,7 +3,6 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-  actions: write
 concurrency:
   group: run27-v26-stage2-offline
   cancel-in-progress: false
@@ -40,6 +39,8 @@ jobs:
           test "$(git -C frozen-context rev-parse HEAD)" = "52f244357f984220f854b85bccef9565f7d0c753"
           test "$(git rev-parse HEAD:docs/experiments/run27-v26-fixtures/manifest.json)" = "b55ea99f8e82d110e549f66cf56ebb38ead46d79"
           test "$(git rev-parse HEAD:docs/experiments/run27-v26-sampling-registry-v1.json)" = "df43ac5ac5502697f977cbaf34918105490bd342"
+      - name: Compile Python files
+        run: python -m py_compile docs/experiments/run27-v26-stage2/generate_stage2.py docs/experiments/run27-v26-stage2/verify_stage2.py docs/experiments/run27-v26-stage2/test_stage2.py
       - name: Unit tests
         run: cd docs/experiments/run27-v26-stage2 && python -m unittest -v test_stage2.py
       - name: Generate twice and compare
