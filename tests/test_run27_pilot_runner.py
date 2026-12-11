@@ -36,6 +36,15 @@ class Client:
    usage=SimpleNamespace(prompt_tokens=10,completion_tokens=7))
   return Raw(resp)
 
+class DictEnvelopeClient:
+ """Deliberately malformed dict-shaped response to exercise envelope failure."""
+ def __init__(self):
+  self.calls=0;self.chat=self;self.completions=self;self.with_raw_response=self
+ def create(self,**kwargs):
+  self.calls+=1
+  return Raw({"id":f"dict-response-{self.calls}","model":"private/dict-mock",
+              "choices":[],"usage":{"prompt_tokens":1,"completion_tokens":1}})
+
 def test_hash_mismatch_fails_closed():
  try:runner.require_hash("bad","expected","fixture")
  except RuntimeError as exc:assert "SHA-256 mismatch" in str(exc)
@@ -89,8 +98,29 @@ def test_transport_failure_is_not_retried(tmp_path):
 def test_validate_and_dry_run_do_not_require_api_key(monkeypatch,tmp_path):
  monkeypatch.delenv("NVIDIA_API_KEY",raising=False);p=prepared()
  report=runner.validate_only(p,tmp_path/"validate");assert report["api_key_read"] is False
- client=runner.MockClient();result=runner.execute_schedule(p,tmp_path/"dry",client,"dry-run")
+ dry_dir=tmp_path/"dry";client=runner.MockClient()
+ result=runner.execute_schedule(p,dry_dir,client,"dry-run")
+ rows=[json.loads(x) for x in (dry_dir/"ledger.jsonl").read_text().splitlines()
+       if json.loads(x)["event"]=="attempt_finished"]
+ from collections import Counter
+ counts=Counter(row["category"] for row in rows)
  assert result["attempt_count"]==18 and client.calls==18 and "NVIDIA_API_KEY" not in os.environ
+ assert counts=={"valid_non_detection":18}
+ assert all(row["raw_content_sha256"]==runner.sha256(b'{"insights": []}') for row in rows)
+ assert result["output_label"]=="SYNTHETIC MOCK OUTPUT"
+ assert result["data_provenance"]=="synthetic_mock_output"
+ assert "synthetic" in (dry_dir/"README.md").read_text(encoding="utf-8").lower()
+ assert "not pilot data" in (dry_dir/"README.md").read_text(encoding="utf-8").lower()
+
+
+def test_dict_shaped_mock_envelope_failure_is_unparseable(tmp_path):
+ p=prepared();client=DictEnvelopeClient()
+ runner.execute_schedule(p,tmp_path,client,"dry-run")
+ rows=[json.loads(x) for x in (tmp_path/"ledger.jsonl").read_text().splitlines()
+       if json.loads(x)["event"]=="attempt_finished"]
+ assert client.calls==18
+ assert all(row["category"]=="unparseable" for row in rows)
+ assert all(row["failure_kind"]=="response_envelope_or_red_team_json_contract" for row in rows)
 def test_interrupted_attempt_consumes_slot_and_is_not_retried(tmp_path):
  p=prepared();s=runner.make_schedule(p["inputs"]);ledger=tmp_path/"ledger.jsonl";first=s["requests"][0]
  runner.append_event(ledger,{"event":"attempt_started","request_id":first["request_id"],"mode":first["mode"],
@@ -180,6 +210,18 @@ def test_offline_analyzer_reports_repeat_spans_and_failure_rates(tmp_path):
     assert whole["exact_raw_output_identity_across_three_repeats"] is False
     assert whole["quote_grounded_span_set_identity_across_three_repeats"] is True
     assert whole["ungrounded_alert_count_by_repeat"] == [0, 0, 1]
+
+
+def test_repeat_identity_null_handling_and_failed_records():
+ rows=[{"category":"valid_non_detection","parsed":{"insights":[]}} for _ in range(3)]
+ assert analysis.repeat_identity(rows,[None,None,None])=="not_evaluable"
+ assert analysis.repeat_identity(rows,["same",None,"same"])=="not_evaluable"
+ assert analysis.repeat_identity(rows,["same","same","same"]) is True
+ empty_spans=[[],[],[]]
+ assert analysis.repeat_identity(rows,empty_spans,span_sets=True) is True
+ for category in ("unparseable","transport_failure"):
+  failed=[dict(row,category=category) for row in rows]
+  assert analysis.repeat_identity(failed,empty_spans,span_sets=True)=="not_evaluable"
 
 
 def test_quote_pair_order_does_not_change_grounded_span_set():
