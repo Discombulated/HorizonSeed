@@ -1,0 +1,59 @@
+name: Run27 v2.6 Stage 2 offline schedule and contexts
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: run27-v26-stage2-offline
+  cancel-in-progress: false
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: artifacts/run27-v26-stage2-schedule-contexts
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 58431f346eba8d23f6d990a365ccd4e223bdaf82
+          path: source
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 52f244357f984220f854b85bccef9565f7d0c753
+          path: frozen-context
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify pins
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C source rev-parse HEAD)" = "58431f346eba8d23f6d990a365ccd4e223bdaf82"
+          test "$(git -C frozen-context rev-parse HEAD)" = "52f244357f984220f854b85bccef9565f7d0c753"
+          test "$(git rev-parse HEAD:docs/experiments/run27-v26-fixtures/manifest.json)" = "b55ea99f8e82d110e549f66cf56ebb38ead46d79"
+          test "$(git rev-parse HEAD:docs/experiments/run27-v26-sampling-registry-v1.json)" = "df43ac5ac5502697f977cbaf34918105490bd342"
+      - name: Compile Python files
+        run: python -m py_compile docs/experiments/run27-v26-stage2/generate_stage2.py docs/experiments/run27-v26-stage2/verify_stage2.py docs/experiments/run27-v26-stage2/test_stage2.py
+      - name: Unit tests
+        run: cd docs/experiments/run27-v26-stage2 && python -m unittest -v test_stage2.py
+      - name: Generate twice and compare
+        run: |
+          python docs/experiments/run27-v26-stage2/generate_stage2.py --repo "$GITHUB_WORKSPACE" --source-root "$GITHUB_WORKSPACE/source" --context-root "$GITHUB_WORKSPACE/frozen-context" --out "$RUNNER_TEMP/a"
+          python docs/experiments/run27-v26-stage2/generate_stage2.py --repo "$GITHUB_WORKSPACE" --source-root "$GITHUB_WORKSPACE/source" --context-root "$GITHUB_WORKSPACE/frozen-context" --out "$RUNNER_TEMP/b"
+          diff -qr "$RUNNER_TEMP/a" "$RUNNER_TEMP/b"
+      - name: Independent verification
+        run: python docs/experiments/run27-v26-stage2/verify_stage2.py --repo "$GITHUB_WORKSPACE" --source-root "$GITHUB_WORKSPACE/source" --context-root "$GITHUB_WORKSPACE/frozen-context" --out "$RUNNER_TEMP/a"
+      - name: Upload output
+        uses: actions/upload-artifact@v4
+        with:
+          name: run27-v26-stage2-${{ github.run_id }}
+          path: ${{ runner.temp }}/a/
+          if-no-files-found: error
+          retention-days: 30
