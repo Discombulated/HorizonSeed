@@ -158,7 +158,7 @@ def test_offline_analyzer_reports_repeat_spans_and_failure_rates(tmp_path):
         rid = f"request-{i}"
         events.append({"event": "attempt_started", "request_id": rid})
         events.append({
-            "event": "attempt_finished", "request_id": rid, "mode": "chunked",
+            "event": "attempt_finished", "request_id": rid, "mode": "whole_document" if chunk_id == "whole-document" else "chunked",
             "repeat": repeat, "chunk_id": chunk_id, "latency_seconds": float(i),
             "http_status": status, "finish_reason": "stop",
             "usage": {"prompt_tokens": 100, "completion_tokens": 20 + i},
