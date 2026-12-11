@@ -32,8 +32,8 @@ def ungrounded_count(parsed,source_text):
  for insight in parsed["insights"]:
   if not isinstance(insight,dict):
    count+=1; continue
-  a=re.sub(r"\\s+"," ",str(insight.get("source_quote_a") or "")).strip()
-  b=re.sub(r"\\s+"," ",str(insight.get("source_quote_b") or "")).strip()
+  a=re.sub(r"\s+"," ",str(insight.get("source_quote_a") or "")).strip()
+  b=re.sub(r"\s+"," ",str(insight.get("source_quote_b") or "")).strip()
   if not (a in sentences and b in sentences and a!=b): count+=1
  return count
 def distribution(values):
