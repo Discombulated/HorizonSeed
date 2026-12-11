@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Source-pinned, baseline-only Run 27 pilot runner. Execute mode is workflow-only."""
 from __future__ import annotations
-import argparse, ast, hashlib, json, os, re, subprocess, time
+import argparse, ast, hashlib, json, os, re, subprocess, sys, time
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -189,7 +189,7 @@ def read_ledger(path: Path,schedule: dict[str,Any]) -> tuple[dict[str,dict[str,A
     "finish_reason":None,"usage":None,"configured_model":MODEL,"response_model":None,"response_id":None,
     "raw_content":None,"raw_content_sha256":None,"category":"transport_failure",
     "failure_kind":"interrupted_before_completion","error":"Reserved attempt interrupted; slot consumed and identity will not be retried.",
-    "parsed":None,"quote_grounded_alert_spans":[]}
+    "parsed":None,"quote_grounded_alert_spans":[],"ungrounded_alert_count":0,"raw_insight_quotes":[]}
    append_event(path,event); finished[rid]=event
  return finished,len(started)
 
@@ -216,14 +216,31 @@ def quote_grounded_spans(parsed: Any,source_text: str) -> list[list[str]]:
   if a in sentences and b in sentences and a!=b: found.add(tuple(sorted((a,b))))
  return [list(x) for x in sorted(found)]
 def classify_response(raw: str,parser,source_text: str):
+ if not isinstance(raw,str) or not raw.strip():
+  raise ValueError("Response envelope has no usable content")
  strict=json.loads(raw)
+ if not isinstance(strict,dict):
+  raise ValueError("Response JSON must be an object")
+ if set(strict)!={"insights"}:
+  raise ValueError("Response JSON object must contain exactly the insights key")
+ if not isinstance(strict["insights"],list):
+  raise ValueError("insights must be an array")
  parsed=parser(raw)
- if parsed!=strict or not isinstance(parsed,dict) or set(parsed)!={"insights"}: raise ValueError("Response violates production red-team JSON object contract")
- if not isinstance(parsed["insights"],list): raise ValueError("insights must be an array")
+ if parsed!=strict:
+  raise ValueError("Production parser result differs from strict JSON response")
  spans=quote_grounded_spans(parsed,source_text)
- if spans: return "valid_detection",parsed,spans
- if parsed["insights"]==[]: return "valid_non_detection",parsed,[]
- raise ValueError("Non-empty insights contain no pair of verbatim, quote-grounded source sentences")
+ grounded_pairs={tuple(pair) for pair in spans}
+ ungrounded=[]
+ raw_quotes=[]
+ for index,insight in enumerate(parsed["insights"]):
+  quotes={key:value for key,value in insight.items() if "quote" in key.lower()} if isinstance(insight,dict) else {}
+  raw_quotes.append({"insight_index":index,"quotes":quotes})
+  a=re.sub(r"\\s+"," ",str((insight or {}).get("source_quote_a") or "")).strip() if isinstance(insight,dict) else ""
+  b=re.sub(r"\\s+"," ",str((insight or {}).get("source_quote_b") or "")).strip() if isinstance(insight,dict) else ""
+  if not (a and b and a!=b and tuple(sorted((a,b))) in grounded_pairs):
+   ungrounded.append(index)
+ category="valid_detection" if spans else "valid_non_detection"
+ return category,parsed,spans,len(ungrounded),raw_quotes
 
 def field(obj,name,default=None):
  return obj.get(name,default) if isinstance(obj,dict) else getattr(obj,name,default) if obj is not None else default
@@ -298,7 +315,7 @@ def execute_schedule(prepared: dict[str,Any],output_dir: Path,client: Any,mode: 
    "prompt_chars":request["prompt_chars"],"start_utc":start,"configured_model":MODEL})
   attempts+=1
   status=response=raw=parsed=finish=response_model=response_id=usage=None
-  category="transport_failure"; failure_kind=error=None; spans=[]
+  category="transport_failure"; failure_kind=error=None; spans=[]; ungrounded_count=0; raw_quotes=[]
   try:
    raw_response=client.chat.completions.with_raw_response.create(
     model=MODEL,messages=[{"role":"user","content":item["prompt"]}],
@@ -317,9 +334,9 @@ def execute_schedule(prepared: dict[str,Any],output_dir: Path,client: Any,mode: 
     choice=choices[0]; finish=field(choice,"finish_reason")
     content_fn=prepared["source"].get("get_content",response_content)
     raw=content_fn(response)
-    category,parsed,spans=classify_response(raw,prepared["source"]["parser"],item["source_text"])
+    category,parsed,spans,ungrounded_count,raw_quotes=classify_response(raw,prepared["source"]["parser"],item["source_text"])
    except Exception as exc:
-    category="unparseable"; failure_kind="response_envelope_json_schema_or_quote_validation"
+    category="unparseable"; failure_kind="response_envelope_or_red_team_json_contract"
     error=redact_error(exc,secret)
     if raw is None:
      http_response=field(raw_response,"http_response")
@@ -333,7 +350,7 @@ def execute_schedule(prepared: dict[str,Any],output_dir: Path,client: Any,mode: 
    "finish_reason":finish,"usage":usage,"configured_model":MODEL,"response_model":response_model,
    "response_id":response_id,"raw_content":raw,"raw_content_sha256":raw_hash,
    "category":category,"failure_kind":failure_kind,"error":error,"parsed":parsed,
-   "quote_grounded_alert_spans":spans}
+   "quote_grounded_alert_spans":spans,"ungrounded_alert_count":ungrounded_count,"raw_insight_quotes":raw_quotes}
   append_event(ledger_path,event); finished[rid]=event
  if attempts>MAX_ATTEMPTS: raise RuntimeError("Hard pilot attempt cap exceeded")
  return {"attempt_count":attempts,"scheduled_requests":len(schedule["requests"]),
