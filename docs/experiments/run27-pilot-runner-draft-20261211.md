@@ -39,5 +39,11 @@ The workflow is workflow_dispatch only and is not dispatched by this PR. It chec
 
 The provider model page and terms snapshots are manual; see docs/experiments/run27-pilot-provider-terms-checklist-20261211.md. The workflow does not fetch them.
 
+## Authorization record (2026-12-11)
+
+On 2026-12-11 Vineet authorized one pilot execution: 18 requests on the untouched baseline, dispatched manually by Vineet once, retry_approved=false, no retries, no repair. The agent does not dispatch it. Execution is not authorized until Vineet merges this PR to the branch that makes the workflow dispatchable and dispatches it himself.
+
+The pilot's permitted influences remain limited to (1) the decision on r, (2) the exact expected response_model string, and (3) timing and token estimates. Revisit r if any of the six inputs has a different set of quote-grounded alert spans across its three repeats; wording-only differences do not count. The pilot does not authorize changes to prompts, rules, thresholds, model, or placements.
+
 ## Not authorized
 This PR authorizes only offline runner design/code and tests. It does not authorize pilot execution, workflow dispatch, any model call, fixtures, review contexts, sampling freeze, C2/C3 offset generation, v2.6 activation, or changes to production files at the base commit.
