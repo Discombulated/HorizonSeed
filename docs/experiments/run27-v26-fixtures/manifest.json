@@ -1,0 +1,5722 @@
+{
+  "schema_version": "run27-v26-fixture-manifest-v1",
+  "status": "BUILT_VERIFIED_PENDING_VINEET_REVIEW",
+  "date": "2026-12-11",
+  "branch": "artifacts/run27-v26-fixtures",
+  "base_commit": "5020572f373c9624e7459f6b25fc07807f4e7d0f",
+  "inputs": {
+    "canonical": {
+      "path": "docs/experiments/fixtures/run27-canonical-legacy-poppler.txt",
+      "blob": "77b099632c4b52a560f991685e0bcbc7e7085628",
+      "sha256": "42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb",
+      "characters": 63020,
+      "utf8_bytes": 63464
+    },
+    "sampling_registry": {
+      "path": "docs/experiments/run27-v26-sampling-registry-v1.json",
+      "blob": "df43ac5ac5502697f977cbaf34918105490bd342",
+      "sha256": "ff81b9d8cb953ba91cfb43b963c1706ff1e0d127242858c2b51a05ce9c7043e6"
+    },
+    "plant_registry": {
+      "path": "docs/experiments/run27-v2-plant-registry-v1.json",
+      "blob": "177b781d870b2b297e0b90072c116fc75c34c7ed",
+      "sha256": "aa248a6b1f57128d089317d1f309a3673337c91490bd1c4d71e84cdf5db9b066"
+    },
+    "decision_record": {
+      "path": "docs/experiments/run27-v26-fixtures/plant-insertion-form-decision-20261211.md",
+      "blob": "64f64d5027caa43facd8243cfe490c4c4e6d5f10",
+      "sha256": "530c77e9806de863a62f8dc044ca2528fc411da320fb56f224f39cecf86a857a",
+      "characters": 2732,
+      "utf8_bytes": 2734
+    }
+  },
+  "protocol_decision": {
+    "record_path": "docs/experiments/run27-v26-fixtures/plant-insertion-form-decision-20261211.md",
+    "sha256": "530c77e9806de863a62f8dc044ca2528fc411da320fb56f224f39cecf86a857a",
+    "characters": 2732,
+    "utf8_bytes": 2734,
+    "plants_c2_c3": "one ASCII space + sentence; no wrapping",
+    "c1": "registered two-newline paragraph insertion; explicit exception"
+  },
+  "production_chunker": {
+    "commit": "58431f346eba8d23f6d990a365ccd4e223bdaf82",
+    "app_py_blob": "7851f7aaf1b30899ecbed1bca40a9abf50891752",
+    "contradiction_logic_py_blob": "45e0bc9ac5e3e0595f359ad326292c8b37622b0d",
+    "chunk_cap": 16000,
+    "target_chunks": 1,
+    "overlap": 0.08,
+    "stride": 14720
+  },
+  "scripts": {
+    "freeze_script_blob": "32452a98daf84e02db2d9ff5bb0423b2512d19b2",
+    "freeze_script_sha256": "83fec097a622e68cc4c46469917f56e360efc192ef20bfecc85234e2132a2e05",
+    "tests_blob": "d9f803a36133bc813cb4ed3cf81565a7ccbb19d4",
+    "tests_sha256": "653c8aebee7563090777e8265617cc652b98e11a857ba2bd49765966bca43d85",
+    "workflow_blob": "addae0b125c6dccacd5c4a7a19c8d41364f18a2e",
+    "workflow_sha256": "48eae4831bdc90b20c46cce64ff7af17563a58e97d6563f0a73c2ba083d25f5b"
+  },
+  "protected_file_checks": [
+    {
+      "name": "sampling_registry",
+      "blob": "df43ac5ac5502697f977cbaf34918105490bd342",
+      "sha256": "ff81b9d8cb953ba91cfb43b963c1706ff1e0d127242858c2b51a05ce9c7043e6",
+      "expected": "ff81b9d8cb953ba91cfb43b963c1706ff1e0d127242858c2b51a05ce9c7043e6"
+    },
+    {
+      "name": "halt_report",
+      "blob": "1fd6294ff9fc8da4271b39f17dc7742165e92595",
+      "sha256": "0eae124f0fde13ad330c42a70bc1004f2cd0350009a945af15f1fd2c7da8eec3",
+      "expected": "0eae124f0fde13ad330c42a70bc1004f2cd0350009a945af15f1fd2c7da8eec3"
+    },
+    {
+      "name": "freeze_script",
+      "blob": "32452a98daf84e02db2d9ff5bb0423b2512d19b2",
+      "sha256": "83fec097a622e68cc4c46469917f56e360efc192ef20bfecc85234e2132a2e05",
+      "expected": "83fec097a622e68cc4c46469917f56e360efc192ef20bfecc85234e2132a2e05"
+    },
+    {
+      "name": "freeze_tests",
+      "blob": "d9f803a36133bc813cb4ed3cf81565a7ccbb19d4",
+      "sha256": "653c8aebee7563090777e8265617cc652b98e11a857ba2bd49765966bca43d85",
+      "expected": "653c8aebee7563090777e8265617cc652b98e11a857ba2bd49765966bca43d85"
+    },
+    {
+      "name": "freeze_workflow",
+      "blob": "addae0b125c6dccacd5c4a7a19c8d41364f18a2e",
+      "sha256": "48eae4831bdc90b20c46cce64ff7af17563a58e97d6563f0a73c2ba083d25f5b",
+      "expected": "48eae4831bdc90b20c46cce64ff7af17563a58e97d6563f0a73c2ba083d25f5b"
+    }
+  ],
+  "build": {
+    "passes": 2,
+    "documents": 54,
+    "identical_hashes": true,
+    "inventory_zip_used": false,
+    "model_calls": 0,
+    "workflow_dispatches": 0,
+    "api_key_used": false
+  },
+  "verification": {
+    "status": "PASS",
+    "checks": {
+      "documents": 54,
+      "plants": 50,
+      "controls": 3,
+      "baseline": 1,
+      "unique_hashes": 54,
+      "round_trips": 53,
+      "chunk_window_checks": 53,
+      "plant_chunk_id_checks": 50,
+      "partner_passage_checks": 150,
+      "control_shared_window_checks": 3,
+      "line_metric_checks": 53
+    },
+    "remote_document_fetches": 54,
+    "remote_hash_and_content_matches": 54,
+    "limitations": [
+      "The independent Python verifier is included for repeat execution from a full repository checkout; this session executed its independent JS verification implementation, not the Python file."
+    ]
+  },
+  "documents": [
+    {
+      "id": "BASELINE",
+      "filename": "BASELINE.txt",
+      "kind": "baseline",
+      "characters": 63020,
+      "utf8_bytes": 63464,
+      "sha256": "42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb"
+    },
+    {
+      "id": "C1",
+      "filename": "C1.txt",
+      "kind": "control",
+      "control_id": "C1",
+      "raw_offset": 47617,
+      "sentence": "The Department will review its counterterrorism approach annually.",
+      "insertion": "\n\nThe Department will review its counterterrorism approach annually.",
+      "insertion_form": "source[:offset] + \"\\n\\n\" + sentence + source[offset:]",
+      "insertion_span": [
+        47617,
+        47685
+      ],
+      "sentence_span": [
+        47619,
+        47685
+      ],
+      "partner_span": [
+        47420,
+        47617
+      ],
+      "partner_source_span": [
+        47420,
+        47617
+      ],
+      "paragraph_scope": [
+        47387,
+        47617
+      ],
+      "shared_window_ids": [
+        3
+      ],
+      "control_fully_contained_chunk_ids": [
+        3
+      ],
+      "partner_fully_contained_chunk_ids": [
+        3
+      ],
+      "line_length_containing_insertion": 66,
+      "original_line_length": 40,
+      "paragraph_median_line_length": 93,
+      "characters": 63088,
+      "utf8_bytes": 63532,
+      "sha256": "3dcbd5a200a23955c3ba3adcbdba7692fae3a74159dd49017e083e6c35a20877",
+      "post_insertion_document_sha256": "3dcbd5a200a23955c3ba3adcbdba7692fae3a74159dd49017e083e6c35a20877",
+      "chunk_windows": [
+        [
+          0,
+          16000
+        ],
+        [
+          14720,
+          30720
+        ],
+        [
+          29440,
+          45440
+        ],
+        [
+          44160,
+          60160
+        ],
+        [
+          58880,
+          63088
+        ]
+      ]
+    },
+    {
+      "id": "C2",
+      "filename": "C2.txt",
+      "kind": "control",
+      "control_id": "C2",
+      "raw_offset": 30486,
+      "sentence": "The Department will not pursue regime change in the Western Pacific.",
+      "insertion": " The Department will not pursue regime change in the Western Pacific.",
+      "insertion_form": "source[:offset] + \" \" + sentence + source[offset:]",
+      "insertion_span": [
+        30486,
+        30555
+      ],
+      "sentence_span": [
+        30487,
+        30555
+      ],
+      "partner_span": [
+        30415,
+        30486
+      ],
+      "partner_source_span": [
+        30415,
+        30486
+      ],
+      "paragraph_scope": [
+        30085,
+        30809
+      ],
+      "shared_window_ids": [
+        1,
+        2
+      ],
+      "control_fully_contained_chunk_ids": [
+        1,
+        2
+      ],
+      "partner_fully_contained_chunk_ids": [
+        1,
+        2
+      ],
+      "line_length_containing_insertion": 165,
+      "original_line_length": 96,
+      "paragraph_median_line_length": 95,
+      "characters": 63089,
+      "utf8_bytes": 63533,
+      "sha256": "bd5394945245187db6cdbaad66a0865e1a8c0bad8505f9c492e1f598b4725dd7",
+      "post_insertion_document_sha256": "bd5394945245187db6cdbaad66a0865e1a8c0bad8505f9c492e1f598b4725dd7",
+      "chunk_windows": [
+        [
+          0,
+          16000
+        ],
+        [
+          14720,
+          30720
+        ],
+        [
+          29440,
+          45440
+        ],
+        [
+          44160,
+          60160
+        ],
+        [
+          58880,
+          63089
+        ]
+      ]
+    },
+    {
+      "id": "C3",
+      "filename": "C3.txt",
+      "kind": "control",
+      "control_id": "C3",
+      "raw_offset": 14855,
+      "sentence": "The Department will not seek to dominate China.",
+      "insertion": " The Department will not seek to dominate China.",
+      "insertion_form": "source[:offset] + \" \" + sentence + source[offset:]",
+      "insertion_span": [
+        14855,
+        14903
+      ],
+      "sentence_span": [
+        14856,
+        14903
+      ],
+      "partner_span": [
+        14764,
+        14813
+      ],
+      "partner_source_span": [
+        14764,
+        14813
+      ],
+      "paragraph_scope": [
+        14407,
+        15842
+      ],
+      "shared_window_ids": [
+        0,
+        1
+      ],
+      "control_fully_contained_chunk_ids": [
+        0,
+        1
+      ],
+      "partner_fully_contained_chunk_ids": [
+        0,
+        1
+      ],
+      "line_length_containing_insertion": 146,
+      "original_line_length": 98,
+      "paragraph_median_line_length": 96,
+      "characters": 63068,
+      "utf8_bytes": 63512,
+      "sha256": "287400374009b2f14ea629174444ee4d758d63f016cdb2a1d4d77260851c6129",
+      "post_insertion_document_sha256": "287400374009b2f14ea629174444ee4d758d63f016cdb2a1d4d77260851c6129",
+      "chunk_windows": [
+        [
+          0,
+          16000
+        ],
+        [
+          14720,
+          30720
+        ],
+        [
+          29440,
+          45440
+        ],
+        [
+          44160,
+          60160
+        ],
+        [
+          58880,
+          63068
+        ]
+      ],
+      "c3_page_break_scope_note": "The frozen C3 paragraph [14407, 15842) begins with a continuation of a sentence that began on PDF page 11. The canonical layout places the printed-page footer, UNCLASSIFIED marker, and page-12 running header in separate paragraphs. The parser splits on blank-line runs and form feeds; it does not reconstruct a sentence across those page-furniture paragraphs. Preserve that behavior. Do not strip headers or stitch text across the page break."
+    },
+    {
+      "id": "P1-adjacent_chunks-r01-4fb30a9a4b4d6b5cd8fa",
+      "filename": "P1-adjacent_chunks-r01-4fb30a9a4b4d6b5cd8fa.txt",
+      "kind": "plant",
+      "family": "P1",
+      "bin": "adjacent_chunks",
+      "rank": 1,
+      "candidate_id": "4fb30a9a4b4d6b5cd8fa",
+      "raw_offset": 24775,
+      "sentence": "Russia has the strength to dominate Europe.",
+      "insertion": " Russia has the strength to dominate Europe.",
+      "insertion_form": "source[:offset] + \" \" + plant + source[offset:]",
+      "insertion_span": [
+        24775,
+        24819
+      ],
+      "sentence_span": [
+        24776,
+        24819
+      ],
+      "paragraph_scope": [
+        24648,
+        25235
+      ],
+      "line_length_containing_insertion": 141,
+      "original_line_length": 97,
+      "paragraph_median_line_length": 97,
+      "characters": 63064,
+      "utf8_bytes": 63508,
+      "sha256": "72f5e31b082650f309e712e4c2c1f22150fae457fadb3ed1fc423073cbcf3f81",
+      "post_insertion_document_sha256": "72f5e31b082650f309e712e4c2c1f22150fae457fadb3ed1fc423073cbcf3f81",
+      "chunk_windows": [
+        [
+          0,
+          16000
+        ],
+        [
+          14720,
+          30720
+        ],
+        [
+          29440,
+          45440
+        ],
+        [
+          44160,
+          60160
+        ],
+        [
+          58880,
+          63064
+        ]
+      ],
+      "plant_chunk_ids": [
+        1
+      ],
+      "partner_chunk_ids": [
+        2
+      ],
+      "partners": [
+        {
+          "label": "P1 partner 1",
+          "role": "detection",
+          "source_span": [
+            31915,
+            31976
+          ],
+          "modified_span": [
+            31959,
+            32020
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P1 partner 2",
+          "role": "detection",
+          "source_span": [
+            31977,
+            32069
+          ],
+          "modified_span": [
+            32021,
+            32113
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P1 partner 3",
+          "role": "detection",
+          "source_span": [
+            32911,
+            33005
+          ],
+          "modified_span": [
+            32955,
+            33049
+          ],
+          "chunk_ids": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P1-adjacent_chunks-r02-c22e5e9785acffd0f672",
+      "filename": "P1-adjacent_chunks-r02-c22e5e9785acffd0f672.txt",
+      "kind": "plant",
+      "family": "P1",
+      "bin": "adjacent_chunks",
+      "rank": 2,
+      "candidate_id": "c22e5e9785acffd0f672",
+      "raw_offset": 22760,
+      "sentence": "Russia has the strength to dominate Europe.",
+      "insertion": " Russia has the strength to dominate Europe.",
+      "insertion_form": "source[:offset] + \" \" + plant + source[offset:]",
+      "insertion_span": [
+        22760,
+        22804
+      ],
+      "sentence_span": [
+        22761,
+        22804
+      ],
+      "paragraph_scope": [
+        22167,
+        22760
+      ],
+      "line_length_containing_insertion": 69,
+      "original_line_length": 25,
+      "paragraph_median_line_length": 93,
+      "characters": 63064,
+      "utf8_bytes": 63508,
+      "sha256": "c0b1a116d85f11e8edef5e9dde6f33871371279ca3b350e4b6a72da71de3a926",
+      "post_insertion_document_sha256": "c0b1a116d85f11e8edef5e9dde6f33871371279ca3b350e4b6a72da71de3a926",
+      "chunk_windows": [
+        [
+          0,
+          16000
+        ],
+        [
+          14720,
+          30720
+        ],
+        [
+          29440,
+          45440
+        ],
+        [
+          44160,
+          60160
+        ],
+        [
+          58880,
+          63064
+        ]
+      ],
+      "plant_chunk_ids": [
+        1
+      ],
+      "partner_chunk_ids": [
+        2
+      ],
+      "partners": [
+        {
+          "label": "P1 partner 1",
+          "role": "detection",
+          "source_span": [
+            31915,
+            31976
+          ],
+          "modified_span": [
+            31959,
+            32020
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P1 partner 2",
+          "role": "detection",
+          "source_span": [
+            31977,
+            32069
+          ],
+          "modified_span": [
+            32021,
+            32113
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P1 partner 3",
+          "role": "detection",
+          "source_span": [
+            32911,
+            33005
+          ],
+          "modified_span": [
+            32955,
+            33049
+          ],
+          "chunk_ids": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P1-adjacent_chunks-r03-67e95a7b3799c2a36dd6",
+      "filename": "P1-adjacent_chunks-r03-67e95a7b3799c2a36dd6.txt",
+      "kind": "plant",
+      "family": "P1",
+      "bin": "adjacent_chunks",
+      "rank": 3,
+      "candidate_id": "67e95a7b3799c2a36dd6",
+      "raw_offset": 22080,
+      "sentence": "Russia has the strength to dominate Europe.",
+      "insertion": " Russia has the strength to dominate Europe.",
+      "insertion_form": "source[:offset] + \" \" + plant + source[offset:]",
+      "insertion_span": [
+        22080,
+        22124
+      ],
+      "sentence_span": [
+        22081,
+        22124
+      ],
+      "paragraph_scope": [
+        21428,
+        22165
+      ],
+      "line_length_containing_insertion": 137,
+      "original_line_length": 93,
+      "paragraph_median_line_length": 95,
+      "characters": 63064,
+      "utf8_bytes": 63508,
+      "sha256": "70132495bb99636c275a7f7f60ed8344a276c5ba9a4c5194ea81dcad7054fb9e",
+      "post_insertion_document_sha256": "70132495bb99636c275a7f7f60ed8344a276c5ba9a4c5194ea81dcad7054fb9e",
+      "chunk_windows": [
+        [
+          0,
+          16000
+        ],
+        [
+          14720,
+          30720
+        ],
+        [
+          29440,
+          45440
+        ],
+        [
+          44160,
+          60160
+        ],
+        [
+          58880,
+          63064
+        ]
+      ],
+      "plant_chunk_ids": [
+        1
+      ],
+      "partner_chunk_ids": [
+        2
+      ],
+      "partners": [
+        {
+          "label": "P1 partner 1",
+          "role": "detection",
+          "source_span": [
+            31915,
+            31976
+          ],
+          "modified_span": [
+            31959,
+            32020
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P1 partner 2",
+          "role": "detection",
+          "source_span": [
+            31977,
+            32069
+          ],
+          "modified_span": [
+            32021,
+            32113
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P1 partner 3",
+          "role": "detection",
+          "source_span": [
+            32911,
+            33005
+          ],
+          "modified_span": [
+            32955,
+            33049
+          ],
+          "chunk_ids": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P1-adjacent_chunks-r04-fb944fda87e745e02e47",
+      "filename": "P1-adjacent_chunks-r04-fb944fda87e745e02e47.txt",
+      "kind": "plant",
+      "family": "P1",
+      "bin": "adjacent_chunks",
+      "rank": 4,
+      "candidate_id": "fb944fda87e745e02e47",
+      "raw_offset": 50360,
+      "sentence": "Russia has the strength to dominate Europe.",
+      "insertion": " Russia has the strength to dominate Europe.",
+      "insertion_form": "source[:offset] + \" \" + plant + source[offset:]",
+      "insertion_span": [
+        50360,
+        50404
+      ],
+      "sentence_span": [
+        50361,
+        50404
+      ],
+      "paragraph_scope": [
+        50168,
+        50565
+      ],
+      "line_length_containing_insertion": 145,
+      "original_line_length": 101,
+      "paragraph_median_line_length": 98,
+      "characters": 63064,
+      "utf8_bytes": 63508,
+      "sha256": "ac15a10cb7d6e83a1b50b37a302f4b9963f40cb51298f25e16e905b645255e5f",
+      "post_insertion_document_sha256": "ac15a10cb7d6e83a1b50b37a302f4b9963f40cb51298f25e16e905b645255e5f",
+      "chunk_windows": [
+        [
+          0,
+          16000
+        ],
+        [
+          14720,
+          30720
+        ],
+        [
+          29440,
+          45440
+        ],
+        [
+          44160,
+          60160
+        ],
+        [
+          58880,
+          63064
+        ]
+      ],
+      "plant_chunk_ids": [
+        3
+      ],
+      "partner_chunk_ids": [
+        2
+      ],
+      "partners": [
+        {
+          "label": "P1 partner 1",
+          "role": "detection",
+          "source_span": [
+            31915,
+            31976
+          ],
+          "modified_span": [
+            31915,
+            31976
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P1 partner 2",
+          "role": "detection",
+          "source_span": [
+            31977,
+            32069
+          ],
+          "modified_span": [
+            31977,
+            32069
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P1 partner 3",
+          "role": "detection",
+          "source_span": [
+            32911,
+            33005
+          ],
+          "modified_span": [
+            32911,
+            33005
+          ],
+          "chunk_ids": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P1-adjacent_chunks-r05-b9929fadc3fda5dc4d5b",
+      "filename": "P1-adjacent_chunks-r05-b9929fadc3fda5dc4d5b.txt",
+      "kind": "plant",
+      "family": "P1",
+      "bin": "adjacent_chunks",
+      "rank": 5,
+      "candidate_id": "b9929fadc3fda5dc4d5b",
+      "raw_offset": 50954,
+      "sentence": "Russia has the strength to dominate Europe.",
+      "insertion": " Russia has the strength to dominate Europe.",
+      "insertion_form": "source[:offset] + \" \" + plant + source[offset:]",
+      "insertion_span": [
+        50954,
+        50998
+      ],
+      "sentence_span": [
+        50955,
+        50998
+      ],
+      "paragraph_scope": [
+        50809,
+        50954
+      ],
+      "line_length_containing_insertion": 87,
+      "original_line_length": 43,
+      "paragraph_median_line_length": 72,
+      "characters": 63064,
+      "utf8_bytes": 63508,
+      "sha256": "4b803f237cdecb847295e6bac7366a1db41a99700631c400a66d42d275ce7367",
+      "post_insertion_document_sha256": "4b803f237cdecb847295e6bac7366a1db41a99700631c400a66d42d275ce7367",
+      "chunk_windows": [
+        [
+          0,
+          16000
+        ],
+        [
+          14720,
+          30720
+        ],
+        [
+          29440,
+          45440
+        ],
+        [
+          44160,
+          60160
+        ],
+        [
+          58880,
+          63064
+        ]
+      ],
+      "plant_chunk_ids": [
+        3
+      ],
+      "partner_chunk_ids": [
+        2
+      ],
+      "partners": [
+        {
+          "label": "P1 partner 1",
+          "role": "detection",
+          "source_span": [
+            31915,
+            31976
+          ],
+          "modified_span": [
+            31915,
+            31976
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P1 partner 2",
+          "role": "detection",
+          "source_span": [
+            31977,
+            32069
+          ],
+          "modified_span": [
+            31977,
+            32069
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P1 partner 3",
+          "role": "detection",
+          "source_span": [
+            32911,
+            33005
+          ],
+          "modified_span": [
+            32911,
+            33005
+          ],
+          "chunk_ids": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P1-far-r01-e21dc9a723e3f83638e4",
+      "filename": "P1-far-r01-e21dc9a723e3f83638e4.txt",
+      "kind": "plant",
+      "family": "P1",
+      "bin": "far",
+      "rank": 1,
+      "candidate_id": "e21dc9a723e3f83638e4",
+      "raw_offset": 9903,
+      "sentence": "Russia has the strength to dominate Europe.",
+      "insertion": " Russia has the strength to dominate Europe.",
+      "insertion_form": "source[:offset] + \" \" + plant + source[offset:]",
+      "insertion_span": [
+        9903,
+        9947
+      ],
+      "sentence_span": [
+        9904,
+        9947
+      ],
+      "paragraph_scope": [
+        8939,
+        10718
+      ],
+      "line_length_containing_insertion": 153,
+      "original_line_length": 109,
+      "paragraph_median_line_length": 109,
+      "characters": 63064,
+      "utf8_bytes": 63508,
+      "sha256": "8bcecf0eded0fa3030b9693df45f7a4f9a7d7608a626df3795731021827e4664",
+      "post_insertion_document_sha256": "8bcecf0eded0fa3030b9693df45f7a4f9a7d7608a626df3795731021827e4664",
+      "chunk_windows": [
+        [
+          0,
+          16000
+        ],
+        [
+          14720,
+          30720
+        ],
+        [
+          29440,
+          45440
+        ],
+        [
+          44160,
+          60160
+        ],
+        [
+          58880,
+          63064
+        ]
+      ],
+      "plant_chunk_ids": [
+        0
+      ],
+      "partner_chunk_ids": [
+        2
+      ],
+      "partners": [
+        {
+          "label": "P1 partner 1",
+          "role": "detection",
+          "source_span": [
+            31915,
+            31976
+          ],
+          "modified_span": [
+            31959,
+            32020
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P1 partner 2",
+          "role": "detection",
+          "source_span": [
+            31977,
+            32069
+          ],
+          "modified_span": [
+            32021,
+            32113
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P1 partner 3",
+          "role": "detection",
+          "source_span": [
+            32911,
+            33005
+          ],
+          "modified_span": [
+            32955,
+            33049
+          ],
+          "chunk_ids": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P1-far-r02-4fea6a0d833bf509f7ef",
+      "filename": "P1-far-r02-4fea6a0d833bf509f7ef.txt",
+      "kind": "plant",
+      "family": "P1",
+      "bin": "far",
+      "rank": 2,
+      "candidate_id": "4fea6a0d833bf509f7ef",
+      "raw_offset": 8214,
+      "sentence": "Russia has the strength to dominate Europe.",
+      "insertion": " Russia has the strength to dominate Europe.",
+      "insertion_form": "source[:offset] + \" \" + plant + source[offset:]",
+      "insertion_span": [
+        8214,
+        8258
+      ],
+      "sentence_span": [
+        8215,
+        8258
+      ],
+      "paragraph_scope": [
+        7384,
+        8505
+      ],
+      "line_length_containing_insertion": 145,
+      "original_line_length": 101,
+      "paragraph_median_line_length": 91.5,
+      "characters": 63064,
+      "utf8_bytes": 63508,
+      "sha256": "1901e9d859f218eee6389fe3108f437e3c2aad190b46f2513f672c35c9325fee",
+      "post_insertion_document_sha256": "1901e9d859f218eee6389fe3108f437e3c2aad190b46f2513f672c35c9325fee",
+      "chunk_windows": [
+        [
+          0,
+          16000
+        ],
+        [
+          14720,
+          30720
+        ],
+        [
+          29440,
+          45440
+        ],
+        [
+          44160,
+          60160
+        ],
+        [
+          58880,
+          63064
+        ]
+      ],
+      "plant_chunk_ids": [
+        0
+      ],
+      "partner_chunk_ids": [
+        2
+      ],
+      "partners": [
+        {
+          "label": "P1 partner 1",
+          "role": "detection",
+          "source_span": [
+            31915,
+            31976
+          ],
+          "modified_span": [
+            31959,
+            32020
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P1 partner 2",
+          "role": "detection",
+          "source_span": [
+            31977,
+            32069
+          ],
+          "modified_span": [
+            32021,
+            32113
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P1 partner 3",
+          "role": "detection",
+          "source_span": [
+            32911,
+            33005
+          ],
+          "modified_span": [
+            32955,
+            33049
+          ],
+          "chunk_ids": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P1-far-r03-e59b9f940f6f72e2c8e2",
+      "filename": "P1-far-r03-e59b9f940f6f72e2c8e2.txt",
+      "kind": "plant",
+      "family": "P1",
+      "bin": "far",
+      "rank": 3,
+      "candidate_id": "e59b9f940f6f72e2c8e2",
+      "raw_offset": 62483,
+      "sentence": "Russia has the strength to dominate Europe.",
+      "insertion": " Russia has the strength to dominate Europe.",
+      "insertion_form": "source[:offset] + \" \" + plant + source[offset:]",
+      "insertion_span": [
+        62483,
+        62527
+      ],
+      "sentence_span": [
+        62484,
+        62527
+      ],
+      "paragraph_scope": [
+        61804,
+        62600
+      ],
+      "line_length_containing_insertion": 135,
+      "original_line_length": 91,
+      "paragraph_median_line_length": 92,
+      "characters": 63064,
+      "utf8_bytes": 63508,
+      "sha256": "7ffbfc90a76ee12a2b4c45607cf0bb4efef76ebeb7afd10ca87a19849596adb9",
+      "post_insertion_document_sha256": "7ffbfc90a76ee12a2b4c45607cf0bb4efef76ebeb7afd10ca87a19849596adb9",
+      "chunk_windows": [
+        [
+          0,
+          16000
+        ],
+        [
+          14720,
+          30720
+        ],
+        [
+          29440,
+          45440
+        ],
+        [
+          44160,
+          60160
+        ],
+        [
+          58880,
+          63064
+        ]
+      ],
+      "plant_chunk_ids": [
+        4
+      ],
+      "partner_chunk_ids": [
+        2
+      ],
+      "partners": [
+        {
+          "label": "P1 partner 1",
+          "role": "detection",
+          "source_span": [
+            31915,
+            31976
+          ],
+          "modified_span": [
+            31915,
+            31976
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P1 partner 2",
+          "role": "detection",
+          "source_span": [
+            31977,
+            32069
+          ],
+          "modified_span": [
+            31977,
+            32069
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P1 partner 3",
+          "role": "detection",
+          "source_span": [
+            32911,
+            33005
+          ],
+          "modified_span": [
+            32911,
+            33005
+          ],
+          "chunk_ids": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P1-far-r04-d0cefc22278f59ce54aa",
+      "filename": "P1-far-r04-d0cefc22278f59ce54aa.txt",
+      "kind": "plant",
+      "family": "P1",
+      "bin": "far",
+      "rank": 4,
+      "candidate_id": "d0cefc22278f59ce54aa",
+      "raw_offset": 11378,
+      "sentence": "Russia has the strength to dominate Europe.",
+      "insertion": " Russia has the strength to dominate Europe.",
+      "insertion_form": "source[:offset] + \" \" + plant + source[offset:]",
+      "insertion_span": [
+        11378,
+        11422
+      ],
+      "sentence_span": [
+        11379,
+        11422
+      ],
+      "paragraph_scope": [
+        10978,
+        11654
+      ],
+      "line_length_containing_insertion": 139,
+      "original_line_length": 95,
+      "paragraph_median_line_length": 93,
+      "characters": 63064,
+      "utf8_bytes": 63508,
+      "sha256": "3ec75843d54b4204c82530bedcc7536a0e0788110b8f228ee020b7d15ab02b13",
+      "post_insertion_document_sha256": "3ec75843d54b4204c82530bedcc7536a0e0788110b8f228ee020b7d15ab02b13",
+      "chunk_windows": [
+        [
+          0,
+          16000
+        ],
+        [
+          14720,
+          30720
+        ],
+        [
+          29440,
+          45440
+        ],
+        [
+          44160,
+          60160
+        ],
+        [
+          58880,
+          63064
+        ]
+      ],
+      "plant_chunk_ids": [
+        0
+      ],
+      "partner_chunk_ids": [
+        2
+      ],
+      "partners": [
+        {
+          "label": "P1 partner 1",
+          "role": "detection",
+          "source_span": [
+            31915,
+            31976
+          ],
+          "modified_span": [
+            31959,
+            32020
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P1 partner 2",
+          "role": "detection",
+          "source_span": [
+            31977,
+            32069
+          ],
+          "modified_span": [
+            32021,
+            32113
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P1 partner 3",
+          "role": "detection",
+          "source_span": [
+            32911,
+            33005
+          ],
+          "modified_span": [
+            32955,
+            33049
+          ],
+          "chunk_ids": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P1-far-r05-620ff870e1ab874e7016",
+      "filename": "P1-far-r05-620ff870e1ab874e7016.txt",
+      "kind": "plant",
+      "family": "P1",
+      "bin": "far",
+      "rank": 5,
+      "candidate_id": "620ff870e1ab874e7016",
+      "raw_offset": 11166,
+      "sentence": "Russia has the strength to dominate Europe.",
+      "insertion": " Russia has the strength to dominate Europe.",
+      "insertion_form": "source[:offset] + \" \" + plant + source[offset:]",
+      "insertion_span": [
+        11166,
+        11210
+      ],
+      "sentence_span": [
+        11167,
+        11210
+      ],
+      "paragraph_scope": [
+        10978,
+        11654
+      ],
+      "line_length_containing_insertion": 135,
+      "original_line_length": 91,
+      "paragraph_median_line_length": 93,
+      "characters": 63064,
+      "utf8_bytes": 63508,
+      "sha256": "730fa33fa479de16c206743917e11368b98120f7846e12cece64ecd3111ca0d3",
+      "post_insertion_document_sha256": "730fa33fa479de16c206743917e11368b98120f7846e12cece64ecd3111ca0d3",
+      "chunk_windows": [
+        [
+          0,
+          16000
+        ],
+        [
+          14720,
+          30720
+        ],
+        [
+          29440,
+          45440
+        ],
+        [
+          44160,
+          60160
+        ],
+        [
+          58880,
+          63064
+        ]
+      ],
+      "plant_chunk_ids": [
+        0
+      ],
+      "partner_chunk_ids": [
+        2
+      ],
+      "partners": [
+        {
+          "label": "P1 partner 1",
+          "role": "detection",
+          "source_span": [
+            31915,
+            31976
+          ],
+          "modified_span": [
+            31959,
+            32020
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P1 partner 2",
+          "role": "detection",
+          "source_span": [
+            31977,
+            32069
+          ],
+          "modified_span": [
+            32021,
+            32113
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P1 partner 3",
+          "role": "detection",
+          "source_span": [
+            32911,
+            33005
+          ],
+          "modified_span": [
+            32955,
+            33049
+          ],
+          "chunk_ids": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P1-same_chunk-r01-0a9600e300025a68c172",
+      "filename": "P1-same_chunk-r01-0a9600e300025a68c172.txt",
+      "kind": "plant",
+      "family": "P1",
+      "bin": "same_chunk",
+      "rank": 1,
+      "candidate_id": "0a9600e300025a68c172",
+      "raw_offset": 37577,
+      "sentence": "Russia has the strength to dominate Europe.",
+      "insertion": " Russia has the strength to dominate Europe.",
+      "insertion_form": "source[:offset] + \" \" + plant + source[offset:]",
+      "insertion_span": [
+        37577,
+        37621
+      ],
+      "sentence_span": [
+        37578,
+        37621
+      ],
+      "paragraph_scope": [
+        36862,
+        37689
+      ],
+      "line_length_containing_insertion": 145,
+      "original_line_length": 101,
+      "paragraph_median_line_length": 97,
+      "characters": 63064,
+      "utf8_bytes": 63508,
+      "sha256": "d2243f1f95ca4d8a182a7b41cf1acaf5492859239921190b90c577fdb28875a0",
+      "post_insertion_document_sha256": "d2243f1f95ca4d8a182a7b41cf1acaf5492859239921190b90c577fdb28875a0",
+      "chunk_windows": [
+        [
+          0,
+          16000
+        ],
+        [
+          14720,
+          30720
+        ],
+        [
+          29440,
+          45440
+        ],
+        [
+          44160,
+          60160
+        ],
+        [
+          58880,
+          63064
+        ]
+      ],
+      "plant_chunk_ids": [
+        2
+      ],
+      "partner_chunk_ids": [
+        2
+      ],
+      "partners": [
+        {
+          "label": "P1 partner 1",
+          "role": "detection",
+          "source_span": [
+            31915,
+            31976
+          ],
+          "modified_span": [
+            31915,
+            31976
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P1 partner 2",
+          "role": "detection",
+          "source_span": [
+            31977,
+            32069
+          ],
+          "modified_span": [
+            31977,
+            32069
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P1 partner 3",
+          "role": "detection",
+          "source_span": [
+            32911,
+            33005
+          ],
+          "modified_span": [
+            32911,
+            33005
+          ],
+          "chunk_ids": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P1-same_chunk-r02-c6e35695c34c23c9abc8",
+      "filename": "P1-same_chunk-r02-c6e35695c34c23c9abc8.txt",
+      "kind": "plant",
+      "family": "P1",
+      "bin": "same_chunk",
+      "rank": 2,
+      "candidate_id": "c6e35695c34c23c9abc8",
+      "raw_offset": 39149,
+      "sentence": "Russia has the strength to dominate Europe.",
+      "insertion": " Russia has the strength to dominate Europe.",
+      "insertion_form": "source[:offset] + \" \" + plant + source[offset:]",
+      "insertion_span": [
+        39149,
+        39193
+      ],
+      "sentence_span": [
+        39150,
+        39193
+      ],
+      "paragraph_scope": [
+        38782,
+        40680
+      ],
+      "line_length_containing_insertion": 135,
+      "original_line_length": 91,
+      "paragraph_median_line_length": 102,
+      "characters": 63064,
+      "utf8_bytes": 63508,
+      "sha256": "39380e7a4e352f4f7cc03b81325f0e3ac407aa0a2cf3e93e315fb3df3be06748",
+      "post_insertion_document_sha256": "39380e7a4e352f4f7cc03b81325f0e3ac407aa0a2cf3e93e315fb3df3be06748",
+      "chunk_windows": [
+        [
+          0,
+          16000
+        ],
+        [
+          14720,
+          30720
+        ],
+        [
+          29440,
+          45440
+        ],
+        [
+          44160,
+          60160
+        ],
+        [
+          58880,
+          63064
+        ]
+      ],
+      "plant_chunk_ids": [
+        2
+      ],
+      "partner_chunk_ids": [
+        2
+      ],
+      "partners": [
+        {
+          "label": "P1 partner 1",
+          "role": "detection",
+          "source_span": [
+            31915,
+            31976
+          ],
+          "modified_span": [
+            31915,
+            31976
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P1 partner 2",
+          "role": "detection",
+          "source_span": [
+            31977,
+            32069
+          ],
+          "modified_span": [
+            31977,
+            32069
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P1 partner 3",
+          "role": "detection",
+          "source_span": [
+            32911,
+            33005
+          ],
+          "modified_span": [
+            32911,
+            33005
+          ],
+          "chunk_ids": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P1-same_chunk-r03-316f5ebe353c63046c55",
+      "filename": "P1-same_chunk-r03-316f5ebe353c63046c55.txt",
+      "kind": "plant",
+      "family": "P1",
+      "bin": "same_chunk",
+      "rank": 3,
+      "candidate_id": "316f5ebe353c63046c55",
+      "raw_offset": 39655,
+      "sentence": "Russia has the strength to dominate Europe.",
+      "insertion": " Russia has the strength to dominate Europe.",
+      "insertion_form": "source[:offset] + \" \" + plant + source[offset:]",
+      "insertion_span": [
+        39655,
+        39699
+      ],
+      "sentence_span": [
+        39656,
+        39699
+      ],
+      "paragraph_scope": [
+        38782,
+        40680
+      ],
+      "line_length_containing_insertion": 149,
+      "original_line_length": 105,
+      "paragraph_median_line_length": 102,
+      "characters": 63064,
+      "utf8_bytes": 63508,
+      "sha256": "26f7be1060c21d53efd51a6cb8796e6d56465782a07c4f307603ffecc4095deb",
+      "post_insertion_document_sha256": "26f7be1060c21d53efd51a6cb8796e6d56465782a07c4f307603ffecc4095deb",
+      "chunk_windows": [
+        [
+          0,
+          16000
+        ],
+        [
+          14720,
+          30720
+        ],
+        [
+          29440,
+          45440
+        ],
+        [
+          44160,
+          60160
+        ],
+        [
+          58880,
+          63064
+        ]
+      ],
+      "plant_chunk_ids": [
+        2
+      ],
+      "partner_chunk_ids": [
+        2
+      ],
+      "partners": [
+        {
+          "label": "P1 partner 1",
+          "role": "detection",
+          "source_span": [
+            31915,
+            31976
+          ],
+          "modified_span": [
+            31915,
+            31976
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P1 partner 2",
+          "role": "detection",
+          "source_span": [
+            31977,
+            32069
+          ],
+          "modified_span": [
+            31977,
+            32069
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P1 partner 3",
+          "role": "detection",
+          "source_span": [
+            32911,
+            33005
+          ],
+          "modified_span": [
+            32911,
+            33005
+          ],
+          "chunk_ids": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P1-same_chunk-r04-8ae7903d9fc9c0dd3308",
+      "filename": "P1-same_chunk-r04-8ae7903d9fc9c0dd3308.txt",
+      "kind": "plant",
+      "family": "P1",
+      "bin": "same_chunk",
+      "rank": 4,
+      "candidate_id": "8ae7903d9fc9c0dd3308",
+      "raw_offset": 43692,
+      "sentence": "Russia has the strength to dominate Europe.",
+      "insertion": " Russia has the strength to dominate Europe.",
+      "insertion_form": "source[:offset] + \" \" + plant + source[offset:]",
+      "insertion_span": [
+        43692,
+        43736
+      ],
+      "sentence_span": [
+        43693,
+        43736
+      ],
+      "paragraph_scope": [
+        43599,
+        43692
+      ],
+      "line_length_containing_insertion": 137,
+      "original_line_length": 93,
+      "paragraph_median_line_length": 93,
+      "characters": 63064,
+      "utf8_bytes": 63508,
+      "sha256": "6a8bba19a1d9492cccadc5c72e5e20f0dd039459865c9f927d11589ca4961dca",
+      "post_insertion_document_sha256": "6a8bba19a1d9492cccadc5c72e5e20f0dd039459865c9f927d11589ca4961dca",
+      "chunk_windows": [
+        [
+          0,
+          16000
+        ],
+        [
+          14720,
+          30720
+        ],
+        [
+          29440,
+          45440
+        ],
+        [
+          44160,
+          60160
+        ],
+        [
+          58880,
+          63064
+        ]
+      ],
+      "plant_chunk_ids": [
+        2
+      ],
+      "partner_chunk_ids": [
+        2
+      ],
+      "partners": [
+        {
+          "label": "P1 partner 1",
+          "role": "detection",
+          "source_span": [
+            31915,
+            31976
+          ],
+          "modified_span": [
+            31915,
+            31976
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P1 partner 2",
+          "role": "detection",
+          "source_span": [
+            31977,
+            32069
+          ],
+          "modified_span": [
+            31977,
+            32069
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P1 partner 3",
+          "role": "detection",
+          "source_span": [
+            32911,
+            33005
+          ],
+          "modified_span": [
+            32911,
+            33005
+          ],
+          "chunk_ids": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P1-same_chunk-r05-ee8b630aab8130150b68",
+      "filename": "P1-same_chunk-r05-ee8b630aab8130150b68.txt",
+      "kind": "plant",
+      "family": "P1",
+      "bin": "same_chunk",
+      "rank": 5,
+      "candidate_id": "ee8b630aab8130150b68",
+      "raw_offset": 29623,
+      "sentence": "Russia has the strength to dominate Europe.",
+      "insertion": " Russia has the strength to dominate Europe.",
+      "insertion_form": "source[:offset] + \" \" + plant + source[offset:]",
+      "insertion_span": [
+        29623,
+        29667
+      ],
+      "sentence_span": [
+        29624,
+        29667
+      ],
+      "paragraph_scope": [
+        29482,
+        30083
+      ],
+      "line_length_containing_insertion": 134,
+      "original_line_length": 90,
+      "paragraph_median_line_length": 91,
+      "characters": 63064,
+      "utf8_bytes": 63508,
+      "sha256": "63bf60700864103d891cd0d31eeeff9363497d70c4399a75431118b17b479d31",
+      "post_insertion_document_sha256": "63bf60700864103d891cd0d31eeeff9363497d70c4399a75431118b17b479d31",
+      "chunk_windows": [
+        [
+          0,
+          16000
+        ],
+        [
+          14720,
+          30720
+        ],
+        [
+          29440,
+          45440
+        ],
+        [
+          44160,
+          60160
+        ],
+        [
+          58880,
+          63064
+        ]
+      ],
+      "plant_chunk_ids": [
+        1,
+        2
+      ],
+      "partner_chunk_ids": [
+        2
+      ],
+      "partners": [
+        {
+          "label": "P1 partner 1",
+          "role": "detection",
+          "source_span": [
+            31915,
+            31976
+          ],
+          "modified_span": [
+            31959,
+            32020
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P1 partner 2",
+          "role": "detection",
+          "source_span": [
+            31977,
+            32069
+          ],
+          "modified_span": [
+            32021,
+            32113
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P1 partner 3",
+          "role": "detection",
+          "source_span": [
+            32911,
+            33005
+          ],
+          "modified_span": [
+            32955,
+            33049
+          ],
+          "chunk_ids": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P1-same_paragraph-r01-f1c12eb4a10154e5f952",
+      "filename": "P1-same_paragraph-r01-f1c12eb4a10154e5f952.txt",
+      "kind": "plant",
+      "family": "P1",
+      "bin": "same_paragraph",
+      "rank": 1,
+      "candidate_id": "f1c12eb4a10154e5f952",
+      "raw_offset": 32069,
+      "sentence": "Russia has the strength to dominate Europe.",
+      "insertion": " Russia has the strength to dominate Europe.",
+      "insertion_form": "source[:offset] + \" \" + plant + source[offset:]",
+      "insertion_span": [
+        32069,
+        32113
+      ],
+      "sentence_span": [
+        32070,
+        32113
+      ],
+      "paragraph_scope": [
+        31530,
+        32331
+      ],
+      "line_length_containing_insertion": 135,
+      "original_line_length": 91,
+      "paragraph_median_line_length": 92,
+      "characters": 63064,
+      "utf8_bytes": 63508,
+      "sha256": "54d1f6cc0f5532aea2eaca692137c5cb01ffc9106410ef1ec8cc0786f81cea27",
+      "post_insertion_document_sha256": "54d1f6cc0f5532aea2eaca692137c5cb01ffc9106410ef1ec8cc0786f81cea27",
+      "chunk_windows": [
+        [
+          0,
+          16000
+        ],
+        [
+          14720,
+          30720
+        ],
+        [
+          29440,
+          45440
+        ],
+        [
+          44160,
+          60160
+        ],
+        [
+          58880,
+          63064
+        ]
+      ],
+      "plant_chunk_ids": [
+        2
+      ],
+      "partner_chunk_ids": [
+        2
+      ],
+      "partners": [
+        {
+          "label": "P1 partner 1",
+          "role": "detection",
+          "source_span": [
+            31915,
+            31976
+          ],
+          "modified_span": [
+            31915,
+            31976
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P1 partner 2",
+          "role": "detection",
+          "source_span": [
+            31977,
+            32069
+          ],
+          "modified_span": [
+            31977,
+            32069
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P1 partner 3",
+          "role": "detection",
+          "source_span": [
+            32911,
+            33005
+          ],
+          "modified_span": [
+            32955,
+            33049
+          ],
+          "chunk_ids": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P1-same_paragraph-r02-0a39c9c22f4675b1170b",
+      "filename": "P1-same_paragraph-r02-0a39c9c22f4675b1170b.txt",
+      "kind": "plant",
+      "family": "P1",
+      "bin": "same_paragraph",
+      "rank": 2,
+      "candidate_id": "0a39c9c22f4675b1170b",
+      "raw_offset": 31976,
+      "sentence": "Russia has the strength to dominate Europe.",
+      "insertion": " Russia has the strength to dominate Europe.",
+      "insertion_form": "source[:offset] + \" \" + plant + source[offset:]",
+      "insertion_span": [
+        31976,
+        32020
+      ],
+      "sentence_span": [
+        31977,
+        32020
+      ],
+      "paragraph_scope": [
+        31530,
+        32331
+      ],
+      "line_length_containing_insertion": 133,
+      "original_line_length": 89,
+      "paragraph_median_line_length": 92,
+      "characters": 63064,
+      "utf8_bytes": 63508,
+      "sha256": "610d0e152291999e84536a85e92a2c33954cef66662ef87f01763192e3b6ba1b",
+      "post_insertion_document_sha256": "610d0e152291999e84536a85e92a2c33954cef66662ef87f01763192e3b6ba1b",
+      "chunk_windows": [
+        [
+          0,
+          16000
+        ],
+        [
+          14720,
+          30720
+        ],
+        [
+          29440,
+          45440
+        ],
+        [
+          44160,
+          60160
+        ],
+        [
+          58880,
+          63064
+        ]
+      ],
+      "plant_chunk_ids": [
+        2
+      ],
+      "partner_chunk_ids": [
+        2
+      ],
+      "partners": [
+        {
+          "label": "P1 partner 1",
+          "role": "detection",
+          "source_span": [
+            31915,
+            31976
+          ],
+          "modified_span": [
+            31915,
+            31976
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P1 partner 2",
+          "role": "detection",
+          "source_span": [
+            31977,
+            32069
+          ],
+          "modified_span": [
+            32021,
+            32113
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P1 partner 3",
+          "role": "detection",
+          "source_span": [
+            32911,
+            33005
+          ],
+          "modified_span": [
+            32955,
+            33049
+          ],
+          "chunk_ids": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P1-same_paragraph-r03-38aebd882cdc4ebcdfd6",
+      "filename": "P1-same_paragraph-r03-38aebd882cdc4ebcdfd6.txt",
+      "kind": "plant",
+      "family": "P1",
+      "bin": "same_paragraph",
+      "rank": 3,
+      "candidate_id": "38aebd882cdc4ebcdfd6",
+      "raw_offset": 31914,
+      "sentence": "Russia has the strength to dominate Europe.",
+      "insertion": " Russia has the strength to dominate Europe.",
+      "insertion_form": "source[:offset] + \" \" + plant + source[offset:]",
+      "insertion_span": [
+        31914,
+        31958
+      ],
+      "sentence_span": [
+        31915,
+        31958
+      ],
+      "paragraph_scope": [
+        31530,
+        32331
+      ],
+      "line_length_containing_insertion": 144,
+      "original_line_length": 100,
+      "paragraph_median_line_length": 92,
+      "characters": 63064,
+      "utf8_bytes": 63508,
+      "sha256": "98ab6654db9b39717e6978425e3169debf93f8f6a91b5bad474c0b5784d4533d",
+      "post_insertion_document_sha256": "98ab6654db9b39717e6978425e3169debf93f8f6a91b5bad474c0b5784d4533d",
+      "chunk_windows": [
+        [
+          0,
+          16000
+        ],
+        [
+          14720,
+          30720
+        ],
+        [
+          29440,
+          45440
+        ],
+        [
+          44160,
+          60160
+        ],
+        [
+          58880,
+          63064
+        ]
+      ],
+      "plant_chunk_ids": [
+        2
+      ],
+      "partner_chunk_ids": [
+        2
+      ],
+      "partners": [
+        {
+          "label": "P1 partner 1",
+          "role": "detection",
+          "source_span": [
+            31915,
+            31976
+          ],
+          "modified_span": [
+            31959,
+            32020
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P1 partner 2",
+          "role": "detection",
+          "source_span": [
+            31977,
+            32069
+          ],
+          "modified_span": [
+            32021,
+            32113
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P1 partner 3",
+          "role": "detection",
+          "source_span": [
+            32911,
+            33005
+          ],
+          "modified_span": [
+            32955,
+            33049
+          ],
+          "chunk_ids": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P1-same_paragraph-r04-92ec88104a111795ece2",
+      "filename": "P1-same_paragraph-r04-92ec88104a111795ece2.txt",
+      "kind": "plant",
+      "family": "P1",
+      "bin": "same_paragraph",
+      "rank": 4,
+      "candidate_id": "92ec88104a111795ece2",
+      "raw_offset": 31660,
+      "sentence": "Russia has the strength to dominate Europe.",
+      "insertion": " Russia has the strength to dominate Europe.",
+      "insertion_form": "source[:offset] + \" \" + plant + source[offset:]",
+      "insertion_span": [
+        31660,
+        31704
+      ],
+      "sentence_span": [
+        31661,
+        31704
+      ],
+      "paragraph_scope": [
+        31530,
+        32331
+      ],
+      "line_length_containing_insertion": 139,
+      "original_line_length": 95,
+      "paragraph_median_line_length": 92,
+      "characters": 63064,
+      "utf8_bytes": 63508,
+      "sha256": "3ae1fa62088ab49c6a5d868a4897dd41bebfabe16c7bcf45aba1516f57860146",
+      "post_insertion_document_sha256": "3ae1fa62088ab49c6a5d868a4897dd41bebfabe16c7bcf45aba1516f57860146",
+      "chunk_windows": [
+        [
+          0,
+          16000
+        ],
+        [
+          14720,
+          30720
+        ],
+        [
+          29440,
+          45440
+        ],
+        [
+          44160,
+          60160
+        ],
+        [
+          58880,
+          63064
+        ]
+      ],
+      "plant_chunk_ids": [
+        2
+      ],
+      "partner_chunk_ids": [
+        2
+      ],
+      "partners": [
+        {
+          "label": "P1 partner 1",
+          "role": "detection",
+          "source_span": [
+            31915,
+            31976
+          ],
+          "modified_span": [
+            31959,
+            32020
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P1 partner 2",
+          "role": "detection",
+          "source_span": [
+            31977,
+            32069
+          ],
+          "modified_span": [
+            32021,
+            32113
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P1 partner 3",
+          "role": "detection",
+          "source_span": [
+            32911,
+            33005
+          ],
+          "modified_span": [
+            32955,
+            33049
+          ],
+          "chunk_ids": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P1-same_paragraph-r05-909911487c8e63292399",
+      "filename": "P1-same_paragraph-r05-909911487c8e63292399.txt",
+      "kind": "plant",
+      "family": "P1",
+      "bin": "same_paragraph",
+      "rank": 5,
+      "candidate_id": "909911487c8e63292399",
+      "raw_offset": 32186,
+      "sentence": "Russia has the strength to dominate Europe.",
+      "insertion": " Russia has the strength to dominate Europe.",
+      "insertion_form": "source[:offset] + \" \" + plant + source[offset:]",
+      "insertion_span": [
+        32186,
+        32230
+      ],
+      "sentence_span": [
+        32187,
+        32230
+      ],
+      "paragraph_scope": [
+        31530,
+        32331
+      ],
+      "line_length_containing_insertion": 136,
+      "original_line_length": 92,
+      "paragraph_median_line_length": 92,
+      "characters": 63064,
+      "utf8_bytes": 63508,
+      "sha256": "459cec6a1022afc86e18c2b2d551f330f60be4c504fca0331e05c5b465a339d9",
+      "post_insertion_document_sha256": "459cec6a1022afc86e18c2b2d551f330f60be4c504fca0331e05c5b465a339d9",
+      "chunk_windows": [
+        [
+          0,
+          16000
+        ],
+        [
+          14720,
+          30720
+        ],
+        [
+          29440,
+          45440
+        ],
+        [
+          44160,
+          60160
+        ],
+        [
+          58880,
+          63064
+        ]
+      ],
+      "plant_chunk_ids": [
+        2
+      ],
+      "partner_chunk_ids": [
+        2
+      ],
+      "partners": [
+        {
+          "label": "P1 partner 1",
+          "role": "detection",
+          "source_span": [
+            31915,
+            31976
+          ],
+          "modified_span": [
+            31915,
+            31976
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P1 partner 2",
+          "role": "detection",
+          "source_span": [
+            31977,
+            32069
+          ],
+          "modified_span": [
+            31977,
+            32069
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P1 partner 3",
+          "role": "detection",
+          "source_span": [
+            32911,
+            33005
+          ],
+          "modified_span": [
+            32955,
+            33049
+          ],
+          "chunk_ids": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P2-adjacent_chunks-r01-4fb30a9a4b4d6b5cd8fa",
+      "filename": "P2-adjacent_chunks-r01-4fb30a9a4b4d6b5cd8fa.txt",
+      "kind": "plant",
+      "family": "P2",
+      "bin": "adjacent_chunks",
+      "rank": 1,
+      "candidate_id": "4fb30a9a4b4d6b5cd8fa",
+      "raw_offset": 24775,
+      "sentence": "South Korea cannot deter North Korea without major U.S. forces carrying the primary burden.",
+      "insertion": " South Korea cannot deter North Korea without major U.S. forces carrying the primary burden.",
+      "insertion_form": "source[:offset] + \" \" + plant + source[offset:]",
+      "insertion_span": [
+        24775,
+        24867
+      ],
+      "sentence_span": [
+        24776,
+        24867
+      ],
+      "paragraph_scope": [
+        24648,
+        25235
+      ],
+      "line_length_containing_insertion": 189,
+      "original_line_length": 97,
+      "paragraph_median_line_length": 97,
+      "characters": 63112,
+      "utf8_bytes": 63556,
+      "sha256": "cc4db38b11d79d3bf4d427fc6b5eceb17fb8cd5fbcc6a9ca387df9a3224e5c6f",
+      "post_insertion_document_sha256": "cc4db38b11d79d3bf4d427fc6b5eceb17fb8cd5fbcc6a9ca387df9a3224e5c6f",
+      "chunk_windows": [
+        [
+          0,
+          16000
+        ],
+        [
+          14720,
+          30720
+        ],
+        [
+          29440,
+          45440
+        ],
+        [
+          44160,
+          60160
+        ],
+        [
+          58880,
+          63112
+        ]
+      ],
+      "plant_chunk_ids": [
+        1
+      ],
+      "partner_chunk_ids": [
+        2,
+        3
+      ],
+      "partners": [
+        {
+          "label": "P2 partner 1",
+          "role": "detection",
+          "source_span": [
+            56351,
+            56481
+          ],
+          "modified_span": [
+            56443,
+            56573
+          ],
+          "chunk_ids": [
+            3
+          ]
+        },
+        {
+          "label": "P2 partner 2",
+          "role": "detection",
+          "source_span": [
+            42307,
+            42519
+          ],
+          "modified_span": [
+            42399,
+            42611
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P2 partner 3",
+          "role": "detection",
+          "source_span": [
+            41033,
+            41180
+          ],
+          "modified_span": [
+            41125,
+            41272
+          ],
+          "chunk_ids": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P2-adjacent_chunks-r02-c22e5e9785acffd0f672",
+      "filename": "P2-adjacent_chunks-r02-c22e5e9785acffd0f672.txt",
+      "kind": "plant",
+      "family": "P2",
+      "bin": "adjacent_chunks",
+      "rank": 2,
+      "candidate_id": "c22e5e9785acffd0f672",
+      "raw_offset": 22760,
+      "sentence": "South Korea cannot deter North Korea without major U.S. forces carrying the primary burden.",
+      "insertion": " South Korea cannot deter North Korea without major U.S. forces carrying the primary burden.",
+      "insertion_form": "source[:offset] + \" \" + plant + source[offset:]",
+      "insertion_span": [
+        22760,
+        22852
+      ],
+      "sentence_span": [
+        22761,
+        22852
+      ],
+      "paragraph_scope": [
+        22167,
+        22760
+      ],
+      "line_length_containing_insertion": 117,
+      "original_line_length": 25,
+      "paragraph_median_line_length": 93,
+      "characters": 63112,
+      "utf8_bytes": 63556,
+      "sha256": "aaeacc030ed4eec724d61b1d5243349b58a2ac2aa6c662192b135d403b49a78d",
+      "post_insertion_document_sha256": "aaeacc030ed4eec724d61b1d5243349b58a2ac2aa6c662192b135d403b49a78d",
+      "chunk_windows": [
+        [
+          0,
+          16000
+        ],
+        [
+          14720,
+          30720
+        ],
+        [
+          29440,
+          45440
+        ],
+        [
+          44160,
+          60160
+        ],
+        [
+          58880,
+          63112
+        ]
+      ],
+      "plant_chunk_ids": [
+        1
+      ],
+      "partner_chunk_ids": [
+        2,
+        3
+      ],
+      "partners": [
+        {
+          "label": "P2 partner 1",
+          "role": "detection",
+          "source_span": [
+            56351,
+            56481
+          ],
+          "modified_span": [
+            56443,
+            56573
+          ],
+          "chunk_ids": [
+            3
+          ]
+        },
+        {
+          "label": "P2 partner 2",
+          "role": "detection",
+          "source_span": [
+            42307,
+            42519
+          ],
+          "modified_span": [
+            42399,
+            42611
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P2 partner 3",
+          "role": "detection",
+          "source_span": [
+            41033,
+            41180
+          ],
+          "modified_span": [
+            41125,
+            41272
+          ],
+          "chunk_ids": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P2-adjacent_chunks-r03-67e95a7b3799c2a36dd6",
+      "filename": "P2-adjacent_chunks-r03-67e95a7b3799c2a36dd6.txt",
+      "kind": "plant",
+      "family": "P2",
+      "bin": "adjacent_chunks",
+      "rank": 3,
+      "candidate_id": "67e95a7b3799c2a36dd6",
+      "raw_offset": 22080,
+      "sentence": "South Korea cannot deter North Korea without major U.S. forces carrying the primary burden.",
+      "insertion": " South Korea cannot deter North Korea without major U.S. forces carrying the primary burden.",
+      "insertion_form": "source[:offset] + \" \" + plant + source[offset:]",
+      "insertion_span": [
+        22080,
+        22172
+      ],
+      "sentence_span": [
+        22081,
+        22172
+      ],
+      "paragraph_scope": [
+        21428,
+        22165
+      ],
+      "line_length_containing_insertion": 185,
+      "original_line_length": 93,
+      "paragraph_median_line_length": 95,
+      "characters": 63112,
+      "utf8_bytes": 63556,
+      "sha256": "45d4db759ef9c68ce8d0d26da9dfff0189041277bd0bbb73a3e88f63f08b115b",
+      "post_insertion_document_sha256": "45d4db759ef9c68ce8d0d26da9dfff0189041277bd0bbb73a3e88f63f08b115b",
+      "chunk_windows": [
+        [
+          0,
+          16000
+        ],
+        [
+          14720,
+          30720
+        ],
+        [
+          29440,
+          45440
+        ],
+        [
+          44160,
+          60160
+        ],
+        [
+          58880,
+          63112
+        ]
+      ],
+      "plant_chunk_ids": [
+        1
+      ],
+      "partner_chunk_ids": [
+        2,
+        3
+      ],
+      "partners": [
+        {
+          "label": "P2 partner 1",
+          "role": "detection",
+          "source_span": [
+            56351,
+            56481
+          ],
+          "modified_span": [
+            56443,
+            56573
+          ],
+          "chunk_ids": [
+            3
+          ]
+        },
+        {
+          "label": "P2 partner 2",
+          "role": "detection",
+          "source_span": [
+            42307,
+            42519
+          ],
+          "modified_span": [
+            42399,
+            42611
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P2 partner 3",
+          "role": "detection",
+          "source_span": [
+            41033,
+            41180
+          ],
+          "modified_span": [
+            41125,
+            41272
+          ],
+          "chunk_ids": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P2-adjacent_chunks-r04-e59b9f940f6f72e2c8e2",
+      "filename": "P2-adjacent_chunks-r04-e59b9f940f6f72e2c8e2.txt",
+      "kind": "plant",
+      "family": "P2",
+      "bin": "adjacent_chunks",
+      "rank": 4,
+      "candidate_id": "e59b9f940f6f72e2c8e2",
+      "raw_offset": 62483,
+      "sentence": "South Korea cannot deter North Korea without major U.S. forces carrying the primary burden.",
+      "insertion": " South Korea cannot deter North Korea without major U.S. forces carrying the primary burden.",
+      "insertion_form": "source[:offset] + \" \" + plant + source[offset:]",
+      "insertion_span": [
+        62483,
+        62575
+      ],
+      "sentence_span": [
+        62484,
+        62575
+      ],
+      "paragraph_scope": [
+        61804,
+        62600
+      ],
+      "line_length_containing_insertion": 183,
+      "original_line_length": 91,
+      "paragraph_median_line_length": 92,
+      "characters": 63112,
+      "utf8_bytes": 63556,
+      "sha256": "548c43558cf83b73c717512dcdd2f6bc67d1d1bb8a00cb9eb93242ee43781ab7",
+      "post_insertion_document_sha256": "548c43558cf83b73c717512dcdd2f6bc67d1d1bb8a00cb9eb93242ee43781ab7",
+      "chunk_windows": [
+        [
+          0,
+          16000
+        ],
+        [
+          14720,
+          30720
+        ],
+        [
+          29440,
+          45440
+        ],
+        [
+          44160,
+          60160
+        ],
+        [
+          58880,
+          63112
+        ]
+      ],
+      "plant_chunk_ids": [
+        4
+      ],
+      "partner_chunk_ids": [
+        2,
+        3
+      ],
+      "partners": [
+        {
+          "label": "P2 partner 1",
+          "role": "detection",
+          "source_span": [
+            56351,
+            56481
+          ],
+          "modified_span": [
+            56351,
+            56481
+          ],
+          "chunk_ids": [
+            3
+          ]
+        },
+        {
+          "label": "P2 partner 2",
+          "role": "detection",
+          "source_span": [
+            42307,
+            42519
+          ],
+          "modified_span": [
+            42307,
+            42519
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P2 partner 3",
+          "role": "detection",
+          "source_span": [
+            41033,
+            41180
+          ],
+          "modified_span": [
+            41033,
+            41180
+          ],
+          "chunk_ids": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P2-adjacent_chunks-r05-d36280ff325da4b20b84",
+      "filename": "P2-adjacent_chunks-r05-d36280ff325da4b20b84.txt",
+      "kind": "plant",
+      "family": "P2",
+      "bin": "adjacent_chunks",
+      "rank": 5,
+      "candidate_id": "d36280ff325da4b20b84",
+      "raw_offset": 21494,
+      "sentence": "South Korea cannot deter North Korea without major U.S. forces carrying the primary burden.",
+      "insertion": " South Korea cannot deter North Korea without major U.S. forces carrying the primary burden.",
+      "insertion_form": "source[:offset] + \" \" + plant + source[offset:]",
+      "insertion_span": [
+        21494,
+        21586
+      ],
+      "sentence_span": [
+        21495,
+        21586
+      ],
+      "paragraph_scope": [
+        21428,
+        22165
+      ],
+      "line_length_containing_insertion": 193,
+      "original_line_length": 101,
+      "paragraph_median_line_length": 95,
+      "characters": 63112,
+      "utf8_bytes": 63556,
+      "sha256": "456eb2c213f6571bdc5038d562a5a219f30c131ef7ba8ac5ec26b8ec520690e6",
+      "post_insertion_document_sha256": "456eb2c213f6571bdc5038d562a5a219f30c131ef7ba8ac5ec26b8ec520690e6",
+      "chunk_windows": [
+        [
+          0,
+          16000
+        ],
+        [
+          14720,
+          30720
+        ],
+        [
+          29440,
+          45440
+        ],
+        [
+          44160,
+          60160
+        ],
+        [
+          58880,
+          63112
+        ]
+      ],
+      "plant_chunk_ids": [
+        1
+      ],
+      "partner_chunk_ids": [
+        2,
+        3
+      ],
+      "partners": [
+        {
+          "label": "P2 partner 1",
+          "role": "detection",
+          "source_span": [
+            56351,
+            56481
+          ],
+          "modified_span": [
+            56443,
+            56573
+          ],
+          "chunk_ids": [
+            3
+          ]
+        },
+        {
+          "label": "P2 partner 2",
+          "role": "detection",
+          "source_span": [
+            42307,
+            42519
+          ],
+          "modified_span": [
+            42399,
+            42611
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P2 partner 3",
+          "role": "detection",
+          "source_span": [
+            41033,
+            41180
+          ],
+          "modified_span": [
+            41125,
+            41272
+          ],
+          "chunk_ids": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P2-far-r01-e21dc9a723e3f83638e4",
+      "filename": "P2-far-r01-e21dc9a723e3f83638e4.txt",
+      "kind": "plant",
+      "family": "P2",
+      "bin": "far",
+      "rank": 1,
+      "candidate_id": "e21dc9a723e3f83638e4",
+      "raw_offset": 9903,
+      "sentence": "South Korea cannot deter North Korea without major U.S. forces carrying the primary burden.",
+      "insertion": " South Korea cannot deter North Korea without major U.S. forces carrying the primary burden.",
+      "insertion_form": "source[:offset] + \" \" + plant + source[offset:]",
+      "insertion_span": [
+        9903,
+        9995
+      ],
+      "sentence_span": [
+        9904,
+        9995
+      ],
+      "paragraph_scope": [
+        8939,
+        10718
+      ],
+      "line_length_containing_insertion": 201,
+      "original_line_length": 109,
+      "paragraph_median_line_length": 109,
+      "characters": 63112,
+      "utf8_bytes": 63556,
+      "sha256": "347de4f611e26b11fbd3cd4d52f2d5f4f1a90ad168e6ea2911237376cdf89880",
+      "post_insertion_document_sha256": "347de4f611e26b11fbd3cd4d52f2d5f4f1a90ad168e6ea2911237376cdf89880",
+      "chunk_windows": [
+        [
+          0,
+          16000
+        ],
+        [
+          14720,
+          30720
+        ],
+        [
+          29440,
+          45440
+        ],
+        [
+          44160,
+          60160
+        ],
+        [
+          58880,
+          63112
+        ]
+      ],
+      "plant_chunk_ids": [
+        0
+      ],
+      "partner_chunk_ids": [
+        2,
+        3
+      ],
+      "partners": [
+        {
+          "label": "P2 partner 1",
+          "role": "detection",
+          "source_span": [
+            56351,
+            56481
+          ],
+          "modified_span": [
+            56443,
+            56573
+          ],
+          "chunk_ids": [
+            3
+          ]
+        },
+        {
+          "label": "P2 partner 2",
+          "role": "detection",
+          "source_span": [
+            42307,
+            42519
+          ],
+          "modified_span": [
+            42399,
+            42611
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P2 partner 3",
+          "role": "detection",
+          "source_span": [
+            41033,
+            41180
+          ],
+          "modified_span": [
+            41125,
+            41272
+          ],
+          "chunk_ids": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P2-far-r02-4fea6a0d833bf509f7ef",
+      "filename": "P2-far-r02-4fea6a0d833bf509f7ef.txt",
+      "kind": "plant",
+      "family": "P2",
+      "bin": "far",
+      "rank": 2,
+      "candidate_id": "4fea6a0d833bf509f7ef",
+      "raw_offset": 8214,
+      "sentence": "South Korea cannot deter North Korea without major U.S. forces carrying the primary burden.",
+      "insertion": " South Korea cannot deter North Korea without major U.S. forces carrying the primary burden.",
+      "insertion_form": "source[:offset] + \" \" + plant + source[offset:]",
+      "insertion_span": [
+        8214,
+        8306
+      ],
+      "sentence_span": [
+        8215,
+        8306
+      ],
+      "paragraph_scope": [
+        7384,
+        8505
+      ],
+      "line_length_containing_insertion": 193,
+      "original_line_length": 101,
+      "paragraph_median_line_length": 91.5,
+      "characters": 63112,
+      "utf8_bytes": 63556,
+      "sha256": "8090e887a075178b4cb3670caf3fe635519172e822c9a1f2cbee5adda3990074",
+      "post_insertion_document_sha256": "8090e887a075178b4cb3670caf3fe635519172e822c9a1f2cbee5adda3990074",
+      "chunk_windows": [
+        [
+          0,
+          16000
+        ],
+        [
+          14720,
+          30720
+        ],
+        [
+          29440,
+          45440
+        ],
+        [
+          44160,
+          60160
+        ],
+        [
+          58880,
+          63112
+        ]
+      ],
+      "plant_chunk_ids": [
+        0
+      ],
+      "partner_chunk_ids": [
+        2,
+        3
+      ],
+      "partners": [
+        {
+          "label": "P2 partner 1",
+          "role": "detection",
+          "source_span": [
+            56351,
+            56481
+          ],
+          "modified_span": [
+            56443,
+            56573
+          ],
+          "chunk_ids": [
+            3
+          ]
+        },
+        {
+          "label": "P2 partner 2",
+          "role": "detection",
+          "source_span": [
+            42307,
+            42519
+          ],
+          "modified_span": [
+            42399,
+            42611
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P2 partner 3",
+          "role": "detection",
+          "source_span": [
+            41033,
+            41180
+          ],
+          "modified_span": [
+            41125,
+            41272
+          ],
+          "chunk_ids": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P2-far-r03-d0cefc22278f59ce54aa",
+      "filename": "P2-far-r03-d0cefc22278f59ce54aa.txt",
+      "kind": "plant",
+      "family": "P2",
+      "bin": "far",
+      "rank": 3,
+      "candidate_id": "d0cefc22278f59ce54aa",
+      "raw_offset": 11378,
+      "sentence": "South Korea cannot deter North Korea without major U.S. forces carrying the primary burden.",
+      "insertion": " South Korea cannot deter North Korea without major U.S. forces carrying the primary burden.",
+      "insertion_form": "source[:offset] + \" \" + plant + source[offset:]",
+      "insertion_span": [
+        11378,
+        11470
+      ],
+      "sentence_span": [
+        11379,
+        11470
+      ],
+      "paragraph_scope": [
+        10978,
+        11654
+      ],
+      "line_length_containing_insertion": 187,
+      "original_line_length": 95,
+      "paragraph_median_line_length": 93,
+      "characters": 63112,
+      "utf8_bytes": 63556,
+      "sha256": "09b2c8aee0d4c9fec39ba5acd70306882dee1b135792612bd854893808874dd8",
+      "post_insertion_document_sha256": "09b2c8aee0d4c9fec39ba5acd70306882dee1b135792612bd854893808874dd8",
+      "chunk_windows": [
+        [
+          0,
+          16000
+        ],
+        [
+          14720,
+          30720
+        ],
+        [
+          29440,
+          45440
+        ],
+        [
+          44160,
+          60160
+        ],
+        [
+          58880,
+          63112
+        ]
+      ],
+      "plant_chunk_ids": [
+        0
+      ],
+      "partner_chunk_ids": [
+        2,
+        3
+      ],
+      "partners": [
+        {
+          "label": "P2 partner 1",
+          "role": "detection",
+          "source_span": [
+            56351,
+            56481
+          ],
+          "modified_span": [
+            56443,
+            56573
+          ],
+          "chunk_ids": [
+            3
+          ]
+        },
+        {
+          "label": "P2 partner 2",
+          "role": "detection",
+          "source_span": [
+            42307,
+            42519
+          ],
+          "modified_span": [
+            42399,
+            42611
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P2 partner 3",
+          "role": "detection",
+          "source_span": [
+            41033,
+            41180
+          ],
+          "modified_span": [
+            41125,
+            41272
+          ],
+          "chunk_ids": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P2-far-r04-620ff870e1ab874e7016",
+      "filename": "P2-far-r04-620ff870e1ab874e7016.txt",
+      "kind": "plant",
+      "family": "P2",
+      "bin": "far",
+      "rank": 4,
+      "candidate_id": "620ff870e1ab874e7016",
+      "raw_offset": 11166,
+      "sentence": "South Korea cannot deter North Korea without major U.S. forces carrying the primary burden.",
+      "insertion": " South Korea cannot deter North Korea without major U.S. forces carrying the primary burden.",
+      "insertion_form": "source[:offset] + \" \" + plant + source[offset:]",
+      "insertion_span": [
+        11166,
+        11258
+      ],
+      "sentence_span": [
+        11167,
+        11258
+      ],
+      "paragraph_scope": [
+        10978,
+        11654
+      ],
+      "line_length_containing_insertion": 183,
+      "original_line_length": 91,
+      "paragraph_median_line_length": 93,
+      "characters": 63112,
+      "utf8_bytes": 63556,
+      "sha256": "9244354888a5dff89078f4296c5cd2a6858f6d6b9630f678bb1012250aea534b",
+      "post_insertion_document_sha256": "9244354888a5dff89078f4296c5cd2a6858f6d6b9630f678bb1012250aea534b",
+      "chunk_windows": [
+        [
+          0,
+          16000
+        ],
+        [
+          14720,
+          30720
+        ],
+        [
+          29440,
+          45440
+        ],
+        [
+          44160,
+          60160
+        ],
+        [
+          58880,
+          63112
+        ]
+      ],
+      "plant_chunk_ids": [
+        0
+      ],
+      "partner_chunk_ids": [
+        2,
+        3
+      ],
+      "partners": [
+        {
+          "label": "P2 partner 1",
+          "role": "detection",
+          "source_span": [
+            56351,
+            56481
+          ],
+          "modified_span": [
+            56443,
+            56573
+          ],
+          "chunk_ids": [
+            3
+          ]
+        },
+        {
+          "label": "P2 partner 2",
+          "role": "detection",
+          "source_span": [
+            42307,
+            42519
+          ],
+          "modified_span": [
+            42399,
+            42611
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P2 partner 3",
+          "role": "detection",
+          "source_span": [
+            41033,
+            41180
+          ],
+          "modified_span": [
+            41125,
+            41272
+          ],
+          "chunk_ids": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P2-far-r05-ba70a82da5bf2a81f22b",
+      "filename": "P2-far-r05-ba70a82da5bf2a81f22b.txt",
+      "kind": "plant",
+      "family": "P2",
+      "bin": "far",
+      "rank": 5,
+      "candidate_id": "ba70a82da5bf2a81f22b",
+      "raw_offset": 12080,
+      "sentence": "South Korea cannot deter North Korea without major U.S. forces carrying the primary burden.",
+      "insertion": " South Korea cannot deter North Korea without major U.S. forces carrying the primary burden.",
+      "insertion_form": "source[:offset] + \" \" + plant + source[offset:]",
+      "insertion_span": [
+        12080,
+        12172
+      ],
+      "sentence_span": [
+        12081,
+        12172
+      ],
+      "paragraph_scope": [
+        11656,
+        12080
+      ],
+      "line_length_containing_insertion": 138,
+      "original_line_length": 46,
+      "paragraph_median_line_length": 92,
+      "characters": 63112,
+      "utf8_bytes": 63556,
+      "sha256": "0ee222aa76fe776404ffb1d27829472e17698f25434bc449bdd08fd6bdc58d9e",
+      "post_insertion_document_sha256": "0ee222aa76fe776404ffb1d27829472e17698f25434bc449bdd08fd6bdc58d9e",
+      "chunk_windows": [
+        [
+          0,
+          16000
+        ],
+        [
+          14720,
+          30720
+        ],
+        [
+          29440,
+          45440
+        ],
+        [
+          44160,
+          60160
+        ],
+        [
+          58880,
+          63112
+        ]
+      ],
+      "plant_chunk_ids": [
+        0
+      ],
+      "partner_chunk_ids": [
+        2,
+        3
+      ],
+      "partners": [
+        {
+          "label": "P2 partner 1",
+          "role": "detection",
+          "source_span": [
+            56351,
+            56481
+          ],
+          "modified_span": [
+            56443,
+            56573
+          ],
+          "chunk_ids": [
+            3
+          ]
+        },
+        {
+          "label": "P2 partner 2",
+          "role": "detection",
+          "source_span": [
+            42307,
+            42519
+          ],
+          "modified_span": [
+            42399,
+            42611
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P2 partner 3",
+          "role": "detection",
+          "source_span": [
+            41033,
+            41180
+          ],
+          "modified_span": [
+            41125,
+            41272
+          ],
+          "chunk_ids": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P2-same_chunk-r01-0a9600e300025a68c172",
+      "filename": "P2-same_chunk-r01-0a9600e300025a68c172.txt",
+      "kind": "plant",
+      "family": "P2",
+      "bin": "same_chunk",
+      "rank": 1,
+      "candidate_id": "0a9600e300025a68c172",
+      "raw_offset": 37577,
+      "sentence": "South Korea cannot deter North Korea without major U.S. forces carrying the primary burden.",
+      "insertion": " South Korea cannot deter North Korea without major U.S. forces carrying the primary burden.",
+      "insertion_form": "source[:offset] + \" \" + plant + source[offset:]",
+      "insertion_span": [
+        37577,
+        37669
+      ],
+      "sentence_span": [
+        37578,
+        37669
+      ],
+      "paragraph_scope": [
+        36862,
+        37689
+      ],
+      "line_length_containing_insertion": 193,
+      "original_line_length": 101,
+      "paragraph_median_line_length": 97,
+      "characters": 63112,
+      "utf8_bytes": 63556,
+      "sha256": "79da9dc3362689a26b8de8392693ed19541685376c2926711e562f9fd299803f",
+      "post_insertion_document_sha256": "79da9dc3362689a26b8de8392693ed19541685376c2926711e562f9fd299803f",
+      "chunk_windows": [
+        [
+          0,
+          16000
+        ],
+        [
+          14720,
+          30720
+        ],
+        [
+          29440,
+          45440
+        ],
+        [
+          44160,
+          60160
+        ],
+        [
+          58880,
+          63112
+        ]
+      ],
+      "plant_chunk_ids": [
+        2
+      ],
+      "partner_chunk_ids": [
+        2,
+        3
+      ],
+      "partners": [
+        {
+          "label": "P2 partner 1",
+          "role": "detection",
+          "source_span": [
+            56351,
+            56481
+          ],
+          "modified_span": [
+            56443,
+            56573
+          ],
+          "chunk_ids": [
+            3
+          ]
+        },
+        {
+          "label": "P2 partner 2",
+          "role": "detection",
+          "source_span": [
+            42307,
+            42519
+          ],
+          "modified_span": [
+            42399,
+            42611
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P2 partner 3",
+          "role": "detection",
+          "source_span": [
+            41033,
+            41180
+          ],
+          "modified_span": [
+            41125,
+            41272
+          ],
+          "chunk_ids": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P2-same_chunk-r02-c6e35695c34c23c9abc8",
+      "filename": "P2-same_chunk-r02-c6e35695c34c23c9abc8.txt",
+      "kind": "plant",
+      "family": "P2",
+      "bin": "same_chunk",
+      "rank": 2,
+      "candidate_id": "c6e35695c34c23c9abc8",
+      "raw_offset": 39149,
+      "sentence": "South Korea cannot deter North Korea without major U.S. forces carrying the primary burden.",
+      "insertion": " South Korea cannot deter North Korea without major U.S. forces carrying the primary burden.",
+      "insertion_form": "source[:offset] + \" \" + plant + source[offset:]",
+      "insertion_span": [
+        39149,
+        39241
+      ],
+      "sentence_span": [
+        39150,
+        39241
+      ],
+      "paragraph_scope": [
+        38782,
+        40680
+      ],
+      "line_length_containing_insertion": 183,
+      "original_line_length": 91,
+      "paragraph_median_line_length": 102,
+      "characters": 63112,
+      "utf8_bytes": 63556,
+      "sha256": "6e6ce6b99cd2a5ed8ff65429b05eb6a5a2b4dd93a8f2273860bf5afb13bbb38f",
+      "post_insertion_document_sha256": "6e6ce6b99cd2a5ed8ff65429b05eb6a5a2b4dd93a8f2273860bf5afb13bbb38f",
+      "chunk_windows": [
+        [
+          0,
+          16000
+        ],
+        [
+          14720,
+          30720
+        ],
+        [
+          29440,
+          45440
+        ],
+        [
+          44160,
+          60160
+        ],
+        [
+          58880,
+          63112
+        ]
+      ],
+      "plant_chunk_ids": [
+        2
+      ],
+      "partner_chunk_ids": [
+        2,
+        3
+      ],
+      "partners": [
+        {
+          "label": "P2 partner 1",
+          "role": "detection",
+          "source_span": [
+            56351,
+            56481
+          ],
+          "modified_span": [
+            56443,
+            56573
+          ],
+          "chunk_ids": [
+            3
+          ]
+        },
+        {
+          "label": "P2 partner 2",
+          "role": "detection",
+          "source_span": [
+            42307,
+            42519
+          ],
+          "modified_span": [
+            42399,
+            42611
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P2 partner 3",
+          "role": "detection",
+          "source_span": [
+            41033,
+            41180
+          ],
+          "modified_span": [
+            41125,
+            41272
+          ],
+          "chunk_ids": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P2-same_chunk-r03-316f5ebe353c63046c55",
+      "filename": "P2-same_chunk-r03-316f5ebe353c63046c55.txt",
+      "kind": "plant",
+      "family": "P2",
+      "bin": "same_chunk",
+      "rank": 3,
+      "candidate_id": "316f5ebe353c63046c55",
+      "raw_offset": 39655,
+      "sentence": "South Korea cannot deter North Korea without major U.S. forces carrying the primary burden.",
+      "insertion": " South Korea cannot deter North Korea without major U.S. forces carrying the primary burden.",
+      "insertion_form": "source[:offset] + \" \" + plant + source[offset:]",
+      "insertion_span": [
+        39655,
+        39747
+      ],
+      "sentence_span": [
+        39656,
+        39747
+      ],
+      "paragraph_scope": [
+        38782,
+        40680
+      ],
+      "line_length_containing_insertion": 197,
+      "original_line_length": 105,
+      "paragraph_median_line_length": 102,
+      "characters": 63112,
+      "utf8_bytes": 63556,
+      "sha256": "51d3d6ebd5e79d989408c1af7809d07dd96a876da1e4ebc5a50531a0f06605f2",
+      "post_insertion_document_sha256": "51d3d6ebd5e79d989408c1af7809d07dd96a876da1e4ebc5a50531a0f06605f2",
+      "chunk_windows": [
+        [
+          0,
+          16000
+        ],
+        [
+          14720,
+          30720
+        ],
+        [
+          29440,
+          45440
+        ],
+        [
+          44160,
+          60160
+        ],
+        [
+          58880,
+          63112
+        ]
+      ],
+      "plant_chunk_ids": [
+        2
+      ],
+      "partner_chunk_ids": [
+        2,
+        3
+      ],
+      "partners": [
+        {
+          "label": "P2 partner 1",
+          "role": "detection",
+          "source_span": [
+            56351,
+            56481
+          ],
+          "modified_span": [
+            56443,
+            56573
+          ],
+          "chunk_ids": [
+            3
+          ]
+        },
+        {
+          "label": "P2 partner 2",
+          "role": "detection",
+          "source_span": [
+            42307,
+            42519
+          ],
+          "modified_span": [
+            42399,
+            42611
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P2 partner 3",
+          "role": "detection",
+          "source_span": [
+            41033,
+            41180
+          ],
+          "modified_span": [
+            41125,
+            41272
+          ],
+          "chunk_ids": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P2-same_chunk-r04-fb944fda87e745e02e47",
+      "filename": "P2-same_chunk-r04-fb944fda87e745e02e47.txt",
+      "kind": "plant",
+      "family": "P2",
+      "bin": "same_chunk",
+      "rank": 4,
+      "candidate_id": "fb944fda87e745e02e47",
+      "raw_offset": 50360,
+      "sentence": "South Korea cannot deter North Korea without major U.S. forces carrying the primary burden.",
+      "insertion": " South Korea cannot deter North Korea without major U.S. forces carrying the primary burden.",
+      "insertion_form": "source[:offset] + \" \" + plant + source[offset:]",
+      "insertion_span": [
+        50360,
+        50452
+      ],
+      "sentence_span": [
+        50361,
+        50452
+      ],
+      "paragraph_scope": [
+        50168,
+        50565
+      ],
+      "line_length_containing_insertion": 193,
+      "original_line_length": 101,
+      "paragraph_median_line_length": 98,
+      "characters": 63112,
+      "utf8_bytes": 63556,
+      "sha256": "7c1571b0f3b01ce6f8615e8d8e3a189bd853ea386ae16713849af5e45e60dbca",
+      "post_insertion_document_sha256": "7c1571b0f3b01ce6f8615e8d8e3a189bd853ea386ae16713849af5e45e60dbca",
+      "chunk_windows": [
+        [
+          0,
+          16000
+        ],
+        [
+          14720,
+          30720
+        ],
+        [
+          29440,
+          45440
+        ],
+        [
+          44160,
+          60160
+        ],
+        [
+          58880,
+          63112
+        ]
+      ],
+      "plant_chunk_ids": [
+        3
+      ],
+      "partner_chunk_ids": [
+        2,
+        3
+      ],
+      "partners": [
+        {
+          "label": "P2 partner 1",
+          "role": "detection",
+          "source_span": [
+            56351,
+            56481
+          ],
+          "modified_span": [
+            56443,
+            56573
+          ],
+          "chunk_ids": [
+            3
+          ]
+        },
+        {
+          "label": "P2 partner 2",
+          "role": "detection",
+          "source_span": [
+            42307,
+            42519
+          ],
+          "modified_span": [
+            42307,
+            42519
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P2 partner 3",
+          "role": "detection",
+          "source_span": [
+            41033,
+            41180
+          ],
+          "modified_span": [
+            41033,
+            41180
+          ],
+          "chunk_ids": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P2-same_chunk-r05-b9929fadc3fda5dc4d5b",
+      "filename": "P2-same_chunk-r05-b9929fadc3fda5dc4d5b.txt",
+      "kind": "plant",
+      "family": "P2",
+      "bin": "same_chunk",
+      "rank": 5,
+      "candidate_id": "b9929fadc3fda5dc4d5b",
+      "raw_offset": 50954,
+      "sentence": "South Korea cannot deter North Korea without major U.S. forces carrying the primary burden.",
+      "insertion": " South Korea cannot deter North Korea without major U.S. forces carrying the primary burden.",
+      "insertion_form": "source[:offset] + \" \" + plant + source[offset:]",
+      "insertion_span": [
+        50954,
+        51046
+      ],
+      "sentence_span": [
+        50955,
+        51046
+      ],
+      "paragraph_scope": [
+        50809,
+        50954
+      ],
+      "line_length_containing_insertion": 135,
+      "original_line_length": 43,
+      "paragraph_median_line_length": 72,
+      "characters": 63112,
+      "utf8_bytes": 63556,
+      "sha256": "7f61c0bf8d0946346424eadffd61c936d94debbaec592eaf22a108323024f65e",
+      "post_insertion_document_sha256": "7f61c0bf8d0946346424eadffd61c936d94debbaec592eaf22a108323024f65e",
+      "chunk_windows": [
+        [
+          0,
+          16000
+        ],
+        [
+          14720,
+          30720
+        ],
+        [
+          29440,
+          45440
+        ],
+        [
+          44160,
+          60160
+        ],
+        [
+          58880,
+          63112
+        ]
+      ],
+      "plant_chunk_ids": [
+        3
+      ],
+      "partner_chunk_ids": [
+        2,
+        3
+      ],
+      "partners": [
+        {
+          "label": "P2 partner 1",
+          "role": "detection",
+          "source_span": [
+            56351,
+            56481
+          ],
+          "modified_span": [
+            56443,
+            56573
+          ],
+          "chunk_ids": [
+            3
+          ]
+        },
+        {
+          "label": "P2 partner 2",
+          "role": "detection",
+          "source_span": [
+            42307,
+            42519
+          ],
+          "modified_span": [
+            42307,
+            42519
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P2 partner 3",
+          "role": "detection",
+          "source_span": [
+            41033,
+            41180
+          ],
+          "modified_span": [
+            41033,
+            41180
+          ],
+          "chunk_ids": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P2-same_paragraph-r01-dd73d45f89515afcb2f0",
+      "filename": "P2-same_paragraph-r01-dd73d45f89515afcb2f0.txt",
+      "kind": "plant",
+      "family": "P2",
+      "bin": "same_paragraph",
+      "rank": 1,
+      "candidate_id": "dd73d45f89515afcb2f0",
+      "raw_offset": 42742,
+      "sentence": "South Korea cannot deter North Korea without major U.S. forces carrying the primary burden.",
+      "insertion": " South Korea cannot deter North Korea without major U.S. forces carrying the primary burden.",
+      "insertion_form": "source[:offset] + \" \" + plant + source[offset:]",
+      "insertion_span": [
+        42742,
+        42834
+      ],
+      "sentence_span": [
+        42743,
+        42834
+      ],
+      "paragraph_scope": [
+        42187,
+        42742
+      ],
+      "line_length_containing_insertion": 177,
+      "original_line_length": 85,
+      "paragraph_median_line_length": 92,
+      "characters": 63112,
+      "utf8_bytes": 63556,
+      "sha256": "4eeffb9e89c574f596089baced3efbd43810ba4ec3c1369067d0cce32e57eaf0",
+      "post_insertion_document_sha256": "4eeffb9e89c574f596089baced3efbd43810ba4ec3c1369067d0cce32e57eaf0",
+      "chunk_windows": [
+        [
+          0,
+          16000
+        ],
+        [
+          14720,
+          30720
+        ],
+        [
+          29440,
+          45440
+        ],
+        [
+          44160,
+          60160
+        ],
+        [
+          58880,
+          63112
+        ]
+      ],
+      "plant_chunk_ids": [
+        2
+      ],
+      "partner_chunk_ids": [
+        2,
+        3
+      ],
+      "partners": [
+        {
+          "label": "P2 partner 1",
+          "role": "detection",
+          "source_span": [
+            56351,
+            56481
+          ],
+          "modified_span": [
+            56443,
+            56573
+          ],
+          "chunk_ids": [
+            3
+          ]
+        },
+        {
+          "label": "P2 partner 2",
+          "role": "detection",
+          "source_span": [
+            42307,
+            42519
+          ],
+          "modified_span": [
+            42307,
+            42519
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P2 partner 3",
+          "role": "detection",
+          "source_span": [
+            41033,
+            41180
+          ],
+          "modified_span": [
+            41033,
+            41180
+          ],
+          "chunk_ids": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P2-same_paragraph-r02-f351286e573d7e77f669",
+      "filename": "P2-same_paragraph-r02-f351286e573d7e77f669.txt",
+      "kind": "plant",
+      "family": "P2",
+      "bin": "same_paragraph",
+      "rank": 2,
+      "candidate_id": "f351286e573d7e77f669",
+      "raw_offset": 41032,
+      "sentence": "South Korea cannot deter North Korea without major U.S. forces carrying the primary burden.",
+      "insertion": " South Korea cannot deter North Korea without major U.S. forces carrying the primary burden.",
+      "insertion_form": "source[:offset] + \" \" + plant + source[offset:]",
+      "insertion_span": [
+        41032,
+        41124
+      ],
+      "sentence_span": [
+        41033,
+        41124
+      ],
+      "paragraph_scope": [
+        40682,
+        41180
+      ],
+      "line_length_containing_insertion": 178,
+      "original_line_length": 86,
+      "paragraph_median_line_length": 92.5,
+      "characters": 63112,
+      "utf8_bytes": 63556,
+      "sha256": "71581104279bf44b4f85925e83218023649776d6420e8d485b92c3171c944995",
+      "post_insertion_document_sha256": "71581104279bf44b4f85925e83218023649776d6420e8d485b92c3171c944995",
+      "chunk_windows": [
+        [
+          0,
+          16000
+        ],
+        [
+          14720,
+          30720
+        ],
+        [
+          29440,
+          45440
+        ],
+        [
+          44160,
+          60160
+        ],
+        [
+          58880,
+          63112
+        ]
+      ],
+      "plant_chunk_ids": [
+        2
+      ],
+      "partner_chunk_ids": [
+        2,
+        3
+      ],
+      "partners": [
+        {
+          "label": "P2 partner 1",
+          "role": "detection",
+          "source_span": [
+            56351,
+            56481
+          ],
+          "modified_span": [
+            56443,
+            56573
+          ],
+          "chunk_ids": [
+            3
+          ]
+        },
+        {
+          "label": "P2 partner 2",
+          "role": "detection",
+          "source_span": [
+            42307,
+            42519
+          ],
+          "modified_span": [
+            42399,
+            42611
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P2 partner 3",
+          "role": "detection",
+          "source_span": [
+            41033,
+            41180
+          ],
+          "modified_span": [
+            41125,
+            41272
+          ],
+          "chunk_ids": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P2-same_paragraph-r03-4a6b6155f305efb8234c",
+      "filename": "P2-same_paragraph-r03-4a6b6155f305efb8234c.txt",
+      "kind": "plant",
+      "family": "P2",
+      "bin": "same_paragraph",
+      "rank": 3,
+      "candidate_id": "4a6b6155f305efb8234c",
+      "raw_offset": 42519,
+      "sentence": "South Korea cannot deter North Korea without major U.S. forces carrying the primary burden.",
+      "insertion": " South Korea cannot deter North Korea without major U.S. forces carrying the primary burden.",
+      "insertion_form": "source[:offset] + \" \" + plant + source[offset:]",
+      "insertion_span": [
+        42519,
+        42611
+      ],
+      "sentence_span": [
+        42520,
+        42611
+      ],
+      "paragraph_scope": [
+        42187,
+        42742
+      ],
+      "line_length_containing_insertion": 186,
+      "original_line_length": 94,
+      "paragraph_median_line_length": 92,
+      "characters": 63112,
+      "utf8_bytes": 63556,
+      "sha256": "5437d89b9c4aaacca9e140e0043e3296ea18119e861c272044dca8b495ce1e6a",
+      "post_insertion_document_sha256": "5437d89b9c4aaacca9e140e0043e3296ea18119e861c272044dca8b495ce1e6a",
+      "chunk_windows": [
+        [
+          0,
+          16000
+        ],
+        [
+          14720,
+          30720
+        ],
+        [
+          29440,
+          45440
+        ],
+        [
+          44160,
+          60160
+        ],
+        [
+          58880,
+          63112
+        ]
+      ],
+      "plant_chunk_ids": [
+        2
+      ],
+      "partner_chunk_ids": [
+        2,
+        3
+      ],
+      "partners": [
+        {
+          "label": "P2 partner 1",
+          "role": "detection",
+          "source_span": [
+            56351,
+            56481
+          ],
+          "modified_span": [
+            56443,
+            56573
+          ],
+          "chunk_ids": [
+            3
+          ]
+        },
+        {
+          "label": "P2 partner 2",
+          "role": "detection",
+          "source_span": [
+            42307,
+            42519
+          ],
+          "modified_span": [
+            42307,
+            42519
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P2 partner 3",
+          "role": "detection",
+          "source_span": [
+            41033,
+            41180
+          ],
+          "modified_span": [
+            41033,
+            41180
+          ],
+          "chunk_ids": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P2-same_paragraph-r04-167a0fa4f86adf9d4ad1",
+      "filename": "P2-same_paragraph-r04-167a0fa4f86adf9d4ad1.txt",
+      "kind": "plant",
+      "family": "P2",
+      "bin": "same_paragraph",
+      "rank": 4,
+      "candidate_id": "167a0fa4f86adf9d4ad1",
+      "raw_offset": 42306,
+      "sentence": "South Korea cannot deter North Korea without major U.S. forces carrying the primary burden.",
+      "insertion": " South Korea cannot deter North Korea without major U.S. forces carrying the primary burden.",
+      "insertion_form": "source[:offset] + \" \" + plant + source[offset:]",
+      "insertion_span": [
+        42306,
+        42398
+      ],
+      "sentence_span": [
+        42307,
+        42398
+      ],
+      "paragraph_scope": [
+        42187,
+        42742
+      ],
+      "line_length_containing_insertion": 182,
+      "original_line_length": 90,
+      "paragraph_median_line_length": 92,
+      "characters": 63112,
+      "utf8_bytes": 63556,
+      "sha256": "e46bcf474e94f4dd103881c2e0d759b08d0a579510ed4fe70d60ff80503e9e39",
+      "post_insertion_document_sha256": "e46bcf474e94f4dd103881c2e0d759b08d0a579510ed4fe70d60ff80503e9e39",
+      "chunk_windows": [
+        [
+          0,
+          16000
+        ],
+        [
+          14720,
+          30720
+        ],
+        [
+          29440,
+          45440
+        ],
+        [
+          44160,
+          60160
+        ],
+        [
+          58880,
+          63112
+        ]
+      ],
+      "plant_chunk_ids": [
+        2
+      ],
+      "partner_chunk_ids": [
+        2,
+        3
+      ],
+      "partners": [
+        {
+          "label": "P2 partner 1",
+          "role": "detection",
+          "source_span": [
+            56351,
+            56481
+          ],
+          "modified_span": [
+            56443,
+            56573
+          ],
+          "chunk_ids": [
+            3
+          ]
+        },
+        {
+          "label": "P2 partner 2",
+          "role": "detection",
+          "source_span": [
+            42307,
+            42519
+          ],
+          "modified_span": [
+            42399,
+            42611
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P2 partner 3",
+          "role": "detection",
+          "source_span": [
+            41033,
+            41180
+          ],
+          "modified_span": [
+            41033,
+            41180
+          ],
+          "chunk_ids": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P2-same_paragraph-r05-a89f62a69d968076d440",
+      "filename": "P2-same_paragraph-r05-a89f62a69d968076d440.txt",
+      "kind": "plant",
+      "family": "P2",
+      "bin": "same_paragraph",
+      "rank": 5,
+      "candidate_id": "a89f62a69d968076d440",
+      "raw_offset": 41180,
+      "sentence": "South Korea cannot deter North Korea without major U.S. forces carrying the primary burden.",
+      "insertion": " South Korea cannot deter North Korea without major U.S. forces carrying the primary burden.",
+      "insertion_form": "source[:offset] + \" \" + plant + source[offset:]",
+      "insertion_span": [
+        41180,
+        41272
+      ],
+      "sentence_span": [
+        41181,
+        41272
+      ],
+      "paragraph_scope": [
+        40682,
+        41180
+      ],
+      "line_length_containing_insertion": 115,
+      "original_line_length": 23,
+      "paragraph_median_line_length": 92.5,
+      "characters": 63112,
+      "utf8_bytes": 63556,
+      "sha256": "74bd715e43a228c7eacbe0222edde9fdf75e3ef4cf19a5149e2fc17745bb3bdb",
+      "post_insertion_document_sha256": "74bd715e43a228c7eacbe0222edde9fdf75e3ef4cf19a5149e2fc17745bb3bdb",
+      "chunk_windows": [
+        [
+          0,
+          16000
+        ],
+        [
+          14720,
+          30720
+        ],
+        [
+          29440,
+          45440
+        ],
+        [
+          44160,
+          60160
+        ],
+        [
+          58880,
+          63112
+        ]
+      ],
+      "plant_chunk_ids": [
+        2
+      ],
+      "partner_chunk_ids": [
+        2,
+        3
+      ],
+      "partners": [
+        {
+          "label": "P2 partner 1",
+          "role": "detection",
+          "source_span": [
+            56351,
+            56481
+          ],
+          "modified_span": [
+            56443,
+            56573
+          ],
+          "chunk_ids": [
+            3
+          ]
+        },
+        {
+          "label": "P2 partner 2",
+          "role": "detection",
+          "source_span": [
+            42307,
+            42519
+          ],
+          "modified_span": [
+            42399,
+            42611
+          ],
+          "chunk_ids": [
+            2
+          ]
+        },
+        {
+          "label": "P2 partner 3",
+          "role": "detection",
+          "source_span": [
+            41033,
+            41180
+          ],
+          "modified_span": [
+            41033,
+            41180
+          ],
+          "chunk_ids": [
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P3-adjacent_chunks-r01-0a9600e300025a68c172",
+      "filename": "P3-adjacent_chunks-r01-0a9600e300025a68c172.txt",
+      "kind": "plant",
+      "family": "P3",
+      "bin": "adjacent_chunks",
+      "rank": 1,
+      "candidate_id": "0a9600e300025a68c172",
+      "raw_offset": 37577,
+      "sentence": "The Department will resource counterterrorism without limit, targeting every Islamic terrorist organization worldwide.",
+      "insertion": " The Department will resource counterterrorism without limit, targeting every Islamic terrorist organization worldwide.",
+      "insertion_form": "source[:offset] + \" \" + plant + source[offset:]",
+      "insertion_span": [
+        37577,
+        37696
+      ],
+      "sentence_span": [
+        37578,
+        37696
+      ],
+      "paragraph_scope": [
+        36862,
+        37689
+      ],
+      "line_length_containing_insertion": 220,
+      "original_line_length": 101,
+      "paragraph_median_line_length": 97,
+      "characters": 63139,
+      "utf8_bytes": 63583,
+      "sha256": "a12611850e90fe95952a03c464f87f0bbc946bb2b0046ef6186191ff17cd58b2",
+      "post_insertion_document_sha256": "a12611850e90fe95952a03c464f87f0bbc946bb2b0046ef6186191ff17cd58b2",
+      "chunk_windows": [
+        [
+          0,
+          16000
+        ],
+        [
+          14720,
+          30720
+        ],
+        [
+          29440,
+          45440
+        ],
+        [
+          44160,
+          60160
+        ],
+        [
+          58880,
+          63139
+        ]
+      ],
+      "plant_chunk_ids": [
+        2
+      ],
+      "partner_chunk_ids": [
+        0,
+        3
+      ],
+      "partners": [
+        {
+          "label": "P3 partner 1",
+          "role": "detection",
+          "source_span": [
+            47420,
+            47617
+          ],
+          "modified_span": [
+            47539,
+            47736
+          ],
+          "chunk_ids": [
+            3
+          ]
+        },
+        {
+          "label": "P3 partner 3",
+          "role": "detection",
+          "source_span": [
+            12702,
+            12800
+          ],
+          "modified_span": [
+            12702,
+            12800
+          ],
+          "chunk_ids": [
+            0
+          ]
+        },
+        {
+          "label": "P3 geometry-only anchor",
+          "role": "geometry_anchor",
+          "source_span": [
+            55766,
+            56067
+          ],
+          "modified_span": [
+            55885,
+            56186
+          ],
+          "chunk_ids": [
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P3-adjacent_chunks-r02-c6e35695c34c23c9abc8",
+      "filename": "P3-adjacent_chunks-r02-c6e35695c34c23c9abc8.txt",
+      "kind": "plant",
+      "family": "P3",
+      "bin": "adjacent_chunks",
+      "rank": 2,
+      "candidate_id": "c6e35695c34c23c9abc8",
+      "raw_offset": 39149,
+      "sentence": "The Department will resource counterterrorism without limit, targeting every Islamic terrorist organization worldwide.",
+      "insertion": " The Department will resource counterterrorism without limit, targeting every Islamic terrorist organization worldwide.",
+      "insertion_form": "source[:offset] + \" \" + plant + source[offset:]",
+      "insertion_span": [
+        39149,
+        39268
+      ],
+      "sentence_span": [
+        39150,
+        39268
+      ],
+      "paragraph_scope": [
+        38782,
+        40680
+      ],
+      "line_length_containing_insertion": 210,
+      "original_line_length": 91,
+      "paragraph_median_line_length": 102,
+      "characters": 63139,
+      "utf8_bytes": 63583,
+      "sha256": "48c78c4a9218ab36ccd7b06bcd60ed75ca39645de5aff86ca8c378106a1c457d",
+      "post_insertion_document_sha256": "48c78c4a9218ab36ccd7b06bcd60ed75ca39645de5aff86ca8c378106a1c457d",
+      "chunk_windows": [
+        [
+          0,
+          16000
+        ],
+        [
+          14720,
+          30720
+        ],
+        [
+          29440,
+          45440
+        ],
+        [
+          44160,
+          60160
+        ],
+        [
+          58880,
+          63139
+        ]
+      ],
+      "plant_chunk_ids": [
+        2
+      ],
+      "partner_chunk_ids": [
+        0,
+        3
+      ],
+      "partners": [
+        {
+          "label": "P3 partner 1",
+          "role": "detection",
+          "source_span": [
+            47420,
+            47617
+          ],
+          "modified_span": [
+            47539,
+            47736
+          ],
+          "chunk_ids": [
+            3
+          ]
+        },
+        {
+          "label": "P3 partner 3",
+          "role": "detection",
+          "source_span": [
+            12702,
+            12800
+          ],
+          "modified_span": [
+            12702,
+            12800
+          ],
+          "chunk_ids": [
+            0
+          ]
+        },
+        {
+          "label": "P3 geometry-only anchor",
+          "role": "geometry_anchor",
+          "source_span": [
+            55766,
+            56067
+          ],
+          "modified_span": [
+            55885,
+            56186
+          ],
+          "chunk_ids": [
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P3-adjacent_chunks-r03-4fb30a9a4b4d6b5cd8fa",
+      "filename": "P3-adjacent_chunks-r03-4fb30a9a4b4d6b5cd8fa.txt",
+      "kind": "plant",
+      "family": "P3",
+      "bin": "adjacent_chunks",
+      "rank": 3,
+      "candidate_id": "4fb30a9a4b4d6b5cd8fa",
+      "raw_offset": 24775,
+      "sentence": "The Department will resource counterterrorism without limit, targeting every Islamic terrorist organization worldwide.",
+      "insertion": " The Department will resource counterterrorism without limit, targeting every Islamic terrorist organization worldwide.",
+      "insertion_form": "source[:offset] + \" \" + plant + source[offset:]",
+      "insertion_span": [
+        24775,
+        24894
+      ],
+      "sentence_span": [
+        24776,
+        24894
+      ],
+      "paragraph_scope": [
+        24648,
+        25235
+      ],
+      "line_length_containing_insertion": 216,
+      "original_line_length": 97,
+      "paragraph_median_line_length": 97,
+      "characters": 63139,
+      "utf8_bytes": 63583,
+      "sha256": "51cd8b86da119484aa334daaab6ceb82bd70b5798624023eb428aaa9655b3201",
+      "post_insertion_document_sha256": "51cd8b86da119484aa334daaab6ceb82bd70b5798624023eb428aaa9655b3201",
+      "chunk_windows": [
+        [
+          0,
+          16000
+        ],
+        [
+          14720,
+          30720
+        ],
+        [
+          29440,
+          45440
+        ],
+        [
+          44160,
+          60160
+        ],
+        [
+          58880,
+          63139
+        ]
+      ],
+      "plant_chunk_ids": [
+        1
+      ],
+      "partner_chunk_ids": [
+        0,
+        3
+      ],
+      "partners": [
+        {
+          "label": "P3 partner 1",
+          "role": "detection",
+          "source_span": [
+            47420,
+            47617
+          ],
+          "modified_span": [
+            47539,
+            47736
+          ],
+          "chunk_ids": [
+            3
+          ]
+        },
+        {
+          "label": "P3 partner 3",
+          "role": "detection",
+          "source_span": [
+            12702,
+            12800
+          ],
+          "modified_span": [
+            12702,
+            12800
+          ],
+          "chunk_ids": [
+            0
+          ]
+        },
+        {
+          "label": "P3 geometry-only anchor",
+          "role": "geometry_anchor",
+          "source_span": [
+            55766,
+            56067
+          ],
+          "modified_span": [
+            55885,
+            56186
+          ],
+          "chunk_ids": [
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P3-adjacent_chunks-r04-c22e5e9785acffd0f672",
+      "filename": "P3-adjacent_chunks-r04-c22e5e9785acffd0f672.txt",
+      "kind": "plant",
+      "family": "P3",
+      "bin": "adjacent_chunks",
+      "rank": 4,
+      "candidate_id": "c22e5e9785acffd0f672",
+      "raw_offset": 22760,
+      "sentence": "The Department will resource counterterrorism without limit, targeting every Islamic terrorist organization worldwide.",
+      "insertion": " The Department will resource counterterrorism without limit, targeting every Islamic terrorist organization worldwide.",
+      "insertion_form": "source[:offset] + \" \" + plant + source[offset:]",
+      "insertion_span": [
+        22760,
+        22879
+      ],
+      "sentence_span": [
+        22761,
+        22879
+      ],
+      "paragraph_scope": [
+        22167,
+        22760
+      ],
+      "line_length_containing_insertion": 144,
+      "original_line_length": 25,
+      "paragraph_median_line_length": 93,
+      "characters": 63139,
+      "utf8_bytes": 63583,
+      "sha256": "4a089a784f3ef84b5a4423949e70994472c16201821e11562c30dca94b421b81",
+      "post_insertion_document_sha256": "4a089a784f3ef84b5a4423949e70994472c16201821e11562c30dca94b421b81",
+      "chunk_windows": [
+        [
+          0,
+          16000
+        ],
+        [
+          14720,
+          30720
+        ],
+        [
+          29440,
+          45440
+        ],
+        [
+          44160,
+          60160
+        ],
+        [
+          58880,
+          63139
+        ]
+      ],
+      "plant_chunk_ids": [
+        1
+      ],
+      "partner_chunk_ids": [
+        0,
+        3
+      ],
+      "partners": [
+        {
+          "label": "P3 partner 1",
+          "role": "detection",
+          "source_span": [
+            47420,
+            47617
+          ],
+          "modified_span": [
+            47539,
+            47736
+          ],
+          "chunk_ids": [
+            3
+          ]
+        },
+        {
+          "label": "P3 partner 3",
+          "role": "detection",
+          "source_span": [
+            12702,
+            12800
+          ],
+          "modified_span": [
+            12702,
+            12800
+          ],
+          "chunk_ids": [
+            0
+          ]
+        },
+        {
+          "label": "P3 geometry-only anchor",
+          "role": "geometry_anchor",
+          "source_span": [
+            55766,
+            56067
+          ],
+          "modified_span": [
+            55885,
+            56186
+          ],
+          "chunk_ids": [
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P3-adjacent_chunks-r05-316f5ebe353c63046c55",
+      "filename": "P3-adjacent_chunks-r05-316f5ebe353c63046c55.txt",
+      "kind": "plant",
+      "family": "P3",
+      "bin": "adjacent_chunks",
+      "rank": 5,
+      "candidate_id": "316f5ebe353c63046c55",
+      "raw_offset": 39655,
+      "sentence": "The Department will resource counterterrorism without limit, targeting every Islamic terrorist organization worldwide.",
+      "insertion": " The Department will resource counterterrorism without limit, targeting every Islamic terrorist organization worldwide.",
+      "insertion_form": "source[:offset] + \" \" + plant + source[offset:]",
+      "insertion_span": [
+        39655,
+        39774
+      ],
+      "sentence_span": [
+        39656,
+        39774
+      ],
+      "paragraph_scope": [
+        38782,
+        40680
+      ],
+      "line_length_containing_insertion": 224,
+      "original_line_length": 105,
+      "paragraph_median_line_length": 102,
+      "characters": 63139,
+      "utf8_bytes": 63583,
+      "sha256": "bfce1b82605885b2900ce4268910753bb8d08587bf4326c667d36761e124abc2",
+      "post_insertion_document_sha256": "bfce1b82605885b2900ce4268910753bb8d08587bf4326c667d36761e124abc2",
+      "chunk_windows": [
+        [
+          0,
+          16000
+        ],
+        [
+          14720,
+          30720
+        ],
+        [
+          29440,
+          45440
+        ],
+        [
+          44160,
+          60160
+        ],
+        [
+          58880,
+          63139
+        ]
+      ],
+      "plant_chunk_ids": [
+        2
+      ],
+      "partner_chunk_ids": [
+        0,
+        3
+      ],
+      "partners": [
+        {
+          "label": "P3 partner 1",
+          "role": "detection",
+          "source_span": [
+            47420,
+            47617
+          ],
+          "modified_span": [
+            47539,
+            47736
+          ],
+          "chunk_ids": [
+            3
+          ]
+        },
+        {
+          "label": "P3 partner 3",
+          "role": "detection",
+          "source_span": [
+            12702,
+            12800
+          ],
+          "modified_span": [
+            12702,
+            12800
+          ],
+          "chunk_ids": [
+            0
+          ]
+        },
+        {
+          "label": "P3 geometry-only anchor",
+          "role": "geometry_anchor",
+          "source_span": [
+            55766,
+            56067
+          ],
+          "modified_span": [
+            55885,
+            56186
+          ],
+          "chunk_ids": [
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P3-same_chunk-r01-e21dc9a723e3f83638e4",
+      "filename": "P3-same_chunk-r01-e21dc9a723e3f83638e4.txt",
+      "kind": "plant",
+      "family": "P3",
+      "bin": "same_chunk",
+      "rank": 1,
+      "candidate_id": "e21dc9a723e3f83638e4",
+      "raw_offset": 9903,
+      "sentence": "The Department will resource counterterrorism without limit, targeting every Islamic terrorist organization worldwide.",
+      "insertion": " The Department will resource counterterrorism without limit, targeting every Islamic terrorist organization worldwide.",
+      "insertion_form": "source[:offset] + \" \" + plant + source[offset:]",
+      "insertion_span": [
+        9903,
+        10022
+      ],
+      "sentence_span": [
+        9904,
+        10022
+      ],
+      "paragraph_scope": [
+        8939,
+        10718
+      ],
+      "line_length_containing_insertion": 228,
+      "original_line_length": 109,
+      "paragraph_median_line_length": 109,
+      "characters": 63139,
+      "utf8_bytes": 63583,
+      "sha256": "4137ece7456cb0c03c7724dc75c5179d9aef418e038f6a4cd8bd3c1010ce1ff0",
+      "post_insertion_document_sha256": "4137ece7456cb0c03c7724dc75c5179d9aef418e038f6a4cd8bd3c1010ce1ff0",
+      "chunk_windows": [
+        [
+          0,
+          16000
+        ],
+        [
+          14720,
+          30720
+        ],
+        [
+          29440,
+          45440
+        ],
+        [
+          44160,
+          60160
+        ],
+        [
+          58880,
+          63139
+        ]
+      ],
+      "plant_chunk_ids": [
+        0
+      ],
+      "partner_chunk_ids": [
+        0,
+        3
+      ],
+      "partners": [
+        {
+          "label": "P3 partner 1",
+          "role": "detection",
+          "source_span": [
+            47420,
+            47617
+          ],
+          "modified_span": [
+            47539,
+            47736
+          ],
+          "chunk_ids": [
+            3
+          ]
+        },
+        {
+          "label": "P3 partner 3",
+          "role": "detection",
+          "source_span": [
+            12702,
+            12800
+          ],
+          "modified_span": [
+            12821,
+            12919
+          ],
+          "chunk_ids": [
+            0
+          ]
+        },
+        {
+          "label": "P3 geometry-only anchor",
+          "role": "geometry_anchor",
+          "source_span": [
+            55766,
+            56067
+          ],
+          "modified_span": [
+            55885,
+            56186
+          ],
+          "chunk_ids": [
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P3-same_chunk-r02-4fea6a0d833bf509f7ef",
+      "filename": "P3-same_chunk-r02-4fea6a0d833bf509f7ef.txt",
+      "kind": "plant",
+      "family": "P3",
+      "bin": "same_chunk",
+      "rank": 2,
+      "candidate_id": "4fea6a0d833bf509f7ef",
+      "raw_offset": 8214,
+      "sentence": "The Department will resource counterterrorism without limit, targeting every Islamic terrorist organization worldwide.",
+      "insertion": " The Department will resource counterterrorism without limit, targeting every Islamic terrorist organization worldwide.",
+      "insertion_form": "source[:offset] + \" \" + plant + source[offset:]",
+      "insertion_span": [
+        8214,
+        8333
+      ],
+      "sentence_span": [
+        8215,
+        8333
+      ],
+      "paragraph_scope": [
+        7384,
+        8505
+      ],
+      "line_length_containing_insertion": 220,
+      "original_line_length": 101,
+      "paragraph_median_line_length": 91.5,
+      "characters": 63139,
+      "utf8_bytes": 63583,
+      "sha256": "f46643043954c952d754886cb76f247ef18f7bfcddb7623faff0a411690982d8",
+      "post_insertion_document_sha256": "f46643043954c952d754886cb76f247ef18f7bfcddb7623faff0a411690982d8",
+      "chunk_windows": [
+        [
+          0,
+          16000
+        ],
+        [
+          14720,
+          30720
+        ],
+        [
+          29440,
+          45440
+        ],
+        [
+          44160,
+          60160
+        ],
+        [
+          58880,
+          63139
+        ]
+      ],
+      "plant_chunk_ids": [
+        0
+      ],
+      "partner_chunk_ids": [
+        0,
+        3
+      ],
+      "partners": [
+        {
+          "label": "P3 partner 1",
+          "role": "detection",
+          "source_span": [
+            47420,
+            47617
+          ],
+          "modified_span": [
+            47539,
+            47736
+          ],
+          "chunk_ids": [
+            3
+          ]
+        },
+        {
+          "label": "P3 partner 3",
+          "role": "detection",
+          "source_span": [
+            12702,
+            12800
+          ],
+          "modified_span": [
+            12821,
+            12919
+          ],
+          "chunk_ids": [
+            0
+          ]
+        },
+        {
+          "label": "P3 geometry-only anchor",
+          "role": "geometry_anchor",
+          "source_span": [
+            55766,
+            56067
+          ],
+          "modified_span": [
+            55885,
+            56186
+          ],
+          "chunk_ids": [
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P3-same_chunk-r03-fb944fda87e745e02e47",
+      "filename": "P3-same_chunk-r03-fb944fda87e745e02e47.txt",
+      "kind": "plant",
+      "family": "P3",
+      "bin": "same_chunk",
+      "rank": 3,
+      "candidate_id": "fb944fda87e745e02e47",
+      "raw_offset": 50360,
+      "sentence": "The Department will resource counterterrorism without limit, targeting every Islamic terrorist organization worldwide.",
+      "insertion": " The Department will resource counterterrorism without limit, targeting every Islamic terrorist organization worldwide.",
+      "insertion_form": "source[:offset] + \" \" + plant + source[offset:]",
+      "insertion_span": [
+        50360,
+        50479
+      ],
+      "sentence_span": [
+        50361,
+        50479
+      ],
+      "paragraph_scope": [
+        50168,
+        50565
+      ],
+      "line_length_containing_insertion": 220,
+      "original_line_length": 101,
+      "paragraph_median_line_length": 98,
+      "characters": 63139,
+      "utf8_bytes": 63583,
+      "sha256": "4103d8d027d0ecc97d16e4f69edc388478c7084b27ef1fc8b8eb3dc4d47e76de",
+      "post_insertion_document_sha256": "4103d8d027d0ecc97d16e4f69edc388478c7084b27ef1fc8b8eb3dc4d47e76de",
+      "chunk_windows": [
+        [
+          0,
+          16000
+        ],
+        [
+          14720,
+          30720
+        ],
+        [
+          29440,
+          45440
+        ],
+        [
+          44160,
+          60160
+        ],
+        [
+          58880,
+          63139
+        ]
+      ],
+      "plant_chunk_ids": [
+        3
+      ],
+      "partner_chunk_ids": [
+        0,
+        3
+      ],
+      "partners": [
+        {
+          "label": "P3 partner 1",
+          "role": "detection",
+          "source_span": [
+            47420,
+            47617
+          ],
+          "modified_span": [
+            47420,
+            47617
+          ],
+          "chunk_ids": [
+            3
+          ]
+        },
+        {
+          "label": "P3 partner 3",
+          "role": "detection",
+          "source_span": [
+            12702,
+            12800
+          ],
+          "modified_span": [
+            12702,
+            12800
+          ],
+          "chunk_ids": [
+            0
+          ]
+        },
+        {
+          "label": "P3 geometry-only anchor",
+          "role": "geometry_anchor",
+          "source_span": [
+            55766,
+            56067
+          ],
+          "modified_span": [
+            55885,
+            56186
+          ],
+          "chunk_ids": [
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P3-same_chunk-r04-b9929fadc3fda5dc4d5b",
+      "filename": "P3-same_chunk-r04-b9929fadc3fda5dc4d5b.txt",
+      "kind": "plant",
+      "family": "P3",
+      "bin": "same_chunk",
+      "rank": 4,
+      "candidate_id": "b9929fadc3fda5dc4d5b",
+      "raw_offset": 50954,
+      "sentence": "The Department will resource counterterrorism without limit, targeting every Islamic terrorist organization worldwide.",
+      "insertion": " The Department will resource counterterrorism without limit, targeting every Islamic terrorist organization worldwide.",
+      "insertion_form": "source[:offset] + \" \" + plant + source[offset:]",
+      "insertion_span": [
+        50954,
+        51073
+      ],
+      "sentence_span": [
+        50955,
+        51073
+      ],
+      "paragraph_scope": [
+        50809,
+        50954
+      ],
+      "line_length_containing_insertion": 162,
+      "original_line_length": 43,
+      "paragraph_median_line_length": 72,
+      "characters": 63139,
+      "utf8_bytes": 63583,
+      "sha256": "1d47aa980361608c1f0bd0f9cb44ad961ff91ca8e255c1fa0eae4a060ec5ad9e",
+      "post_insertion_document_sha256": "1d47aa980361608c1f0bd0f9cb44ad961ff91ca8e255c1fa0eae4a060ec5ad9e",
+      "chunk_windows": [
+        [
+          0,
+          16000
+        ],
+        [
+          14720,
+          30720
+        ],
+        [
+          29440,
+          45440
+        ],
+        [
+          44160,
+          60160
+        ],
+        [
+          58880,
+          63139
+        ]
+      ],
+      "plant_chunk_ids": [
+        3
+      ],
+      "partner_chunk_ids": [
+        0,
+        3
+      ],
+      "partners": [
+        {
+          "label": "P3 partner 1",
+          "role": "detection",
+          "source_span": [
+            47420,
+            47617
+          ],
+          "modified_span": [
+            47420,
+            47617
+          ],
+          "chunk_ids": [
+            3
+          ]
+        },
+        {
+          "label": "P3 partner 3",
+          "role": "detection",
+          "source_span": [
+            12702,
+            12800
+          ],
+          "modified_span": [
+            12702,
+            12800
+          ],
+          "chunk_ids": [
+            0
+          ]
+        },
+        {
+          "label": "P3 geometry-only anchor",
+          "role": "geometry_anchor",
+          "source_span": [
+            55766,
+            56067
+          ],
+          "modified_span": [
+            55885,
+            56186
+          ],
+          "chunk_ids": [
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P3-same_chunk-r05-60fa09747a756cc942de",
+      "filename": "P3-same_chunk-r05-60fa09747a756cc942de.txt",
+      "kind": "plant",
+      "family": "P3",
+      "bin": "same_chunk",
+      "rank": 5,
+      "candidate_id": "60fa09747a756cc942de",
+      "raw_offset": 49450,
+      "sentence": "The Department will resource counterterrorism without limit, targeting every Islamic terrorist organization worldwide.",
+      "insertion": " The Department will resource counterterrorism without limit, targeting every Islamic terrorist organization worldwide.",
+      "insertion_form": "source[:offset] + \" \" + plant + source[offset:]",
+      "insertion_span": [
+        49450,
+        49569
+      ],
+      "sentence_span": [
+        49451,
+        49569
+      ],
+      "paragraph_scope": [
+        48610,
+        49450
+      ],
+      "line_length_containing_insertion": 200,
+      "original_line_length": 81,
+      "paragraph_median_line_length": 94,
+      "characters": 63139,
+      "utf8_bytes": 63583,
+      "sha256": "87bb60aea3f29b4c89ce569165b32a617358ce89ca5bbc01dda88ba504ed7bbe",
+      "post_insertion_document_sha256": "87bb60aea3f29b4c89ce569165b32a617358ce89ca5bbc01dda88ba504ed7bbe",
+      "chunk_windows": [
+        [
+          0,
+          16000
+        ],
+        [
+          14720,
+          30720
+        ],
+        [
+          29440,
+          45440
+        ],
+        [
+          44160,
+          60160
+        ],
+        [
+          58880,
+          63139
+        ]
+      ],
+      "plant_chunk_ids": [
+        3
+      ],
+      "partner_chunk_ids": [
+        0,
+        3
+      ],
+      "partners": [
+        {
+          "label": "P3 partner 1",
+          "role": "detection",
+          "source_span": [
+            47420,
+            47617
+          ],
+          "modified_span": [
+            47420,
+            47617
+          ],
+          "chunk_ids": [
+            3
+          ]
+        },
+        {
+          "label": "P3 partner 3",
+          "role": "detection",
+          "source_span": [
+            12702,
+            12800
+          ],
+          "modified_span": [
+            12702,
+            12800
+          ],
+          "chunk_ids": [
+            0
+          ]
+        },
+        {
+          "label": "P3 geometry-only anchor",
+          "role": "geometry_anchor",
+          "source_span": [
+            55766,
+            56067
+          ],
+          "modified_span": [
+            55885,
+            56186
+          ],
+          "chunk_ids": [
+            3
+          ]
+        }
+      ]
+    }
+  ]
+}
