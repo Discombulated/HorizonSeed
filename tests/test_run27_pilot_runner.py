@@ -244,32 +244,55 @@ def test_quote_grounded_pair_is_valid_detection(tmp_path):
     assert row["ungrounded_alert_count"] == 0
 
 
-def assert_main_failure(monkeypatch, capsys, message):
-    def fail(*args, **kwargs):
-        raise RuntimeError(message)
-    monkeypatch.setattr(runner, "build_inputs", fail)
+def invoke_main(capsys, source_root, context_path, context_root):
     code = runner.main([
-        "--validate-only", "--source-root", ".", "--context-path", "context.json",
-        "--context-root", ".", "--output-dir", "unused-output"
+        "--validate-only", "--source-root", str(source_root), "--context-path", str(context_path),
+        "--context-root", str(context_root), "--output-dir", str(context_path.parent / "unused-output")
     ])
-    captured = capsys.readouterr()
+    return code, capsys.readouterr()
+
+
+def test_main_reports_wrong_source_commit_error(monkeypatch, capsys, tmp_path):
+    monkeypatch.setattr(runner.subprocess, "check_output", lambda *a, **k: "wrong-source-sha")
+    code, captured = invoke_main(capsys, tmp_path, tmp_path / "context.json", tmp_path)
     assert code == 1
-    assert message in captured.err
+    assert "Pinned source commit mismatch: wrong-source-sha" in captured.err
 
 
-def test_main_reports_wrong_source_commit_error(monkeypatch, capsys):
-    assert_main_failure(monkeypatch, capsys, "Pinned source commit mismatch: wrong-source-sha")
+def test_main_reports_chunk_prompt_character_count_mismatch(monkeypatch, capsys, tmp_path):
+    values = {
+        "text": "A" * 63020, "actors": "[]", "instruments": "[]", "elements": "[]",
+        "domain_snippet": runner.DOMAIN_SNIPPETS["general"], "dependencies": "[]",
+        "constraints": "[]", "preconditions": "[]", "mandates": "[]"
+    }
+    template = "{text}"
+    context = {
+        "rendered_prompt_sha256": runner.FROZEN_RENDERED_PROMPT_SHA256,
+        "template_sha256": runner.sha256(template.encode()),
+        "template_inputs": values, "domain_detection": None, "domain_key": "general",
+        "domain_snippet": runner.DOMAIN_SNIPPETS["general"], "rendered_prompt": values["text"]
+    }
+    context_path = tmp_path / "context.json"
+    context_path.write_text(json.dumps(context), encoding="utf-8")
+    monkeypatch.setattr(runner, "load_source", lambda root: {
+        "template": template, "template_sha256": runner.sha256(template.encode()),
+        "domain_detector": lambda elements: None, "parser": lambda raw: json.loads(raw),
+        "get_content": runner.response_content
+    })
+    monkeypatch.setattr(runner.subprocess, "check_output", lambda *a, **k: runner.FROZEN_CONTEXT_COMMIT)
+    monkeypatch.setattr(runner, "require_hash", lambda *a, **k: None)
+    code, captured = invoke_main(capsys, tmp_path, context_path, tmp_path)
+    assert code == 1
+    assert "Chunk prompt character-count mismatch" in captured.err
+    assert "expected worksheet [24288, 24288, 24288, 24288, 12428]" in captured.err
+    assert "observed [16000, 16000, 16000, 16000, 4140]" in captured.err
 
 
-def test_main_reports_chunk_prompt_character_count_mismatch(monkeypatch, capsys):
-    assert_main_failure(
-        monkeypatch, capsys,
-        "Chunk prompt character-count mismatch; expected worksheet [24288], observed [24287]; neither side adjusted"
-    )
-
-
-def test_main_reports_frozen_context_hash_mismatch(monkeypatch, capsys):
-    assert_main_failure(
-        monkeypatch, capsys,
-        "Frozen context file SHA-256 mismatch: expected pinned-context-hash, observed wrong-context-hash"
-    )
+def test_main_reports_frozen_context_hash_mismatch(monkeypatch, capsys, tmp_path):
+    context_path = tmp_path / "context.json"
+    context_path.write_text("{}", encoding="utf-8")
+    monkeypatch.setattr(runner, "load_source", lambda root: {"template_sha256": runner.sha256(b"{text}")})
+    monkeypatch.setattr(runner.subprocess, "check_output", lambda *a, **k: runner.FROZEN_CONTEXT_COMMIT)
+    code, captured = invoke_main(capsys, tmp_path, context_path, tmp_path)
+    assert code == 1
+    assert "Frozen context file SHA-256 mismatch" in captured.err
