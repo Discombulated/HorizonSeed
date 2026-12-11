@@ -1,7 +1,7 @@
 from __future__ import annotations
 import hashlib, json, unittest
 from tools.freeze_run27_v26_sampling import (
-    CONTROL_SEED, PLANT_SEED, CONTROLS, control_digest, full_ids, plant_digest,
+    CONTROL_R5_APPLICABILITY, CONTROL_SEED, PLANT_SEED, CONTROLS, control_digest, full_ids, plant_digest,
 )
 
 class SamplingFreezeTests(unittest.TestCase):
@@ -17,6 +17,12 @@ class SamplingFreezeTests(unittest.TestCase):
         windows=[(0,16000),(14720,30720)]
         self.assertEqual(full_ids(windows,15000,15100),[0,1])
         self.assertEqual(full_ids(windows,15950,16050),[1])
+    def test_r5_boundary_clearance_is_not_applied_to_controls(self):
+        self.assertEqual(
+            CONTROL_R5_APPLICABILITY,
+            "NOT_APPLICABLE_TO_CONTROLS_PER_V2_5_R5",
+        )
+
     def test_c3_page_break_scope_is_pinned(self):
         self.assertEqual(CONTROLS["C3"]["scope"],[14407,15842])
         self.assertEqual(CONTROLS["C3"]["partner_span"],[14764,14813])
