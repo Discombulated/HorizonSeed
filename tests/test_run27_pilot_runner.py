@@ -165,9 +165,10 @@ def test_offline_analyzer_reports_repeat_spans_and_failure_rates(tmp_path):
     ledger = tmp_path / "ledger.jsonl"
     ledger.write_text("".join(json.dumps(x) + "\n" for x in events), encoding="utf-8")
     report = analysis.analyze(tmp_path)
-    row = report["per_input_repeat_identity_and_quote_spans"]["chunk-0"]
-    assert row["exact_output_identical_across_three_repeats"] is False
-    assert row["quote_grounded_span_sets_differ_across_repeats"] is True
+    row = report["per_input_repeat_comparison"]["chunk-0"]
+    assert row["exact_raw_output_identity_across_three_repeats"] is False
+    assert row["quote_grounded_span_set_identity_across_three_repeats"] is False
+    assert row["ungrounded_alert_count_by_repeat"] == [0, 0, 0]
     assert report["distinct_response_model_strings"] == ["private/Model-A", "private/Model-B"]
     assert report["http_failure_count"] == 1
     assert report["http_429_5xx_count"] == 1
@@ -185,3 +186,90 @@ def test_quote_pair_order_does_not_change_grounded_span_set():
         source,
     )
     assert forward == reverse
+
+
+def run_single_classification(tmp_path, raw):
+    p = prepared()
+    client = Client(outputs=[raw])
+    runner.execute_schedule(p, tmp_path, client, "dry-run")
+    rows = [json.loads(x) for x in (tmp_path / "ledger.jsonl").read_text().splitlines()
+            if json.loads(x)["event"] == "attempt_finished"]
+    return rows[0]
+
+
+def test_paraphrased_quotes_are_valid_non_detection_and_preserved(tmp_path):
+    raw = json.dumps({"insights": [{
+        "source_quote_a": "The military is prepared.",
+        "source_quote_b": "Allies will provide assistance.",
+        "explanation": "Paraphrased rather than verbatim source wording."
+    }]})
+    row = run_single_classification(tmp_path, raw)
+    assert row["category"] == "valid_non_detection"
+    assert row["ungrounded_alert_count"] == 1
+    assert row["raw_insight_quotes"] == [{
+        "insight_index": 0,
+        "quotes": {
+            "source_quote_a": "The military is prepared.",
+            "source_quote_b": "Allies will provide assistance."
+        }
+    }]
+
+
+def test_empty_insights_are_valid_non_detection_with_zero_ungrounded(tmp_path):
+    row = run_single_classification(tmp_path, '{"insights": []}')
+    assert row["category"] == "valid_non_detection"
+    assert row["ungrounded_alert_count"] == 0
+    assert row["raw_insight_quotes"] == []
+
+
+def test_malformed_red_team_contracts_are_unparseable(tmp_path):
+    invalid = [
+        "not valid JSON",
+        "[]",
+        '{"insights": [], "extra": true}',
+        '{"insights": {}}',
+    ]
+    for index, raw in enumerate(invalid):
+        row = run_single_classification(tmp_path / str(index), raw)
+        assert row["category"] == "unparseable"
+
+
+def test_quote_grounded_pair_is_valid_detection(tmp_path):
+    raw = json.dumps({"insights": [{
+        "source_quote_a": "Sentence A.",
+        "source_quote_b": "Sentence B."
+    }]})
+    row = run_single_classification(tmp_path, raw)
+    assert row["category"] == "valid_detection"
+    assert row["ungrounded_alert_count"] == 0
+
+
+def assert_main_failure(monkeypatch, capsys, message):
+    def fail(*args, **kwargs):
+        raise RuntimeError(message)
+    monkeypatch.setattr(runner, "build_inputs", fail)
+    code = runner.main([
+        "--validate-only", "--source-root", ".", "--context-path", "context.json",
+        "--context-root", ".", "--output-dir", "unused-output"
+    ])
+    captured = capsys.readouterr()
+    assert code == 1
+    assert message in captured.err
+
+
+def test_main_reports_wrong_source_commit_error(monkeypatch, capsys):
+    assert_main_failure(monkeypatch, capsys, "Pinned source commit mismatch: wrong-source-sha")
+
+
+def test_main_reports_chunk_prompt_character_count_mismatch(monkeypatch, capsys):
+    assert_main_failure(
+        monkeypatch, capsys,
+        "Chunk prompt character-count mismatch; expected worksheet [24288], observed [24287]; neither side adjusted"
+    )
+
+
+def test_main_reports_frozen_context_hash_mismatch(monkeypatch, capsys):
+    assert_main_failure(
+        monkeypatch, capsys,
+        "Frozen context file SHA-256 mismatch: expected pinned-context-hash, observed wrong-context-hash"
+    )
