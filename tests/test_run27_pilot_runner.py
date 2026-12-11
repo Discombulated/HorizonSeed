@@ -152,7 +152,7 @@ def test_offline_analyzer_reports_repeat_spans_and_failure_rates(tmp_path):
         ("chunk-0", 3, '{"insights":[{"source_quote_a":"The U.S. military is ready.","source_quote_b":"Partners will contribute."}]}', "h3", 500, "private/Model-B"),
         ("whole-document", 1, '{"insights":[{"source_quote_a":"The U.S. military is ready.","source_quote_b":"Allies will help.","explanation":"first wording"}]}', "h4", 200, "private/Model-A"),
         ("whole-document", 2, '{"insights":[{"source_quote_a":"The U.S. military is ready.","source_quote_b":"Allies will help.","explanation":"second wording"}]}', "h5", 200, "private/Model-A"),
-        ("whole-document", 3, '{"insights":[{"source_quote_a":"The U.S. military is ready.","source_quote_b":"Allies will help.","explanation":"third wording"}]}', "h6", 200, "private/Model-A"),
+        ("whole-document", 3, '{"insights":[{"source_quote_a":"The U.S. military is ready.","source_quote_b":"Allies will help.","explanation":"third wording"},{"source_quote_a":"military is prepared","source_quote_b":"allies assist"}]}', "h6", 200, "private/Model-A"),
     ]
     for i, (chunk_id, repeat, raw, digest, status, model) in enumerate(outputs, 1):
         rid = f"request-{i}"
@@ -179,7 +179,7 @@ def test_offline_analyzer_reports_repeat_spans_and_failure_rates(tmp_path):
     whole = report["per_input_repeat_comparison"]["whole-document"]
     assert whole["exact_raw_output_identity_across_three_repeats"] is False
     assert whole["quote_grounded_span_set_identity_across_three_repeats"] is True
-    assert whole["ungrounded_alert_count_by_repeat"] == [0, 0, 0]
+    assert whole["ungrounded_alert_count_by_repeat"] == [0, 0, 1]
 
 
 def test_quote_pair_order_does_not_change_grounded_span_set():
