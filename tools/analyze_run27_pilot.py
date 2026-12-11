@@ -40,6 +40,16 @@ def distribution(values):
  vals=[float(x) for x in values if x is not None]
  if not vals:return {"n":0,"min":None,"median":None,"mean":None,"max":None}
  return {"n":len(vals),"min":min(vals),"median":statistics.median(vals),"mean":statistics.mean(vals),"max":max(vals)}
+def repeat_identity(rows, values, span_sets=False):
+ if len(rows)!=3:return None
+ if any(row.get("category") in {"unparseable","transport_failure"} for row in rows):
+  return "not_evaluable"
+ if span_sets and any(not isinstance(row.get("parsed"),dict)
+                       or not isinstance(row["parsed"].get("insights"),list) for row in rows):
+  return "not_evaluable"
+ if not span_sets and any(not isinstance(value,str) or not value for value in values):
+  return "not_evaluable"
+ return len({json.dumps(value,ensure_ascii=False,sort_keys=True) for value in values})==1
 def analyze(root: Path):
  schedule=json.loads((root/"schedule.json").read_text(encoding="utf-8"))
  inputs=json.loads((root/"inputs.json").read_text(encoding="utf-8"))
@@ -69,11 +79,11 @@ def analyze(root: Path):
   hashes=[x.get("raw_content_sha256") for x in rows]
   span_sets=[grounded_spans(x.get("parsed"),item["source_text"]) for x in rows]
   ungrounded_counts=[x.get("ungrounded_alert_count",ungrounded_count(x.get("parsed"),item["source_text"])) for x in rows]
-  raw_identity=(len(rows)==3 and all(isinstance(h,str) and h for h in hashes) and len(set(hashes))==1)
-  span_identity=(len(rows)==3 and len({json.dumps(x,ensure_ascii=False,sort_keys=True) for x in span_sets})==1)
+  raw_identity=repeat_identity(rows,hashes)
+  span_identity=repeat_identity(rows,span_sets,span_sets=True)
   repeats[chunk_id]={"records":len(rows),
-   "exact_raw_output_identity_across_three_repeats":raw_identity if len(rows)==3 else None,
-   "quote_grounded_span_set_identity_across_three_repeats":span_identity if len(rows)==3 else None,
+   "exact_raw_output_identity_across_three_repeats":raw_identity,
+   "quote_grounded_span_set_identity_across_three_repeats":span_identity,
    "raw_content_sha256_by_repeat":hashes,
    "quote_grounded_alert_spans_by_repeat":span_sets,
    "ungrounded_alert_count_by_repeat":ungrounded_counts}
