@@ -42,7 +42,7 @@ def distribution(values):
  return {"n":len(vals),"min":min(vals),"median":statistics.median(vals),"mean":statistics.mean(vals),"max":max(vals)}
 def repeat_identity(rows, values, span_sets=False):
  if len(rows)!=3:return None
- if any(row.get("category") in {"unparseable","transport_failure"} for row in rows):
+ if span_sets and any(row.get("category") in {"unparseable","transport_failure"} for row in rows):
   return "not_evaluable"
  if span_sets and any(not isinstance(row.get("parsed"),dict)
                        or not isinstance(row["parsed"].get("insights"),list) for row in rows):
