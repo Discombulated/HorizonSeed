@@ -607,12 +607,15 @@ The primary outcome is the **per-placement detection proportion across that plac
 
 ### Validity and analyzability
 
-A **valid repeat** for a placement requires **all six calls** in that repeat to be valid. If any of the six calls is invalid, that repeat is invalid. A non-detection counts only for a valid repeat.
+**Validity is assessed separately by mode.** A chunked-mode repeat for a placement is valid when all five chunk calls for that placement-repeat are valid. A whole-document-mode repeat for that placement is valid when its single whole-document call is valid. A failure in one mode does not invalidate the other mode's repeat for the same placement. A non-detection counts only for a valid repeat in that mode.
 
-- Each plant cell has five placements × three scheduled repeats = **15 scheduled placement-repeats**. A cell is **unanalyzable if fewer than 80% of those repeats are valid**; equivalently, at least 12 of 15 must be valid for the cell to be analyzable.
-- Report valid repeats per placement (0–3), not just a cell-level aggregate. Invalid repeats are not non-detections.
-- C1, C2, C3, and the untouched baseline are single items with three scheduled repeats each. Report an item as **unanalyzable if fewer than two of its three repeats are valid**.
-- Transport/HTTP failure and unparseable output remain separately reported. The pilot's zero transport/HTTP failures and zero unparseable responses do not change the frozen halt rules.
+- Each plant cell has five placements × three scheduled repeats = **15 scheduled placement-repeats per mode**. Assess the 80% threshold separately for each mode. A cell-mode is **unanalyzable if fewer than 80% of that mode's 15 repeats are valid**; equivalently, at least 12 of 15 must be valid in that mode.
+- Report valid repeats per placement separately for chunked and whole-document modes (0–3 each). Invalid repeats are not non-detections. Do not require a placement's two modes to have matching validity.
+- C1, C2, C3, and the untouched baseline are single items with three scheduled repeats each. Assess each mode separately; report that item-mode as **unanalyzable if fewer than two of its three repeats are valid**.
+- The primary outcome remains the per-placement detection proportion across valid repeats **within each mode**, averaged across placements within the cell. Report the contributing placement count separately by mode. Repeats remain dependent observations of the same placement, not independent trials.
+- Transport/HTTP failure and unparseable output remain separately reported and continue to feed the existing run-level halt rules using their already specified denominators. The pilot's zero transport/HTTP failures and zero unparseable responses do not change those halt rules.
+
+This is a pre-main-run validity amendment selected before any main-run data exist. It supersedes the all-six-calls-per-repeat and pooled-across-modes validity language in earlier protocol amendments. It does not change p=5, r=3, the 972-request cap, the zero-retry/zero-repair rule, the plant/control eligibility rules, or any sampling input.
 
 ### Pilot-derived planning estimates
 
