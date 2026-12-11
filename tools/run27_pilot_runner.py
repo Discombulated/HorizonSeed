@@ -336,7 +336,12 @@ def execute_schedule(prepared: dict[str,Any],output_dir: Path,client: Any,mode: 
     raw=content_fn(response)
     category,parsed,spans,ungrounded_count,raw_quotes=classify_response(raw,prepared["source"]["parser"],item["source_text"])
    except Exception as exc:
-    category="unparseable"; failure_kind="response_envelope_or_red_team_json_contract"
+    error_status=field(exc,"status_code")
+    if (isinstance(status,int) and status>=400) or (isinstance(error_status,int) and error_status>=400):
+     category="transport_failure"; failure_kind="response_http_error"
+     if status is None: status=error_status
+    else:
+     category="unparseable"; failure_kind="response_envelope_or_red_team_json_contract"
     error=redact_error(exc,secret)
     if raw is None:
      http_response=field(raw_response,"http_response")
