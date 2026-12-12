@@ -49,8 +49,17 @@ def synthetic_full_run():
         for repeat in (1, 2, 3):
             for mode, indices in (("chunked", range(5)), ("whole_document", ("whole",))):
                 for chunk in indices:
-                    ident = f"{doc['id']}|rep{repeat}|{mode}|{chunk}"
-                    rows.append({"identity": ident, "chunk_index": chunk})
+                    chunk_index = str(chunk) if mode == "chunked" else "whole"
+                    ident = f"{doc['id']}|rep{repeat}|{mode}|{chunk_index}"
+                    rows.append({
+                        "identity": ident, "doc_id": doc["id"],
+                        "doc_sha256": "0" * 64, "repeat": repeat,
+                        "mode": mode, "chunk_index": chunk_index,
+                        "chunk_span": [chunk * 14720, chunk * 14720 + 16000] if mode == "chunked" else [0, 63020],
+                        "prompt_sha256": "1" * 64, "prompt_chars": 100,
+                        "schedule_order": len(rows),
+                        "sort_digest": f"{len(rows):064x}",
+                    })
                     ev = event(ident)
                     events.append(ev)
                     payloads[ident] = {k: ev[k] for k in ("category", "http_status", "raw_content")}
@@ -144,6 +153,63 @@ class ScorerTests(unittest.TestCase):
                                  "C3": {"sentence": "C3"}}}
         with self.assertRaises(scorer.ScoringError):
             scorer.registry_pairs(plant, sampling)
+
+    def test_synthetic_schedule_rows_match_real_row_format_string_chunk_indices(self):
+        schedule, *_ = synthetic_full_run()
+        self.assertEqual(set(schedule), {"requests"})
+        required = {"identity", "doc_id", "doc_sha256", "repeat", "mode",
+                    "chunk_index", "chunk_span", "prompt_sha256", "prompt_chars",
+                    "schedule_order", "sort_digest"}
+        self.assertEqual(len(schedule["requests"]), 972)
+        for row in schedule["requests"]:
+            self.assertEqual(set(row), required)
+            self.assertIsInstance(row["repeat"], int)
+            self.assertIsInstance(row["chunk_index"], str)
+            if row["mode"] == "chunked":
+                self.assertIn(row["chunk_index"], {"0", "1", "2", "3", "4"})
+            else:
+                self.assertEqual(row["chunk_index"], "whole")
+        grouped = scorer.request_groups(schedule)
+        self.assertEqual(len(grouped), 54)
+
+    def test_score_all_cell_threshold_11_of_15_vs_12_of_15(self):
+        def run_with_invalid_repeats(invalid_count):
+            args = list(synthetic_full_run())
+            ledger, payloads = args[4], args[5]
+            target_docs = sorted(d["id"] for d in args[1]["documents"]
+                                 if d.get("kind") == "plant"
+                                 and d.get("family") == "P1" and d.get("bin") == "far")
+            selected = [(doc_id, repeat) for doc_id in target_docs
+                        for repeat in (1, 2, 3)][:invalid_count]
+            for doc_id, repeat in selected:
+                identity = f"{doc_id}|rep{repeat}|chunked|0"
+                for event_row in ledger:
+                    if event_row["identity"] == identity:
+                        event_row["category"] = "unparseable"
+                        payloads[identity]["category"] = "unparseable"
+                        break
+                else:
+                    self.fail(f"Missing synthetic ledger event: {identity}")
+            return scorer.score_all(*args)
+
+        eleven = run_with_invalid_repeats(4)
+        twelve = run_with_invalid_repeats(3)
+        def target_cell(result):
+            return next(cell for cell in result["cells"]
+                        if cell["family"] == "P1"
+                        and cell["distance_bin"] == "far"
+                        and cell["mode"] == "chunked")
+        cell11, cell12 = target_cell(eleven), target_cell(twelve)
+        self.assertEqual(cell11["valid_repeats"], 11)
+        self.assertEqual(cell11["invalid_repeats"], 4)
+        self.assertEqual(cell11["threshold"], 12)
+        self.assertFalse(cell11["analyzable"])
+        self.assertIsNone(cell11["detections"])
+        self.assertEqual(cell12["valid_repeats"], 12)
+        self.assertEqual(cell12["invalid_repeats"], 3)
+        self.assertEqual(cell12["threshold"], 12)
+        self.assertTrue(cell12["analyzable"])
+        self.assertEqual(len(cell12["placement_rates"]), 5)
 
     def test_determinism_byte_identical(self):
         args = synthetic_full_run()
