@@ -2,7 +2,7 @@
 
 ## Freeze boundary
 
-This scorer is a separate, deterministic post-run stage. The scoring rules and implementation are being frozen on this branch before any Run 27 v2.6 main-run output is available for inspection. Do not change scoring code or thresholds after output is observed. The runner's run-time classification is bookkeeping only; it is not the primary outcome.
+This scorer is a separate, deterministic post-run stage. The scoring rules and implementation were frozen on this branch before any Run 27 v2.6 main-run output was available for inspection. Do not change scoring code or thresholds after output is observed. The runner's run-time classification is bookkeeping only; it is not the primary outcome.
 
 This branch is code, tests, and documentation only. It makes no model calls, reads no `NVIDIA_API_KEY`, uses no network, does not modify inputs, does not activate v2.6, and does not dispatch workflows.
 
