@@ -367,6 +367,11 @@ def load_hashed_inputs(root: Path, hashes_path: Path) -> tuple:
     return schedule, manifest, plant, sampling, ledger, responses
 
 
+def encode_result(result: dict) -> bytes:
+    return (json.dumps(result, ensure_ascii=False, sort_keys=True,
+                       separators=(",", ":")) + "\n").encode("utf-8")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input-root", type=Path, required=True)
@@ -376,9 +381,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         loaded = load_hashed_inputs(args.input_root, args.input_hashes)
         result = score_all(*loaded)
-        encoded = (json.dumps(result, ensure_ascii=False, sort_keys=True,
-                              separators=(",", ":")) + "\n").encode("utf-8")
-        args.output.write_bytes(encoded)
+        args.output.write_bytes(encode_result(result))
         return 0
     except (OSError, ScoringError, KeyError, TypeError, ValueError) as exc:
         print(f"SCORING_HALTED: {exc}", file=sys.stderr)
