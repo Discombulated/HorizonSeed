@@ -72,8 +72,8 @@ def insight_detects(content: str, sentence: str, partner: str) -> bool:
         qb = insight.get("source_quote_b")
         if not isinstance(qa, str) or not isinstance(qb, str):
             continue
-        evidence = qa + " " + qb
-        if contains_contiguous(evidence, sentence) and contains_contiguous(evidence, partner):
+        if ((contains_contiguous(qa, sentence) or contains_contiguous(qb, sentence))
+                and (contains_contiguous(qa, partner) or contains_contiguous(qb, partner)):
             return True
     return False
 
