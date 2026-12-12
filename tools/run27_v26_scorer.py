@@ -263,18 +263,27 @@ def score_all(schedule: dict, manifest: dict, plant_registry: dict,
         if cid not in ("C1", "C2", "C3"):
             raise ScoringError(f"Unknown control id: {cid}")
         for mode in MODES:
-            control_rows.append(score_item(cid, cid, pairs, grouped, finished, mode, control))
+            control_rows.append(score_item(cid, cid, pairs, grouped, finished, mode, None))
     baseline = baselines[0]
     baseline_rows = []
     any_family = {}
     for family in FAMILIES:
         for mode in MODES:
-            row = score_item(baseline["id"], family, pairs, grouped, finished, mode, baseline)
+            row = score_item(baseline["id"], family, pairs, grouped, finished, mode, None)
             baseline_rows.append(row)
             any_family.setdefault(mode, {})[family] = row["detections"]
-    any_counts = {mode: (sum(v or 0 for v in any_family[mode].values())
-                         if all(v is not None for v in any_family[mode].values()) else None)
-                  for mode in MODES}
+    any_counts = {}
+    for mode in MODES:
+        rows_for_mode = [r for r in baseline_rows if r["mode"] == mode]
+        if not all(r["analyzable"] for r in rows_for_mode):
+            any_counts[mode] = None
+        else:
+            by_repeat = {n: [next(x for x in r["repeat_results"] if x["repeat"] == n)
+                             for r in rows_for_mode] for n in (1, 2, 3)}
+            any_counts[mode] = sum(
+                any(x["detection"] is True for x in repeat_rows)
+                for repeat_rows in by_repeat.values()
+            )
     return {"schema_version": "run27-v26-scoring-v1",
             "input_pins": {"plant_registry_sha256": PLANT_SHA256,
                            "sampling_registry_sha256": SAMPLING_SHA256,
