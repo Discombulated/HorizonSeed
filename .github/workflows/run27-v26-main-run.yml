@@ -64,7 +64,7 @@ jobs:
           test "$(git rev-parse HEAD:tools/run27_pilot_runner.py)" = "6b46e6f8a107db98ef5b38751d23950bcdb42f26"
           test "$(git rev-parse HEAD:docs/experiments/run27-v26-stage2/generate_stage2.py)" = "a86e7c78bc561fe5cae8dc23311ebfbb6af79059"
           test "$(git rev-parse HEAD:docs/experiments/run27-v26-stage2/verify_stage2.py)" = "51cc5de5db10c9867e767035dd20ca2bcf726fac"
-          test "$(git rev-parse HEAD:docs/experiments/run27-v26-fixtures/manifest.json)" = "b55ea99f8e82d110e5499f6b25fc07807f4e7d0f"
+          test "$(git rev-parse HEAD:docs/experiments/run27-v26-fixtures/manifest.json)" = "b55ea99f8e82d110e549f66cf56ebb38ead46d79"
           test "$(git rev-parse HEAD:docs/experiments/run27-v26-sampling-registry-v1.json)" = "df43ac5ac5502697f977cbaf34918105490bd342"
 
       - name: Checkout pinned source
