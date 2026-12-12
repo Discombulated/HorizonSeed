@@ -151,7 +151,7 @@ def request_groups(schedule: dict) -> dict[str, dict[int, dict[str, list[dict]]]
             if set(modes) != set(MODES):
                 raise ScoringError(f"Missing mode for {doc_id} repeat {repeat_no}")
             chunk_rows = modes["chunked"]
-            if len(chunk_rows) != 5 or {r.get("chunk_index") for r in chunk_rows} != {0, 1, 2, 3, 4}:
+            if len(chunk_rows) != 5 or {str(r.get("chunk_index")) for r in chunk_rows} != {"0", "1", "2", "3", "4"}:
                 raise ScoringError(f"Chunked repeat is not exactly five chunks: {doc_id} rep{repeat_no}")
             if len(modes["whole_document"]) != 1:
                 raise ScoringError(f"Whole-document repeat is not exactly one call: {doc_id} rep{repeat_no}")
@@ -340,6 +340,7 @@ def score_all(schedule: dict, manifest: dict, plant_registry: dict,
                                       "C1 reported separately from C2 and C3"],
             "repeats_are_dependent_observations": True,
             "p_values_or_significance_claims": False,
+            "cells": cell_rows,
             "plant_placements": plant_rows,
             "controls": control_rows,
             "baseline_by_family": baseline_rows,
