@@ -158,16 +158,20 @@ class HaltBoundaryTests(unittest.TestCase):
         self.assertEqual(runner.halt_check(events)["rule"], "finish_reason_length_rate")
 
     def test_five_consecutive_failures_halt_including_unparseable(self):
-        events = event_set(4)
-        events.extend(event_set(1, category="unparseable"))
+        events = event_set(4, category="transport_failure", status=None)
+        events.append(finished(
+            "request-5", 5, category="unparseable", status=200
+        ))
+        self.assertEqual(len(events), 5)
         self.assertEqual(runner.halt_check(events)["rule"], "consecutive_failure_count")
 
     def test_interrupted_slots_count_as_failed_for_consecutive_rule(self):
-        events = event_set(4)
+        events = event_set(4, category="transport_failure", status=None)
         events.append(finished(
             "interrupted-5", 5, category="transport_failure", status=None
         ))
         events[-1]["failure_kind"] = "interrupted_before_completion"
+        self.assertEqual(len(events), 5)
         self.assertEqual(runner.halt_check(events)["rule"], "consecutive_failure_count")
 
     def test_ten_cumulative_429_or_5xx_halt(self):
@@ -231,7 +235,7 @@ class RunIntegrationTests(unittest.TestCase):
             "prompt_sha256": "a" * 64,
         }
 
-    def execute(self, client=None, *, resume=False, schedule=None, output=None):
+    def execute(self, client=None, *, key="test-secret", resume=False, schedule=None, output=None):
         return runner.run(
             schedule or self.schedule,
             self.prompts,
@@ -239,7 +243,7 @@ class RunIntegrationTests(unittest.TestCase):
             self.source,
             output or self.output,
             client or SDKShapedMockClient(),
-            "test-secret",
+            key,
             FakePilot,
             resume,
         )
@@ -305,7 +309,7 @@ class RunIntegrationTests(unittest.TestCase):
     def test_sdk_error_secret_is_redacted_from_ledger_and_raw_response(self):
         secret = "nvidia-secret-value"
         client = SDKShapedMockClient(error=f"provider rejected key {secret}")
-        self.execute(client)
+        self.execute(client, key=secret)
         for path in [self.output / "ledger.jsonl", self.output / "raw-responses" / "0001.json"]:
             data = path.read_text(encoding="utf-8")
             self.assertNotIn(secret, data)
