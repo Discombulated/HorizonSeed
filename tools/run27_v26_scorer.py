@@ -188,7 +188,8 @@ def score_repeat(rows: list[dict], finished: dict[str, dict], mode: str,
 
 
 def score_item(doc_id: str, label: str, pairs: dict, grouped: dict,
-               finished: dict[str, dict], mode: str, placement: dict | None = None) -> dict:
+               finished: dict[str, dict], mode: str, placement: dict | None = None,
+               threshold_override: int | None = None) -> dict:
     pair = pairs[label]
     repeats = grouped.get(doc_id)
     if repeats is None:
