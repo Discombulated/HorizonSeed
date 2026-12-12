@@ -143,7 +143,7 @@ def request_groups(schedule: dict) -> dict[str, dict[int, dict[str, list[dict]]]
             raise ScoringError(f"Duplicate request identity: {identity}")
         seen.add(identity)
         grouped.setdefault(doc_id, {}).setdefault(repeat_no, {}).setdefault(mode, []).append(row)
-    for doc_id, repeats in grouped.items():
+    if len(grouped) != 54:\n        raise ScoringError("Request schedule must cover exactly 54 documents")\n    for doc_id, repeats in grouped.items():
         if set(repeats) != {1, 2, 3}:
             raise ScoringError(f"Document {doc_id} does not have exactly three repeats")
         for repeat_no, modes in repeats.items():
@@ -202,7 +202,7 @@ def score_item(doc_id: str, label: str, pairs: dict, grouped: dict,
         result["repeat"] = repeat_no
         repeat_results.append(result)
     valid_count = sum(x["valid"] for x in repeat_results)
-    threshold = 2 if label in ("C1", "C2", "C3", "BASELINE") else 1
+    threshold = threshold_override if threshold_override is not None else (2 if label in ("C1", "C2", "C3", "BASELINE") else 1)
     analyzable = valid_count >= threshold
     detections = sum(x["detection"] is True for x in repeat_results)
     rate = detections / valid_count if analyzable and valid_count else None
@@ -268,10 +268,13 @@ def score_all(schedule: dict, manifest: dict, plant_registry: dict,
         for key in ("category", "http_status", "raw_content"):
             if payload.get(key) != finished[identity].get(key):
                 raise ScoringError(f"Ledger/response disagreement for {identity}: {key}")
+    for identity, event in finished.items():
+        if event.get("raw_content") is not None and identity not in response_payloads:
+            raise ScoringError(f"Missing response file for completed response: {identity}")
     docs = manifest.get("documents")
     if not isinstance(docs, list):
         raise ScoringError("Fixture manifest missing documents array")
-    placements = [d for d in docs if d.get("kind") == "plant"]
+    if {d.get("id") for d in docs} != set(grouped):\n        raise ScoringError("Fixture manifest document IDs do not exactly match the request schedule")\n    placements = [d for d in docs if d.get("kind") == "plant"]
     controls = [d for d in docs if d.get("kind") == "control"]
     baselines = [d for d in docs if d.get("kind") == "baseline" or d.get("id") == "BASELINE"]
     if len(placements) != 50 or len(controls) != 3 or len(baselines) != 1:
@@ -303,7 +306,7 @@ def score_all(schedule: dict, manifest: dict, plant_registry: dict,
     any_family = {}
     for family in FAMILIES:
         for mode in MODES:
-            row = score_item(baseline["id"], family, pairs, grouped, finished, mode, None)
+            row = score_item(baseline["id"], family, pairs, grouped, finished, mode, None, threshold_override=2)
             baseline_rows.append(row)
             any_family.setdefault(mode, {})[family] = row["detections"]
     any_counts = {}
