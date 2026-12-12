@@ -73,7 +73,7 @@ def insight_detects(content: str, sentence: str, partner: str) -> bool:
         if not isinstance(qa, str) or not isinstance(qb, str):
             continue
         if ((contains_contiguous(qa, sentence) or contains_contiguous(qb, sentence))
-                and (contains_contiguous(qa, partner) or contains_contiguous(qb, partner)):
+                and (contains_contiguous(qa, partner) or contains_contiguous(qb, partner))):
             return True
     return False
 
@@ -143,7 +143,9 @@ def request_groups(schedule: dict) -> dict[str, dict[int, dict[str, list[dict]]]
             raise ScoringError(f"Duplicate request identity: {identity}")
         seen.add(identity)
         grouped.setdefault(doc_id, {}).setdefault(repeat_no, {}).setdefault(mode, []).append(row)
-    if len(grouped) != 54:\n        raise ScoringError("Request schedule must cover exactly 54 documents")\n    for doc_id, repeats in grouped.items():
+    if len(grouped) != 54:
+        raise ScoringError("Request schedule must cover exactly 54 documents")
+    for doc_id, repeats in grouped.items():
         if set(repeats) != {1, 2, 3}:
             raise ScoringError(f"Document {doc_id} does not have exactly three repeats")
         for repeat_no, modes in repeats.items():
@@ -274,7 +276,9 @@ def score_all(schedule: dict, manifest: dict, plant_registry: dict,
     docs = manifest.get("documents")
     if not isinstance(docs, list):
         raise ScoringError("Fixture manifest missing documents array")
-    if {d.get("id") for d in docs} != set(grouped):\n        raise ScoringError("Fixture manifest document IDs do not exactly match the request schedule")\n    placements = [d for d in docs if d.get("kind") == "plant"]
+    if {d.get("id") for d in docs} != set(grouped):
+        raise ScoringError("Fixture manifest document IDs do not exactly match the request schedule")
+    placements = [d for d in docs if d.get("kind") == "plant"]
     controls = [d for d in docs if d.get("kind") == "control"]
     baselines = [d for d in docs if d.get("kind") == "baseline" or d.get("id") == "BASELINE"]
     if len(placements) != 50 or len(controls) != 3 or len(baselines) != 1:
