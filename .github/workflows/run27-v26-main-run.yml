@@ -1,0 +1,235 @@
+name: Run27 v2.6 main run
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_schedule_sha256:
+        description: "Type the frozen request-schedule SHA-256"
+        required: true
+        type: string
+      activation_record_sha256:
+        description: "SHA-256 of docs/experiments/run27-v26-activation-record.md"
+        required: true
+        type: string
+      terms_snapshot_before_recorded:
+        description: "Confirm the provider model-page and terms snapshot is recorded before execution"
+        required: true
+        type: choice
+        options:
+          - "no"
+          - "yes"
+      resume_approved:
+        description: "Explicit approval to restore and resume a prior interrupted attempt"
+        required: true
+        type: choice
+        options:
+          - "no"
+          - "yes"
+      prior_attempt_run_id:
+        description: "Required only when restoring a prior attempt artifact"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: run27-v26-main-run
+  cancel-in-progress: false
+
+jobs:
+  main-run:
+    name: Frozen Run 27 v2.6 execution
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Checkout workflow revision
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify code and frozen-input pins
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD:tools/run27_v26_main_runner.py)" = "e3220f27c27ac6daac2f98525b4c7ec786ba80cd"
+          test "$(sha256sum tools/run27_v26_main_runner.py | cut -d ' ' -f1)" = "e6d1a607ffc9d155e7e6bdb530bc17023eeba36346bf96054503b7ef41f7c808"
+          test "$(git rev-parse HEAD:tools/run27_pilot_runner.py)" = "6b46e6f8a107db98ef5b38751d23950bcdb42f26"
+          test "$(git rev-parse HEAD:docs/experiments/run27-v26-stage2/generate_stage2.py)" = "a86e7c78bc561fe5cae8dc23311ebfbb6af79059"
+          test "$(git rev-parse HEAD:docs/experiments/run27-v26-stage2/verify_stage2.py)" = "51cc5de5db10c9867e767035dd20ca2bcf726fac"
+          test "$(git rev-parse HEAD:docs/experiments/run27-v26-fixtures/manifest.json)" = "b55ea99f8e82d110e5499f6b25fc07807f4e7d0f"
+          test "$(git rev-parse HEAD:docs/experiments/run27-v26-sampling-registry-v1.json)" = "df43ac5ac5502697f977cbaf34918105490bd342"
+
+      - name: Checkout pinned source
+        uses: actions/checkout@v4
+        with:
+          ref: 58431f346eba8d23f6d990a365ccd4e223bdaf82
+          path: source
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Checkout frozen Pass 1 context
+        uses: actions/checkout@v4
+        with:
+          ref: 52f244357f984220f854b85bccef9565f7d0c753
+          path: frozen-context
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify source and context commits
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C source rev-parse HEAD)" = "58431f346eba8d23f6d990a365ccd4e223bdaf82"
+          test "$(git -C frozen-context rev-parse HEAD)" = "52f244357f984220f854b85bccef9565f7d0c753"
+
+      - name: Preflight activation, schedule, and terms attestation
+        shell: bash
+        env:
+          CONFIRM_SCHEDULE_SHA256: ${{ inputs.confirm_schedule_sha256 }}
+          ACTIVATION_RECORD_SHA256: ${{ inputs.activation_record_sha256 }}
+          TERMS_SNAPSHOT_BEFORE_RECORDED: ${{ inputs.terms_snapshot_before_recorded }}
+        run: |
+          set -euo pipefail
+          test "$CONFIRM_SCHEDULE_SHA256" = "1778a65c3fff92a216751afa747f47a52be775baf782e38591cdb458fb420f65"
+          test "$TERMS_SNAPSHOT_BEFORE_RECORDED" = "yes"
+          activation_file="docs/experiments/run27-v26-activation-record.md"
+          test -f "$activation_file"
+          observed="$(sha256sum "$activation_file" | cut -d ' ' -f1)"
+          test "$observed" = "$ACTIVATION_RECORD_SHA256"
+          test "${#ACTIVATION_RECORD_SHA256}" -eq 64
+
+      - name: Refuse prior attempts unless restore and resume are approved
+        id: prior
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESUME_APPROVED: ${{ inputs.resume_approved }}
+          PRIOR_ATTEMPT_RUN_ID: ${{ inputs.prior_attempt_run_id }}
+        run: |
+          set -euo pipefail
+          previous_ids="$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/run27-v26-main-run.yml/runs?per_page=100" --jq '.workflow_runs[] | select(.id != (env.GITHUB_RUN_ID | tonumber)) | .id')"
+          if [[ -n "$previous_ids" ]]; then
+            test "$RESUME_APPROVED" = "yes" || { echo "Prior workflow attempts exist; explicit restore-and-resume approval is required." >&2; exit 1; }
+            test -n "$PRIOR_ATTEMPT_RUN_ID" || { echo "A prior attempt run ID is required for restore." >&2; exit 1; }
+            printf '%s\n' "$previous_ids" | grep -Fxq "$PRIOR_ATTEMPT_RUN_ID" || { echo "The supplied prior run ID is not a prior run of this workflow." >&2; exit 1; }
+            echo "restore=true" >> "$GITHUB_OUTPUT"
+          else
+            test "$RESUME_APPROVED" = "no" || { echo "Resume approval was supplied but no prior workflow attempt exists." >&2; exit 1; }
+            test -z "$PRIOR_ATTEMPT_RUN_ID" || { echo "A prior run ID was supplied but no prior attempt exists." >&2; exit 1; }
+            echo "restore=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Restore prior attempt artifact
+        if: ${{ steps.prior.outputs.restore == 'true' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: run27-v26-main-${{ inputs.prior_attempt_run_id }}
+          run-id: ${{ inputs.prior_attempt_run_id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/prior-attempt
+
+      - name: Restore prior ledger without replacing frozen inputs
+        if: ${{ steps.prior.outputs.restore == 'true' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -d "$RUNNER_TEMP/prior-attempt/main-run-output"
+          test -f "$RUNNER_TEMP/prior-attempt/main-run-output/ledger.jsonl"
+          mkdir -p main-run-output
+          cp -a "$RUNNER_TEMP/prior-attempt/main-run-output/." main-run-output/
+          if [[ -f main-run-output/halt-report.json ]]; then
+            echo "A halted run cannot be resumed." >&2
+            exit 1
+          fi
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install pinned OpenAI-compatible client dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check openai==1.109.1 httpx==0.28.1
+
+      - name: Compile runner, verifier, and tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m py_compile tools/run27_v26_main_runner.py tools/run27_pilot_runner.py docs/experiments/run27-v26-stage2/generate_stage2.py docs/experiments/run27-v26-stage2/verify_stage2.py tests/test_run27_v26_main_runner.py
+
+      - name: Run offline unit tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests -p 'test_run27_v26_main_runner.py' -v
+
+      - name: Generate Stage 2 schedule and contexts twice
+        shell: bash
+        run: |
+          set -euo pipefail
+          python docs/experiments/run27-v26-stage2/generate_stage2.py --repo "$GITHUB_WORKSPACE" --source-root "$GITHUB_WORKSPACE/source" --context-root "$GITHUB_WORKSPACE/frozen-context" --out "$RUNNER_TEMP/stage2-first"
+          python docs/experiments/run27-v26-stage2/generate_stage2.py --repo "$GITHUB_WORKSPACE" --source-root "$GITHUB_WORKSPACE/source" --context-root "$GITHUB_WORKSPACE/frozen-context" --out "$RUNNER_TEMP/stage2-second"
+          diff -qr "$RUNNER_TEMP/stage2-first" "$RUNNER_TEMP/stage2-second"
+          python docs/experiments/run27-v26-stage2/verify_stage2.py --repo "$GITHUB_WORKSPACE" --source-root "$GITHUB_WORKSPACE/source" --context-root "$GITHUB_WORKSPACE/frozen-context" --out "$RUNNER_TEMP/stage2-first"
+          python tools/run27_v26_main_runner.py --verify-inputs "$RUNNER_TEMP/stage2-first"
+          mkdir -p stage2-output
+          cp -a "$RUNNER_TEMP/stage2-first/." stage2-output/
+
+      - name: Network-free synthetic mock dry run
+        shell: bash
+        run: |
+          set -euo pipefail
+          python tools/run27_v26_main_runner.py --dry-run --schedule-dir stage2-output --output-dir synthetic-dry-run
+          test -f synthetic-dry-run/synthetic-dry-run.json
+          grep -q "SYNTHETIC MOCK DRY RUN" synthetic-dry-run/synthetic-dry-run.json
+
+      - name: Execute frozen main run
+        env:
+          RUN27_MAIN_EXECUTE_ALLOWED: "1"
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "::add-mask::${{ secrets.NVIDIA_API_KEY }}"
+          resume_args=()
+          if [[ "${{ inputs.resume_approved }}" == "yes" ]]; then
+            resume_args+=(--resume-approved)
+          fi
+          python tools/run27_v26_main_runner.py --execute --schedule-dir stage2-output --fixture-root docs/experiments/run27-v26-fixtures --source-root source --output-dir main-run-output "${resume_args[@]}"
+
+      - name: Prepare audit package
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p main-run-output
+          cp -a synthetic-dry-run main-run-output/ 2>/dev/null || true
+          mkdir -p main-run-output/frozen-inputs
+          if [[ -d stage2-output ]]; then
+            cp -a stage2-output/. main-run-output/frozen-inputs/
+          fi
+          if [[ -f main-run-output/ledger.jsonl ]]; then
+            sha256sum main-run-output/ledger.jsonl > main-run-output/ledger.sha256
+          fi
+          mkdir -p audit-package
+          cp -a main-run-output audit-package/
+
+      - name: Upload audit artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: run27-v26-main-${{ github.run_id }}
+          path: |
+            audit-package/
+          if-no-files-found: warn
+          retention-days: 90
