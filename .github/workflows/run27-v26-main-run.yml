@@ -64,7 +64,7 @@ jobs:
           test "$(git rev-parse HEAD:tools/run27_pilot_runner.py)" = "6b46e6f8a107db98ef5b38751d23950bcdb42f26"
           test "$(git rev-parse HEAD:docs/experiments/run27-v26-stage2/generate_stage2.py)" = "a86e7c78bc561fe5cae8dc23311ebfbb6af79059"
           test "$(git rev-parse HEAD:docs/experiments/run27-v26-stage2/verify_stage2.py)" = "51cc5de5db10c9867e767035dd20ca2bcf726fac"
-          test "$(git rev-parse HEAD:docs/experiments/run27-v26-fixtures/manifest.json)" = "b55ea99f8e82d110e549f66cf56ebb38ead46d79"
+          test "$(git rev-parse HEAD:docs/experiments/run27-v26-fixtures/manifest.json)" = "b55ea99f8e82d110e5499f6b25fc07807f4e7d0f"
           test "$(git rev-parse HEAD:docs/experiments/run27-v26-sampling-registry-v1.json)" = "df43ac5ac5502697f977cbaf34918105490bd342"
 
       - name: Checkout pinned source
@@ -121,7 +121,19 @@ jobs:
             [[ -n "$run_id" ]] || continue
             execute_step_count="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/jobs?per_page=100" --jq '[.jobs[]?.steps[]? | select(.name == "Execute frozen main run") | select(.started_at != null or (.conclusion == "success" or .conclusion == "failure" or .conclusion == "cancelled"))] | length')"
             if [[ "$execute_step_count" -gt 0 ]]; then
-              started_ids+="$run_id"
+              started_ids+="$run_id"$'\n'
+            fi
+          done <<< "$previous_ids"
+          if [[ -n "$started_ids" ]]; then
+            test "$RESUME_APPROVED" = "yes" || { echo "An earlier execute step started; explicit restore-and-resume approval is required." >&2; exit 1; }
+            test -n "$PRIOR_ATTEMPT_RUN_ID" || { echo "A prior execute run ID is required for restore." >&2; exit 1; }
+            printf '%s' "$started_ids" | grep -Fxq "$PRIOR_ATTEMPT_RUN_ID" || { echo "The supplied run did not start the execute step." >&2; exit 1; }
+            echo "restore=true" >> "$GITHUB_OUTPUT"
+          else
+            test "$RESUME_APPROVED" = "no" || { echo "Resume approval was supplied but no earlier execute step started." >&2; exit 1; }
+            test -z "$PRIOR_ATTEMPT_RUN_ID" || { echo "A prior run ID was supplied but no earlier execute step started." >&2; exit 1; }
+            echo "restore=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Restore prior attempt artifact
         if: ${{ steps.prior.outputs.restore == 'true' }}
@@ -197,126 +209,6 @@ jobs:
         run: |
           set -euo pipefail
           echo "::add-mask::$NVIDIA_API_KEY"
-          resume_args=()
-          if [[ "${{ inputs.resume_approved }}" == "yes" ]]; then
-            resume_args+=(--resume-approved)
-          fi
-          python tools/run27_v26_main_runner.py --execute --schedule-dir stage2-output --fixture-root docs/experiments/run27-v26-fixtures --source-root source --output-dir main-run-output "${resume_args[@]}"
-
-      - name: Prepare audit package
-        if: always()
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p main-run-output
-          cp -a synthetic-dry-run main-run-output/ 2>/dev/null || true
-          mkdir -p main-run-output/frozen-inputs
-          if [[ -d stage2-output ]]; then
-            cp -a stage2-output/. main-run-output/frozen-inputs/
-          fi
-          if [[ -f main-run-output/ledger.jsonl ]]; then
-            sha256sum main-run-output/ledger.jsonl > main-run-output/ledger.sha256
-          fi
-          mkdir -p audit-package
-          cp -a main-run-output audit-package/
-
-      - name: Upload audit artifacts
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: run27-v26-main-${{ github.run_id }}
-          path: |
-            audit-package/
-          if-no-files-found: warn
-          retention-days: 90
-\n'
-            fi
-          done <<< "$previous_ids"
-          if [[ -n "$started_ids" ]]; then
-            test "$RESUME_APPROVED" = "yes" || { echo "An earlier execute step started; explicit restore-and-resume approval is required." >&2; exit 1; }
-            test -n "$PRIOR_ATTEMPT_RUN_ID" || { echo "A prior execute run ID is required for restore." >&2; exit 1; }
-            printf '%s' "$started_ids" | grep -Fxq "$PRIOR_ATTEMPT_RUN_ID" || { echo "The supplied run did not start the execute step." >&2; exit 1; }
-            echo "restore=true" >> "$GITHUB_OUTPUT"
-          else
-            test "$RESUME_APPROVED" = "no" || { echo "Resume approval was supplied but no earlier execute step started." >&2; exit 1; }
-            test -z "$PRIOR_ATTEMPT_RUN_ID" || { echo "A prior run ID was supplied but no earlier execute step started." >&2; exit 1; }
-            echo "restore=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Restore prior attempt artifact
-        if: ${{ steps.prior.outputs.restore == 'true' }}
-        uses: actions/download-artifact@v4
-        with:
-          name: run27-v26-main-${{ inputs.prior_attempt_run_id }}
-          run-id: ${{ inputs.prior_attempt_run_id }}
-          github-token: ${{ github.token }}
-          path: ${{ runner.temp }}/prior-attempt
-
-      - name: Restore prior ledger without replacing frozen inputs
-        if: ${{ steps.prior.outputs.restore == 'true' }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          test -d "$RUNNER_TEMP/prior-attempt/main-run-output"
-          test -f "$RUNNER_TEMP/prior-attempt/main-run-output/ledger.jsonl"
-          mkdir -p main-run-output
-          cp -a "$RUNNER_TEMP/prior-attempt/main-run-output/." main-run-output/
-          if [[ -f main-run-output/halt-report.json ]]; then
-            echo "A halted run cannot be resumed." >&2
-            exit 1
-          fi
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-
-      - name: Install pinned OpenAI-compatible client dependencies
-        shell: bash
-        run: |
-          set -euo pipefail
-          python -m pip install --disable-pip-version-check openai==1.109.1 httpx==0.28.1
-
-      - name: Compile runner, verifier, and tests
-        shell: bash
-        run: |
-          set -euo pipefail
-          python -m py_compile tools/run27_v26_main_runner.py tools/run27_pilot_runner.py docs/experiments/run27-v26-stage2/generate_stage2.py docs/experiments/run27-v26-stage2/verify_stage2.py tests/test_run27_v26_main_runner.py
-
-      - name: Run offline unit tests
-        shell: bash
-        run: |
-          set -euo pipefail
-          python -m unittest discover -s tests -p 'test_run27_v26_main_runner.py' -v
-
-      - name: Generate Stage 2 schedule and contexts twice
-        shell: bash
-        run: |
-          set -euo pipefail
-          python docs/experiments/run27-v26-stage2/generate_stage2.py --repo "$GITHUB_WORKSPACE" --source-root "$GITHUB_WORKSPACE/source" --context-root "$GITHUB_WORKSPACE/frozen-context" --out "$RUNNER_TEMP/stage2-first"
-          python docs/experiments/run27-v26-stage2/generate_stage2.py --repo "$GITHUB_WORKSPACE" --source-root "$GITHUB_WORKSPACE/source" --context-root "$GITHUB_WORKSPACE/frozen-context" --out "$RUNNER_TEMP/stage2-second"
-          diff -qr "$RUNNER_TEMP/stage2-first" "$RUNNER_TEMP/stage2-second"
-          python docs/experiments/run27-v26-stage2/verify_stage2.py --repo "$GITHUB_WORKSPACE" --source-root "$GITHUB_WORKSPACE/source" --context-root "$GITHUB_WORKSPACE/frozen-context" --out "$RUNNER_TEMP/stage2-first"
-          python tools/run27_v26_main_runner.py --verify-inputs "$RUNNER_TEMP/stage2-first"
-          mkdir -p stage2-output
-          cp -a "$RUNNER_TEMP/stage2-first/." stage2-output/
-
-      - name: Network-free synthetic mock dry run
-        shell: bash
-        run: |
-          set -euo pipefail
-          python tools/run27_v26_main_runner.py --dry-run --schedule-dir stage2-output --output-dir synthetic-dry-run
-          test -f synthetic-dry-run/synthetic-dry-run.json
-          grep -q "SYNTHETIC MOCK DRY RUN" synthetic-dry-run/synthetic-dry-run.json
-
-      - name: Execute frozen main run
-        env:
-          RUN27_MAIN_EXECUTE_ALLOWED: "1"
-          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          echo "::add-mask::${{ secrets.NVIDIA_API_KEY }}"
           resume_args=()
           if [[ "${{ inputs.resume_approved }}" == "yes" ]]; then
             resume_args+=(--resume-approved)
