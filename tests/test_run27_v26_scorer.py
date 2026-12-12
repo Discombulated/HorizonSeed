@@ -31,6 +31,7 @@ def make_group(doc_id, invalid_chunks=(), invalid_whole=()):
 
 
 def synthetic_full_run():
+    # Entirely synthetic documents, schedule rows, ledger events, and response payloads.
     docs = []
     viable = (("P1", "same_paragraph"), ("P1", "same_chunk"),
               ("P1", "adjacent_chunks"), ("P1", "far"),
@@ -55,7 +56,7 @@ def synthetic_full_run():
                         "identity": ident, "doc_id": doc["id"],
                         "doc_sha256": "0" * 64, "repeat": repeat,
                         "mode": mode, "chunk_index": chunk_index,
-                        "chunk_span": [chunk * 14720, chunk * 14720 + 16000] if mode == "chunked" else [0, 63020],
+                        "chunk_span": [chunk * 14720, min(chunk * 14720 + 16000, 63020)] if mode == "chunked" else [0, 63020],
                         "prompt_sha256": "1" * 64, "prompt_chars": 100,
                         "schedule_order": len(rows),
                         "sort_digest": f"{len(rows):064x}",
@@ -165,6 +166,8 @@ class ScorerTests(unittest.TestCase):
             self.assertEqual(set(row), required)
             self.assertIsInstance(row["repeat"], int)
             self.assertIsInstance(row["chunk_index"], str)
+            self.assertIsInstance(row["chunk_span"], list)
+            self.assertEqual(len(row["chunk_span"]), 2)
             if row["mode"] == "chunked":
                 self.assertIn(row["chunk_index"], {"0", "1", "2", "3", "4"})
             else:
