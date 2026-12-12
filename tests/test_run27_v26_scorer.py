@@ -81,7 +81,7 @@ class ScorerTests(unittest.TestCase):
             "plant sentence", "partner passage"))
 
     def test_whitespace_normalization_edge_cases(self):
-        self.assertTrue(scorer.contains_contiguous("x A\\t  B\\nC! y", "A B C!"))
+        self.assertTrue(scorer.contains_contiguous("x A\t  B\nC! y", "A B C!"))
         self.assertFalse(scorer.contains_contiguous("a B C!", "A B C!"))
         self.assertFalse(scorer.contains_contiguous("A B C", "A B C!"))
 
