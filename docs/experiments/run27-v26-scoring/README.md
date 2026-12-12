@@ -38,7 +38,7 @@ The baseline is scored separately for P1, P2, and P3 using each family's registe
 - A chunked repeat is valid only if all five chunk calls are valid. A whole-document repeat is valid if its single call is valid. Validity is independent by mode.
 - A valid response is one with a completed ledger event classified `valid_detection` or `valid_non_detection`, a 2xx HTTP status, and a response body. Unparseable, transport-failed, missing, or interrupted calls are invalid.
 - For each plant placement and mode, detection proportion is calculated across that placement's valid repeats. A placement with no valid repeats contributes no rate.
-- A plant cell contains five placements and 15 scheduled repeats per mode. It is analyzable only with at least 12/15 valid repeats. Its cell rate is the unweighted mean of the contributing placement-level proportions, not a pooled repeat rate.
+- A plant cell contains five placements and 15 scheduled repeats per mode. It is analyzable only with at least 12/15 valid repeats. The canonical `cells` output array contains each `summarize_cell` result, including family, distance bin, mode, valid/invalid counts, threshold, analyzability, detections, mean placement-level rate, and per-placement line lengths and rates. Its cell rate is the unweighted mean of the contributing placement-level proportions, not a pooled repeat rate.
 - Each control and each baseline family/mode requires at least 2/3 valid repeats. Otherwise it is marked unanalyzable.
 - Invalid repeats are never imputed, re-run, or reclassified. Non-detection is counted only for a valid repeat.
 - Repeats are dependent observations, not independent trials. The output contains counts and rates only; no p-values or significance claims.
@@ -67,7 +67,7 @@ Create an external JSON file containing the exact SHA-256 for the run ledger and
 
 Include every response file used. The scorer fails closed if a completed ledger event has response content but its response file is absent, if the ledger/response fields disagree, or if any supplied hash is wrong. Interrupted attempts with no response content remain invalid attempts.
 
-The input root must contain the four pinned files at the paths in the table, plus `ledger.jsonl`, `raw-responses/`, and the schedule. Example:
+The input root must contain the four pinned files at the paths in the table, plus `ledger.jsonl`, `raw-responses/`, and the schedule. Each schedule row uses `identity`, `doc_id`, `doc_sha256`, integer `repeat`, `mode`, string `chunk_index` (`'0'`–`'4'` for chunked calls and `'whole'` for whole-document calls), `chunk_span`, `prompt_sha256`, `prompt_chars`, `schedule_order`, and `sort_digest`. The identity encodes document, repeat, mode, and chunk index. Example:
 
 ```bash
 python tools/run27_v26_scorer.py \
@@ -80,7 +80,7 @@ Output is canonical JSON with sorted keys, compact separators, and no timestamps
 
 ## Self-test workflow
 
-`.github/workflows/run27-v26-scorer-selftest.yml` is `workflow_dispatch` only, grants `contents: read`, and uses Python 3.12. It runs `py_compile` and the synthetic unit-test file only. It has no secrets, does not read the ledger or response files, and does not call a model. Vineet dispatches it manually; no dispatch is performed by this branch work.
+`.github/workflows/run27-v26-scorer-selftest.yml` is `workflow_dispatch` only, grants `contents: read`, and uses Python 3.12. It runs `py_compile` and the synthetic unit-test file only. The synthetic schedule test builds 972 rows with the real row schema and string-valued chunk indices; it is explicitly synthetic and does not claim to reproduce or verify the separately held frozen schedule. It has no secrets, does not read the ledger or response files, and does not call a model. Vineet dispatches it manually; no dispatch is performed by this branch work.
 
 ## File SHA-256
 
