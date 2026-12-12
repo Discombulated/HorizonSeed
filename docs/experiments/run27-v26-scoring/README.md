@@ -86,7 +86,7 @@ Output is canonical JSON with sorted keys, compact separators, and no timestamps
 
 Hashes below are calculated from the exact committed UTF-8 file bytes after each file is committed and fetched back.
 
-- `tools/run27_v26_scorer.py`: `77bd2a4a9d1b8a26a06d7d629ccb7fb430f94e94d6dfefa7cde0967fad514e45`
+- `tools/run27_v26_scorer.py`: `5fb84c194a9c9ec982aaa1e59c9bc88e5ad4a39d5ccb35a7d349d8b9d55920ec`
 - `tests/test_run27_v26_scorer.py`: `3dd0e19cd04850b154d9dbcf0c2a6b90b8356e33533b854c8b0d8fae5d7f596d`
 - `.github/workflows/run27-v26-scorer-selftest.yml`: `1d0b136205716dab31bb2f0b956e2dc02c2a2928ec08c73b2eafce4155fad3c6`
 - `docs/experiments/run27-v26-scoring/README.md`: its exact SHA-256 is reported in the branch audit response. The README does not embed its own hash because changing the file to insert that hash would change the hash itself.
