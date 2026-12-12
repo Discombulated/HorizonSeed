@@ -5,7 +5,6 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import math
 from pathlib import Path
 import sys
 from typing import Any
@@ -256,11 +255,16 @@ def score_all(schedule: dict, manifest: dict, plant_registry: dict,
               response_payloads: dict[str, dict]) -> dict:
     pairs = registry_pairs(plant_registry, sampling_registry)
     grouped = request_groups(schedule)
+    scheduled_identities = {row["identity"] for doc in grouped.values()
+                            for repeats in doc.values() for mode_rows in repeats.values()
+                            for row in mode_rows}
     finished: dict[str, dict] = {}
     for event in ledger_events:
         if event.get("event") != "attempt_finished":
             continue
         identity = event.get("identity")
+        if identity not in scheduled_identities:
+            raise ScoringError(f"Ledger contains an identity absent from the frozen schedule: {identity}")
         if identity in finished:
             raise ScoringError(f"Duplicate completed ledger event: {identity}")
         finished[identity] = event
@@ -346,7 +350,10 @@ def load_hashed_inputs(root: Path, hashes_path: Path) -> tuple:
     if not isinstance(hashes, dict) or not isinstance(hashes.get("files"), dict):
         raise ScoringError("Input hash manifest must contain a files object")
     def verified(rel: str, pin: str | None = None) -> bytes:
-        path = root / rel
+        relative = Path(rel)
+        if relative.is_absolute() or ".." in relative.parts:
+            raise ScoringError(f"Unsafe input path in hash manifest: {rel}")
+        path = root / relative
         data = path.read_bytes()
         expected = pin or hashes["files"].get(rel)
         if not isinstance(expected, str) or len(expected) != 64:
