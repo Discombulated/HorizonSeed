@@ -202,7 +202,7 @@ def score_item(doc_id: str, label: str, pairs: dict, grouped: dict,
         result["repeat"] = repeat_no
         repeat_results.append(result)
     valid_count = sum(x["valid"] for x in repeat_results)
-    threshold = 2 if label in ("C1", "C2", "C3", "BASELINE") else 12
+    threshold = 2 if label in ("C1", "C2", "C3", "BASELINE") else 1
     analyzable = valid_count >= threshold
     detections = sum(x["detection"] is True for x in repeat_results)
     rate = detections / valid_count if analyzable and valid_count else None
@@ -220,6 +220,33 @@ def score_item(doc_id: str, label: str, pairs: dict, grouped: dict,
         out["family"] = placement.get("family")
         out["distance_bin"] = placement.get("bin")
     return out
+
+
+def summarize_cell(rows: list[dict], family: str, distance_bin: str, mode: str) -> dict:
+    if len(rows) != 5:
+        raise ScoringError(f"Cell {family}/{distance_bin} must contain five placements")
+    valid = sum(row["valid_repeats"] for row in rows)
+    invalid = 15 - valid
+    contributing = [row for row in rows if row["valid_repeats"] > 0]
+    analyzable = valid >= 12
+    detections = sum(row["detections"] or 0 for row in rows)
+    placement_rates = [row["detection_rate"] for row in contributing
+                       if row["detection_rate"] is not None]
+    mean_rate = (sum(placement_rates) / len(placement_rates)
+                 if analyzable and len(placement_rates) == len(contributing) and contributing else None)
+    return {"family": family, "distance_bin": distance_bin, "mode": mode,
+            "valid_repeats": valid, "invalid_repeats": invalid,
+            "threshold": 12, "analyzable": analyzable,
+            "detections": detections if analyzable else None,
+            "mean_placement_detection_rate": mean_rate,
+            "contributing_placements": len(contributing),
+            "placement_rates": [{"document_id": row["document_id"],
+                                 "line_length_containing_insertion": row["line_length_containing_insertion"],
+                                 "valid_repeats": row["valid_repeats"],
+                                 "invalid_repeats": row["invalid_repeats"],
+                                 "detections": row["detections"],
+                                 "detection_rate": row["detection_rate"]}
+                                for row in sorted(rows, key=lambda x: x["document_id"])]}
 
 
 def score_all(schedule: dict, manifest: dict, plant_registry: dict,
@@ -257,6 +284,13 @@ def score_all(schedule: dict, manifest: dict, plant_registry: dict,
         for mode in MODES:
             plant_rows.append(score_item(placement["id"], family, pairs, grouped,
                                          finished, mode, placement))
+    cell_rows = []
+    grouped_placements = {}
+    for row in plant_rows:
+        key = (row["family"], row["distance_bin"], row["mode"])
+        grouped_placements.setdefault(key, []).append(row)
+    for (family, distance_bin, mode), rows in sorted(grouped_placements.items()):
+        cell_rows.append(summarize_cell(rows, family, distance_bin, mode))
     control_rows = []
     for control in sorted(controls, key=lambda d: d["id"]):
         cid = control["id"]
