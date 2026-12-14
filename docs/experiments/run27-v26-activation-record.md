@@ -1,11 +1,11 @@
 # Run 27 v2.6 — Activation Record
 
-Status: DRAFT — NOT ACTIVE
+Status: SIGNED — ACTIVE (see §13)
 Record date: 2026-12-12
 Repository: Discombulated/HorizonSeed
 Required record path: docs/experiments/run27-v26-activation-record.md
 
-This document is a draft. It does not activate v2.6, authorize a workflow dispatch, create a branch, or authorize a merge. The activation statement at the end remains unsigned.
+This record is signed in §13. Signing activates v2.6 as defined here. It does not by itself authorize any workflow dispatch, create a branch, or authorize a merge; dispatch requires Vineet's separate authorization. Statements in §§5, 11 and 12 describe the state when this record was drafted. The activation branch was created and this record committed on 2026-12-14 (commit bb3d93d30369cc31132b448a92501614efc185e9).
 
 ---
 
@@ -433,14 +433,18 @@ Any such action requires the relevant explicit approval.
 
 ## 13. Activation statement
 
-Current state: UNSIGNED — NOT ACTIVE
+Current state: SIGNED — ACTIVE
 
 v2.6 is ACTIVE from the moment Vineet writes the line below. Until then the record is a draft.
 
 Activation line:
 
+Run it
+
 ---
 
 Date and time (with timezone):
+
+14/12/2026 8:26pm (IST)
 
 ---
