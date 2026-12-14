@@ -1,0 +1,16 @@
+name: Run27 v2.6 scorer self-test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  stub:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Refuse dispatch from the default branch
+        run: |
+          echo "Stub. Dispatch this workflow from artifacts/run27-v26-scoring."
+          exit 1
