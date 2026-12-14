@@ -1,0 +1,43 @@
+name: Run27 v2.6 main run
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_schedule_sha256:
+        description: "Type the frozen request-schedule SHA-256"
+        required: true
+        type: string
+      activation_record_sha256:
+        description: "SHA-256 of docs/experiments/run27-v26-activation-record.md"
+        required: true
+        type: string
+      terms_snapshot_before_recorded:
+        description: "Confirm the provider model-page and terms snapshot is recorded before execution"
+        required: true
+        type: choice
+        options:
+          - "no"
+          - "yes"
+      resume_approved:
+        description: "Explicit approval to restore and resume a prior interrupted attempt"
+        required: true
+        type: choice
+        options:
+          - "no"
+          - "yes"
+      prior_attempt_run_id:
+        description: "Required only when restoring a prior attempt artifact"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  stub:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Refuse dispatch from the default branch
+        run: |
+          echo "Stub. Dispatch only from artifacts/run27-v26-activation."
+          exit 1
