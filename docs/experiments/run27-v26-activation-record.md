@@ -1,6 +1,6 @@
 # Run 27 v2.6 — Activation Record
 
-Status: AMENDED — PENDING RE-SIGNATURE (see §13 and §14)
+Status: SIGNED — ACTIVE, AMENDED AND RE-SIGNED (see §13 and §14)
 Record date: 2026-12-12
 Repository: Discombulated/HorizonSeed
 Required record path: docs/experiments/run27-v26-activation-record.md
@@ -433,7 +433,7 @@ Any such action requires the relevant explicit approval.
 
 ## 13. Activation statement
 
-Current state: AMENDED — PENDING RE-SIGNATURE. The activation line and date below are the signature of 14/12/2026 on the pre-amendment record and are not carried over to this amended record; Vineet must re-sign.
+Current state: SIGNED — ACTIVE. Re-signed by Vineet on 15/12/2026 after Amendment 1 (see §14). The first signature, dated 14/12/2026 8:26pm (IST), applied to the pre-amendment record and is superseded by the date and time below.
 
 v2.6 is ACTIVE from the moment Vineet writes the line below. Until then the record is a draft.
 
@@ -445,7 +445,7 @@ Run it
 
 Date and time (with timezone):
 
-14/12/2026 8:26pm (IST)
+15/12/2026 11:50am (IST)
 
 ---
 
