@@ -1,6 +1,6 @@
 # Run 27 v2.6 — Activation Record
 
-Status: SIGNED — ACTIVE (see §13)
+Status: AMENDED — PENDING RE-SIGNATURE (see §13 and §14)
 Record date: 2026-12-12
 Repository: Discombulated/HorizonSeed
 Required record path: docs/experiments/run27-v26-activation-record.md
@@ -141,8 +141,8 @@ Source head: 3730f3a499b3f8a631671605589179b2a2c2c8cf
 | Git blob ID | e3220f27c27ac6daac2f98525b4c7ec786ba80cd |
 | SHA-256 | e6d1a607ffc9d155e7e6bdb530bc17023eeba36346bf96054503b7ef41f7c808 |
 | Workflow | .github/workflows/run27-v26-main-run.yml |
-| Workflow Git blob ID | 7796e2b735022088989a1921c0a4b6ecc5dd03b5 |
-| Workflow SHA-256 | 45535a212614a02da7a8193ad660566f9c87b1ac99ae37cdd7b805cc87fa7644 |
+| Workflow Git blob ID | d23fb2fbccf80c37fdb305d339be1795cc48b9c8 |
+| Workflow SHA-256 | 0a3c69b8968352724e4bf165f72cb0cfded7fc3c3adbdce3c67002eb5fcff873 |
 
 
 ### 4.2 Scorer implementation
@@ -433,7 +433,7 @@ Any such action requires the relevant explicit approval.
 
 ## 13. Activation statement
 
-Current state: SIGNED — ACTIVE
+Current state: AMENDED — PENDING RE-SIGNATURE. The activation line and date below are the signature of 14/12/2026 on the pre-amendment record and are not carried over to this amended record; Vineet must re-sign.
 
 v2.6 is ACTIVE from the moment Vineet writes the line below. Until then the record is a draft.
 
@@ -448,3 +448,17 @@ Date and time (with timezone):
 14/12/2026 8:26pm (IST)
 
 ---
+
+## 14. Amendment 1 — 2026-12-15
+
+Reason: a dispatch of the main-run workflow from commit 6d4cb5337db615d838a1bd5d57a66884d7023a2e failed in preflight (run 49474671652) because of incorrect hash inputs entered at dispatch. The Execute step was skipped and no model call was made. A second dispatch was then refused by the prior-attempt check, which counted the skipped Execute step as started. No model call was made in either run.
+
+Change: in .github/workflows/run27-v26-main-run.yml, the filter on the line that sets execute_step_count was changed from
+select(.started_at != null or (.conclusion == "success" or .conclusion == "failure" or .conclusion == "cancelled"))
+to
+select(.status == "in_progress" or .conclusion == "success" or .conclusion == "failure" or .conclusion == "cancelled")
+No other line of the workflow changed. Amendment commit: 38da4c70e82c285f3d63018ab28c2592e7657afe (parent 6d4cb5337db615d838a1bd5d57a66884d7023a2e).
+
+No experiment rule, threshold, input, fixture, schedule, runner, scorer or provider setting was changed. No results existed when this change was made. The change makes the prior-attempt lock-out count only steps that are in progress or concluded success, failure or cancelled.
+
+Dispatch ref after re-signature: artifacts/run27-v26-activation-v2. The activation_record_sha256 dispatch input is the SHA-256 of this file as committed at the re-signed head. Dispatch still requires Vineet's separate authorization.
