@@ -119,7 +119,7 @@ jobs:
           started_ids=""
           while IFS= read -r run_id; do
             [[ -n "$run_id" ]] || continue
-            execute_step_count="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/jobs?per_page=100" --jq '[.jobs[]?.steps[]? | select(.name == "Execute frozen main run") | select(.started_at != null or (.conclusion == "success" or .conclusion == "failure" or .conclusion == "cancelled"))] | length')"
+            execute_step_count="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/jobs?per_page=100" --jq '[.jobs[]?.steps[]? | select(.name == "Execute frozen main run") | select(.status == "in_progress" or .conclusion == "success" or .conclusion == "failure" or .conclusion == "cancelled")] | length')"
             if [[ "$execute_step_count" -gt 0 ]]; then
               started_ids+="$run_id"$'\n'
             fi
