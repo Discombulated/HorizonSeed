@@ -1,6 +1,5 @@
 # Proposed GitHub Actions workflow for IR2023 canonical extraction.
-# Present on the PR branch; not yet merged into main.
-# Merging and workflow dispatch require separate approval.
+# Merged into main via PR #35. Workflow dispatch requires separate approval.
 # Dispatch produces a canonical candidate only. It creates no fixtures
 # and makes no model calls.
 name: IR2023 canonical extraction (legacy Poppler)
