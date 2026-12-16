@@ -1,9 +1,8 @@
-# Proposed GitHub Actions workflow — NOT yet added to the HorizonSeed repo.
-# Adding this file to .github/workflows/ is a repository change requiring
-# separate approval. It downloads the official IR2023 PDF, verifies its
-# SHA-256, extracts with the exact NDS legacy Poppler method in the recorded
-# environment, and uploads the canonical candidate + manifest as an artifact.
-# It creates no fixtures and makes no model calls.
+# Proposed GitHub Actions workflow for IR2023 canonical extraction.
+# Present on the PR branch; not yet merged into main.
+# Merging and workflow dispatch require separate approval.
+# Dispatch produces a canonical candidate only. It creates no fixtures
+# and makes no model calls.
 name: IR2023 canonical extraction (legacy Poppler)
 
 on:
