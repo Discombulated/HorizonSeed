@@ -61,5 +61,12 @@ jobs:
           assert settings["max_total_api_attempts"] == 350
           print("Pinned-source validate-only and declared-settings assertions passed.")
           PY
+      - name: Fetch pinned commits required by offline tests
+        run: |
+          git fetch --no-tags origin \
+            58431f346eba8d23f6d990a365ccd4e223bdaf82 \
+            52f244357f984220f854b85bccef9565f7d0c753
+          git cat-file -e 58431f346eba8d23f6d990a365ccd4e223bdaf82^{commit}
+          git cat-file -e 52f244357f984220f854b85bccef9565f7d0c753^{commit}
       - name: Run selected offline regression suite
         run: python tools/run_offline_tests.py
