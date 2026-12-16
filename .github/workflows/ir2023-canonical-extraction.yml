@@ -43,6 +43,29 @@ jobs:
           python --version
           test "$(python --version 2>&1)" = "Python 3.12.16"
 
+      - name: Record environment evidence (record, do not pin transitives)
+        run: |
+          set -euo pipefail
+          mkdir -p ir2023-canonical-artifacts/environment
+          dpkg-query -W -f='${Package}=${Version}\n' | sort \
+            > ir2023-canonical-artifacts/environment/dpkg-manifest.txt
+          : > ir2023-canonical-artifacts/environment/executable-linkage.txt
+          for exe in pdftotext pdfinfo pdftoppm tesseract; do
+            path="$(command -v "$exe")"
+            test -n "$path"
+            echo "== $exe $path" >> ir2023-canonical-artifacts/environment/executable-linkage.txt
+            ldd "$path" >> ir2023-canonical-artifacts/environment/executable-linkage.txt
+          done
+          apt-cache policy poppler-utils tesseract-ocr tesseract-ocr-eng \
+            > ir2023-canonical-artifacts/environment/apt-package-policy.txt
+          {
+            echo "RUNNER_OS=$RUNNER_OS"
+            echo "ImageOS=${ImageOS:-unknown}"
+            echo "ImageVersion=${ImageVersion:-unknown}"
+            cat /etc/os-release
+          } > ir2023-canonical-artifacts/environment/runner-identity.txt
+          sha256sum ir2023-canonical-artifacts/environment/*.txt
+
       - name: Download official IR2023 PDF and verify hash
         run: |
           set -euo pipefail
@@ -73,6 +96,8 @@ jobs:
             --pdf integrated-review-refresh-2023-cp811.pdf \
             --out-dir ir2023-canonical-artifacts \
             2>&1 | tee ir2023-canonical-artifacts/extraction.log
+          sha256sum ir2023-canonical-artifacts/environment/*.txt \
+            | tee -a ir2023-canonical-artifacts/extraction.log
 
       - name: Upload canonical candidate and manifest
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
