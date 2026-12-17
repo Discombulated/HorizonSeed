@@ -234,6 +234,25 @@ def has_ordered_disjoint_fragments(chunk_text: str, quote: str) -> bool:
     source = normalise(chunk_text)
     if len(q) < 6:
         return False
+
+    # For multi-word quotations, require every substantive word fragment to occur
+    # in order; at least one source gap must contain omitted material, not just a space.
+    tokens = [part for part in q.split(" ") if len(part) >= 3]
+    if len(tokens) >= 2:
+        cursor = 0
+        omitted_gap = False
+        all_found = True
+        for token in tokens:
+            pos = source.find(token, cursor)
+            if pos < 0:
+                all_found = False
+                break
+            if cursor and source[cursor:pos] != " ":
+                omitted_gap = True
+            cursor = pos + len(token)
+        if all_found and omitted_gap:
+            return True
+
     boundaries = []
     i = 0
     while i < len(q):
