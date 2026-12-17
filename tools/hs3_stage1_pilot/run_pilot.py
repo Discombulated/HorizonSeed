@@ -10,8 +10,8 @@ EXPECTED={
  "nds":"42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb",
  "chunk":"c3d92cd7471c2d7a0a9cbd87b60784e2442ab1833a65ca33753fc851304a176b",
  "prompt":"2c42a432bcae4fcbb9092066625e1a27b0b6f8f534dbd0bbedccedb72a518d4d",
- "validator":"9a8ba2bc1dc74e26547d73e8d694adb99682b66ed1dfcbfe81380a0a704c40e2",
- "tests":"f575624c505c1a89aae75161d5dcb35687112b1796d558cb7cce4568585c727b"}
+ "validator":"f93ed4e84522ca2f393dd0218672d16a60dbb17f50f4a9bb4130681cabac6a7f",
+ "tests":"8dd218efcb718521e7be29ea13e540c85fbb5a4e2edec8fddbd3e7f3428c7a7f"}
 MODEL="nvidia/nemotron-3.5-super-vl-120b-a12b"  # from live-pdf-document-test.yml; owner confirm
 WS=set(chr(c) for c in [9,10,11,12,13,32,0x85,0xa0,0x1680]+list(range(0x2000,0x200b))+[0x2028,0x2029,0x202f,0x205f,0x3000])
 def sha(p): return hashlib.sha256(Path(p).read_bytes()).hexdigest()
