@@ -1,0 +1,93 @@
+# Docker / CI proof — preparation and exact parent steps
+
+Prepared 2026-12-17 (Piece C). **No GitHub upload, dispatch, or browser
+action was performed for this piece** — the parent/owner does that.
+Local state: no Docker binary on the dev machine, so the image/compose
+stack are reviewed and YAML/static-tested locally, **not built**.
+"the container works" is unproven until the `engine-ci` docker job runs
+green on GitHub. This file is the proof procedure, not the proof.
+
+## What CI already covers (`.github/workflows/engine-ci.yml`)
+
+- `test` job, Python 3.11 + 3.12: compile check, `tests_engine`
+  (incl. model-client security tests, fake transport only — no model
+  calls, no secrets), packaging smoke (`pip install .`, console
+  scripts), live server smoke (`/health`, `/ready` model-disabled,
+  `/version`, `/openapi.json`, UI limitations, 401 without key,
+  `/analyse` with key, no pilot headline in the response).
+- `docker` job: compose config fails without `HS_API_KEY` (by design),
+  image build, container smoke (non-root UID 10001, health/ready/auth/
+  analyse), compose-stack smoke (read-only rootfs, cap-drop ALL,
+  `/tmp` tmpfs PDF submission as UID 10001).
+- Proof fingerprints step: Python/pytest versions, SHA-256 of
+  `Dockerfile`, `docker-compose.yml`, `pyproject.toml`, and the commit
+  SHA are printed to the job log; the docker job prints the built
+  image ID and `RepoDigests` plus the base image reference.
+- Permissions: `contents: read` only. No secrets are needed or used.
+- Triggers: push/PR on engine, tests, validation, packaging, Docker,
+  production-doc paths; plus manual `workflow_dispatch`.
+
+## Pinning: what is pinned, what is not, and how to pin honestly
+
+Pinned where verifiable locally:
+- `pytest==9.2.0` in CI (the version installed and run on the dev
+  machine; `pyproject.toml` test extra stays a range for local use).
+- Python matrix 3.11/3.12 matches `requires-python >=3.11`.
+- Runtime dependencies: none (stdlib only) — nothing to pin.
+
+Not pinned, deliberately (no verified value available offline;
+**never invent a digest or SHA**):
+- Base image `python:3.12-slim` — pin by digest after the first green
+  docker job records it, or from a trusted registry lookup:
+  `docker buildx imagetools inspect python:3.12-slim` (or
+  `docker pull python:3.12-slim && docker inspect --format
+  '{{index .RepoDigests 0}}' python:3.12-slim`), then change the
+  Dockerfile `FROM` to `python:3.12-slim@sha256:<recorded digest>` and
+  note the date/source in a comment. Rebuild on a schedule so security
+  updates still land; a digest pin without a rebuild cadence rots.
+- apt `poppler-utils` — version depends on the base image's Debian
+  release; pinning an Ubuntu version number into a Debian image would
+  break the build. Once the base digest is pinned, record the installed
+  poppler version from the CI log (`pdftotext -v`) and optionally pin
+  `poppler-utils=<that version>` in the same change.
+- GitHub Actions (`actions/checkout@v4`, `actions/setup-python@v5`) —
+  tag-pinned, not SHA-pinned. Pin by full commit SHA verified from each
+  action's own repository (tag → commit), e.g.
+  `actions/checkout@<full-sha> # v4.x.y`. Do not copy a SHA from memory
+  or from an unverified snippet.
+- Build backend `setuptools>=61` — range-pinned; the packaging smoke
+  proves it builds, not that builds are reproducible.
+
+## Exact parent steps to obtain the proof
+
+1. Upload/commit the Piece C file list (see the Piece C report) to the
+   intended branch. Do not include pilot-track files in the same change
+   unless separately approved; PR #38 remains its own draft track.
+2. Confirm the `engine-ci` workflow appears and is enabled; trigger it
+   via push/PR paths above or manual `workflow_dispatch`.
+3. Wait for both jobs. Record: run id/URL, commit SHA, test count,
+   docker job result. A green `test` job alone is not Docker proof.
+4. From the docker job log, copy: image ID, `RepoDigests`, base image
+   reference, `pdftotext -v` output if printed. These are the values
+   that may then be pinned (previous section) in a follow-up change.
+5. If the docker job fails, capture the failing step log verbatim
+   before changing anything; common first-run risks are the compose
+   `HS_API_KEY` interpolation, tmpfs permissions for UID 10001, and
+   healthcheck timing. Fix forward on the branch; do not weaken the
+   smoke assertions to get green.
+6. Update `docs/PRODUCTION_READINESS.md` phase 7 and
+   `docs/RELEASE_CHECKLIST.md` with the run id and digest in the same
+   change that pins them. Until then every doc keeps saying the Docker
+   build is unverified locally (no Docker binary).
+
+## Local proof that does exist (2026-12-17, dev machine)
+
+- `tests_engine` green locally (count in the Piece C report), including
+  static Docker/compose/CI guards — these guard the reviewed config,
+  they do not prove the image builds.
+- Compose/workflow YAML parses; CI shell blocks pass `bash -n`
+  (checked in earlier hardening; re-check after edits).
+- Server smoke locally: `/`, `/health`, `/ready`, `/version`,
+  `/openapi.json`, `POST /analyse` 200/401, model disabled throughout.
+- No model calls, no network egress from the server by default, no
+  GitHub/browser action taken for Piece C.
