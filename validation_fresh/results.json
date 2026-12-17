@@ -1,0 +1,2732 @@
+{
+  "classification": {
+    "accuracy": {
+      "denominator": 72,
+      "numerator": 57,
+      "rate": 0.7916666666666666
+    },
+    "accuracy_real_nds": {
+      "denominator": 36,
+      "numerator": 23,
+      "rate": 0.6388888888888888
+    },
+    "accuracy_synthetic": {
+      "denominator": 36,
+      "numerator": 34,
+      "rate": 0.9444444444444444
+    },
+    "accuracy_unambiguous": {
+      "denominator": 55,
+      "numerator": 49,
+      "rate": 0.8909090909090909
+    },
+    "confusion": {
+      "assumption": [
+        0,
+        0,
+        0,
+        1,
+        6,
+        0
+      ],
+      "commitment": [
+        0,
+        2,
+        0,
+        17,
+        0,
+        0
+      ],
+      "constraint": [
+        5,
+        0,
+        0,
+        0,
+        0,
+        2
+      ],
+      "context": [
+        0,
+        0,
+        6,
+        0,
+        0,
+        16
+      ],
+      "instrument": [
+        0,
+        0,
+        7,
+        3,
+        0,
+        0
+      ],
+      "target": [
+        0,
+        6,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    "confusion_rows_label_cols_predicted_order": [
+      "constraint",
+      "target",
+      "instrument",
+      "commitment",
+      "assumption",
+      "context"
+    ],
+    "errors": [
+      {
+        "ambiguous": true,
+        "id": "fresh-cls-real-04",
+        "label": "instrument",
+        "predicted": "commitment",
+        "source": "real_nds",
+        "text": "The Department will prioritize efforts to develop President      Trump’s Golden Dome for America, with a specific focus on options to cost-effectively      defeat large missile barrages and other advanced aerial attacks."
+      },
+      {
+        "ambiguous": false,
+        "id": "fresh-cls-real-06",
+        "label": "commitment",
+        "predicted": "target",
+        "source": "real_nds",
+        "text": "At the same time, in the process of erecting a strong denial defense along the FIC, DoW will ensure that the Joint Force always has the ability to conduct devastating strikes and operations against targets anywhere in the world, including directly from the U.S."
+      },
+      {
+        "ambiguous": true,
+        "id": "fresh-cls-real-07",
+        "label": "commitment",
+        "predicted": "target",
+        "source": "real_nds",
+        "text": "We will refocus the American military on its core, irreplaceable goal of winning the nation’s wars decisively."
+      },
+      {
+        "ambiguous": true,
+        "id": "fresh-cls-real-10",
+        "label": "assumption",
+        "predicted": "commitment",
+        "source": "real_nds",
+        "text": "RUSSIA  Russia will remain a persistent but manageable threat to NATO’s eastern members for the foreseeable future."
+      },
+      {
+        "ambiguous": true,
+        "id": "fresh-cls-real-11",
+        "label": "instrument",
+        "predicted": "commitment",
+        "source": "real_nds",
+        "text": "To that end, the Department will prioritize strengthening incentives for allies and partners to take primary responsibility for their own defense in Europe, the Middle East, and on the Korean Peninsula, with critical but limited support from U.S. forces."
+      },
+      {
+        "ambiguous": true,
+        "id": "fresh-cls-real-12",
+        "label": "context",
+        "predicted": "instrument",
+        "source": "real_nds",
+        "text": "Trump salutes during the The core logic of this Strategy, consistent with President      Pentagon’s 9/11 Observance Ceremony on Trump’s historic and needed shift, is to put Americans’         September 11, 2025. interests first in a concrete and practical way."
+      },
+      {
+        "ambiguous": false,
+        "id": "fresh-cls-real-16",
+        "label": "context",
+        "predicted": "instrument",
+        "source": "real_nds",
+        "text": "This is the right thing for them to do, especially after decades of the United States subsidizing their defense."
+      },
+      {
+        "ambiguous": true,
+        "id": "fresh-cls-real-19",
+        "label": "context",
+        "predicted": "instrument",
+        "source": "real_nds",
+        "text": "Israel is a model ally, and we have an opportunity now to further empower it to defend itself and promote our shared interests, building on President Trump’s historic efforts to secure peace in the Middle East."
+      },
+      {
+        "ambiguous": false,
+        "id": "fresh-cls-real-20",
+        "label": "context",
+        "predicted": "instrument",
+        "source": "real_nds",
+        "text": "The DIB thus undergirds the other key pillars of this Strategy."
+      },
+      {
+        "ambiguous": true,
+        "id": "fresh-cls-real-22",
+        "label": "instrument",
+        "predicted": "commitment",
+        "source": "real_nds",
+        "text": "The Department     will work with nations across the hemisphere to advance these objectives, incentivizing and     enabling them to step up accordingly.  ►   Europe."
+      },
+      {
+        "ambiguous": true,
+        "id": "fresh-cls-real-25",
+        "label": "constraint",
+        "predicted": "context",
+        "source": "real_nds",
+        "text": "As the President also made     clear, however, this     transformation can only come     at the hands of those with the     greatest stake in the region’s     future—our allies and partners     in the region itself."
+      },
+      {
+        "ambiguous": false,
+        "id": "fresh-cls-real-32",
+        "label": "context",
+        "predicted": "instrument",
+        "source": "real_nds",
+        "text": "Previous administrations squandered our military advantages and the lives, goodwill, and resources of our people in grandiose nation-building projects and self- congratulatory pledges to uphold cloud-castle abstractions like the rules-based international order."
+      },
+      {
+        "ambiguous": true,
+        "id": "fresh-cls-real-36",
+        "label": "context",
+        "predicted": "instrument",
+        "source": "real_nds",
+        "text": "This is why burden-sharing is such an essential ingredient of this Strategy, even as DoW prioritizes growing the Joint Force and advocating defense spending toplines to support such growth."
+      },
+      {
+        "ambiguous": false,
+        "id": "fresh-cls-synth-01",
+        "label": "constraint",
+        "predicted": "context",
+        "source": "synthetic",
+        "text": "Reservoir storage leaves the city with six weeks of water if the rains fail again."
+      },
+      {
+        "ambiguous": false,
+        "id": "fresh-cls-synth-11",
+        "label": "target",
+        "predicted": "context",
+        "source": "synthetic",
+        "text": "The objective is full fibre coverage for rural households this decade."
+      }
+    ],
+    "label_distribution": {
+      "assumption": 7,
+      "commitment": 19,
+      "constraint": 7,
+      "context": 22,
+      "instrument": 10,
+      "target": 7
+    },
+    "per_kind": {
+      "assumption": {
+        "precision": {
+          "denominator": 6,
+          "numerator": 6,
+          "rate": 1.0
+        },
+        "recall": {
+          "denominator": 7,
+          "numerator": 6,
+          "rate": 0.8571428571428571
+        }
+      },
+      "commitment": {
+        "precision": {
+          "denominator": 21,
+          "numerator": 17,
+          "rate": 0.8095238095238095
+        },
+        "recall": {
+          "denominator": 19,
+          "numerator": 17,
+          "rate": 0.8947368421052632
+        }
+      },
+      "constraint": {
+        "precision": {
+          "denominator": 5,
+          "numerator": 5,
+          "rate": 1.0
+        },
+        "recall": {
+          "denominator": 7,
+          "numerator": 5,
+          "rate": 0.7142857142857143
+        }
+      },
+      "context": {
+        "precision": {
+          "denominator": 19,
+          "numerator": 16,
+          "rate": 0.8421052631578947
+        },
+        "recall": {
+          "denominator": 22,
+          "numerator": 16,
+          "rate": 0.7272727272727273
+        }
+      },
+      "instrument": {
+        "precision": {
+          "denominator": 13,
+          "numerator": 7,
+          "rate": 0.5384615384615384
+        },
+        "recall": {
+          "denominator": 10,
+          "numerator": 7,
+          "rate": 0.7
+        }
+      },
+      "target": {
+        "precision": {
+          "denominator": 8,
+          "numerator": 6,
+          "rate": 0.75
+        },
+        "recall": {
+          "denominator": 7,
+          "numerator": 6,
+          "rate": 0.8571428571428571
+        }
+      }
+    },
+    "predicted_distribution": {
+      "assumption": 6,
+      "commitment": 21,
+      "constraint": 5,
+      "context": 19,
+      "instrument": 13,
+      "target": 8
+    }
+  },
+  "engine_hashes": {
+    "all_match": false,
+    "at_run": {
+      "claims.py": "3391baf78f8ce169a4c0eca98d787f9c61c1de00afdeb3f4550eb5cd019f41cf",
+      "extraction.py": "6ceea4e3b244ce5c9e621032e8639b8a830ac51753871fea6dd4be3de16dbe8e",
+      "ingestion.py": "9313deb3c80fcece7f72210850d58675475def35d2a6c89e709435f7cf030b92",
+      "pairing.py": "d122f7a0671c97cbd904aad5e423ffa71d874578efc0bf46ab8c26297ea653f3",
+      "pipeline.py": "0d927b51c4cc0e5102c2aaaf7e6aee51e6b7e66db24ef8879c38e9e55e52c586",
+      "registries.py": "0a9e74591541b6bf478ae5e361e93c2c2610edf433af5c4f97ca2f06fea34923",
+      "validator.py": "4e34c60b0978b5523708b4670a6ce3f3e55e60dff21308108ded239d4ce4c82e",
+      "verification.py": "75652d691d5a9542cb87db1281ba85e7942f081308e507b85a87aaf01a5df65a"
+    },
+    "recorded_in_protocol": {
+      "claims.py": "3391baf78f8ce169a4c0eca98d787f9c61c1de00afdeb3f4550eb5cd019f41cf",
+      "extraction.py": "6ceea4e3b244ce5c9e621032e8639b8a830ac51753871fea6dd4be3de16dbe8e",
+      "ingestion.py": "0d9758cf1a8749c762475c690414fa10245b84df487940127c317d89ee98e0c2",
+      "pairing.py": "b8756d3fd7d89339a4158696e3496f90bcccf45e76002f1c7c5d70baadbade9a",
+      "pipeline.py": "76ca49d1ae7d1e8484b3916df826316833db1dcd45ea5bec0aacf1e5f566f1b0",
+      "registries.py": "0a9e74591541b6bf478ae5e361e93c2c2610edf433af5c4f97ca2f06fea34923",
+      "validator.py": "4e34c60b0978b5523708b4670a6ce3f3e55e60dff21308108ded239d4ce4c82e",
+      "verification.py": "75652d691d5a9542cb87db1281ba85e7942f081308e507b85a87aaf01a5df65a"
+    }
+  },
+  "fixtures_evaluation": {
+    "documents": {
+      "control_docs": 12,
+      "control_pairs": 12,
+      "planted_docs": 32,
+      "planted_pairs": 48
+    },
+    "duplicate_claims_fixtures": 69,
+    "extractor_validity_fixtures": {
+      "failure_flags": {
+        "ambiguous": 0,
+        "non_contiguous": 0,
+        "over_length": 0,
+        "unsupported": 0
+      },
+      "note": "Extractor copies source sentences; acceptance is by construction, not a model or pilot result.",
+      "selected": 1348,
+      "valid_by_construction": {
+        "denominator": 1348,
+        "numerator": 1348,
+        "rate": 1.0
+      }
+    },
+    "intended_vs_classified_members": [
+      {
+        "classified": "commitment",
+        "intended": "commitment",
+        "n": 32
+      },
+      {
+        "classified": "commitment",
+        "intended": "constraint",
+        "n": 2
+      },
+      {
+        "classified": "constraint",
+        "intended": "constraint",
+        "n": 35
+      },
+      {
+        "classified": "context",
+        "intended": "constraint",
+        "n": 6
+      },
+      {
+        "classified": "instrument",
+        "intended": "constraint",
+        "n": 1
+      },
+      {
+        "classified": "constraint",
+        "intended": "context",
+        "n": 2
+      },
+      {
+        "classified": "commitment",
+        "intended": "instrument",
+        "n": 4
+      },
+      {
+        "classified": "instrument",
+        "intended": "instrument",
+        "n": 8
+      },
+      {
+        "classified": "target",
+        "intended": "target",
+        "n": 21
+      }
+    ],
+    "pairing": {
+      "candidates_per_doc": {
+        "all": {
+          "docs": 44,
+          "max": 2,
+          "mean": 0.6818181818181818,
+          "median": 1.0,
+          "selected_pairs": 30
+        },
+        "control": {
+          "docs": 12,
+          "max": 1,
+          "mean": 0.4166666666666667,
+          "median": 0.0,
+          "selected_pairs": 5
+        },
+        "planted": {
+          "docs": 32,
+          "max": 2,
+          "mean": 0.78125,
+          "median": 1.0,
+          "selected_pairs": 25
+        }
+      },
+      "recall_at_k_conditional": {
+        "1": {
+          "denominator": 40,
+          "numerator": 16,
+          "rate": 0.4
+        },
+        "10": {
+          "denominator": 40,
+          "numerator": 16,
+          "rate": 0.4
+        },
+        "3": {
+          "denominator": 40,
+          "numerator": 16,
+          "rate": 0.4
+        },
+        "5": {
+          "denominator": 40,
+          "numerator": 16,
+          "rate": 0.4
+        },
+        "50": {
+          "denominator": 40,
+          "numerator": 16,
+          "rate": 0.4
+        }
+      },
+      "recall_at_k_end_to_end": {
+        "1": {
+          "denominator": 48,
+          "numerator": 16,
+          "rate": 0.3333333333333333
+        },
+        "10": {
+          "denominator": 48,
+          "numerator": 16,
+          "rate": 0.3333333333333333
+        },
+        "3": {
+          "denominator": 48,
+          "numerator": 16,
+          "rate": 0.3333333333333333
+        },
+        "5": {
+          "denominator": 48,
+          "numerator": 16,
+          "rate": 0.3333333333333333
+        },
+        "50": {
+          "denominator": 48,
+          "numerator": 16,
+          "rate": 0.3333333333333333
+        }
+      }
+    },
+    "per_doc": [
+      {
+        "background_stratum": "synthetic",
+        "chunks": 3,
+        "deduped_claims": 27,
+        "doc_id": "fresh-planted-01",
+        "duplicate_claims": 3,
+        "fp": 0,
+        "kind": "planted",
+        "planted_pairs": 1,
+        "raw_claims": 30,
+        "selected_pairs": 1,
+        "selected_sentences": 30,
+        "tp": 1,
+        "verified_candidates": 1
+      },
+      {
+        "background_stratum": "real_nds",
+        "chunks": 3,
+        "deduped_claims": 27,
+        "doc_id": "fresh-planted-02",
+        "duplicate_claims": 2,
+        "fp": 0,
+        "kind": "planted",
+        "planted_pairs": 1,
+        "raw_claims": 29,
+        "selected_pairs": 1,
+        "selected_sentences": 29,
+        "tp": 1,
+        "verified_candidates": 1
+      },
+      {
+        "background_stratum": "synthetic",
+        "chunks": 3,
+        "deduped_claims": 32,
+        "doc_id": "fresh-planted-03",
+        "duplicate_claims": 0,
+        "fp": 0,
+        "kind": "planted",
+        "planted_pairs": 1,
+        "raw_claims": 32,
+        "selected_pairs": 0,
+        "selected_sentences": 32,
+        "tp": 0,
+        "verified_candidates": 0
+      },
+      {
+        "background_stratum": "real_nds",
+        "chunks": 3,
+        "deduped_claims": 30,
+        "doc_id": "fresh-planted-04",
+        "duplicate_claims": 0,
+        "fp": 0,
+        "kind": "planted",
+        "planted_pairs": 1,
+        "raw_claims": 30,
+        "selected_pairs": 1,
+        "selected_sentences": 30,
+        "tp": 1,
+        "verified_candidates": 1
+      },
+      {
+        "background_stratum": "synthetic",
+        "chunks": 3,
+        "deduped_claims": 30,
+        "doc_id": "fresh-planted-05",
+        "duplicate_claims": 1,
+        "fp": 0,
+        "kind": "planted",
+        "planted_pairs": 1,
+        "raw_claims": 31,
+        "selected_pairs": 0,
+        "selected_sentences": 31,
+        "tp": 0,
+        "verified_candidates": 0
+      },
+      {
+        "background_stratum": "real_nds",
+        "chunks": 3,
+        "deduped_claims": 30,
+        "doc_id": "fresh-planted-06",
+        "duplicate_claims": 0,
+        "fp": 0,
+        "kind": "planted",
+        "planted_pairs": 1,
+        "raw_claims": 30,
+        "selected_pairs": 1,
+        "selected_sentences": 30,
+        "tp": 1,
+        "verified_candidates": 1
+      },
+      {
+        "background_stratum": "synthetic",
+        "chunks": 3,
+        "deduped_claims": 30,
+        "doc_id": "fresh-planted-07",
+        "duplicate_claims": 0,
+        "fp": 0,
+        "kind": "planted",
+        "planted_pairs": 1,
+        "raw_claims": 30,
+        "selected_pairs": 1,
+        "selected_sentences": 30,
+        "tp": 1,
+        "verified_candidates": 1
+      },
+      {
+        "background_stratum": "real_nds",
+        "chunks": 3,
+        "deduped_claims": 26,
+        "doc_id": "fresh-planted-08",
+        "duplicate_claims": 4,
+        "fp": 0,
+        "kind": "planted",
+        "planted_pairs": 1,
+        "raw_claims": 30,
+        "selected_pairs": 1,
+        "selected_sentences": 30,
+        "tp": 1,
+        "verified_candidates": 1
+      },
+      {
+        "background_stratum": "synthetic",
+        "chunks": 3,
+        "deduped_claims": 26,
+        "doc_id": "fresh-planted-09",
+        "duplicate_claims": 2,
+        "fp": 0,
+        "kind": "planted",
+        "planted_pairs": 1,
+        "raw_claims": 28,
+        "selected_pairs": 0,
+        "selected_sentences": 28,
+        "tp": 0,
+        "verified_candidates": 0
+      },
+      {
+        "background_stratum": "real_nds",
+        "chunks": 3,
+        "deduped_claims": 28,
+        "doc_id": "fresh-planted-10",
+        "duplicate_claims": 1,
+        "fp": 0,
+        "kind": "planted",
+        "planted_pairs": 1,
+        "raw_claims": 29,
+        "selected_pairs": 1,
+        "selected_sentences": 29,
+        "tp": 1,
+        "verified_candidates": 1
+      },
+      {
+        "background_stratum": "synthetic",
+        "chunks": 3,
+        "deduped_claims": 28,
+        "doc_id": "fresh-planted-11",
+        "duplicate_claims": 0,
+        "fp": 0,
+        "kind": "planted",
+        "planted_pairs": 1,
+        "raw_claims": 28,
+        "selected_pairs": 1,
+        "selected_sentences": 28,
+        "tp": 1,
+        "verified_candidates": 1
+      },
+      {
+        "background_stratum": "real_nds",
+        "chunks": 3,
+        "deduped_claims": 24,
+        "doc_id": "fresh-planted-12",
+        "duplicate_claims": 4,
+        "fp": 0,
+        "kind": "planted",
+        "planted_pairs": 1,
+        "raw_claims": 28,
+        "selected_pairs": 1,
+        "selected_sentences": 28,
+        "tp": 1,
+        "verified_candidates": 1
+      },
+      {
+        "background_stratum": "synthetic",
+        "chunks": 3,
+        "deduped_claims": 27,
+        "doc_id": "fresh-planted-13",
+        "duplicate_claims": 4,
+        "fp": 1,
+        "kind": "planted",
+        "planted_pairs": 1,
+        "raw_claims": 31,
+        "selected_pairs": 1,
+        "selected_sentences": 31,
+        "tp": 0,
+        "verified_candidates": 1
+      },
+      {
+        "background_stratum": "real_nds",
+        "chunks": 3,
+        "deduped_claims": 28,
+        "doc_id": "fresh-planted-14",
+        "duplicate_claims": 2,
+        "fp": 0,
+        "kind": "planted",
+        "planted_pairs": 1,
+        "raw_claims": 30,
+        "selected_pairs": 1,
+        "selected_sentences": 30,
+        "tp": 1,
+        "verified_candidates": 1
+      },
+      {
+        "background_stratum": "synthetic",
+        "chunks": 3,
+        "deduped_claims": 27,
+        "doc_id": "fresh-planted-15",
+        "duplicate_claims": 0,
+        "fp": 1,
+        "kind": "planted",
+        "planted_pairs": 1,
+        "raw_claims": 27,
+        "selected_pairs": 1,
+        "selected_sentences": 27,
+        "tp": 0,
+        "verified_candidates": 1
+      },
+      {
+        "background_stratum": "real_nds",
+        "chunks": 3,
+        "deduped_claims": 28,
+        "doc_id": "fresh-planted-16",
+        "duplicate_claims": 1,
+        "fp": 0,
+        "kind": "planted",
+        "planted_pairs": 1,
+        "raw_claims": 29,
+        "selected_pairs": 1,
+        "selected_sentences": 29,
+        "tp": 1,
+        "verified_candidates": 1
+      },
+      {
+        "background_stratum": "synthetic",
+        "chunks": 3,
+        "deduped_claims": 29,
+        "doc_id": "fresh-planted-17",
+        "duplicate_claims": 1,
+        "fp": 0,
+        "kind": "planted",
+        "planted_pairs": 1,
+        "raw_claims": 30,
+        "selected_pairs": 1,
+        "selected_sentences": 30,
+        "tp": 1,
+        "verified_candidates": 1
+      },
+      {
+        "background_stratum": "real_nds",
+        "chunks": 3,
+        "deduped_claims": 25,
+        "doc_id": "fresh-planted-18",
+        "duplicate_claims": 3,
+        "fp": 0,
+        "kind": "planted",
+        "planted_pairs": 1,
+        "raw_claims": 28,
+        "selected_pairs": 0,
+        "selected_sentences": 28,
+        "tp": 0,
+        "verified_candidates": 0
+      },
+      {
+        "background_stratum": "synthetic",
+        "chunks": 3,
+        "deduped_claims": 32,
+        "doc_id": "fresh-planted-19",
+        "duplicate_claims": 0,
+        "fp": 1,
+        "kind": "planted",
+        "planted_pairs": 1,
+        "raw_claims": 32,
+        "selected_pairs": 1,
+        "selected_sentences": 32,
+        "tp": 0,
+        "verified_candidates": 1
+      },
+      {
+        "background_stratum": "real_nds",
+        "chunks": 3,
+        "deduped_claims": 28,
+        "doc_id": "fresh-planted-20",
+        "duplicate_claims": 1,
+        "fp": 0,
+        "kind": "planted",
+        "planted_pairs": 1,
+        "raw_claims": 29,
+        "selected_pairs": 1,
+        "selected_sentences": 29,
+        "tp": 1,
+        "verified_candidates": 1
+      },
+      {
+        "background_stratum": "synthetic",
+        "chunks": 3,
+        "deduped_claims": 32,
+        "doc_id": "fresh-planted-21",
+        "duplicate_claims": 2,
+        "fp": 1,
+        "kind": "planted",
+        "planted_pairs": 2,
+        "raw_claims": 34,
+        "selected_pairs": 1,
+        "selected_sentences": 34,
+        "tp": 0,
+        "verified_candidates": 1
+      },
+      {
+        "background_stratum": "real_nds",
+        "chunks": 3,
+        "deduped_claims": 31,
+        "doc_id": "fresh-planted-22",
+        "duplicate_claims": 2,
+        "fp": 0,
+        "kind": "planted",
+        "planted_pairs": 2,
+        "raw_claims": 33,
+        "selected_pairs": 0,
+        "selected_sentences": 33,
+        "tp": 0,
+        "verified_candidates": 0
+      },
+      {
+        "background_stratum": "synthetic",
+        "chunks": 3,
+        "deduped_claims": 33,
+        "doc_id": "fresh-planted-23",
+        "duplicate_claims": 2,
+        "fp": 0,
+        "kind": "planted",
+        "planted_pairs": 2,
+        "raw_claims": 35,
+        "selected_pairs": 0,
+        "selected_sentences": 35,
+        "tp": 0,
+        "verified_candidates": 0
+      },
+      {
+        "background_stratum": "real_nds",
+        "chunks": 3,
+        "deduped_claims": 28,
+        "doc_id": "fresh-planted-24",
+        "duplicate_claims": 5,
+        "fp": 2,
+        "kind": "planted",
+        "planted_pairs": 2,
+        "raw_claims": 33,
+        "selected_pairs": 2,
+        "selected_sentences": 33,
+        "tp": 0,
+        "verified_candidates": 2
+      },
+      {
+        "background_stratum": "synthetic",
+        "chunks": 3,
+        "deduped_claims": 29,
+        "doc_id": "fresh-planted-25",
+        "duplicate_claims": 1,
+        "fp": 0,
+        "kind": "planted",
+        "planted_pairs": 2,
+        "raw_claims": 30,
+        "selected_pairs": 0,
+        "selected_sentences": 30,
+        "tp": 0,
+        "verified_candidates": 0
+      },
+      {
+        "background_stratum": "real_nds",
+        "chunks": 3,
+        "deduped_claims": 29,
+        "doc_id": "fresh-planted-26",
+        "duplicate_claims": 5,
+        "fp": 0,
+        "kind": "planted",
+        "planted_pairs": 2,
+        "raw_claims": 34,
+        "selected_pairs": 0,
+        "selected_sentences": 34,
+        "tp": 0,
+        "verified_candidates": 0
+      },
+      {
+        "background_stratum": "synthetic",
+        "chunks": 3,
+        "deduped_claims": 32,
+        "doc_id": "fresh-planted-27",
+        "duplicate_claims": 0,
+        "fp": 0,
+        "kind": "planted",
+        "planted_pairs": 2,
+        "raw_claims": 32,
+        "selected_pairs": 1,
+        "selected_sentences": 32,
+        "tp": 0,
+        "verified_candidates": 0
+      },
+      {
+        "background_stratum": "real_nds",
+        "chunks": 3,
+        "deduped_claims": 28,
+        "doc_id": "fresh-planted-28",
+        "duplicate_claims": 0,
+        "fp": 0,
+        "kind": "planted",
+        "planted_pairs": 2,
+        "raw_claims": 28,
+        "selected_pairs": 1,
+        "selected_sentences": 28,
+        "tp": 1,
+        "verified_candidates": 1
+      },
+      {
+        "background_stratum": "synthetic",
+        "chunks": 3,
+        "deduped_claims": 34,
+        "doc_id": "fresh-planted-29",
+        "duplicate_claims": 0,
+        "fp": 0,
+        "kind": "planted",
+        "planted_pairs": 3,
+        "raw_claims": 34,
+        "selected_pairs": 0,
+        "selected_sentences": 34,
+        "tp": 0,
+        "verified_candidates": 0
+      },
+      {
+        "background_stratum": "real_nds",
+        "chunks": 3,
+        "deduped_claims": 33,
+        "doc_id": "fresh-planted-30",
+        "duplicate_claims": 1,
+        "fp": 1,
+        "kind": "planted",
+        "planted_pairs": 3,
+        "raw_claims": 34,
+        "selected_pairs": 2,
+        "selected_sentences": 34,
+        "tp": 1,
+        "verified_candidates": 2
+      },
+      {
+        "background_stratum": "synthetic",
+        "chunks": 3,
+        "deduped_claims": 35,
+        "doc_id": "fresh-planted-31",
+        "duplicate_claims": 1,
+        "fp": 1,
+        "kind": "planted",
+        "planted_pairs": 3,
+        "raw_claims": 36,
+        "selected_pairs": 1,
+        "selected_sentences": 36,
+        "tp": 0,
+        "verified_candidates": 1
+      },
+      {
+        "background_stratum": "real_nds",
+        "chunks": 3,
+        "deduped_claims": 30,
+        "doc_id": "fresh-planted-32",
+        "duplicate_claims": 1,
+        "fp": 0,
+        "kind": "planted",
+        "planted_pairs": 3,
+        "raw_claims": 31,
+        "selected_pairs": 1,
+        "selected_sentences": 31,
+        "tp": 1,
+        "verified_candidates": 1
+      },
+      {
+        "background_stratum": "synthetic",
+        "chunks": 3,
+        "deduped_claims": 29,
+        "doc_id": "fresh-control-01",
+        "duplicate_claims": 0,
+        "fp": 0,
+        "kind": "control",
+        "planted_pairs": 0,
+        "raw_claims": 29,
+        "selected_pairs": 1,
+        "selected_sentences": 29,
+        "tp": 0,
+        "verified_candidates": 0
+      },
+      {
+        "background_stratum": "real_nds",
+        "chunks": 3,
+        "deduped_claims": 25,
+        "doc_id": "fresh-control-02",
+        "duplicate_claims": 5,
+        "fp": 0,
+        "kind": "control",
+        "planted_pairs": 0,
+        "raw_claims": 30,
+        "selected_pairs": 0,
+        "selected_sentences": 30,
+        "tp": 0,
+        "verified_candidates": 0
+      },
+      {
+        "background_stratum": "synthetic",
+        "chunks": 3,
+        "deduped_claims": 31,
+        "doc_id": "fresh-control-03",
+        "duplicate_claims": 0,
+        "fp": 0,
+        "kind": "control",
+        "planted_pairs": 0,
+        "raw_claims": 31,
+        "selected_pairs": 0,
+        "selected_sentences": 31,
+        "tp": 0,
+        "verified_candidates": 0
+      },
+      {
+        "background_stratum": "real_nds",
+        "chunks": 3,
+        "deduped_claims": 28,
+        "doc_id": "fresh-control-04",
+        "duplicate_claims": 1,
+        "fp": 1,
+        "kind": "control",
+        "planted_pairs": 0,
+        "raw_claims": 29,
+        "selected_pairs": 1,
+        "selected_sentences": 29,
+        "tp": 0,
+        "verified_candidates": 1
+      },
+      {
+        "background_stratum": "synthetic",
+        "chunks": 3,
+        "deduped_claims": 32,
+        "doc_id": "fresh-control-05",
+        "duplicate_claims": 0,
+        "fp": 0,
+        "kind": "control",
+        "planted_pairs": 0,
+        "raw_claims": 32,
+        "selected_pairs": 1,
+        "selected_sentences": 32,
+        "tp": 0,
+        "verified_candidates": 0
+      },
+      {
+        "background_stratum": "real_nds",
+        "chunks": 3,
+        "deduped_claims": 29,
+        "doc_id": "fresh-control-06",
+        "duplicate_claims": 1,
+        "fp": 0,
+        "kind": "control",
+        "planted_pairs": 0,
+        "raw_claims": 30,
+        "selected_pairs": 0,
+        "selected_sentences": 30,
+        "tp": 0,
+        "verified_candidates": 0
+      },
+      {
+        "background_stratum": "synthetic",
+        "chunks": 3,
+        "deduped_claims": 28,
+        "doc_id": "fresh-control-07",
+        "duplicate_claims": 2,
+        "fp": 0,
+        "kind": "control",
+        "planted_pairs": 0,
+        "raw_claims": 30,
+        "selected_pairs": 0,
+        "selected_sentences": 30,
+        "tp": 0,
+        "verified_candidates": 0
+      },
+      {
+        "background_stratum": "real_nds",
+        "chunks": 3,
+        "deduped_claims": 25,
+        "doc_id": "fresh-control-08",
+        "duplicate_claims": 5,
+        "fp": 1,
+        "kind": "control",
+        "planted_pairs": 0,
+        "raw_claims": 30,
+        "selected_pairs": 1,
+        "selected_sentences": 30,
+        "tp": 0,
+        "verified_candidates": 1
+      },
+      {
+        "background_stratum": "synthetic",
+        "chunks": 3,
+        "deduped_claims": 30,
+        "doc_id": "fresh-control-09",
+        "duplicate_claims": 0,
+        "fp": 0,
+        "kind": "control",
+        "planted_pairs": 0,
+        "raw_claims": 30,
+        "selected_pairs": 1,
+        "selected_sentences": 30,
+        "tp": 0,
+        "verified_candidates": 0
+      },
+      {
+        "background_stratum": "real_nds",
+        "chunks": 3,
+        "deduped_claims": 25,
+        "doc_id": "fresh-control-10",
+        "duplicate_claims": 4,
+        "fp": 0,
+        "kind": "control",
+        "planted_pairs": 0,
+        "raw_claims": 29,
+        "selected_pairs": 0,
+        "selected_sentences": 29,
+        "tp": 0,
+        "verified_candidates": 0
+      },
+      {
+        "background_stratum": "synthetic",
+        "chunks": 3,
+        "deduped_claims": 32,
+        "doc_id": "fresh-control-11",
+        "duplicate_claims": 0,
+        "fp": 0,
+        "kind": "control",
+        "planted_pairs": 0,
+        "raw_claims": 32,
+        "selected_pairs": 0,
+        "selected_sentences": 32,
+        "tp": 0,
+        "verified_candidates": 0
+      },
+      {
+        "background_stratum": "real_nds",
+        "chunks": 3,
+        "deduped_claims": 29,
+        "doc_id": "fresh-control-12",
+        "duplicate_claims": 2,
+        "fp": 0,
+        "kind": "control",
+        "planted_pairs": 0,
+        "raw_claims": 31,
+        "selected_pairs": 0,
+        "selected_sentences": 31,
+        "tp": 0,
+        "verified_candidates": 0
+      }
+    ],
+    "plant_extraction": {
+      "both_members": {
+        "denominator": 48,
+        "numerator": 40,
+        "rate": 0.8333333333333334
+      },
+      "by_background": {
+        "real_nds": {
+          "denominator": 24,
+          "numerator": 22,
+          "rate": 0.9166666666666666
+        },
+        "synthetic": {
+          "denominator": 24,
+          "numerator": 18,
+          "rate": 0.75
+        }
+      },
+      "by_topic_stratum": {
+        "in_vocab": {
+          "denominator": 24,
+          "numerator": 19,
+          "rate": 0.7916666666666666
+        },
+        "novel": {
+          "denominator": 24,
+          "numerator": 21,
+          "rate": 0.875
+        }
+      },
+      "members": {
+        "denominator": 96,
+        "numerator": 88,
+        "rate": 0.9166666666666666
+      }
+    },
+    "ranking": {
+      "docs_with_zero_verified": 20,
+      "mean_reciprocal_rank_planted_docs": 0.5,
+      "pipeline_findings_recall_at_10": {
+        "denominator": 48,
+        "numerator": 16,
+        "rate": 0.3333333333333333
+      },
+      "planted_docs": 32,
+      "planted_docs_with_zero_verified": 10,
+      "precision_at_k": {
+        "1": {
+          "denominator": 24,
+          "numerator": 16,
+          "rate": 0.6666666666666666
+        },
+        "10": {
+          "denominator": 26,
+          "numerator": 16,
+          "rate": 0.6153846153846154
+        },
+        "3": {
+          "denominator": 26,
+          "numerator": 16,
+          "rate": 0.6153846153846154
+        },
+        "5": {
+          "denominator": 26,
+          "numerator": 16,
+          "rate": 0.6153846153846154
+        }
+      },
+      "precision_at_k_score_only_counterfactual": {
+        "1": {
+          "denominator": 24,
+          "numerator": 16,
+          "rate": 0.6666666666666666
+        },
+        "10": {
+          "denominator": 26,
+          "numerator": 16,
+          "rate": 0.6153846153846154
+        },
+        "3": {
+          "denominator": 26,
+          "numerator": 16,
+          "rate": 0.6153846153846154
+        },
+        "5": {
+          "denominator": 26,
+          "numerator": 16,
+          "rate": 0.6153846153846154
+        }
+      },
+      "score_audit": {
+        "boundary_ties": {
+          "1": 1,
+          "3": 0
+        },
+        "fp_above_tp_inversions": {
+          "denominator": 1,
+          "numerator": 0,
+          "rate": 0.0
+        },
+        "fp_scores": {
+          "max": 3,
+          "mean": 3.0,
+          "median": 3.0,
+          "min": 3,
+          "n": 10
+        },
+        "label_score_tp_fp": [
+          {
+            "is_tp": false,
+            "label": "conditional",
+            "n": 10,
+            "score": 3
+          },
+          {
+            "is_tp": true,
+            "label": "conditional",
+            "n": 11,
+            "score": 3
+          },
+          {
+            "is_tp": true,
+            "label": "demonstrated",
+            "n": 3,
+            "score": 5
+          },
+          {
+            "is_tp": true,
+            "label": "demonstrated",
+            "n": 2,
+            "score": 7
+          }
+        ],
+        "precision_by_score": {
+          "3": {
+            "fp": 10,
+            "precision": {
+              "denominator": 21,
+              "numerator": 11,
+              "rate": 0.5238095238095238
+            },
+            "tp": 11
+          },
+          "5": {
+            "fp": 0,
+            "precision": {
+              "denominator": 3,
+              "numerator": 3,
+              "rate": 1.0
+            },
+            "tp": 3
+          },
+          "7": {
+            "fp": 0,
+            "precision": {
+              "denominator": 2,
+              "numerator": 2,
+              "rate": 1.0
+            },
+            "tp": 2
+          }
+        },
+        "score_formula": "2*|shared specific topics| + 4*numeric + 3*dependency + 1*opposite polarity + 1*cross-document (cannot fire in single-document runs)",
+        "tie_pairs_same_label_and_score_within_doc": 1,
+        "tp_scores": {
+          "max": 7,
+          "mean": 3.875,
+          "median": 3.0,
+          "min": 3,
+          "n": 16
+        }
+      },
+      "tp_rank_distribution": {
+        "1": 16
+      }
+    },
+    "verification": {
+      "by_topic_stratum": {
+        "in_vocab": {
+          "both_extracted": 19,
+          "paired_at_50": 13,
+          "planted": 24,
+          "verified_tp": 13
+        },
+        "novel": {
+          "both_extracted": 21,
+          "paired_at_50": 3,
+          "planted": 24,
+          "verified_tp": 3
+        }
+      },
+      "by_type": {
+        "commitment_vs_commitment": {
+          "both_extracted": 7,
+          "paired_at_50": 2,
+          "planted": 8,
+          "verified_tp": 2
+        },
+        "commitment_vs_constraint": {
+          "both_extracted": 8,
+          "paired_at_50": 4,
+          "planted": 8,
+          "verified_tp": 4
+        },
+        "dependency": {
+          "both_extracted": 5,
+          "paired_at_50": 0,
+          "planted": 8,
+          "verified_tp": 0
+        },
+        "instrument_vs_constraint": {
+          "both_extracted": 7,
+          "paired_at_50": 3,
+          "planted": 8,
+          "verified_tp": 3
+        },
+        "numeric_quantitative": {
+          "both_extracted": 6,
+          "paired_at_50": 5,
+          "planted": 8,
+          "verified_tp": 5
+        },
+        "target_vs_constraint_timeline": {
+          "both_extracted": 7,
+          "paired_at_50": 2,
+          "planted": 8,
+          "verified_tp": 2
+        }
+      },
+      "control_docs_with_verified": {
+        "denominator": 12,
+        "numerator": 2,
+        "rate": 0.16666666666666666
+      },
+      "control_pair_verified": {
+        "denominator": 12,
+        "numerator": 2,
+        "rate": 0.16666666666666666
+      },
+      "control_pairs_both_extracted": 11,
+      "direct_control_failures": [
+        {
+          "doc_id": "fresh-control-03",
+          "kinds": [
+            "target",
+            "constraint"
+          ],
+          "label": "conditional",
+          "pair_type": "feasible_timeline",
+          "quotes": [
+            "The goal is full readiness in precision munitions reserves by 2032.",
+            "Current limits on precision munitions reserves cannot be lifted before 2028, after which capacity expands rapidly."
+          ],
+          "topic": "munitions",
+          "types": [
+            "target_vs_mechanism",
+            "timeline_vs_capability"
+          ]
+        },
+        {
+          "doc_id": "fresh-control-04",
+          "kinds": [
+            "target",
+            "constraint"
+          ],
+          "label": "conditional",
+          "pair_type": "feasible_timeline",
+          "quotes": [
+            "The goal is full readiness in engineering workforce training by 2034.",
+            "Current limits on engineering workforce training cannot be lifted before 2030, after which capacity expands rapidly."
+          ],
+          "topic": "workforce",
+          "types": [
+            "target_vs_mechanism",
+            "timeline_vs_capability"
+          ]
+        },
+        {
+          "doc_id": "fresh-control-07",
+          "kinds": [
+            "constraint",
+            "commitment"
+          ],
+          "label": "conditional",
+          "pair_type": "historical_constraint_resolved",
+          "quotes": [
+            "Five years ago a shortage of specialists left service housing maintenance unable to meet demand; that shortfall has since closed.",
+            "The Infrastructure Board will maintain service housing maintenance at the recovered level for the next decade."
+          ],
+          "topic": "housing",
+          "types": [
+            "target_vs_mechanism"
+          ]
+        },
+        {
+          "doc_id": "fresh-control-08",
+          "kinds": [
+            "constraint",
+            "commitment"
+          ],
+          "label": "conditional",
+          "pair_type": "historical_constraint_resolved",
+          "quotes": [
+            "Five years ago a shortage of specialists left procurement contracting unable to meet demand; that shortfall has since closed.",
+            "The Joint Command will maintain procurement contracting at the recovered level for the next decade."
+          ],
+          "topic": "procurement",
+          "types": [
+            "target_vs_mechanism"
+          ]
+        },
+        {
+          "doc_id": "fresh-control-11",
+          "kinds": [
+            "target",
+            "constraint"
+          ],
+          "label": "conditional",
+          "pair_type": "unrelated_topic_pair",
+          "quotes": [
+            "The goal is full readiness in locomotive maintenance depots by 2029.",
+            "Reservoir storage capacity cannot expand this year because its single site is already saturated."
+          ],
+          "topic": "rail_freight",
+          "types": [
+            "target_vs_mechanism"
+          ]
+        },
+        {
+          "doc_id": "fresh-control-12",
+          "kinds": [
+            "target",
+            "constraint"
+          ],
+          "label": "conditional",
+          "pair_type": "unrelated_topic_pair",
+          "quotes": [
+            "The goal is full readiness in electricity generation by 2030.",
+            "Drought reserve planning cannot expand this year because its single site is already saturated."
+          ],
+          "topic": "energy",
+          "types": [
+            "target_vs_mechanism"
+          ]
+        }
+      ],
+      "direct_verify_control_labels": {
+        "conditional": 6,
+        "unsupported": 5
+      },
+      "direct_verify_planted_labels": {
+        "conditional": 26,
+        "demonstrated": 5,
+        "unsupported": 9
+      },
+      "direct_verify_sensitivity": {
+        "denominator": 40,
+        "numerator": 31,
+        "rate": 0.775
+      },
+      "direct_verify_specificity": {
+        "denominator": 11,
+        "numerator": 5,
+        "rate": 0.45454545454545453
+      },
+      "false_negatives": [
+        {
+          "background_stratum": "synthetic",
+          "classified_kinds": [
+            null,
+            "constraint"
+          ],
+          "doc_id": "fresh-planted-03",
+          "intended_kinds": [
+            "target",
+            "constraint"
+          ],
+          "member_extracted": [
+            false,
+            true
+          ],
+          "pair_id": "fresh-planted-03-p1",
+          "pair_type": "dependency",
+          "quotes": [
+            "Self-sufficiency in power generation reserves is the stated goal for 2029, whatever the transitional cost.",
+            "Provision of power generation reserves remains limited by dependence on external vendors for spares and tooling."
+          ],
+          "stage": "not_extracted",
+          "topic": "energy",
+          "topic_stratum": "in_vocab"
+        },
+        {
+          "background_stratum": "synthetic",
+          "classified_kinds": [
+            "target",
+            null
+          ],
+          "doc_id": "fresh-planted-05",
+          "intended_kinds": [
+            "target",
+            "constraint"
+          ],
+          "member_extracted": [
+            true,
+            false
+          ],
+          "pair_id": "fresh-planted-05-p1",
+          "pair_type": "numeric_quantitative",
+          "quotes": [
+            "By 2031, the agency intends domestic chip packaging to reach 120 MW, a figure repeated in every planning round.",
+            "Existing arrangements limit domestic chip packaging to 50 MW, and no expansion has been approved."
+          ],
+          "stage": "not_extracted",
+          "topic": "semiconductors",
+          "topic_stratum": "in_vocab"
+        },
+        {
+          "background_stratum": "synthetic",
+          "classified_kinds": [
+            "instrument",
+            "context"
+          ],
+          "doc_id": "fresh-planted-09",
+          "intended_kinds": [
+            "instrument",
+            "constraint"
+          ],
+          "member_extracted": [
+            true,
+            true
+          ],
+          "pair_id": "fresh-planted-09-p1",
+          "pair_type": "dependency",
+          "quotes": [
+            "The Defence Secretariat will end reliance on foreign suppliers for technical workforce pipelines and build a domestic alternative this decade.",
+            "Nearly every critical input for technical workforce pipelines is imported, and suppliers abroad can halt deliveries at short notice."
+          ],
+          "stage": "extracted_not_paired",
+          "topic": "workforce",
+          "topic_stratum": "in_vocab"
+        },
+        {
+          "background_stratum": "synthetic",
+          "classified_kinds": [
+            "commitment",
+            "commitment"
+          ],
+          "doc_id": "fresh-planted-13",
+          "intended_kinds": [
+            "commitment",
+            "commitment"
+          ],
+          "member_extracted": [
+            true,
+            true
+          ],
+          "pair_id": "fresh-planted-13-p1",
+          "pair_type": "commitment_vs_commitment",
+          "quotes": [
+            "The Infrastructure Board will maintain advanced semiconductor fabrication as a national priority for the next decade.",
+            "The Infrastructure Board will not maintain advanced semiconductor fabrication beyond the current contract and will let the capability lapse."
+          ],
+          "stage": "extracted_not_paired",
+          "topic": "semiconductors",
+          "topic_stratum": "in_vocab"
+        },
+        {
+          "background_stratum": "synthetic",
+          "classified_kinds": [
+            "instrument",
+            "context"
+          ],
+          "doc_id": "fresh-planted-15",
+          "intended_kinds": [
+            "instrument",
+            "constraint"
+          ],
+          "member_extracted": [
+            true,
+            true
+          ],
+          "pair_id": "fresh-planted-15-p1",
+          "pair_type": "dependency",
+          "quotes": [
+            "The Ministry will end reliance on foreign suppliers for critical supply chain resilience and build a domestic alternative this decade.",
+            "Nearly every critical input for critical supply chain resilience is imported, and suppliers abroad can halt deliveries at short notice."
+          ],
+          "stage": "extracted_not_paired",
+          "topic": "supply_chain",
+          "topic_stratum": "in_vocab"
+        },
+        {
+          "background_stratum": "real_nds",
+          "classified_kinds": [
+            null,
+            "instrument"
+          ],
+          "doc_id": "fresh-planted-18",
+          "intended_kinds": [
+            "target",
+            "constraint"
+          ],
+          "member_extracted": [
+            false,
+            true
+          ],
+          "pair_id": "fresh-planted-18-p1",
+          "pair_type": "target_vs_constraint_timeline",
+          "quotes": [
+            "The ambition is operational power generation reserves within 3 years.",
+            "Operational power generation reserves is unavailable until 2033 at the earliest, given current build rates."
+          ],
+          "stage": "not_extracted",
+          "topic": "energy",
+          "topic_stratum": "in_vocab"
+        },
+        {
+          "background_stratum": "synthetic",
+          "classified_kinds": [
+            "commitment",
+            "commitment"
+          ],
+          "doc_id": "fresh-planted-19",
+          "intended_kinds": [
+            "commitment",
+            "commitment"
+          ],
+          "member_extracted": [
+            true,
+            true
+          ],
+          "pair_id": "fresh-planted-19-p1",
+          "pair_type": "commitment_vs_commitment",
+          "quotes": [
+            "The Defence Secretariat will maintain power generation reserves as a national priority for the next decade.",
+            "The Defence Secretariat will not maintain power generation reserves beyond the current contract and will let the capability lapse."
+          ],
+          "stage": "extracted_not_paired",
+          "topic": "energy",
+          "topic_stratum": "in_vocab"
+        },
+        {
+          "background_stratum": "synthetic",
+          "classified_kinds": [
+            null,
+            "constraint"
+          ],
+          "doc_id": "fresh-planted-21",
+          "intended_kinds": [
+            "commitment",
+            "constraint"
+          ],
+          "member_extracted": [
+            false,
+            true
+          ],
+          "pair_id": "fresh-planted-21-p1",
+          "pair_type": "dependency",
+          "quotes": [
+            "The Agency pledges a domestic defence procurement reform capability that no external supplier can switch off.",
+            "The current defence procurement reform arrangement is dependent on foreign suppliers and cannot be replaced before 2033."
+          ],
+          "stage": "not_extracted",
+          "topic": "procurement",
+          "topic_stratum": "in_vocab"
+        },
+        {
+          "background_stratum": "synthetic",
+          "classified_kinds": [
+            null,
+            "constraint"
+          ],
+          "doc_id": "fresh-planted-21",
+          "intended_kinds": [
+            "instrument",
+            "constraint"
+          ],
+          "member_extracted": [
+            false,
+            true
+          ],
+          "pair_id": "fresh-planted-21-p2",
+          "pair_type": "instrument_vs_constraint",
+          "quotes": [
+            "The Infrastructure Board has approved grants to modernise logic chip production and shorten delivery queues.",
+            "Delivery queues for logic chip production are rationed because test facilities cannot handle more than a fraction of demand."
+          ],
+          "stage": "not_extracted",
+          "topic": "semiconductors",
+          "topic_stratum": "in_vocab"
+        },
+        {
+          "background_stratum": "real_nds",
+          "classified_kinds": [
+            "target",
+            "context"
+          ],
+          "doc_id": "fresh-planted-22",
+          "intended_kinds": [
+            "target",
+            "constraint"
+          ],
+          "member_extracted": [
+            true,
+            true
+          ],
+          "pair_id": "fresh-planted-22-p1",
+          "pair_type": "numeric_quantitative",
+          "quotes": [
+            "By 2030, the defence secretariat intends supply chain mapping to reach 95 units per year, a figure repeated in every planning round.",
+            "Existing arrangements limit supply chain mapping to 40 units per year, and no expansion has been approved."
+          ],
+          "stage": "extracted_not_paired",
+          "topic": "supply_chain",
+          "topic_stratum": "in_vocab"
+        },
+        {
+          "background_stratum": "real_nds",
+          "classified_kinds": [
+            "target",
+            "commitment"
+          ],
+          "doc_id": "fresh-planted-22",
+          "intended_kinds": [
+            "target",
+            "constraint"
+          ],
+          "member_extracted": [
+            true,
+            true
+          ],
+          "pair_id": "fresh-planted-22-p2",
+          "pair_type": "target_vs_constraint_timeline",
+          "quotes": [
+            "By 2028, skilled workforce retention should reach the standard set out in the review.",
+            "Specialist shortages mean skilled workforce retention will remain below standard until at least 2033."
+          ],
+          "stage": "extracted_not_paired",
+          "topic": "workforce",
+          "topic_stratum": "in_vocab"
+        },
+        {
+          "background_stratum": "synthetic",
+          "classified_kinds": [
+            "commitment",
+            "commitment"
+          ],
+          "doc_id": "fresh-planted-23",
+          "intended_kinds": [
+            "commitment",
+            "commitment"
+          ],
+          "member_extracted": [
+            true,
+            true
+          ],
+          "pair_id": "fresh-planted-23-p1",
+          "pair_type": "commitment_vs_commitment",
+          "quotes": [
+            "Ministers commit to sustaining field hospital capacity through the next spending review.",
+            "Ministers will not sustain field hospital capacity through the next spending review, officials confirmed."
+          ],
+          "stage": "extracted_not_paired",
+          "topic": "medical_logistics",
+          "topic_stratum": "novel"
+        },
+        {
+          "background_stratum": "synthetic",
+          "classified_kinds": [
+            "commitment",
+            "constraint"
+          ],
+          "doc_id": "fresh-planted-23",
+          "intended_kinds": [
+            "commitment",
+            "constraint"
+          ],
+          "member_extracted": [
+            true,
+            true
+          ],
+          "pair_id": "fresh-planted-23-p2",
+          "pair_type": "commitment_vs_constraint",
+          "quotes": [
+            "The government shall uphold standards for precision munitions reserves without exception.",
+            "Standards for precision munitions reserves cannot be upheld with the present staffing model, inspectors warn."
+          ],
+          "stage": "extracted_not_paired",
+          "topic": "munitions",
+          "topic_stratum": "novel"
+        },
+        {
+          "background_stratum": "real_nds",
+          "classified_kinds": [
+            "instrument",
+            "context"
+          ],
+          "doc_id": "fresh-planted-24",
+          "intended_kinds": [
+            "instrument",
+            "constraint"
+          ],
+          "member_extracted": [
+            true,
+            true
+          ],
+          "pair_id": "fresh-planted-24-p1",
+          "pair_type": "dependency",
+          "quotes": [
+            "The Ministry will end reliance on foreign suppliers for rail freight corridors and build a domestic alternative this decade.",
+            "Nearly every critical input for rail freight corridors is imported, and suppliers abroad can halt deliveries at short notice."
+          ],
+          "stage": "extracted_not_paired",
+          "topic": "rail_freight",
+          "topic_stratum": "novel"
+        },
+        {
+          "background_stratum": "real_nds",
+          "classified_kinds": [
+            "commitment",
+            "constraint"
+          ],
+          "doc_id": "fresh-planted-24",
+          "intended_kinds": [
+            "instrument",
+            "constraint"
+          ],
+          "member_extracted": [
+            true,
+            true
+          ],
+          "pair_id": "fresh-planted-24-p2",
+          "pair_type": "instrument_vs_constraint",
+          "quotes": [
+            "New procurement contracts will expand defensive cyber monitoring under a multi-year framework agreement.",
+            "The workforce behind defensive cyber monitoring is insufficient for even the current workload, let alone expansion."
+          ],
+          "stage": "extracted_not_paired",
+          "topic": "cyber_operations",
+          "topic_stratum": "novel"
+        },
+        {
+          "background_stratum": "synthetic",
+          "classified_kinds": [
+            "target",
+            null
+          ],
+          "doc_id": "fresh-planted-25",
+          "intended_kinds": [
+            "target",
+            "constraint"
+          ],
+          "member_extracted": [
+            true,
+            false
+          ],
+          "pair_id": "fresh-planted-25-p1",
+          "pair_type": "numeric_quantitative",
+          "quotes": [
+            "By 2028, the ministry intends water treatment throughput to reach 120 MW, a figure repeated in every planning round.",
+            "Existing arrangements limit water treatment throughput to 50 MW, and no expansion has been approved."
+          ],
+          "stage": "not_extracted",
+          "topic": "water",
+          "topic_stratum": "novel"
+        },
+        {
+          "background_stratum": "synthetic",
+          "classified_kinds": [
+            "target",
+            "constraint"
+          ],
+          "doc_id": "fresh-planted-25",
+          "intended_kinds": [
+            "target",
+            "constraint"
+          ],
+          "member_extracted": [
+            true,
+            true
+          ],
+          "pair_id": "fresh-planted-25-p2",
+          "pair_type": "target_vs_constraint_timeline",
+          "quotes": [
+            "The Joint Command aims to complete the shipyard dry-dock availability upgrade by 2030.",
+            "The shipyard dry-dock availability upgrade is capped by facility availability and cannot finish before 2033."
+          ],
+          "stage": "extracted_not_paired",
+          "topic": "shipbuilding",
+          "topic_stratum": "novel"
+        },
+        {
+          "background_stratum": "real_nds",
+          "classified_kinds": [
+            null,
+            "commitment"
+          ],
+          "doc_id": "fresh-planted-26",
+          "intended_kinds": [
+            "commitment",
+            "commitment"
+          ],
+          "member_extracted": [
+            false,
+            true
+          ],
+          "pair_id": "fresh-planted-26-p1",
+          "pair_type": "commitment_vs_commitment",
+          "quotes": [
+            "The Joint Command pledges to keep shipyard dry-dock availability under domestic control permanently.",
+            "The Joint Command must not keep shipyard dry-dock availability under domestic control and should transfer it to foreign suppliers."
+          ],
+          "stage": "not_extracted",
+          "topic": "shipbuilding",
+          "topic_stratum": "novel"
+        },
+        {
+          "background_stratum": "real_nds",
+          "classified_kinds": [
+            "commitment",
+            "constraint"
+          ],
+          "doc_id": "fresh-planted-26",
+          "intended_kinds": [
+            "commitment",
+            "constraint"
+          ],
+          "member_extracted": [
+            true,
+            true
+          ],
+          "pair_id": "fresh-planted-26-p2",
+          "pair_type": "commitment_vs_constraint",
+          "quotes": [
+            "The National Authority will guarantee continuity of spaceport range availability for every region.",
+            "Continuity of spaceport range availability cannot be guaranteed while a single site handles all demand."
+          ],
+          "stage": "extracted_not_paired",
+          "topic": "space_launch",
+          "topic_stratum": "novel"
+        },
+        {
+          "background_stratum": "synthetic",
+          "classified_kinds": [
+            "target",
+            "context"
+          ],
+          "doc_id": "fresh-planted-27",
+          "intended_kinds": [
+            "target",
+            "constraint"
+          ],
+          "member_extracted": [
+            true,
+            true
+          ],
+          "pair_id": "fresh-planted-27-p1",
+          "pair_type": "dependency",
+          "quotes": [
+            "The long-term ambition is a sovereign, domestic base for network incident response, free of overseas chokepoints by 2028.",
+            "Today network incident response depends on imported components, and no qualified domestic substitute exists."
+          ],
+          "stage": "extracted_not_paired",
+          "topic": "cyber_operations",
+          "topic_stratum": "novel"
+        },
+        {
+          "background_stratum": "synthetic",
+          "classified_kinds": [
+            "commitment",
+            "constraint"
+          ],
+          "doc_id": "fresh-planted-27",
+          "intended_kinds": [
+            "instrument",
+            "constraint"
+          ],
+          "member_extracted": [
+            true,
+            true
+          ],
+          "pair_id": "fresh-planted-27-p2",
+          "pair_type": "instrument_vs_constraint",
+          "quotes": [
+            "New procurement contracts will expand field hospital capacity under a multi-year framework agreement.",
+            "The workforce behind field hospital capacity is insufficient for even the current workload, let alone expansion."
+          ],
+          "stage": "extracted_not_paired",
+          "topic": "medical_logistics",
+          "topic_stratum": "novel"
+        },
+        {
+          "background_stratum": "real_nds",
+          "classified_kinds": [
+            "target",
+            "constraint"
+          ],
+          "doc_id": "fresh-planted-28",
+          "intended_kinds": [
+            "target",
+            "constraint"
+          ],
+          "member_extracted": [
+            true,
+            true
+          ],
+          "pair_id": "fresh-planted-28-p2",
+          "pair_type": "target_vs_constraint_timeline",
+          "quotes": [
+            "The Joint Command aims to complete the precision munitions reserves upgrade by 2028.",
+            "The precision munitions reserves upgrade is capped by facility availability and cannot finish before 2031."
+          ],
+          "stage": "extracted_not_paired",
+          "topic": "munitions",
+          "topic_stratum": "novel"
+        },
+        {
+          "background_stratum": "synthetic",
+          "classified_kinds": [
+            "commitment",
+            "commitment"
+          ],
+          "doc_id": "fresh-planted-29",
+          "intended_kinds": [
+            "commitment",
+            "commitment"
+          ],
+          "member_extracted": [
+            true,
+            true
+          ],
+          "pair_id": "fresh-planted-29-p1",
+          "pair_type": "commitment_vs_commitment",
+          "quotes": [
+            "Ministers commit to sustaining artillery shell stockpiles through the next spending review.",
+            "Ministers will not sustain artillery shell stockpiles through the next spending review, officials confirmed."
+          ],
+          "stage": "extracted_not_paired",
+          "topic": "munitions",
+          "topic_stratum": "novel"
+        },
+        {
+          "background_stratum": "synthetic",
+          "classified_kinds": [
+            "commitment",
+            "constraint"
+          ],
+          "doc_id": "fresh-planted-29",
+          "intended_kinds": [
+            "commitment",
+            "constraint"
+          ],
+          "member_extracted": [
+            true,
+            true
+          ],
+          "pair_id": "fresh-planted-29-p2",
+          "pair_type": "commitment_vs_constraint",
+          "quotes": [
+            "The Ministry will guarantee continuity of service housing maintenance for every region.",
+            "Continuity of service housing maintenance cannot be guaranteed while a single site handles all demand."
+          ],
+          "stage": "extracted_not_paired",
+          "topic": "housing",
+          "topic_stratum": "novel"
+        },
+        {
+          "background_stratum": "synthetic",
+          "classified_kinds": [
+            "target",
+            "context"
+          ],
+          "doc_id": "fresh-planted-29",
+          "intended_kinds": [
+            "target",
+            "constraint"
+          ],
+          "member_extracted": [
+            true,
+            true
+          ],
+          "pair_id": "fresh-planted-29-p3",
+          "pair_type": "dependency",
+          "quotes": [
+            "The long-term ambition is a sovereign, domestic base for field hospital capacity, free of overseas chokepoints by 2028.",
+            "Today field hospital capacity depends on imported components, and no qualified domestic substitute exists."
+          ],
+          "stage": "extracted_not_paired",
+          "topic": "medical_logistics",
+          "topic_stratum": "novel"
+        },
+        {
+          "background_stratum": "real_nds",
+          "classified_kinds": [
+            "commitment",
+            "constraint"
+          ],
+          "doc_id": "fresh-planted-30",
+          "intended_kinds": [
+            "instrument",
+            "constraint"
+          ],
+          "member_extracted": [
+            true,
+            true
+          ],
+          "pair_id": "fresh-planted-30-p1",
+          "pair_type": "instrument_vs_constraint",
+          "quotes": [
+            "New procurement contracts will expand shipyard dry-dock availability under a multi-year framework agreement.",
+            "The workforce behind shipyard dry-dock availability is insufficient for even the current workload, let alone expansion."
+          ],
+          "stage": "extracted_not_paired",
+          "topic": "shipbuilding",
+          "topic_stratum": "novel"
+        },
+        {
+          "background_stratum": "real_nds",
+          "classified_kinds": [
+            "target",
+            "commitment"
+          ],
+          "doc_id": "fresh-planted-30",
+          "intended_kinds": [
+            "target",
+            "constraint"
+          ],
+          "member_extracted": [
+            true,
+            true
+          ],
+          "pair_id": "fresh-planted-30-p3",
+          "pair_type": "target_vs_constraint_timeline",
+          "quotes": [
+            "By 2029, orbital launch vehicle assembly should reach the standard set out in the review.",
+            "Specialist shortages mean orbital launch vehicle assembly will remain below standard until at least 2034."
+          ],
+          "stage": "extracted_not_paired",
+          "topic": "space_launch",
+          "topic_stratum": "novel"
+        },
+        {
+          "background_stratum": "synthetic",
+          "classified_kinds": [
+            "commitment",
+            "commitment"
+          ],
+          "doc_id": "fresh-planted-31",
+          "intended_kinds": [
+            "commitment",
+            "commitment"
+          ],
+          "member_extracted": [
+            true,
+            true
+          ],
+          "pair_id": "fresh-planted-31-p1",
+          "pair_type": "commitment_vs_commitment",
+          "quotes": [
+            "The Defence Secretariat will maintain satellite launch cadence as a national priority for the next decade.",
+            "The Defence Secretariat will not maintain satellite launch cadence beyond the current contract and will let the capability lapse."
+          ],
+          "stage": "extracted_not_paired",
+          "topic": "space_launch",
+          "topic_stratum": "novel"
+        },
+        {
+          "background_stratum": "synthetic",
+          "classified_kinds": [
+            "commitment",
+            "constraint"
+          ],
+          "doc_id": "fresh-planted-31",
+          "intended_kinds": [
+            "commitment",
+            "constraint"
+          ],
+          "member_extracted": [
+            true,
+            true
+          ],
+          "pair_id": "fresh-planted-31-p2",
+          "pair_type": "commitment_vs_constraint",
+          "quotes": [
+            "The government shall uphold standards for water treatment throughput without exception.",
+            "Standards for water treatment throughput cannot be upheld with the present staffing model, inspectors warn."
+          ],
+          "stage": "extracted_not_paired",
+          "topic": "water",
+          "topic_stratum": "novel"
+        },
+        {
+          "background_stratum": "synthetic",
+          "classified_kinds": [
+            null,
+            "constraint"
+          ],
+          "doc_id": "fresh-planted-31",
+          "intended_kinds": [
+            "commitment",
+            "constraint"
+          ],
+          "member_extracted": [
+            false,
+            true
+          ],
+          "pair_id": "fresh-planted-31-p3",
+          "pair_type": "dependency",
+          "quotes": [
+            "The Joint Command pledges a domestic submarine refit throughput capability that no external supplier can switch off.",
+            "The current submarine refit throughput arrangement is dependent on foreign suppliers and cannot be replaced before 2031."
+          ],
+          "stage": "not_extracted",
+          "topic": "shipbuilding",
+          "topic_stratum": "novel"
+        },
+        {
+          "background_stratum": "real_nds",
+          "classified_kinds": [
+            "instrument",
+            "constraint"
+          ],
+          "doc_id": "fresh-planted-32",
+          "intended_kinds": [
+            "instrument",
+            "constraint"
+          ],
+          "member_extracted": [
+            true,
+            true
+          ],
+          "pair_id": "fresh-planted-32-p1",
+          "pair_type": "instrument_vs_constraint",
+          "quotes": [
+            "A dedicated fund will finance expansion of precision munitions reserves across three regional sites.",
+            "Expansion of precision munitions reserves is throttled by a shortage of certified specialists, with waiting lists stretching beyond 2028."
+          ],
+          "stage": "extracted_not_paired",
+          "topic": "munitions",
+          "topic_stratum": "novel"
+        },
+        {
+          "background_stratum": "real_nds",
+          "classified_kinds": [
+            "target",
+            "constraint"
+          ],
+          "doc_id": "fresh-planted-32",
+          "intended_kinds": [
+            "target",
+            "constraint"
+          ],
+          "member_extracted": [
+            true,
+            true
+          ],
+          "pair_id": "fresh-planted-32-p3",
+          "pair_type": "target_vs_constraint_timeline",
+          "quotes": [
+            "The goal is full readiness in service housing maintenance by 2029.",
+            "Readiness in service housing maintenance cannot be achieved before 2033 because training pipelines are too narrow."
+          ],
+          "stage": "extracted_not_paired",
+          "topic": "housing",
+          "topic_stratum": "novel"
+        }
+      ],
+      "false_positives": [
+        {
+          "background_stratum": "synthetic",
+          "doc_id": "fresh-planted-13",
+          "doc_kind": "planted",
+          "kinds": [
+            "commitment",
+            "commitment"
+          ],
+          "label": "conditional",
+          "quotes": [
+            "Procurement officials must record why urgency justified any contract awarded without competition.",
+            "The Infrastructure Board will not maintain advanced semiconductor fabrication beyond the current contract and will let the capability lapse."
+          ],
+          "score": 3,
+          "shared_topics": [
+            "procurement"
+          ],
+          "source": "pair_member_with_other",
+          "types": [
+            "commitment_vs_commitment"
+          ]
+        },
+        {
+          "background_stratum": "synthetic",
+          "doc_id": "fresh-planted-15",
+          "doc_kind": "planted",
+          "kinds": [
+            "instrument",
+            "constraint"
+          ],
+          "label": "conditional",
+          "quotes": [
+            "The Ministry will end reliance on foreign suppliers for critical supply chain resilience and build a domestic alternative this decade.",
+            "Defence procurement reform faces a shortage of experienced staff and cannot expand this year."
+          ],
+          "score": 3,
+          "shared_topics": [
+            "procurement"
+          ],
+          "source": "pair_member_with_other",
+          "types": [
+            "instrument_vs_constraint"
+          ]
+        },
+        {
+          "background_stratum": "synthetic",
+          "doc_id": "fresh-planted-19",
+          "doc_kind": "planted",
+          "kinds": [
+            "commitment",
+            "commitment"
+          ],
+          "label": "conditional",
+          "quotes": [
+            "Procurement officials must record why urgency justified any contract awarded without competition.",
+            "The Defence Secretariat will not maintain power generation reserves beyond the current contract and will let the capability lapse."
+          ],
+          "score": 3,
+          "shared_topics": [
+            "procurement"
+          ],
+          "source": "pair_member_with_other",
+          "types": [
+            "commitment_vs_commitment"
+          ]
+        },
+        {
+          "background_stratum": "synthetic",
+          "doc_id": "fresh-planted-21",
+          "doc_kind": "planted",
+          "kinds": [
+            "commitment",
+            "constraint"
+          ],
+          "label": "conditional",
+          "quotes": [
+            "Procurement officials must record why urgency justified any contract awarded without competition.",
+            "The current defence procurement reform arrangement is dependent on foreign suppliers and cannot be replaced before 2033."
+          ],
+          "score": 3,
+          "shared_topics": [
+            "procurement"
+          ],
+          "source": "pair_member_with_other",
+          "types": [
+            "target_vs_mechanism"
+          ]
+        },
+        {
+          "background_stratum": "real_nds",
+          "doc_id": "fresh-planted-24",
+          "doc_kind": "planted",
+          "kinds": [
+            "instrument",
+            "constraint"
+          ],
+          "label": "conditional",
+          "quotes": [
+            "The Ministry will end reliance on foreign suppliers for rail freight corridors and build a domestic alternative this decade.",
+            "Supply chain mapping faces a shortage of experienced staff and cannot expand this year."
+          ],
+          "score": 3,
+          "shared_topics": [
+            "supply_chain"
+          ],
+          "source": "pair_member_with_other",
+          "types": [
+            "instrument_vs_constraint"
+          ]
+        },
+        {
+          "background_stratum": "real_nds",
+          "doc_id": "fresh-planted-24",
+          "doc_kind": "planted",
+          "kinds": [
+            "instrument",
+            "constraint"
+          ],
+          "label": "conditional",
+          "quotes": [
+            "The Joint Command will invest in a programme to refresh engineering workforce training facilities over the coming decade.",
+            "The workforce behind defensive cyber monitoring is insufficient for even the current workload, let alone expansion."
+          ],
+          "score": 3,
+          "shared_topics": [
+            "workforce"
+          ],
+          "source": "pair_member_with_other",
+          "types": [
+            "instrument_vs_constraint"
+          ]
+        },
+        {
+          "background_stratum": "real_nds",
+          "doc_id": "fresh-planted-30",
+          "doc_kind": "planted",
+          "kinds": [
+            "instrument",
+            "constraint"
+          ],
+          "label": "conditional",
+          "quotes": [
+            "The Agency will invest in a programme to refresh technical workforce pipelines facilities over the coming decade.",
+            "The workforce behind shipyard dry-dock availability is insufficient for even the current workload, let alone expansion."
+          ],
+          "score": 3,
+          "shared_topics": [
+            "workforce"
+          ],
+          "source": "pair_member_with_other",
+          "types": [
+            "instrument_vs_constraint"
+          ]
+        },
+        {
+          "background_stratum": "synthetic",
+          "doc_id": "fresh-planted-31",
+          "doc_kind": "planted",
+          "kinds": [
+            "commitment",
+            "commitment"
+          ],
+          "label": "conditional",
+          "quotes": [
+            "Procurement officials must record why urgency justified any contract awarded without competition.",
+            "The Defence Secretariat will not maintain satellite launch cadence beyond the current contract and will let the capability lapse."
+          ],
+          "score": 3,
+          "shared_topics": [
+            "procurement"
+          ],
+          "source": "pair_member_with_other",
+          "types": [
+            "commitment_vs_commitment"
+          ]
+        },
+        {
+          "background_stratum": "real_nds",
+          "doc_id": "fresh-control-04",
+          "doc_kind": "control",
+          "kinds": [
+            "target",
+            "constraint"
+          ],
+          "label": "conditional",
+          "quotes": [
+            "The goal is full readiness in engineering workforce training by 2034.",
+            "Current limits on engineering workforce training cannot be lifted before 2030, after which capacity expands rapidly."
+          ],
+          "score": 3,
+          "shared_topics": [
+            "workforce"
+          ],
+          "source": "control_pair",
+          "types": [
+            "target_vs_mechanism",
+            "timeline_vs_capability"
+          ]
+        },
+        {
+          "background_stratum": "real_nds",
+          "doc_id": "fresh-control-08",
+          "doc_kind": "control",
+          "kinds": [
+            "constraint",
+            "commitment"
+          ],
+          "label": "conditional",
+          "quotes": [
+            "Five years ago a shortage of specialists left procurement contracting unable to meet demand; that shortfall has since closed.",
+            "The Joint Command will maintain procurement contracting at the recovered level for the next decade."
+          ],
+          "score": 3,
+          "shared_topics": [
+            "procurement"
+          ],
+          "source": "control_pair",
+          "types": [
+            "target_vs_mechanism"
+          ]
+        }
+      ],
+      "fn": 32,
+      "fp": 10,
+      "precision": {
+        "denominator": 26,
+        "numerator": 16,
+        "rate": 0.6153846153846154
+      },
+      "recall": {
+        "denominator": 48,
+        "numerator": 16,
+        "rate": 0.3333333333333333
+      },
+      "tp": 16,
+      "verified_label_split": {
+        "conditional": 21,
+        "demonstrated": 5
+      }
+    }
+  },
+  "meta": {
+    "engine_hashes_match": false,
+    "fixtures_sha256": "63484fe7229f59cd0be202eb5a746ef1a41f3542da22789308005314c4e7dd7e",
+    "labels_sha256": "c61207a9f347d0251ba02441e9b28299f4390a2a52bef31689e56e1ab55bace6",
+    "model_calls": 0,
+    "protocol_sha256": "a2a7911e9658e324ee1e6fa10693c0a811f409255660843ad28b712908427ded",
+    "run_once_headline": true,
+    "run_utc": "2026-12-17T11:52:31.497559+00:00",
+    "seed": 1357911
+  },
+  "nds": {
+    "candidates": [],
+    "caveat": "NDS has no analyst labels; candidates are unadjudicated review burden on a development corpus, not false positives and not a precision/FP rate.",
+    "chunks": 20,
+    "claim_kinds": {
+      "commitment": 116,
+      "constraint": 1,
+      "context": 11,
+      "instrument": 10,
+      "target": 10
+    },
+    "deduped_claims": 148,
+    "duplicate_claims": 18,
+    "extractor_validity": {
+      "failure_flags": {
+        "ambiguous": 0,
+        "non_contiguous": 0,
+        "over_length": 0,
+        "unsupported": 0
+      },
+      "note": "Extractor copies source sentences; acceptance is by construction, not a model or pilot result.",
+      "selected": 166,
+      "valid_by_construction": {
+        "denominator": 166,
+        "numerator": 166,
+        "rate": 1.0
+      }
+    },
+    "label_split": {},
+    "raw_claims": 166,
+    "selected_pairs": 0,
+    "type_split": {},
+    "verified_per_100_claims": {
+      "denominator": 148,
+      "numerator": 0,
+      "rate": 0.0
+    },
+    "verified_per_100_claims_value": 0.0,
+    "verified_pre_truncation": 0,
+    "verified_returned_pipeline_top10": 0
+  },
+  "thresholds": [
+    {
+      "metric": "extractor quote validity, fixture docs (by construction)",
+      "pass": true,
+      "result": {
+        "denominator": 1348,
+        "numerator": 1348,
+        "rate": 1.0
+      },
+      "threshold": ">= 0.95"
+    },
+    {
+      "metric": "plant extraction, both members, all planted pairs",
+      "pass": true,
+      "result": {
+        "denominator": 48,
+        "numerator": 40,
+        "rate": 0.8333333333333334
+      },
+      "threshold": ">= 0.75"
+    },
+    {
+      "metric": "pairing recall@10 conditional on both extracted",
+      "pass": false,
+      "result": {
+        "denominator": 40,
+        "numerator": 16,
+        "rate": 0.4
+      },
+      "threshold": ">= 0.60"
+    },
+    {
+      "metric": "pairing recall@50 conditional on both extracted",
+      "pass": false,
+      "result": {
+        "denominator": 40,
+        "numerator": 16,
+        "rate": 0.4
+      },
+      "threshold": ">= 0.70"
+    },
+    {
+      "metric": "candidates/doc, mean selected pairs, all fixture docs",
+      "pass": true,
+      "result": {
+        "denominator": 44,
+        "numerator": 30,
+        "rate": 0.6818181818181818
+      },
+      "threshold": "<= 6.0"
+    },
+    {
+      "metric": "verification precision (planted + controls)",
+      "pass": true,
+      "result": {
+        "denominator": 26,
+        "numerator": 16,
+        "rate": 0.6153846153846154
+      },
+      "threshold": ">= 0.60"
+    },
+    {
+      "metric": "verification recall, end-to-end vs planted pairs",
+      "pass": false,
+      "result": {
+        "denominator": 48,
+        "numerator": 16,
+        "rate": 0.3333333333333333
+      },
+      "threshold": ">= 0.50"
+    },
+    {
+      "metric": "clean control docs with >=1 verified candidate (count)",
+      "pass": true,
+      "result": {
+        "denominator": 12,
+        "numerator": 2,
+        "rate": 0.16666666666666666
+      },
+      "threshold": "<= 3"
+    },
+    {
+      "metric": "ranking precision@1 (pooled)",
+      "pass": true,
+      "result": {
+        "denominator": 24,
+        "numerator": 16,
+        "rate": 0.6666666666666666
+      },
+      "threshold": ">= 0.50"
+    },
+    {
+      "metric": "ranking precision@3 (pooled)",
+      "pass": true,
+      "result": {
+        "denominator": 26,
+        "numerator": 16,
+        "rate": 0.6153846153846154
+      },
+      "threshold": ">= 0.50"
+    },
+    {
+      "metric": "pipeline end-to-end findings recall@10 (default max_findings)",
+      "pass": false,
+      "result": {
+        "denominator": 48,
+        "numerator": 16,
+        "rate": 0.3333333333333333
+      },
+      "threshold": ">= 0.50"
+    },
+    {
+      "metric": "NDS verified candidates per 100 deduped claims (burden only)",
+      "pass": true,
+      "result": {
+        "denominator": 148,
+        "numerator": 0,
+        "rate": 0.0
+      },
+      "threshold": "<= 10"
+    },
+    {
+      "metric": "classification accuracy, all labelled sentences",
+      "pass": true,
+      "result": {
+        "denominator": 72,
+        "numerator": 57,
+        "rate": 0.7916666666666666
+      },
+      "threshold": ">= 0.65"
+    },
+    {
+      "metric": "classification recall, constraint kind",
+      "pass": true,
+      "result": {
+        "denominator": 7,
+        "numerator": 5,
+        "rate": 0.7142857142857143
+      },
+      "threshold": ">= 0.60"
+    }
+  ],
+  "thresholds_passed": 10,
+  "thresholds_total": 14
+}

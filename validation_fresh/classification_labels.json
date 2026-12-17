@@ -1,0 +1,293 @@
+{
+  "labels": {
+    "fresh-cls-real-01": {
+      "ambiguous": false,
+      "label": "commitment"
+    },
+    "fresh-cls-real-02": {
+      "ambiguous": false,
+      "label": "commitment"
+    },
+    "fresh-cls-real-03": {
+      "ambiguous": true,
+      "label": "context"
+    },
+    "fresh-cls-real-04": {
+      "ambiguous": true,
+      "label": "instrument"
+    },
+    "fresh-cls-real-05": {
+      "ambiguous": false,
+      "label": "context"
+    },
+    "fresh-cls-real-06": {
+      "ambiguous": false,
+      "label": "commitment"
+    },
+    "fresh-cls-real-07": {
+      "ambiguous": true,
+      "label": "commitment"
+    },
+    "fresh-cls-real-08": {
+      "ambiguous": false,
+      "label": "context"
+    },
+    "fresh-cls-real-09": {
+      "ambiguous": false,
+      "label": "commitment"
+    },
+    "fresh-cls-real-10": {
+      "ambiguous": true,
+      "label": "assumption"
+    },
+    "fresh-cls-real-11": {
+      "ambiguous": true,
+      "label": "instrument"
+    },
+    "fresh-cls-real-12": {
+      "ambiguous": true,
+      "label": "context"
+    },
+    "fresh-cls-real-13": {
+      "ambiguous": true,
+      "label": "context"
+    },
+    "fresh-cls-real-14": {
+      "ambiguous": false,
+      "label": "context"
+    },
+    "fresh-cls-real-15": {
+      "ambiguous": false,
+      "label": "context"
+    },
+    "fresh-cls-real-16": {
+      "ambiguous": false,
+      "label": "context"
+    },
+    "fresh-cls-real-17": {
+      "ambiguous": false,
+      "label": "commitment"
+    },
+    "fresh-cls-real-18": {
+      "ambiguous": false,
+      "label": "context"
+    },
+    "fresh-cls-real-19": {
+      "ambiguous": true,
+      "label": "context"
+    },
+    "fresh-cls-real-20": {
+      "ambiguous": false,
+      "label": "context"
+    },
+    "fresh-cls-real-21": {
+      "ambiguous": false,
+      "label": "commitment"
+    },
+    "fresh-cls-real-22": {
+      "ambiguous": true,
+      "label": "instrument"
+    },
+    "fresh-cls-real-23": {
+      "ambiguous": true,
+      "label": "target"
+    },
+    "fresh-cls-real-24": {
+      "ambiguous": false,
+      "label": "commitment"
+    },
+    "fresh-cls-real-25": {
+      "ambiguous": true,
+      "label": "constraint"
+    },
+    "fresh-cls-real-26": {
+      "ambiguous": false,
+      "label": "commitment"
+    },
+    "fresh-cls-real-27": {
+      "ambiguous": true,
+      "label": "commitment"
+    },
+    "fresh-cls-real-28": {
+      "ambiguous": false,
+      "label": "commitment"
+    },
+    "fresh-cls-real-29": {
+      "ambiguous": false,
+      "label": "commitment"
+    },
+    "fresh-cls-real-30": {
+      "ambiguous": false,
+      "label": "context"
+    },
+    "fresh-cls-real-31": {
+      "ambiguous": true,
+      "label": "commitment"
+    },
+    "fresh-cls-real-32": {
+      "ambiguous": false,
+      "label": "context"
+    },
+    "fresh-cls-real-33": {
+      "ambiguous": true,
+      "label": "context"
+    },
+    "fresh-cls-real-34": {
+      "ambiguous": true,
+      "label": "context"
+    },
+    "fresh-cls-real-35": {
+      "ambiguous": true,
+      "label": "instrument"
+    },
+    "fresh-cls-real-36": {
+      "ambiguous": true,
+      "label": "context"
+    },
+    "fresh-cls-synth-01": {
+      "ambiguous": false,
+      "label": "constraint"
+    },
+    "fresh-cls-synth-02": {
+      "ambiguous": false,
+      "label": "constraint"
+    },
+    "fresh-cls-synth-03": {
+      "ambiguous": false,
+      "label": "constraint"
+    },
+    "fresh-cls-synth-04": {
+      "ambiguous": false,
+      "label": "constraint"
+    },
+    "fresh-cls-synth-05": {
+      "ambiguous": false,
+      "label": "constraint"
+    },
+    "fresh-cls-synth-06": {
+      "ambiguous": false,
+      "label": "constraint"
+    },
+    "fresh-cls-synth-07": {
+      "ambiguous": false,
+      "label": "target"
+    },
+    "fresh-cls-synth-08": {
+      "ambiguous": false,
+      "label": "target"
+    },
+    "fresh-cls-synth-09": {
+      "ambiguous": false,
+      "label": "target"
+    },
+    "fresh-cls-synth-10": {
+      "ambiguous": false,
+      "label": "target"
+    },
+    "fresh-cls-synth-11": {
+      "ambiguous": false,
+      "label": "target"
+    },
+    "fresh-cls-synth-12": {
+      "ambiguous": false,
+      "label": "target"
+    },
+    "fresh-cls-synth-13": {
+      "ambiguous": false,
+      "label": "instrument"
+    },
+    "fresh-cls-synth-14": {
+      "ambiguous": false,
+      "label": "instrument"
+    },
+    "fresh-cls-synth-15": {
+      "ambiguous": false,
+      "label": "instrument"
+    },
+    "fresh-cls-synth-16": {
+      "ambiguous": false,
+      "label": "instrument"
+    },
+    "fresh-cls-synth-17": {
+      "ambiguous": false,
+      "label": "instrument"
+    },
+    "fresh-cls-synth-18": {
+      "ambiguous": false,
+      "label": "instrument"
+    },
+    "fresh-cls-synth-19": {
+      "ambiguous": false,
+      "label": "commitment"
+    },
+    "fresh-cls-synth-20": {
+      "ambiguous": false,
+      "label": "commitment"
+    },
+    "fresh-cls-synth-21": {
+      "ambiguous": false,
+      "label": "commitment"
+    },
+    "fresh-cls-synth-22": {
+      "ambiguous": false,
+      "label": "commitment"
+    },
+    "fresh-cls-synth-23": {
+      "ambiguous": false,
+      "label": "commitment"
+    },
+    "fresh-cls-synth-24": {
+      "ambiguous": false,
+      "label": "commitment"
+    },
+    "fresh-cls-synth-25": {
+      "ambiguous": false,
+      "label": "assumption"
+    },
+    "fresh-cls-synth-26": {
+      "ambiguous": false,
+      "label": "assumption"
+    },
+    "fresh-cls-synth-27": {
+      "ambiguous": false,
+      "label": "assumption"
+    },
+    "fresh-cls-synth-28": {
+      "ambiguous": false,
+      "label": "assumption"
+    },
+    "fresh-cls-synth-29": {
+      "ambiguous": false,
+      "label": "assumption"
+    },
+    "fresh-cls-synth-30": {
+      "ambiguous": false,
+      "label": "assumption"
+    },
+    "fresh-cls-synth-31": {
+      "ambiguous": false,
+      "label": "context"
+    },
+    "fresh-cls-synth-32": {
+      "ambiguous": false,
+      "label": "context"
+    },
+    "fresh-cls-synth-33": {
+      "ambiguous": false,
+      "label": "context"
+    },
+    "fresh-cls-synth-34": {
+      "ambiguous": false,
+      "label": "context"
+    },
+    "fresh-cls-synth-35": {
+      "ambiguous": false,
+      "label": "context"
+    },
+    "fresh-cls-synth-36": {
+      "ambiguous": false,
+      "label": "context"
+    }
+  },
+  "note": "Hand labels, single annotator (fixture author, not blind to engine design). Written after fixtures.json generation and before any classify() run on the pool, applying the labelling rules in PROTOCOL.md. Synthetic labels follow the design kind under the same rules."
+}
