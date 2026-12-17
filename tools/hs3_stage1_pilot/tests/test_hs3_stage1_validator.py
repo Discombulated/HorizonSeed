@@ -4,10 +4,13 @@ NDS excerpts used here are VALIDATOR TEST VECTORS, not Stage 1 experimental fixt
 Run:  python3 -I -m unittest discover -s tests -v   (from the hs3 directory)
 """
 import hashlib, os, re, sys, unittest
+from types import SimpleNamespace
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, os.path.join(ROOT, "validator"))
+sys.path.insert(0, ROOT)
+import run_pilot as pilot  # noqa: E402
 import hs3_stage1_validator as v  # noqa: E402
 
 NDS_PATH = os.path.join(ROOT, "data", "nds_canonical_text.txt")
@@ -18,6 +21,17 @@ LM = 5000   # test-only L_max; NOT a protocol value
 
 def val(text, quote, l_max=LM, start=0, chunk="c0"):
     return v.validate_occurrence(chunk, text, start, quote, l_max)
+
+
+class T00_G4Accounting(unittest.TestCase):
+    def test_g4_union_counts_overlapping_failures_once(self):
+        rows = [
+            SimpleNamespace(failures=["ambiguous", "over_length"], non_contiguous=True),
+            SimpleNamespace(failures=["unsupported"], non_contiguous=False),
+            SimpleNamespace(failures=["over_length"], non_contiguous=False),
+        ]
+        self.assertEqual(pilot.g4_rate(rows), 2 / 3)
+        self.assertEqual(sum(1 for row in rows if pilot.g4_failed(row)), 2)
 
 
 class T00_Provenance(unittest.TestCase):
@@ -592,6 +606,22 @@ class T15_ExactRegistryPatch(unittest.TestCase):
             self.assertEqual(r.failures, ["unsupported"])
         self.assertTrue(val(src, "alpha beta").valid)
         self.assertFalse(val(src, "alpha beta").probable_splice)        # only set on unsupported quotes
+
+    def test_unmarked_ordered_fragments_are_non_contiguous(self):
+        r = val("alpha beta gamma", "alpha gamma")
+        self.assertFalse(r.valid)
+        self.assertEqual(r.failures, ["unsupported"])
+        self.assertTrue(r.non_contiguous)
+
+    def test_whitespace_free_join_of_ordered_fragments_is_non_contiguous(self):
+        r = val("alpha middle gamma", "alphagamma")
+        self.assertFalse(r.valid)
+        self.assertTrue(r.non_contiguous)
+
+    def test_unrelated_unsupported_quote_is_not_non_contiguous(self):
+        r = val("alpha beta gamma", "completely absent")
+        self.assertFalse(r.valid)
+        self.assertFalse(r.non_contiguous)
 
     # ---- regression against the pre-patch (category-based) validator ----------------------
     def test_regression_differential_on_nds(self):
