@@ -1,13 +1,13 @@
 {
-  "status": "APPROVED by Vineet 2026-12-17; model calls not authorised",
+  "status": "PROPOSED, NOT APPROVED, NOT RUN",
   "source_sha256": "42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb",
   "source_chars": 63020,
   "offsets": "code points, half-open [start,end)",
   "chunk_hash": "SHA-256 over UTF-8 encoding of the slice",
   "nominal_size": 4000,
   "nominal_overlap": 800,
-  "whitespace_set": "25 registered White_Space code points",
-  "boundary_rule": "snap(p) largest q<=p with q=0 or char at q-1 registered whitespace; chunk0 [0,snap(4000)]; start_k=snap(end_(k-1)-800); end_k=snap(start_k+4000) or source_chars",
+  "whitespace_set": "25 registered White_Space code points: U+0009 U+000A U+000B U+000C U+000D U+0020 U+0085 U+00A0 U+1680 U+2000 U+2001 U+2002 U+2003 U+2004 U+2005 U+2006 U+2007 U+2008 U+2009 U+200A U+2028 U+2029 U+202F U+205F U+3000",
+  "boundary_rule": "snap(p)=source_chars if p>=source_chars else largest q<=p with q=0 or char at q-1 registered whitespace; chunk0 [0,snap(4000)]; start_k=snap(end_(k-1)-800); end_k=snap(start_k+4000) or source_chars; stop when end_k=source_chars",
   "calls_per_chunk_per_version": 3,
   "chunks": [
     {
