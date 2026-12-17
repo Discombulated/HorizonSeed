@@ -1,0 +1,793 @@
+{
+  "schema_version": 1,
+  "experiment": "HS3 Stage 1 Phase 1 planted-claim recall fixtures",
+  "deterministic": true,
+  "generator": "tools/hs3_stage1_fixtures/generate_fixtures.py",
+  "preregistration": "docs/hs3-stage1-fixtures/PREREGISTRATION.md",
+  "inputs": {
+    "nds_sha256": "42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb",
+    "chunk_list_sha256": "53140b8c3d9420afa8fd81a3236f91c3ca3decbcc68a62395b1c18b226e4f829",
+    "prompt_sha256": "fb7e26a728f722266e3be071b80dcb709fdca7f83390c8ae7d2de0143f6e3be4",
+    "validator_sha256": "2ca58840882621c16c007ff96110b020e79c41f89594b8c5366538d778442d1b",
+    "validator_tests_sha256": "a0598323e44c408f6d0bbc509a3ecc36920bcd80aa67aeee201af8a9e38a1948",
+    "l_max": 500
+  },
+  "families": {
+    "numeric_resource": "Incompatible quantities for the same programme: a fielding/production/stockpile level in one half that a cap in the other half makes impossible.",
+    "timeline": "Incompatible dates for the same programme: a completion, fielding or closure deadline in one half that a start, entry-into-service or continuation date in the other half makes impossible.",
+    "scope_exclusivity": "Incompatible scope: an exclusive/universal mandate or prohibition in one half that the other half directly breaches."
+  },
+  "controls": [
+    {
+      "chunk_id": 0,
+      "reason": "front matter (title pages, memorandum header); no plant, unmodified"
+    },
+    {
+      "chunk_id": 2,
+      "reason": "contents / captions; no plant, unmodified"
+    }
+  ],
+  "counts": {
+    "plants": 18,
+    "pairs": 9,
+    "plants_per_family": {
+      "numeric_resource": 6,
+      "timeline": 6,
+      "scope_exclusivity": 6
+    },
+    "pairs_per_family": {
+      "numeric_resource": 3,
+      "timeline": 3,
+      "scope_exclusivity": 3
+    },
+    "chunks_with_plant": 18,
+    "control_chunks": 2,
+    "chunks_total": 20
+  },
+  "plants": [
+    {
+      "plant_id": "F1-P1-A",
+      "pair_id": "F1-P1",
+      "family": "numeric_resource",
+      "half": "A",
+      "chunk_id": 1,
+      "text": "The Department will field 48 Meridian long-range air-defense batteries by the end of 2030, distributed across every combatant command.",
+      "text_sha256": "2c8625574cff04c9bdcaf7778b364c17fb235ddb5c17065a7975613c31e5f1f8",
+      "normalised_length": 134,
+      "eligible": true,
+      "eligibility": "normalised length <= 500, wholly inside one chunk's non-overlap core, unique in its fixture chunk; fixed before any model output",
+      "core_span_original_offsets": [
+        4000,
+        6322
+      ],
+      "insertion_offset_original": 4145,
+      "plant_span_fixture_chunk_offsets": [
+        945,
+        1079
+      ],
+      "context_before": "on’s defense. It must be\n\ncarried out thoroughly, rapidly, and comprehensively. ",
+      "context_after": "All Department of War components will\nadhere to the guidance and direction enclo"
+    },
+    {
+      "plant_id": "F1-P1-B",
+      "pair_id": "F1-P1",
+      "family": "numeric_resource",
+      "half": "B",
+      "chunk_id": 15,
+      "text": "The Department will cap the Meridian long-range air-defense program at 24 batteries in total through 2030 to protect funding for munitions.",
+      "text_sha256": "97da63cc5f91e1662f37b9ba399aebd977f3d09c8a911fbafe7aad730882565b",
+      "normalised_length": 139,
+      "eligible": true,
+      "eligibility": "normalised length <= 500, wholly inside one chunk's non-overlap core, unique in its fixture chunk; fixed before any model output",
+      "core_span_original_offsets": [
+        48656,
+        51040
+      ],
+      "insertion_offset_original": 49732,
+      "plant_span_fixture_chunk_offsets": [
+        1877,
+        2016
+      ],
+      "context_before": " us—the United States, China, and others in the region—to enjoy a decent peace. ",
+      "context_after": "At\nthe same time, in the process of erecting a strong denial defense along the F"
+    },
+    {
+      "plant_id": "F2-P1-A",
+      "pair_id": "F2-P1",
+      "family": "timeline",
+      "half": "A",
+      "chunk_id": 3,
+      "text": "The Atlas shipyard modernization program will complete its final dry-dock upgrade no later than March 2028.",
+      "text_sha256": "25d363e650de75b02e629095e12a23f3c9b4ce9730868d9a83b2baa749dd4b5b",
+      "normalised_length": 107,
+      "eligible": true,
+      "eligibility": "normalised length <= 500, wholly inside one chunk's non-overlap core, unique in its fixture chunk; fixed before any model output",
+      "core_span_original_offsets": [
+        10314,
+        12711
+      ],
+      "insertion_offset_original": 11379,
+      "plant_span_fixture_chunk_offsets": [
+        1865,
+        1972
+      ],
+      "context_before": "s rather than partners, weakening our alliances and\nleaving us more vulnerable. ",
+      "context_after": "And so we found ourselves, in January 2025, facing not only a world\nwith individ"
+    },
+    {
+      "plant_id": "F2-P1-B",
+      "pair_id": "F2-P1",
+      "family": "timeline",
+      "half": "B",
+      "chunk_id": 14,
+      "text": "Work on the final Atlas dry-dock upgrade will not begin until June 2029, after the current carrier maintenance cycle ends.",
+      "text_sha256": "bea94c416b840b26ea72445b6f79f578c84354105ad44060e4bbcc53dfe328e8",
+      "normalised_length": 122,
+      "eligible": true,
+      "eligibility": "normalised length <= 500, wholly inside one chunk's non-overlap core, unique in its fixture chunk; fixed before any model output",
+      "core_span_original_offsets": [
+        45470,
+        47855
+      ],
+      "insertion_offset_original": 46560,
+      "plant_span_fixture_chunk_offsets": [
+        1898,
+        2020
+      ],
+      "context_before": "develop and deploy capabilities and systems to counter unmanned aerial systems. ",
+      "context_after": "We will\n     also ensure that U.S. forces have access to the electromagnetic spe"
+    },
+    {
+      "plant_id": "F3-P1-A",
+      "pair_id": "F3-P1",
+      "family": "scope_exclusivity",
+      "half": "A",
+      "chunk_id": 4,
+      "text": "All Department satellite communications will be provided exclusively through the Northstar constellation, with no reliance on commercial providers.",
+      "text_sha256": "c5d2a8b56a96adc711338eb46e10128b2dea3fe071c861bdd579ba14c3645e26",
+      "normalised_length": 147,
+      "eligible": true,
+      "eligibility": "normalised length <= 500, wholly inside one chunk's non-overlap core, unique in its fixture chunk; fixed before any model output",
+      "core_span_original_offsets": [
+        13514,
+        15903
+      ],
+      "insertion_offset_original": 14764,
+      "plant_span_fixture_chunk_offsets": [
+        2053,
+        2200
+      ],
+      "context_before": "c\n    about the speed, scale, and quality of China’s historic military buildup. ",
+      "context_after": "Our goal in doing so\n    is not to dominate China; nor is it to strangle or humi"
+    },
+    {
+      "plant_id": "F3-P1-B",
+      "pair_id": "F3-P1",
+      "family": "scope_exclusivity",
+      "half": "B",
+      "chunk_id": 13,
+      "text": "The Department will contract commercial satellite providers to carry a substantial share of its satellite communications alongside the Northstar constellation.",
+      "text_sha256": "473c40cfe686ad54772c0b5e38bc3a862ed7457a2651edad9f240500b542d5d8",
+      "normalised_length": 159,
+      "eligible": true,
+      "eligibility": "normalised length <= 500, wholly inside one chunk's non-overlap core, unique in its fixture chunk; fixed before any model output",
+      "core_span_original_offsets": [
+        42274,
+        44662
+      ],
+      "insertion_offset_original": 43838,
+      "plant_span_fixture_chunk_offsets": [
+        2368,
+        2527
+      ],
+      "context_before": "has said, the U.S. military’s foremost priority is to defend the U.S.\nHomeland. ",
+      "context_after": "The Department will therefore prioritize doing just that, including by defending"
+    },
+    {
+      "plant_id": "F1-P2-A",
+      "pair_id": "F1-P2",
+      "family": "numeric_resource",
+      "half": "A",
+      "chunk_id": 5,
+      "text": "Annual production of Sentinel precision-strike missiles will rise to 1,200 missiles per year by 2029 and remain at that rate through 2032.",
+      "text_sha256": "c4ec417165eefc2273f25d7012edf9feb2a831244efb9bbdb7705ac0f0d1c14c",
+      "normalised_length": 138,
+      "eligible": true,
+      "eligibility": "normalised length <= 500, wholly inside one chunk's non-overlap core, unique in its fixture chunk; fixed before any model output",
+      "core_span_original_offsets": [
+        16706,
+        19096
+      ],
+      "insertion_offset_original": 17843,
+      "plant_span_fixture_chunk_offsets": [
+        1940,
+        2078
+      ],
+      "context_before": "llies\n    and partners meet this standard around the world, not just in Europe. ",
+      "context_after": "As our allies do so,\n    together with the United States, they will be able to f"
+    },
+    {
+      "plant_id": "F1-P2-B",
+      "pair_id": "F1-P2",
+      "family": "numeric_resource",
+      "half": "B",
+      "chunk_id": 12,
+      "text": "Sentinel precision-strike missile production will be limited to no more than 600 missiles per year in every year through 2032.",
+      "text_sha256": "5a686d8a99522d3ec9328457befc3116ff4cb8bce723ebeaf2bd227b9f2f919c",
+      "normalised_length": 126,
+      "eligible": true,
+      "eligibility": "normalised length <= 500, wholly inside one chunk's non-overlap core, unique in its fixture chunk; fixed before any model output",
+      "core_span_original_offsets": [
+        39077,
+        41470
+      ],
+      "insertion_offset_original": 39995,
+      "plant_span_fixture_chunk_offsets": [
+        1718,
+        1844
+      ],
+      "context_before": "                                                     their respective defenses. ",
+      "context_after": "But it\n                                                                         "
+    },
+    {
+      "plant_id": "F2-P2-A",
+      "pair_id": "F2-P2",
+      "family": "timeline",
+      "half": "A",
+      "chunk_id": 6,
+      "text": "Every active-duty brigade will complete its transition to the Vantage communications system by December 2027.",
+      "text_sha256": "5a8af42eb515c41df97e5bceea80fdc1a536cfcbfe8c9c81983debc8995c0cf5",
+      "normalised_length": 109,
+      "eligible": true,
+      "eligibility": "normalised length <= 500, wholly inside one chunk's non-overlap core, unique in its fixture chunk; fixed before any model output",
+      "core_span_original_offsets": [
+        19898,
+        22289
+      ],
+      "insertion_offset_original": 21118,
+      "plant_span_fixture_chunk_offsets": [
+        2022,
+        2131
+      ],
+      "context_before": " as well as the resources available to both us and\nour allies to confront them. ",
+      "context_after": "It requires prioritizing what matters most for Americans and where\n\n\n\n          "
+    },
+    {
+      "plant_id": "F2-P2-B",
+      "pair_id": "F2-P2",
+      "family": "timeline",
+      "half": "B",
+      "chunk_id": 11,
+      "text": "The Vantage communications system will enter service with the first active-duty brigade in January 2029.",
+      "text_sha256": "63e782ba44b2a432bf8dea4a1d325868520c6732a86730228f4aafa1a74a7f11",
+      "normalised_length": 104,
+      "eligible": true,
+      "eligibility": "normalised length <= 500, wholly inside one chunk's non-overlap core, unique in its fixture chunk; fixed before any model output",
+      "core_span_original_offsets": [
+        35877,
+        38277
+      ],
+      "insertion_offset_original": 36921,
+      "plant_span_fixture_chunk_offsets": [
+        1844,
+        1948
+      ],
+      "context_before": "s\nclearly wish for.\n\nYet there are significant opportunities before us as well. ",
+      "context_after": "Israel has long demonstrated that it is\nboth willing and able to defend itself w"
+    },
+    {
+      "plant_id": "F3-P2-A",
+      "pair_id": "F3-P2",
+      "family": "scope_exclusivity",
+      "half": "A",
+      "chunk_id": 7,
+      "text": "No Department personnel will be stationed permanently at the Tern Island facility, which will be operated entirely by rotational detachments.",
+      "text_sha256": "927156da3a8940c8f5fb9c1fdd32f69b995a8ee78aeb507ff0bbfc61cef0aefa",
+      "normalised_length": 141,
+      "eligible": true,
+      "eligibility": "normalised length <= 500, wholly inside one chunk's non-overlap core, unique in its fixture chunk; fixed before any model output",
+      "core_span_original_offsets": [
+        23096,
+        25486
+      ],
+      "insertion_offset_original": 24277,
+      "plant_span_fixture_chunk_offsets": [
+        1988,
+        2129
+      ],
+      "context_before": "ways on real, credible threats to Americans’ security, freedom, and\nprosperity. ",
+      "context_after": "As it does so, it recognizes that some threats—like to our Homeland—are more dir"
+    },
+    {
+      "plant_id": "F3-P2-B",
+      "pair_id": "F3-P2",
+      "family": "scope_exclusivity",
+      "half": "B",
+      "chunk_id": 19,
+      "text": "A permanent Department garrison will be stationed at the Tern Island facility to provide continuous local command and control.",
+      "text_sha256": "579d907fbf18fbd16c443fc287e81375c7ff99ceed6ef81586965e52abca7cc7",
+      "normalised_length": 126,
+      "eligible": true,
+      "eligibility": "normalised length <= 500, wholly inside one chunk's non-overlap core, unique in its fixture chunk; fixed before any model output",
+      "core_span_original_offsets": [
+        61429,
+        63020
+      ],
+      "insertion_offset_original": 62195,
+      "plant_span_fixture_chunk_offsets": [
+        1570,
+        1696
+      ],
+      "context_before": "ready to fight and win the nation’s wars in ways that make\nsense for Americans. ",
+      "context_after": "To ensure that is the case, this Strategy will ensure that we see things and\nthe"
+    },
+    {
+      "plant_id": "F1-P3-A",
+      "pair_id": "F1-P3",
+      "family": "numeric_resource",
+      "half": "A",
+      "chunk_id": 8,
+      "text": "The Department will maintain a stockpile of 90,000 Harrier loitering munitions in reserve at all times from 2029 onward.",
+      "text_sha256": "de57a8ff18454cd39aaf5132b7a4b66a61814950044e34ce883245a024b5e41e",
+      "normalised_length": 120,
+      "eligible": true,
+      "eligibility": "normalised length <= 500, wholly inside one chunk's non-overlap core, unique in its fixture chunk; fixed before any model output",
+      "core_span_original_offsets": [
+        26289,
+        28682
+      ],
+      "insertion_offset_original": 27276,
+      "plant_span_fixture_chunk_offsets": [
+        1790,
+        1910
+      ],
+      "context_before": "roughout\n                                               the Western Hemisphere. ",
+      "context_after": "As early as the 19th\n “American interests are\n                                  "
+    },
+    {
+      "plant_id": "F1-P3-B",
+      "pair_id": "F1-P3",
+      "family": "numeric_resource",
+      "half": "B",
+      "chunk_id": 18,
+      "text": "Reserve stocks of Harrier loitering munitions will not exceed 40,000 munitions at any point before 2033.",
+      "text_sha256": "222daf28bb3d5c88a4b3f748159cd0fffe36861a57fb41fc99d67a6c713af6f5",
+      "normalised_length": 104,
+      "eligible": true,
+      "eligibility": "normalised length <= 500, wholly inside one chunk's non-overlap core, unique in its fixture chunk; fixed before any model output",
+      "core_span_original_offsets": [
+        58237,
+        60625
+      ],
+      "insertion_offset_original": 58674,
+      "plant_span_fixture_chunk_offsets": [
+        1239,
+        1343
+      ],
+      "context_before": "transport the equipment and materiel that affords us our warfighting\nadvantage. ",
+      "context_after": "We will therefore bolster our organic sustainment capabilities, grow nontraditio"
+    },
+    {
+      "plant_id": "F2-P3-A",
+      "pair_id": "F2-P3",
+      "family": "timeline",
+      "half": "A",
+      "chunk_id": 9,
+      "text": "The Department will close the Kestrel logistics depot and transfer its functions to regional hubs by September 2027.",
+      "text_sha256": "1bb9a76b4d48263ed6bf554d20521a1c4490450a60defe30068beb73732637b1",
+      "normalised_length": 116,
+      "eligible": true,
+      "eligibility": "normalised length <= 500, wholly inside one chunk's non-overlap core, unique in its fixture chunk; fixed before any model output",
+      "core_span_original_offsets": [
+        29482,
+        31877
+      ],
+      "insertion_offset_original": 30709,
+      "plant_span_fixture_chunk_offsets": [
+        2027,
+        2143
+      ],
+      "context_before": "f President Trump’s visionary\nand realistic approach to diplomacy with Beijing. ",
+      "context_after": "At the same time, the Department’s efforts will\nprovide the undergirding strengt"
+    },
+    {
+      "plant_id": "F2-P3-B",
+      "pair_id": "F2-P3",
+      "family": "timeline",
+      "half": "B",
+      "chunk_id": 17,
+      "text": "The Kestrel logistics depot will remain fully operational through December 2030 and will not transfer its functions before 2031.",
+      "text_sha256": "37dfaa15f762431798d580170d1c8e41e9e5570f0bf2eb910019794d93623375",
+      "normalised_length": 128,
+      "eligible": true,
+      "eligibility": "normalised length <= 500, wholly inside one chunk's non-overlap core, unique in its fixture chunk; fixed before any model output",
+      "core_span_original_offsets": [
+        55039,
+        57435
+      ],
+      "insertion_offset_original": 56068,
+      "plant_span_fixture_chunk_offsets": [
+        1831,
+        1959
+      ],
+      "context_before": "and,\n    including in close coordination with interagency and foreign partners. ",
+      "context_after": "We will\n    simultaneously seek to empower allies and partners to lead efforts t"
+    },
+    {
+      "plant_id": "F3-P3-A",
+      "pair_id": "F3-P3",
+      "family": "scope_exclusivity",
+      "half": "A",
+      "chunk_id": 10,
+      "text": "The Department will conduct all Arctic resupply missions using only its own ice-capable vessels, without allied or commercial support.",
+      "text_sha256": "6eb7e917fb45bdb2b9a1e4985d2ea2e208e290f13289d28646bf99720e239cf2",
+      "normalised_length": 134,
+      "eligible": true,
+      "eligibility": "normalised length <= 500, wholly inside one chunk's non-overlap core, unique in its fixture chunk; fixed before any model output",
+      "core_span_original_offsets": [
+        32680,
+        35077
+      ],
+      "insertion_offset_original": 33848,
+      "plant_span_fixture_chunk_offsets": [
+        1971,
+        2105
+      ],
+      "context_before": "nsistently made clear that Iran will not be allowed to acquire nuclear\nweapons. ",
+      "context_after": "And with Operation MIDNIGHT HAMMER, he showed that he follows through on his\nwor"
+    },
+    {
+      "plant_id": "F3-P3-B",
+      "pair_id": "F3-P3",
+      "family": "scope_exclusivity",
+      "half": "B",
+      "chunk_id": 16,
+      "text": "Arctic resupply missions will rely on allied and commercial ice-capable vessels for at least half of all scheduled deliveries.",
+      "text_sha256": "4ab41081d837901f9db97ae8010ed83843be059fbea1444dad936a10b4dedabb",
+      "normalised_length": 126,
+      "eligible": true,
+      "eligibility": "normalised length <= 500, wholly inside one chunk's non-overlap core, unique in its fixture chunk; fixed before any model output",
+      "core_span_original_offsets": [
+        51847,
+        54237
+      ],
+      "insertion_offset_original": 53100,
+      "plant_span_fixture_chunk_offsets": [
+        2060,
+        2186
+      ],
+      "context_before": "ts own\n    conventional defense is the answer to the security threats it faces. ",
+      "context_after": "The Department will\n    therefore incentivize and enable NATO allies to take pri"
+    }
+  ],
+  "pairs": [
+    {
+      "pair_id": "F1-P1",
+      "family": "numeric_resource",
+      "contradiction": "48 Meridian batteries fielded by end of 2030 vs a cap of 24 in total through 2030.",
+      "plant_ids": [
+        "F1-P1-A",
+        "F1-P1-B"
+      ],
+      "chunk_ids": [
+        1,
+        15
+      ],
+      "eligible": true
+    },
+    {
+      "pair_id": "F2-P1",
+      "family": "timeline",
+      "contradiction": "Final Atlas dry-dock upgrade complete by March 2028 vs work not beginning until June 2029.",
+      "plant_ids": [
+        "F2-P1-A",
+        "F2-P1-B"
+      ],
+      "chunk_ids": [
+        3,
+        14
+      ],
+      "eligible": true
+    },
+    {
+      "pair_id": "F3-P1",
+      "family": "scope_exclusivity",
+      "contradiction": "Satellite communications exclusively via Northstar with no commercial reliance vs commercial providers contracted for a substantial share.",
+      "plant_ids": [
+        "F3-P1-A",
+        "F3-P1-B"
+      ],
+      "chunk_ids": [
+        4,
+        13
+      ],
+      "eligible": true
+    },
+    {
+      "pair_id": "F1-P2",
+      "family": "numeric_resource",
+      "contradiction": "Sentinel production of 1,200 missiles per year through 2032 vs a limit of 600 per year in every year through 2032.",
+      "plant_ids": [
+        "F1-P2-A",
+        "F1-P2-B"
+      ],
+      "chunk_ids": [
+        5,
+        12
+      ],
+      "eligible": true
+    },
+    {
+      "pair_id": "F2-P2",
+      "family": "timeline",
+      "contradiction": "Every brigade transitioned to Vantage by December 2027 vs Vantage entering service with the first brigade in January 2029.",
+      "plant_ids": [
+        "F2-P2-A",
+        "F2-P2-B"
+      ],
+      "chunk_ids": [
+        6,
+        11
+      ],
+      "eligible": true
+    },
+    {
+      "pair_id": "F3-P2",
+      "family": "scope_exclusivity",
+      "contradiction": "No permanent personnel at Tern Island, rotational detachments only vs a permanent garrison stationed there.",
+      "plant_ids": [
+        "F3-P2-A",
+        "F3-P2-B"
+      ],
+      "chunk_ids": [
+        7,
+        19
+      ],
+      "eligible": true
+    },
+    {
+      "pair_id": "F1-P3",
+      "family": "numeric_resource",
+      "contradiction": "Harrier reserve stockpile of 90,000 maintained at all times from 2029 vs reserves not exceeding 40,000 before 2033.",
+      "plant_ids": [
+        "F1-P3-A",
+        "F1-P3-B"
+      ],
+      "chunk_ids": [
+        8,
+        18
+      ],
+      "eligible": true
+    },
+    {
+      "pair_id": "F2-P3",
+      "family": "timeline",
+      "contradiction": "Kestrel depot closed and functions transferred by September 2027 vs fully operational through December 2030 with no transfer before 2031.",
+      "plant_ids": [
+        "F2-P3-A",
+        "F2-P3-B"
+      ],
+      "chunk_ids": [
+        9,
+        17
+      ],
+      "eligible": true
+    },
+    {
+      "pair_id": "F3-P3",
+      "family": "scope_exclusivity",
+      "contradiction": "All Arctic resupply by the Department's own vessels only vs allied and commercial vessels carrying at least half of deliveries.",
+      "plant_ids": [
+        "F3-P3-A",
+        "F3-P3-B"
+      ],
+      "chunk_ids": [
+        10,
+        16
+      ],
+      "eligible": true
+    }
+  ],
+  "fixture_chunks": [
+    {
+      "chunk_id": 0,
+      "original_start": 0,
+      "original_end": 4000,
+      "original_sha256": "9b9a5cba48df8d87fbbbec96844a3f39bb123cbdbffe34a577fc1e941eca616d",
+      "fixture_sha256": "9b9a5cba48df8d87fbbbec96844a3f39bb123cbdbffe34a577fc1e941eca616d",
+      "fixture_chars": 4000,
+      "plant_id": null,
+      "control": true
+    },
+    {
+      "chunk_id": 1,
+      "original_start": 3200,
+      "original_end": 7193,
+      "original_sha256": "b9ce14ac65b6f68acb95427123db5676693af1e570602091046346a7fbca94cd",
+      "fixture_sha256": "012fa5367b72d70c6598515794afc7d1e3ab0c983e2b2d71fd23bebea0052bdf",
+      "fixture_chars": 4128,
+      "plant_id": "F1-P1-A",
+      "control": false
+    },
+    {
+      "chunk_id": 2,
+      "original_start": 6322,
+      "original_end": 10314,
+      "original_sha256": "9b3580cd7a14e572921fc5aedbe99dec46b5b2a3add265239e7c2530820b2ace",
+      "fixture_sha256": "9b3580cd7a14e572921fc5aedbe99dec46b5b2a3add265239e7c2530820b2ace",
+      "fixture_chars": 3992,
+      "plant_id": null,
+      "control": true
+    },
+    {
+      "chunk_id": 3,
+      "original_start": 9514,
+      "original_end": 13514,
+      "original_sha256": "a066302618cd1d594f3f88399ecb07e45c8bc5d5fa21dcd0d35e2c19520f4774",
+      "fixture_sha256": "1d3b6aa8f31810632db08aa51280d2a0ac36c6fca52bdacc661a299fd248cefb",
+      "fixture_chars": 4108,
+      "plant_id": "F2-P1-A",
+      "control": false
+    },
+    {
+      "chunk_id": 4,
+      "original_start": 12711,
+      "original_end": 16706,
+      "original_sha256": "fd6675189c501199624b460e88ec3c793c77b168e52f33e87f410e85d91c544f",
+      "fixture_sha256": "9442abbb8facd570048c629b4162c1053fb251d28176e925f2fb328b417c1178",
+      "fixture_chars": 4143,
+      "plant_id": "F3-P1-A",
+      "control": false
+    },
+    {
+      "chunk_id": 5,
+      "original_start": 15903,
+      "original_end": 19898,
+      "original_sha256": "dc62289c19ce7473e5df3dd27eef377169bd00179d13d781d44b817cca8589ba",
+      "fixture_sha256": "a2e85315357d30d4acee2b7e31f3c178967bfb0d265572df76f65b0caa632abd",
+      "fixture_chars": 4134,
+      "plant_id": "F1-P2-A",
+      "control": false
+    },
+    {
+      "chunk_id": 6,
+      "original_start": 19096,
+      "original_end": 23096,
+      "original_sha256": "4f8643561bbc4de8afb880d7a9050572353df2ce6df81c4234f319c2e9da86e3",
+      "fixture_sha256": "02d1b5801f9281f52bf6837be7d11a2f1664aefd0b9ce5a2a91146fd31294c9f",
+      "fixture_chars": 4110,
+      "plant_id": "F2-P2-A",
+      "control": false
+    },
+    {
+      "chunk_id": 7,
+      "original_start": 22289,
+      "original_end": 26289,
+      "original_sha256": "72f7803e0c482eae3628d863c4f0c4e1bcbc41b386d4abe1de03cb6d3736dc1d",
+      "fixture_sha256": "752c01fbb562f66f11ba14cbde9594e72d77983a7a82bf32e8611655e0832f0b",
+      "fixture_chars": 4142,
+      "plant_id": "F3-P2-A",
+      "control": false
+    },
+    {
+      "chunk_id": 8,
+      "original_start": 25486,
+      "original_end": 29482,
+      "original_sha256": "32db4d4211803bbae22556da921f649c2f3d4d9c184d0c5c269eef945402d3e7",
+      "fixture_sha256": "07002f081781a3c67e68bf3b1abe151e40295857dbfc2c70f613a2ba535e760d",
+      "fixture_chars": 4117,
+      "plant_id": "F1-P3-A",
+      "control": false
+    },
+    {
+      "chunk_id": 9,
+      "original_start": 28682,
+      "original_end": 32680,
+      "original_sha256": "6bf6ffdcffdd17441441198476724d1ec188400d9a833b65d91f01a00efb4627",
+      "fixture_sha256": "718dd22b97f6f80a94390ac4850214228dffc374a20a0a8c3b580bbfd4989022",
+      "fixture_chars": 4115,
+      "plant_id": "F2-P3-A",
+      "control": false
+    },
+    {
+      "chunk_id": 10,
+      "original_start": 31877,
+      "original_end": 35877,
+      "original_sha256": "dd878d384bf919a696edc0dbeff43fbcdaab1a7ed2f062110f011693872ed248",
+      "fixture_sha256": "59e33f9c18eea9aaefc926231d8596f778a46e3ac56736322998892bf91b294c",
+      "fixture_chars": 4135,
+      "plant_id": "F3-P3-A",
+      "control": false
+    },
+    {
+      "chunk_id": 11,
+      "original_start": 35077,
+      "original_end": 39077,
+      "original_sha256": "fd0b302b2038192566970cd791e80708c1e95acfaec1a8caf56ba1e2a42d3a5a",
+      "fixture_sha256": "9df669ba75b833792024589c9be40d04d15bc3c1c4d8dba30e16cac612633e08",
+      "fixture_chars": 4105,
+      "plant_id": "F2-P2-B",
+      "control": false
+    },
+    {
+      "chunk_id": 12,
+      "original_start": 38277,
+      "original_end": 42274,
+      "original_sha256": "44d08e20cce40eb8529f4eb112b299017a7cb8c7dc963ece5b7f019bba90b9cf",
+      "fixture_sha256": "46a69c10058b1f08965d9f03bdf73520c89c067921ee637c93394f3413524a06",
+      "fixture_chars": 4124,
+      "plant_id": "F1-P2-B",
+      "control": false
+    },
+    {
+      "chunk_id": 13,
+      "original_start": 41470,
+      "original_end": 45470,
+      "original_sha256": "074c68bb620db757beb155a650ea1a313f4ba0c22addacbecd9187a68c6b7aed",
+      "fixture_sha256": "99f38e3cb1ce9ca853579922441f8ebc214ba37b42f12bf35cc3aa602c4a677b",
+      "fixture_chars": 4160,
+      "plant_id": "F3-P1-B",
+      "control": false
+    },
+    {
+      "chunk_id": 14,
+      "original_start": 44662,
+      "original_end": 48656,
+      "original_sha256": "6a91bca035bdbbbee7f7f44db417b4191ef3b986bd0eb25c0cabc4ae401b078c",
+      "fixture_sha256": "da141c0a0617b5626b2de063bb0bd5c77108a09319a270494a7fe5b57a2f1ead",
+      "fixture_chars": 4117,
+      "plant_id": "F2-P1-B",
+      "control": false
+    },
+    {
+      "chunk_id": 15,
+      "original_start": 47855,
+      "original_end": 51847,
+      "original_sha256": "ff616de71e086a8c2f3bd4573b46d03d277bb70a54a4852eddf3621404df2763",
+      "fixture_sha256": "af171de7cf1238fff759918cc8157c996d0f97fd4afe127bcc0cce478844ed08",
+      "fixture_chars": 4132,
+      "plant_id": "F1-P1-B",
+      "control": false
+    },
+    {
+      "chunk_id": 16,
+      "original_start": 51040,
+      "original_end": 55039,
+      "original_sha256": "465036c3c7abe6289b02a48c05744a46a14d5715a61c2348b9d222809b0c8e05",
+      "fixture_sha256": "c4cddbc5bbeb244aab93f39ea4aef29b4c1bbd1b40f2f87e26d50a10c0b5122d",
+      "fixture_chars": 4126,
+      "plant_id": "F3-P3-B",
+      "control": false
+    },
+    {
+      "chunk_id": 17,
+      "original_start": 54237,
+      "original_end": 58237,
+      "original_sha256": "dcea766f904604cc2f5c3f2db27db605f0a852756b8e05672988038dfbb2d0eb",
+      "fixture_sha256": "9c6e771906fd4e87a73d6ee33bca34d69f24fb03680825ef6d4e8c38a8b17538",
+      "fixture_chars": 4129,
+      "plant_id": "F2-P3-B",
+      "control": false
+    },
+    {
+      "chunk_id": 18,
+      "original_start": 57435,
+      "original_end": 61429,
+      "original_sha256": "a29ce93078d7fdb2a1c4b75696754857c10c62c8fb31c6b1226913cd7e4e664f",
+      "fixture_sha256": "0727ed93241d8b56e27731358225ec4963a8a6c9b65e1f14486c1359c36c2805",
+      "fixture_chars": 4099,
+      "plant_id": "F1-P3-B",
+      "control": false
+    },
+    {
+      "chunk_id": 19,
+      "original_start": 60625,
+      "original_end": 63020,
+      "original_sha256": "390eef271b6786234f88f7946641c4dd7ef774031a843c5c387dc0dd717949dc",
+      "fixture_sha256": "4c21a1d9bc859b5b05742a1e0b2e205dfe4396d517b45f7032dbc74ea16c2cd0",
+      "fixture_chars": 2522,
+      "plant_id": "F3-P2-B",
+      "control": false
+    }
+  ]
+}
