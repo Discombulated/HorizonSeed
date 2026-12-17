@@ -1,6 +1,8 @@
 name: HS3 Stage 1 pilot (manual only)
-# Manual dispatch only. No inputs: reasoning mode is not set by this workflow
-# or the runner; records state "not set, endpoint default" truthfully.
+# Manual dispatch only. No inputs. Revision 1 (of max 2) after run
+# 50028861944 (60/60 finish=length, reasoning ate max_tokens, content null):
+# runner sends chat_template_kwargs={"enable_thinking": false}, max_tokens
+# 8192. Cumulative cap 200: 60 used, 140 remain; runner enforces remainder.
 # Dispatching is a separate owner decision; merging this file runs nothing.
 on:
   workflow_dispatch:
@@ -21,7 +23,7 @@ jobs:
         run: python -I -W ignore -m unittest discover -s tools/hs3_stage1_pilot/tests -p "test_*.py" -v
       - name: Verify pinned hashes, regenerate chunks, write 60-call plan
         run: |
-          echo "reasoning_mode=not set, endpoint default" >> "$GITHUB_STEP_SUMMARY"
+          echo "reasoning_mode=off chat_template_kwargs.enable_thinking=false revision=1 prior_attempts=60 cap_remaining=140" >> "$GITHUB_STEP_SUMMARY"
           python tools/hs3_stage1_pilot/run_pilot.py prepare
       - uses: actions/upload-artifact@v4
         with:
@@ -39,7 +41,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: pilot-plan
-      - name: Execute 60 planned calls (hard cap 200 attempts incl. retries)
+      - name: Execute 60 planned calls (cumulative cap 200; 60 prior, 140 remain)
         env:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
         run: python tools/hs3_stage1_pilot/run_pilot.py execute
