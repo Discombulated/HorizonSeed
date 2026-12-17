@@ -1,7 +1,38 @@
 # HS3 Stage 1 pilot runner — Phase 0 handoff (PR #38)
 
-Status: local fix complete, verified offline. **No dispatch and no model calls
-are authorised by this document.** Dispatch remains a separate owner decision.
+Status: revision 1 fix complete locally, verified offline, **not dispatched**.
+Dispatch/merge remain parent/owner decisions.
+
+## Revision 1 (of max 2) — run 50028861944 failure and fix
+
+Run 50028861944: 60/60 HTTP 200, every call `finish_reason=length`,
+`reasoning_tokens=4096` exhausting `max_tokens=4096`, `content` null. Cause:
+reasoning was on by endpoint default (NVIDIA NIM reference for
+`nvidia/nemotron-3.5-super-vl-120b-a12b`: `reasoning_effort` default `high`;
+`none` disables; `chat_template_kwargs` optional, "prefer reasoning_effort").
+Fix, call settings only — prompt/chunk bytes unchanged:
+
+- Request body now sends `chat_template_kwargs={"enable_thinking": false}`
+  (raw-HTTP top-level field; OpenAI SDK spelling is
+  `extra_body={"chat_template_kwargs": ...}`). This parameter is proven live
+  in this repo for Nemotron-120B (`app.py` judge path: clean JSON ~110
+  tokens; Run 27 extraction also used it).
+- `reasoning_effort` deliberately **not** sent: `app.py` records
+  `"reasoning_effort": "none"` causing `BadRequestError` on this endpoint,
+  despite current NVIDIA docs listing it. Proven parameter only; do not add
+  the second knob without a test call counting against the cap.
+- `max_tokens` 4096 → 8192 headroom if any reasoning leaks.
+- Records/metrics now capture `reasoning_tokens`,
+  `reasoning_content_chars`, `content_is_null`, finish-length counts.
+  Parsing still reads `content` only, strict, no repair; content-null /
+  finish-length calls remain invalid for G5.
+- Cumulative cap enforced in code: `PRIOR_ATTEMPTS=60`, cap 200, **140
+  remain**. A 60-call rerun plus retries must fit in 140; one further
+  revision (max 2 total) would have at most 80 minus retries.
+- Local verification: 100 tests OK (81 validator + 19 runner, incl. two new
+  reasoning-exhaustion regressions); `prepare` OK, plan revision=1,
+  prior=60, cap_remaining=140. No model calls made for this fix.
+
 Prepared 2026-12-17 on branch `hs3-stage1-pilot-runner` (local checkout; the
 remote PR #38 head may differ — verify file-by-file before dispatch, see §3).
 
@@ -13,9 +44,9 @@ remote PR #38 head may differ — verify file-by-file before dispatch, see §3).
 - System-prompt extraction preserves internal spaces/newlines, verifies the
   extracted text starts "You extract claims from", contains no `claimsfrom`,
   rule 4 = 500, rule 5 = every distinct claim.
-- `reasoning_mode` workflow input removed entirely. Reasoning mode, top_p,
-  seed and response_format are not set by the runner; every plan/record states
-  "not set, endpoint default" truthfully.
+- `reasoning_mode` workflow input removed entirely. Reasoning is set OFF in
+  the runner (revision 1, above); top_p, seed and response_format are not
+  set, endpoint default.
 - Python pinned to 3.12 in all three workflow jobs.
 - Duplicate top-level validator `tools/hs3_stage1_pilot/hs3_stage1_validator.py`
   deleted (byte-identical to the nested pinned copy). Nested validator
@@ -25,8 +56,8 @@ remote PR #38 head may differ — verify file-by-file before dispatch, see §3).
   and requires equality with the approved chunks, writes a 60-call plan
   (20 chunks × 3) carrying prompt/chunk/validator hashes, model string and
   call settings.
-- execute: fails before any call if `NVIDIA_API_KEY` is unset; hard cap 200
-  attempts counting retries; every attempt — success or error — is appended to
+- execute: fails before any call if `NVIDIA_API_KEY` is unset; cumulative
+  hard cap 200 attempts counting retries and the 60 prior attempts; every attempt — success or error — is appended to
   `pilot-records.jsonl` and flushed/fsynced immediately (error records were
   previously missing from the jsonl); retry max 1, transport failures only
   (HTTP 429/5xx, timeout, connection error), 5 s backoff; each record carries
@@ -80,12 +111,12 @@ untracked work (engine/demo/Docker files etc.).
 
 | Path | SHA-256 |
 |---|---|
-| `.github/workflows/hs3-stage1-pilot.yml` | `927e2896f9247282ba37b0b1d6f90e234b7ece3c8c8b5b28ef9ec2ad9b3d5a00` |
+| `.github/workflows/hs3-stage1-pilot.yml` | `e9803e8e2ac497ab13a2718370bb938708c57725d77c26e8a4b93b46d5a7e06f` |
 | `docs/hs3-stage1-pilot/prompt-v1.md` | `fb7e26a728f722266e3be071b80dcb709fdca7f83390c8ae7d2de0143f6e3be4` |
 | `docs/hs3-stage1-pilot/NDS_pilot_chunk_list_corrected.json` | `53140b8c3d9420afa8fd81a3236f91c3ca3decbcc68a62395b1c18b226e4f829` |
 | `docs/hs3-stage1-pilot/PHASE0_RUNNER.md` | (this file) |
-| `tools/hs3_stage1_pilot/run_pilot.py` | `1aadbefec9ffeca422c95514e35f444bf71a5612a8ca1372d7ea6fe95c51a5d6` |
-| `tools/hs3_stage1_pilot/tests/test_run_pilot.py` | `74b8c96d9e2cb9e4ee0a1bf5a2d93f2f765b46cd02fc1077f109d62ebfdde48c` |
+| `tools/hs3_stage1_pilot/run_pilot.py` | `7dd01f53171730834a29b8f7b49801690c78a0dba77ff19f04161d3dc3c1d82e` |
+| `tools/hs3_stage1_pilot/tests/test_run_pilot.py` | `73fdaed292a1a6575895ba0d4b62af500a41ce57f8cffc7e260f3e423494cadb` |
 | `tools/hs3_stage1_pilot/validator/hs3_stage1_validator.py` | `2ca58840882621c16c007ff96110b020e79c41f89594b8c5366538d778442d1b` |
 | `tools/hs3_stage1_pilot/tests/test_hs3_stage1_validator.py` | `a0598323e44c408f6d0bbc509a3ecc36920bcd80aa67aeee201af8a9e38a1948` |
 | `tools/hs3_stage1_pilot/tests/legacy/hs3_validator_draft04_pre_patch.py` | `33d28695dfeb20b00bb6880acfa1f346b9b4a7b4b0ffa0fddba20d766f9dde7d` |
@@ -121,11 +152,9 @@ copies are both hash-checked by prepare (runner path + validator-tests path).
 
 - **Not authorised yet:** dispatch/model calls still need the owner's explicit
   go. Nothing in this fix changes that.
-- **Cap is per execute run, not cumulative.** The 200 cap counts attempts
-  within one execute job. A second dispatch (or a prompt-revision run) starts
-  a fresh counter, so the "200 across all prompt versions" rule is enforced
-  only by manually tallying attempts from each run's `pilot-records.jsonl`
-  (60 + retries for v1) and not dispatching past the cumulative cap.
+- **Cap is cumulative and now enforced in code** (`PRIOR_ATTEMPTS=60`).
+  Update that constant from each run's records before any further dispatch;
+  it is a manual constant, not read from GitHub.
 - **Workflow visibility:** if GitHub does not offer "Run workflow" for this
   branch (workflow_dispatch definitions are read from the default branch for
   listing), do not merge PR #38 just to dispatch without an owner decision;
@@ -135,10 +164,9 @@ copies are both hash-checked by prepare (runner path + validator-tests path).
   to have diverged before.
 - **NDS text in-repo:** dispatch requires committing the NDS canonical text
   (two copies, §3). Owner should confirm that is acceptable for this repo.
-- **Endpoint defaults unknown:** reasoning mode, top_p, seed and JSON mode are
-  unset (endpoint default) and recorded as such; response_model is logged per
-  call so any model-identity mismatch stays visible. Temperature 0,
-  max_tokens 4096, timeout 180 s are set.
+- **Endpoint defaults:** reasoning explicitly off (revision 1); top_p, seed
+  and JSON mode unset (endpoint default); response_model and reasoning
+  tokens logged per call. Temperature 0, max_tokens 8192, timeout 180 s.
 - **G4 definition:** as implemented here G4 excludes plain unsupported
   (that is G3). This differs from the consolidated measurement draft's
   "G4 = 1 − M0" wording; owner to confirm this is the intended gate before
