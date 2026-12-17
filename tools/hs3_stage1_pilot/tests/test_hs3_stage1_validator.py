@@ -623,6 +623,11 @@ class T15_ExactRegistryPatch(unittest.TestCase):
         self.assertFalse(r.valid)
         self.assertFalse(r.non_contiguous)
 
+    def test_three_ordered_fragments_with_two_omissions(self):
+        r = val("alpha inserted beta inserted gamma", "alpha beta gamma")
+        self.assertFalse(r.valid)
+        self.assertTrue(r.non_contiguous)
+
     # ---- regression against the pre-patch (category-based) validator ----------------------
     def test_regression_differential_on_nds(self):
         import importlib.util, random
