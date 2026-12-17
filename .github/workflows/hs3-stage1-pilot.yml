@@ -41,4 +41,4 @@ jobs:
         with: {name: pilot-records}
       - run: python3 tools/hs3_stage1_pilot/run_pilot.py score
       - uses: actions/upload-artifact@v4
-        with: {name: hs3-stage1-pilot-results, path: pilot-records.jsonl}
+        with: {name: hs3-stage1-pilot-results, path: metrics.json}
