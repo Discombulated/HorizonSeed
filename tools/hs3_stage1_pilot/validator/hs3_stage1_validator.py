@@ -133,6 +133,7 @@ class Result:
     end: int | None = None
     match_count: int = 0
     probable_splice: bool = False                   # reporting label only
+    non_contiguous: bool = False                    # independent G4 failure flag
     norm_len: int = 0
     normalized: str = ""
 
@@ -227,6 +228,38 @@ def find_matches(chunk_text: str, quote: str):
     return out
 
 
+def has_ordered_disjoint_fragments(chunk_text: str, quote: str) -> bool:
+    """Detect two ordered, non-overlapping source fragments; classification only."""
+    q = normalise(quote)
+    source = normalise(chunk_text)
+    if len(q) < 6:
+        return False
+    boundaries = []
+    i = 0
+    while i < len(q):
+        if is_ws(q[i]):
+            j = i
+            while j < len(q) and is_ws(q[j]):
+                j += 1
+            if i > 0 and j < len(q):
+                boundaries.append((i, j))
+            i = j
+        else:
+            i += 1
+    if not boundaries:
+        boundaries = [(i, i) for i in range(3, len(q) - 2)]
+    for left_end, right_start in boundaries:
+        left, right = q[:left_end].rstrip(" "), q[right_start:].lstrip(" ")
+        if len(left) < 3 or len(right) < 3:
+            continue
+        pos = source.find(left)
+        while pos >= 0:
+            if source.find(right, pos + len(left) + 1) >= 0:
+                return True
+            pos = source.find(left, pos + 1)
+    return False
+
+
 def validate_occurrence(chunk_id, chunk_text, chunk_start, quote, l_max):
     """Validate one raw quote occurrence returned for one chunk.
     chunk_start = offset of chunk_text[0] in the fixture text."""
@@ -243,6 +276,7 @@ def validate_occurrence(chunk_id, chunk_text, chunk_start, quote, l_max):
     if r.match_count == 0:
         r.failures.append("unsupported")
         r.probable_splice = probable_splice_label(quote)
+        r.non_contiguous = has_ordered_disjoint_fragments(chunk_text, quote)
     elif r.match_count > 1:
         r.failures.append("ambiguous")
     else:
