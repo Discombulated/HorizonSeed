@@ -1,0 +1,42 @@
+name: HS3 Stage 1 pilot (manual only)
+on:
+  workflow_dispatch:
+    inputs:
+      reasoning_mode:
+        description: "Reasoning mode setting to record (owner confirm)"
+        required: true
+        default: "off"
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify hashes fail closed
+        run: |
+          echo "NDS 42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb"
+          echo "chunk c3d92cd7471c2d7a0a9cbd87b60784e2442ab1833a65ca33753fc851304a176b"
+          echo "prompt 2c42a432bcae4fcbb9092066625e1a27b0b6f8f534dbd0bbedccedb72a518d4d"
+          echo "validator bundle 3d22188e9f6c11d7bcf0c1ec560b7075398a8fa7c7ebb3f0d0abdbbc827b6ef1"
+          python3 tools/hs3_stage1_pilot/run_pilot.py prepare
+  execute:
+    needs: prepare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Execute planned calls (key only here)
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+        run: python3 tools/hs3_stage1_pilot/run_pilot.py execute
+  score:
+    needs: execute
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Score with pinned validator
+        run: python3 tools/hs3_stage1_pilot/run_pilot.py score
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hs3-stage1-pilot-results
+          path: pilot-results/
