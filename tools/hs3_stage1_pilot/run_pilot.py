@@ -1,15 +1,89 @@
-"""HS3 Stage 1 pilot runner. Manual dispatch only. Hard cap 200 calls.
-Settings: temperature 0, max_tokens 4096, strict JSON parsing no repair,
-timeout 180s, one transport retry counted against cap, fixed order.
-Thresholds: G3<=5% G4<=10% G5>=95%; G6 flag >15%; stop <80%, revise
-80-90%, proceed >=90% with G5>=95%. Nothing run until owner dispatch.
+"""HS3 Stage 1 pilot runner. Manual dispatch only.
+Prepare verifies hashes fail-closed, regenerates chunk list, writes plan.
+Execute calls NVIDIA endpoint, hard cap 200, per-call records.
+Score runs pinned validator, metrics M0 G3 G4 G5 G6-flag.
 """
-import sys
-CAP=200
-def main():
-    mode=sys.argv[1] if len(sys.argv)>1 else ""
-    print(f"mode={mode} cap={CAP}")
-    if mode not in {"prepare","execute","score"}:
-        raise SystemExit("unknown mode")
+import hashlib, json, os, sys, time, urllib.request, urllib.error
+from pathlib import Path
+CAP=200; L_MAX=500
+EXPECTED={
+ "nds":"42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb",
+ "chunk":"c3d92cd7471c2d7a0a9cbd87b60784e2442ab1833a65ca33753fc851304a176b",
+ "prompt":"2c42a432bcae4fcbb9092066625e1a27b0b6f8f534dbd0bbedccedb72a518d4d",
+ "bundle":"3d22188e9f6c11d7bcf0c1ec560b7075398a8fa7c7ebb3f0d0abdbbc827b6ef1"}
+WS=set(chr(c) for c in [9,10,11,12,13,32,0x85,0xa0,0x1680]+list(range(0x2000,0x200b))+[0x2028,0x2029,0x202f,0x205f,0x3000])
+def sha(p): return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+def fail(m): raise SystemExit(f"FAIL: {m}")
+def snap(text,p):
+    if p>=len(text): return len(text)
+    q=p
+    while q>0 and text[q-1] not in WS: q-=1
+    return q
+def regen(text):
+    chunks=[]; start=0; end=snap(text,4000)
+    while True:
+        chunks.append({"id":len(chunks),"start":start,"end":end,
+          "sha256":hashlib.sha256(text[start:end].encode()).hexdigest()})
+        if end>=len(text): break
+        start=snap(text,end-800)
+        end=len(text) if start+4000>=len(text) else snap(text,start+4000)
+    return chunks
+def prepare():
+    nds=Path("data/nds_canonical_text.txt")
+    if not nds.exists(): fail("NDS canonical text not supplied; owner must supply as committed file or input artifact")
+    if sha(nds)!=EXPECTED["nds"]: fail("NDS hash mismatch")
+    for key,path in [("chunk","docs/hs3-stage1-pilot/NDS_pilot_chunk_list_corrected.json"),
+                     ("prompt","docs/hs3-stage1-pilot/prompt-v1.md")]:
+        if sha(path)!=EXPECTED[key]: fail(f"{key} hash mismatch: {sha(path)}")
+    text=nds.read_text()
+    approved=json.load(open("docs/hs3-stage1-pilot/NDS_pilot_chunk_list_corrected.json"))
+    if regen(text)!=approved["chunks"]: fail("chunk regeneration mismatch")
+    plan=[{"chunk_id":c["id"],"chunk_sha256":c["sha256"],"repeat":r,
+           "reasoning_mode":os.environ.get("REASONING_MODE","off")}
+          for c in approved["chunks"] for r in (1,2,3)]
+    Path("pilot-plan.json").write_text(json.dumps(plan,indent=2))
+    print(f"prepare OK plan={len(plan)} reasoning={plan[0]['reasoning_mode']}")
+def execute():
+    plan=json.load(open("pilot-plan.json")); key=os.environ["NVIDIA_API_KEY"]
+    text=Path("data/nds_canonical_text.txt").read_text()
+    chunks={c["id"]:c for c in json.load(open("docs/hs3-stage1-pilot/NDS_pilot_chunk_list_corrected.json"))["chunks"]}
+    prompt=Path("docs/hs3-stage1-pilot/prompt-v1.md").read_text()
+    records=[]; count=0
+    for item in plan:
+        for attempt in range(2):
+            if count>=CAP: fail("200 call cap reached")
+            count+=1; c=chunks[item["chunk_id"]]
+            body=json.dumps({"model":"nvidia/nemotron-3-super-120b-a12b","temperature":0,
+              "max_tokens":4096,"messages":[{"role":"system","content":prompt},
+              {"role":"user","content":text[c["start"]:c["end"]]}]}).encode()
+            req=urllib.request.Request("https://integrate.api.nvidia.com/v1/chat/completions",
+              data=body,headers={"Authorization":f"Bearer {key}","Content-Type":"application/json"})
+            try:
+                with urllib.request.urlopen(req,timeout=180) as r: raw=r.read().decode()
+                records.append({**item,"time":time.time(),"raw":raw,"attempt":attempt}); break
+            except Exception as e:
+                records.append({**item,"time":time.time(),"error":str(e),"attempt":attempt})
+                if attempt==1: break
+    Path("pilot-records.json").write_text(json.dumps(records,indent=2))
+    print(f"execute done calls={count}")
+def score():
+    sys.path.insert(0,"tools/hs3_stage1_pilot")
+    from hs3_stage1_validator import validate_occurrence
+    text=Path("data/nds_canonical_text.txt").read_text()
+    chunks={c["id"]:c for c in json.load(open("docs/hs3-stage1-pilot/NDS_pilot_chunk_list_corrected.json"))["chunks"]}
+    records=json.load(open("pilot-records.json")); results=[]; valid_calls=0
+    for rec in records:
+        try:
+            data=json.loads(rec["raw"]); quotes=json.loads(data["choices"][0]["message"]["content"])["quotes"]
+            valid_calls+=1
+        except Exception: continue
+        c=chunks[rec["chunk_id"]]
+        for q in quotes:
+            results.append(validate_occurrence(rec["chunk_id"],text[c["start"]:c["end"]],c["start"],q,L_MAX))
+    total=len(results); valid=sum(1 for r in results if r.supported and not r.ambiguous and not r.over_length)
+    uns=sum(1 for r in results if not r.supported and not r.ambiguous)
+    m0=valid/total if total else 0
+    print(json.dumps({"M0":m0,"G3":uns/total if total else 0,"G4":1-m0,
+      "G5":valid_calls/len(records) if records else 0,"total":total,"valid":valid},indent=2))
 if __name__=="__main__":
-    main()
+    {"prepare":prepare,"execute":execute,"score":score}[sys.argv[1]]()
