@@ -1,0 +1,69 @@
+{
+  "status": "READY - NOT DISPATCHED - parent/owner dispatch only",
+  "date": "2026-12-17",
+  "purpose": "Prompt revision 2 (of max 2) small run targeting G3 unsupported rate after pilot rev1 G3 6.06% fail; direction/smoke check only, cannot confirm G3<=5% at this size",
+  "prior_attempts": 180,
+  "prior_breakdown": "60 pilot rev0 + 60 pilot rev1 + 60 fixtures = 180; verified from artifacts sess-3326693817, zero retries (all attempt=0)",
+  "cap": 200,
+  "planned_calls": 18,
+  "retry_reserve": 2,
+  "chunks": [
+    0,
+    3,
+    6,
+    9,
+    12,
+    15
+  ],
+  "repeats": 3,
+  "chunk_selection": "deterministic stride-3 across the 20 approved chunks starting at 0, fixed before seeing any unsupported-by-chunk breakdown (artifacts absent locally); includes front-matter chunk 0; NOT cherry-picked worst chunks",
+  "chunk_source": "approved unmodified NDS chunks (docs/hs3-stage1-pilot/NDS_pilot_chunk_list_corrected.json, sha256 53140b8c3d9420afa8fd81a3236f91c3ca3decbcc68a62395b1c18b226e4f829); no plants - G3 is measured on natural text as in pilot rev1",
+  "prompt_path": "docs/hs3-stage1-pilot/prompt-v2.md",
+  "prompt_sha256": "d3fa89462593f02289e69133507c9b142c2520f6a087b84be5ba94b70be8d08a",
+  "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "call_settings": {
+    "temperature": 0,
+    "max_tokens": 8192,
+    "chat_template_kwargs": {
+      "enable_thinking": false
+    },
+    "timeout_seconds": 180,
+    "top_p": "not set",
+    "seed": "not set",
+    "response_format": "not set"
+  },
+  "retry_rule": "max 1 retry per planned call, transport failures only, counted against the 2-call reserve; stop before any attempt that would exceed 200 cumulative",
+  "metrics": "same definitions as pilot/fixtures preregistration: M0>=90%, G3<=5%, G4 union<=10%, G5>=95%, G6 flag only; denominators are observed raw occurrences/attempts, reported with counts",
+  "decision_rule": "descriptive only at n=18 calls (~175 expected quotes): report G3 count/rate and classifier categories; G3<=5% here is encouraging, not a gate pass; G3>5% means prompt revision alone did not fix it within remaining cap and any further run needs a new owner cap decision. No threshold, chunk, or scoring change after seeing output.",
+  "dispatch_authorised": false,
+  "blockers_before_dispatch": [
+    "owner/parent dispatch decision only; runner, workflow, tests implemented"
+  ],
+  "artifact_verification": {
+    "pilot_rev1": {
+      "M0": "1085/1155=93.94%",
+      "G3": "70/1155=6.06% FAIL",
+      "G4": "12/1155=1.04%",
+      "G5": "59/60=98.33%",
+      "recomputed_exact": true
+    },
+    "fixtures": {
+      "G1": "18/18",
+      "G2": "9/9",
+      "M0": "1104/1165=94.76%",
+      "G3": "61/1165=5.24% FAIL",
+      "G4": "9/1165=0.77%",
+      "G5": "60/60",
+      "overall_pass": false,
+      "recomputed_exact": true
+    },
+    "unsupported_classification_pilot": {
+      "near_miss": 44,
+      "fragment_splice": 12,
+      "punctuation_case_only": 9,
+      "no_near_match": 5,
+      "unique_quotes": 23,
+      "dominant": "page-furniture joins"
+    }
+  }
+}
