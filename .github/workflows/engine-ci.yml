@@ -1,0 +1,228 @@
+name: engine-ci
+
+# CI for the demo engine + HTTP layer only. Deliberately separate from
+# the Stage 1 pilot workflow; this job makes no model calls, needs no
+# secrets, and has read-only permissions.
+# NOTE: actions are tag-pinned, not SHA-pinned; pin by full commit SHA
+# (verified from the actions' repos) before treating CI as supply-chain
+# hardened — see docs/PRODUCTION_READINESS.md.
+"on":
+  workflow_dispatch:
+  push:
+    paths:
+      - "horizonseed_engine/**"
+      - "tests_engine/**"
+      - "validation/**"
+      - "validation_fresh/**"
+      - "pyproject.toml"
+      - "Dockerfile"
+      - "docker-compose.yml"
+      - ".dockerignore"
+      - "ENGINE_README.md"
+      - "docs/PRODUCTION.md"
+      - "docs/PRODUCTION_READINESS.md"
+      - "docs/REVERSE_PROXY_TLS.md"
+      - "docs/RELEASE_CHECKLIST.md"
+      - "docs/OWNER_DECISIONS_IR2023.md"
+      - "docs/CI_DOCKER_PROOF.md"
+      - ".env.example"
+      - ".github/workflows/engine-ci.yml"
+  pull_request:
+    paths:
+      - "horizonseed_engine/**"
+      - "tests_engine/**"
+      - "validation/**"
+      - "validation_fresh/**"
+      - "pyproject.toml"
+      - "Dockerfile"
+      - "docker-compose.yml"
+      - ".dockerignore"
+      - "ENGINE_README.md"
+      - "docs/PRODUCTION.md"
+      - "docs/PRODUCTION_READINESS.md"
+      - "docs/REVERSE_PROXY_TLS.md"
+      - "docs/RELEASE_CHECKLIST.md"
+      - "docs/OWNER_DECISIONS_IR2023.md"
+      - "docs/CI_DOCKER_PROOF.md"
+      - ".env.example"
+      - ".github/workflows/engine-ci.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: engine-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        # pyproject declares requires-python >=3.11; test both ends.
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install pdftotext (PDF ingestion tests)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils
+      - name: Install pytest (exact pin, locally verified; engine is stdlib-only)
+        run: python -m pip install "pytest==9.2.0"
+      - name: Compile check
+        run: python -m compileall -q horizonseed_engine
+      - name: Proof fingerprints (versions + file hashes for the record)
+        run: |
+          python --version
+          python -m pytest --version
+          pdftotext -v 2>&1 | head -1 || true
+          sha256sum Dockerfile docker-compose.yml pyproject.toml
+          echo "commit: $GITHUB_SHA"
+      - name: Run engine tests
+        run: python -m pytest tests_engine -q
+      - name: Packaging smoke (pip install + console scripts)
+        run: |
+          python -m pip install .
+          horizonseed --help > /dev/null
+          horizonseed feasibility --target 100 --yield 0.9 \
+            --capacity manufacturing=100 --capacity supply=40 \
+            | grep -q '"state": "impossible"'
+          python -c "import horizonseed_engine; print(horizonseed_engine.__version__)"
+      - name: Smoke test server (health, ready, UI, auth, analyse)
+        run: |
+          HS_PORT=18099 HS_API_KEY=ci-smoke-key-not-a-secret \
+            python -m horizonseed_engine.server >server.log 2>&1 &
+          server_pid=$!
+          trap "kill $server_pid 2>/dev/null; cat server.log" EXIT
+          ok=""
+          for i in $(seq 1 30); do
+            if curl -fs http://127.0.0.1:18099/health; then ok=1; break; fi
+            sleep 0.5
+          done
+          test -n "$ok"
+          curl -fs http://127.0.0.1:18099/ready | grep -q '"model_client": "none'
+          curl -fs http://127.0.0.1:18099/ready | grep -q '"enabled": false'
+          curl -fs http://127.0.0.1:18099/version | grep -q '"extraction_mode": "offline"'
+          curl -fs http://127.0.0.1:18099/openapi.json | grep -q '"/analyse"'
+          curl -fs http://127.0.0.1:18099/ | grep -q "Read this first"
+          # Unauthenticated /analyse must be rejected.
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST \
+            http://127.0.0.1:18099/analyse \
+            -H "Content-Type: application/json" \
+            -d '{"documents":[{"name":"a.txt","text":"capacity will increase."}]}')
+          test "$code" = "401"
+          curl -fs -X POST http://127.0.0.1:18099/analyse \
+            -H "Content-Type: application/json" \
+            -H "Authorization: Bearer ci-smoke-key-not-a-secret" \
+            -d '{"documents":[{"name":"a.txt","text":"The target is production capacity of 100 units per year by 2028."},{"name":"b.txt","text":"Supply chain capacity is limited to 40 units per year."}]}' \
+            > analyse.json
+          grep -q "candidate_pairs" analyse.json
+          grep -q '"extraction_mode": "offline"' analyse.json
+          grep -q '"calls_made": 0' analyse.json
+          grep -q "DEMO ONLY" analyse.json
+          # No pilot headline metrics in the demo response.
+          if grep -q "93.94" analyse.json; then
+            echo "pilot headline leaked into demo response"; exit 1
+          fi
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate compose file (fails without HS_API_KEY by design)
+        run: |
+          HS_API_KEY=ci-smoke-key-not-a-secret docker compose config -q
+          if docker compose config -q 2>/dev/null; then
+            echo "compose config unexpectedly succeeded without HS_API_KEY"
+            exit 1
+          fi
+      - name: Build image
+        run: docker build -t horizonseed-engine:ci .
+      - name: Record image identity (for digest pinning; see docs/CI_DOCKER_PROOF.md)
+        run: |
+          docker image inspect horizonseed-engine:ci \
+            --format 'image_id={{.Id}} repo_digests={{.RepoDigests}} user={{.Config.User}}'
+          docker image inspect python:3.12-slim \
+            --format 'base_id={{.Id}} base_repo_digests={{.RepoDigests}}' || true
+          docker run --rm --entrypoint pdftotext horizonseed-engine:ci -v 2>&1 | head -1 || true
+          sha256sum Dockerfile docker-compose.yml pyproject.toml
+          echo "commit: $GITHUB_SHA"
+      - name: Smoke test container (non-root, health, ready, auth, analyse)
+        run: |
+          docker run -d --name hs-ci \
+            -e HS_API_KEY=ci-smoke-key-not-a-secret \
+            -p 127.0.0.1:18098:8000 horizonseed-engine:ci
+          trap "docker logs hs-ci; docker rm -f hs-ci" EXIT
+          test "$(docker exec hs-ci id -u)" = "10001"
+          ok=""
+          for i in $(seq 1 30); do
+            if curl -fs http://127.0.0.1:18098/health; then ok=1; break; fi
+            sleep 0.5
+          done
+          test -n "$ok"
+          curl -fs http://127.0.0.1:18098/ready | grep -q '"auth_configured": true'
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST \
+            http://127.0.0.1:18098/analyse \
+            -H "Content-Type: application/json" \
+            -d '{"documents":[{"name":"a.txt","text":"capacity will increase."}]}')
+          test "$code" = "401"
+          curl -fs -X POST http://127.0.0.1:18098/analyse \
+            -H "Content-Type: application/json" \
+            -H "Authorization: Bearer ci-smoke-key-not-a-secret" \
+            -d '{"documents":[{"name":"a.txt","text":"The target is production capacity of 100 units per year by 2028."},{"name":"b.txt","text":"Supply chain capacity is limited to 40 units per year."}]}' \
+            | grep -q "candidate_pairs"
+
+      - name: Smoke test compose stack (read-only, tmpfs PDF path, auth)
+        # The plain `docker run` smoke above does not exercise compose's
+        # read_only rootfs, /tmp tmpfs, cap_drop or resource caps, and
+        # never submits a PDF -- so pdftotext temp-file creation as
+        # UID 10001 on the tmpfs was unverified. This step covers it.
+        # The key below is a CI-only test value, not a real credential.
+        run: |
+          export HS_API_KEY=ci-compose-test-key-0123456789abcdef
+          trap "docker compose logs; docker compose down -v" EXIT
+          docker compose up -d --build
+          ok=""
+          for i in $(seq 1 30); do
+            if curl -fs http://127.0.0.1:8000/health; then ok=1; break; fi
+            sleep 0.5
+          done
+          test -n "$ok"
+          cid=$(docker compose ps -q engine)
+          test "$(docker inspect -f '{{.HostConfig.ReadonlyRootfs}}' "$cid")" = "true"
+          test "$(docker inspect -f '{{.Config.User}}' "$cid")" = "10001:10001"
+          docker inspect -f '{{.HostConfig.CapDrop}}' "$cid" | grep -q ALL
+          curl -fs http://127.0.0.1:8000/ready | grep -q '"auth_configured": true'
+          code=$(curl -s -o /dev/null -w '%{http_code}' -X POST \
+            http://127.0.0.1:8000/analyse \
+            -H "Content-Type: application/json" \
+            -d '{"documents":[{"name":"a.txt","text":"capacity will increase."}]}')
+          test "$code" = "401"
+          python3 - <<'PYEOF'
+          import base64, json, sys
+          sys.path.insert(0, ".")
+          from horizonseed_engine.pdf import write_pdf
+          write_pdf("/tmp/ci-strategy.pdf", "Strategy", [("Target",
+              "The target is production capacity of 100 units per year by 2028. "
+              "The government will achieve domestic semiconductor independence by 2028.")])
+          payload = {"documents": [
+              {"name": "strategy.pdf",
+               "pdf_base64": base64.b64encode(open("/tmp/ci-strategy.pdf","rb").read()).decode()},
+              {"name": "reality.txt",
+               "text": "Supply chain capacity is limited to 40 units per year."}]}
+          open("/tmp/ci-pdf-payload.json", "w").write(json.dumps(payload))
+          PYEOF
+          curl -fs -X POST http://127.0.0.1:8000/analyse \
+            -H "Content-Type: application/json" \
+            -H "Authorization: Bearer $HS_API_KEY" \
+            --data @/tmp/ci-pdf-payload.json > compose-analyse.json
+          grep -q "candidate_pairs" compose-analyse.json
+          grep -q "DEMO ONLY" compose-analyse.json
