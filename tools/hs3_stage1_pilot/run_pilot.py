@@ -10,7 +10,9 @@ EXPECTED={
  "nds":"42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb",
  "chunk":"c3d92cd7471c2d7a0a9cbd87b60784e2442ab1833a65ca33753fc851304a176b",
  "prompt":"2c42a432bcae4fcbb9092066625e1a27b0b6f8f534dbd0bbedccedb72a518d4d",
- "bundle":"3d22188e9f6c11d7bcf0c1ec560b7075398a8fa7c7ebb3f0d0abdbbc827b6ef1"}
+ "validator":"2ca58840882621c16c007ff96110b020e79c41f89594b8c5366538d778442d1b",
+ "tests":"a0598323e44c408f6d0bbc509a3ecc36920bcd80aa67aeee201af8a9e38a1948"}
+MODEL="nvidia/nemotron-3.5-super-vl-120b-a12b"  # from live-pdf-document-test.yml; owner confirm
 WS=set(chr(c) for c in [9,10,11,12,13,32,0x85,0xa0,0x1680]+list(range(0x2000,0x200b))+[0x2028,0x2029,0x202f,0x205f,0x3000])
 def sha(p): return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 def fail(m): raise SystemExit(f"FAIL: {m}")
@@ -35,11 +37,11 @@ def prepare():
     for key,path in [("chunk","docs/hs3-stage1-pilot/NDS_pilot_chunk_list_corrected.json"),
                      ("prompt","docs/hs3-stage1-pilot/prompt-v1.md")]:
         if sha(path)!=EXPECTED[key]: fail(f"{key} hash mismatch: {sha(path)}")
-    text=nds.read_text()
+    text=nds.read_text(encoding="utf-8",newline="")
     approved=json.load(open("docs/hs3-stage1-pilot/NDS_pilot_chunk_list_corrected.json"))
     if regen(text)!=approved["chunks"]: fail("chunk regeneration mismatch")
     plan=[{"chunk_id":c["id"],"chunk_sha256":c["sha256"],"repeat":r,
-           "reasoning_mode":os.environ.get("REASONING_MODE","off")}
+           "reasoning_mode":"not set, endpoint default"}
           for c in approved["chunks"] for r in (1,2,3)]
     Path("pilot-plan.json").write_text(json.dumps(plan,indent=2))
     print(f"prepare OK plan={len(plan)} reasoning={plan[0]['reasoning_mode']}")
@@ -47,23 +49,27 @@ def execute():
     plan=json.load(open("pilot-plan.json")); key=os.environ["NVIDIA_API_KEY"]
     text=Path("data/nds_canonical_text.txt").read_text()
     chunks={c["id"]:c for c in json.load(open("docs/hs3-stage1-pilot/NDS_pilot_chunk_list_corrected.json"))["chunks"]}
-    prompt=Path("docs/hs3-stage1-pilot/prompt-v1.md").read_text()
+    raw_prompt=Path("docs/hs3-stage1-pilot/prompt-v1.md").read_text(encoding="utf-8",newline="")
+    if "## 2. System message" not in raw_prompt: fail("system marker missing")
+    prompt=raw_prompt.split("## 2. System message",1)[1].split("## 3.",1)[0].strip()
     records=[]; count=0
     for item in plan:
         for attempt in range(2):
             if count>=CAP: fail("200 call cap reached")
             count+=1; c=chunks[item["chunk_id"]]
-            body=json.dumps({"model":"nvidia/nemotron-3-super-120b-a12b","temperature":0,
+            body=json.dumps({"model":MODEL,"temperature":0,
               "max_tokens":4096,"messages":[{"role":"system","content":prompt},
               {"role":"user","content":text[c["start"]:c["end"]]}]}).encode()
             req=urllib.request.Request("https://integrate.api.nvidia.com/v1/chat/completions",
               data=body,headers={"Authorization":f"Bearer {key}","Content-Type":"application/json"})
             try:
                 with urllib.request.urlopen(req,timeout=180) as r: raw=r.read().decode()
-                records.append({**item,"time":time.time(),"raw":raw,"attempt":attempt}); break
+                rec={**item,"time":time.time(),"raw":raw,"attempt":attempt}; records.append(rec); open("pilot-records.jsonl","a").write(json.dumps(rec)+"\n"); break
             except Exception as e:
                 records.append({**item,"time":time.time(),"error":str(e),"attempt":attempt})
-                if attempt==1: break
+                code=getattr(e,"code",None)
+                if attempt==1 or not (code is None or code>=500 or code==429): break
+                time.sleep(5)
     Path("pilot-records.json").write_text(json.dumps(records,indent=2))
     print(f"execute done calls={count}")
 def score():
@@ -80,8 +86,8 @@ def score():
         c=chunks[rec["chunk_id"]]
         for q in quotes:
             results.append(validate_occurrence(rec["chunk_id"],text[c["start"]:c["end"]],c["start"],q,L_MAX))
-    total=len(results); valid=sum(1 for r in results if r.supported and not r.ambiguous and not r.over_length)
-    uns=sum(1 for r in results if not r.supported and not r.ambiguous)
+    total=len(results); valid=sum(1 for r in results if r.valid)
+    uns=sum(1 for r in results if "unsupported" in r.failures)
     m0=valid/total if total else 0
     print(json.dumps({"M0":m0,"G3":uns/total if total else 0,"G4":1-m0,
       "G5":valid_calls/len(records) if records else 0,"total":total,"valid":valid},indent=2))
