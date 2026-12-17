@@ -1,0 +1,67 @@
+# Local / single-host deployment of the HorizonSeed demo engine.
+# Usage:
+#   HS_API_KEY="$(openssl rand -hex 32)" docker compose up --build
+# HS_API_KEY is REQUIRED (compose fails without it): the container binds
+# 0.0.0.0 internally and the server refuses to serve /analyse
+# unauthenticated on a non-loopback bind. The port is published to
+# localhost only; put a TLS reverse proxy in front before exposing
+# beyond this host (see docs/PRODUCTION.md).
+services:
+  engine:
+    build: .
+    image: horizonseed-engine:0.1.0
+    restart: unless-stopped
+    user: "10001:10001"
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      HS_HOST: "0.0.0.0"          # inside the container only
+      HS_PORT: "8000"
+      HS_API_KEY: "${HS_API_KEY:?HS_API_KEY must be set (openssl rand -hex 32)}"
+      HS_MAX_BODY_BYTES: "${HS_MAX_BODY_BYTES:-10485760}"
+      HS_MAX_DOCUMENTS: "${HS_MAX_DOCUMENTS:-20}"
+      HS_MAX_DOC_CHARS: "${HS_MAX_DOC_CHARS:-1000000}"
+      HS_MAX_TOTAL_CHARS: "${HS_MAX_TOTAL_CHARS:-2000000}"
+      HS_MAX_PDF_BYTES: "${HS_MAX_PDF_BYTES:-8388608}"
+      HS_RATE_LIMIT_PER_MINUTE: "${HS_RATE_LIMIT_PER_MINUTE:-30}"
+      HS_MAX_CONCURRENT: "${HS_MAX_CONCURRENT:-4}"
+      HS_MAX_CONNECTIONS: "${HS_MAX_CONNECTIONS:-64}"
+      HS_LOG_LEVEL: "${HS_LOG_LEVEL:-INFO}"
+      # Local/open-model client: disabled by default, /analyse stays
+      # offline even if enabled (explicit caller use only). Remote
+      # endpoints additionally require HS_MODEL_ALLOW_REMOTE=1.
+      HS_MODEL_ENABLED: "${HS_MODEL_ENABLED:-0}"
+      HS_MODEL_PROVIDER: "${HS_MODEL_PROVIDER:-}"
+      HS_MODEL_NAME: "${HS_MODEL_NAME:-}"
+      HS_MODEL_BASE_URL: "${HS_MODEL_BASE_URL:-}"
+      HS_MODEL_ALLOW_REMOTE: "${HS_MODEL_ALLOW_REMOTE:-0}"
+      HS_MODEL_TIMEOUT_SECONDS: "${HS_MODEL_TIMEOUT_SECONDS:-120}"
+      # HS_MODEL_API_KEY is intentionally not defaulted here; inject via
+      # the environment/secret manager only if a local endpoint needs it.
+    read_only: true
+    tmpfs:
+      # pdftotext temp files only; size cap also bounds PDF text expansion.
+      # mode=1777 (sticky, world-writable like a normal /tmp) is
+      # explicit: the service runs as UID 10001 and must be able to
+      # create pdftotext temp files on this root-mounted tmpfs.
+      - /tmp:size=64m,noexec,nosuid,nodev,mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    # Legacy Compose resource fields (still honoured by Docker Compose;
+    # Swarm ignores them — use deploy.resources there).
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 64
+    # 150s > 120s whole-request PDF budget + 30s socket timeout, so an
+    # in-flight PDF request can finish after SIGTERM. Analysis CPU has
+    # no server-side timeout, so this is not a guarantee for every
+    # request; after the grace period Docker SIGKILLs the container.
+    stop_grace_period: 150s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    # No volumes: submitted documents are analysed in memory, never stored.

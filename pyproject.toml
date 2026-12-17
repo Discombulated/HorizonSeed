@@ -1,0 +1,34 @@
+# HorizonSeed demo engine packaging.
+# Runtime dependencies: NONE (Python stdlib only). PDF ingestion shells out
+# to the system `pdftotext` binary (poppler-utils) when present; it is not
+# a Python dependency. The rest of this repository (app.py, benchmarks,
+# Stage 1 pilot tooling) is intentionally NOT part of this package.
+# DO NOT PUBLISH: LICENSE_DECISION.md grants no redistribution licence;
+# the Private classifier below makes an accidental PyPI upload fail.
+# Build backend / test dependency are range-pinned only (not hash-pinned);
+# see docs/PRODUCTION_READINESS.md supply-chain blocker.
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "horizonseed-engine"
+# Demo versioning: 0.1.0 = offline sentence selector + heuristic pairing,
+# unvalidated. Do not present as a validated/GA release.
+version = "0.1.0"
+description = "HorizonSeed demo engine: offline extractor, heuristic candidate pairing, evidence-quoted reports (unvalidated prototype)"
+readme = "ENGINE_README.md"
+requires-python = ">=3.11"
+license = { text = "Proprietary - see LICENSE_DECISION.md" }
+classifiers = ["Private :: Do Not Upload"]
+dependencies = []
+
+[project.optional-dependencies]
+test = ["pytest>=8,<10"]
+
+[project.scripts]
+horizonseed = "horizonseed_engine.cli:main"
+horizonseed-server = "horizonseed_engine.server:main"
+
+[tool.setuptools]
+packages = ["horizonseed_engine"]
