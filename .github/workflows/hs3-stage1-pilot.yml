@@ -16,7 +16,7 @@ jobs:
       - run: python3 -I -W ignore -m unittest discover -s tools/hs3_stage1_pilot/tests
       - env: {REASONING_MODE: "${{ inputs.reasoning_mode }}"}
         run: |
-          echo "reasoning_mode=${{ inputs.reasoning_mode }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "reasoning_mode=not set, endpoint default" >> "$GITHUB_STEP_SUMMARY"
           python3 tools/hs3_stage1_pilot/run_pilot.py prepare
       - uses: actions/upload-artifact@v4
         with: {name: pilot-plan, path: pilot-plan.json}
@@ -31,7 +31,7 @@ jobs:
         run: python3 tools/hs3_stage1_pilot/run_pilot.py execute
       - if: always()
         uses: actions/upload-artifact@v4
-        with: {name: pilot-records, path: pilot-records.json}
+        with: {name: pilot-records, path: pilot-records.jsonl}
   score:
     needs: execute
     runs-on: ubuntu-latest
@@ -41,4 +41,4 @@ jobs:
         with: {name: pilot-records}
       - run: python3 tools/hs3_stage1_pilot/run_pilot.py score
       - uses: actions/upload-artifact@v4
-        with: {name: hs3-stage1-pilot-results, path: pilot-records.json}
+        with: {name: hs3-stage1-pilot-results, path: pilot-records.jsonl}
