@@ -1,0 +1,40 @@
+# The image ships only horizonseed_engine/ + ENGINE_README.md.
+# Everything else — including Stage 1 pilot tooling, corpora, demo data
+# and credentials — stays out of the build context.
+.git
+.github
+.venv
+# Nested patterns matter: bare __pycache__/*.py[cod] only match the
+# context root, so horizonseed_engine/__pycache__/*.pyc (stale bytecode)
+# would otherwise be copied into the image.
+**/__pycache__
+**/*.py[cod]
+.pytest_cache
+.env
+.env.*
+**/.env
+**/.env.*
+*.pem
+*.key
+**/*.pem
+**/*.key
+app.py
+tests
+tests_engine
+tools
+docs
+demo
+data
+examples
+evaluation
+benchmark
+phase3
+provenance
+candidate_proposals
+private_inputs
+corpus
+reports
+*.pdf
+*.html
+*.jsonl
+!ENGINE_README.md
