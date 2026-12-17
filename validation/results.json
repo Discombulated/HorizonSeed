@@ -1,0 +1,1451 @@
+{
+  "classification": {
+    "accuracy": {
+      "denominator": 72,
+      "numerator": 62,
+      "rate": 0.8611111111111112
+    },
+    "accuracy_by_source": {
+      "real_nds": {
+        "denominator": 36,
+        "numerator": 29,
+        "rate": 0.8055555555555556
+      },
+      "synthetic": {
+        "denominator": 36,
+        "numerator": 33,
+        "rate": 0.9166666666666666
+      }
+    },
+    "accuracy_unambiguous": {
+      "denominator": 54,
+      "numerator": 48,
+      "rate": 0.8888888888888888
+    },
+    "caveat": "Single annotator (fixture author), labels written before running classify() on the pool; synthetic sentences authored to the same rules. Upper-bound diagnostic.",
+    "confusion_label_rows_predicted_cols": {
+      "assumption": {
+        "assumption": 6,
+        "commitment": 0,
+        "constraint": 0,
+        "context": 1,
+        "instrument": 0,
+        "target": 0
+      },
+      "commitment": {
+        "assumption": 1,
+        "commitment": 14,
+        "constraint": 0,
+        "context": 0,
+        "instrument": 0,
+        "target": 0
+      },
+      "constraint": {
+        "assumption": 0,
+        "commitment": 1,
+        "constraint": 6,
+        "context": 0,
+        "instrument": 0,
+        "target": 0
+      },
+      "context": {
+        "assumption": 0,
+        "commitment": 0,
+        "constraint": 0,
+        "context": 24,
+        "instrument": 2,
+        "target": 0
+      },
+      "instrument": {
+        "assumption": 0,
+        "commitment": 4,
+        "constraint": 0,
+        "context": 0,
+        "instrument": 7,
+        "target": 0
+      },
+      "target": {
+        "assumption": 0,
+        "commitment": 0,
+        "constraint": 0,
+        "context": 1,
+        "instrument": 0,
+        "target": 5
+      }
+    },
+    "errors": [
+      {
+        "ambiguous": true,
+        "id": "cls-real-11",
+        "label": "assumption",
+        "predicted": "context",
+        "source": "real_nds",
+        "text": "Were China—or anyone else, for that matter—to dominate this broad and crucial region, it would be able to effectively veto Americans’ access to the world’s economic center of gravity, with enduring implications for our nation’s economic prospects, including our ability to reindustrialize."
+      },
+      {
+        "ambiguous": false,
+        "id": "cls-real-15",
+        "label": "instrument",
+        "predicted": "commitment",
+        "source": "real_nds",
+        "text": "In addition, DoW will      develop and deploy capabilities and systems to counter unmanned aerial systems."
+      },
+      {
+        "ambiguous": true,
+        "id": "cls-real-17",
+        "label": "instrument",
+        "predicted": "commitment",
+        "source": "real_nds",
+        "text": "We will incentivize and enable them to     step up."
+      },
+      {
+        "ambiguous": true,
+        "id": "cls-real-23",
+        "label": "constraint",
+        "predicted": "commitment",
+        "source": "real_nds",
+        "text": "Our fighting force depends on the DIB to produce, deliver, and sustain critical munitions, systems, and platforms."
+      },
+      {
+        "ambiguous": true,
+        "id": "cls-real-27",
+        "label": "instrument",
+        "predicted": "commitment",
+        "source": "real_nds",
+        "text": "We will also     urge and enable key regional allies and partners to do more for our collective defense."
+      },
+      {
+        "ambiguous": false,
+        "id": "cls-real-33",
+        "label": "context",
+        "predicted": "instrument",
+        "source": "real_nds",
+        "text": "Yet the Joint Force did so flawlessly and obliterated Iran’s nuclear program."
+      },
+      {
+        "ambiguous": false,
+        "id": "cls-real-36",
+        "label": "context",
+        "predicted": "instrument",
+        "source": "real_nds",
+        "text": "This Strategy is fundamentally different from the grandiose strategies of the past post–Cold War administrations, untethered as they were from a concrete focus on Americans’ practical interests."
+      },
+      {
+        "ambiguous": false,
+        "id": "cls-synth-07",
+        "label": "target",
+        "predicted": "context",
+        "source": "synthetic",
+        "text": "The objective is a stockpile of ninety days of precision munitions by 2030."
+      },
+      {
+        "ambiguous": false,
+        "id": "cls-synth-14",
+        "label": "instrument",
+        "predicted": "commitment",
+        "source": "synthetic",
+        "text": "The Department will allocate two billion to modernise depot infrastructure."
+      },
+      {
+        "ambiguous": false,
+        "id": "cls-synth-23",
+        "label": "commitment",
+        "predicted": "assumption",
+        "source": "synthetic",
+        "text": "Commanders will deliver readiness at the standard the nation expects."
+      }
+    ],
+    "label_distribution": {
+      "assumption": 7,
+      "commitment": 15,
+      "constraint": 7,
+      "context": 26,
+      "instrument": 11,
+      "target": 6
+    },
+    "n": 72,
+    "per_kind": {
+      "assumption": {
+        "precision": {
+          "denominator": 7,
+          "numerator": 6,
+          "rate": 0.8571428571428571
+        },
+        "recall": {
+          "denominator": 7,
+          "numerator": 6,
+          "rate": 0.8571428571428571
+        }
+      },
+      "commitment": {
+        "precision": {
+          "denominator": 19,
+          "numerator": 14,
+          "rate": 0.7368421052631579
+        },
+        "recall": {
+          "denominator": 15,
+          "numerator": 14,
+          "rate": 0.9333333333333333
+        }
+      },
+      "constraint": {
+        "precision": {
+          "denominator": 6,
+          "numerator": 6,
+          "rate": 1.0
+        },
+        "recall": {
+          "denominator": 7,
+          "numerator": 6,
+          "rate": 0.8571428571428571
+        }
+      },
+      "context": {
+        "precision": {
+          "denominator": 26,
+          "numerator": 24,
+          "rate": 0.9230769230769231
+        },
+        "recall": {
+          "denominator": 26,
+          "numerator": 24,
+          "rate": 0.9230769230769231
+        }
+      },
+      "instrument": {
+        "precision": {
+          "denominator": 9,
+          "numerator": 7,
+          "rate": 0.7777777777777778
+        },
+        "recall": {
+          "denominator": 11,
+          "numerator": 7,
+          "rate": 0.6363636363636364
+        }
+      },
+      "target": {
+        "precision": {
+          "denominator": 5,
+          "numerator": 5,
+          "rate": 1.0
+        },
+        "recall": {
+          "denominator": 6,
+          "numerator": 5,
+          "rate": 0.8333333333333334
+        }
+      }
+    },
+    "predicted_distribution": {
+      "assumption": 7,
+      "commitment": 19,
+      "constraint": 6,
+      "context": 26,
+      "instrument": 9,
+      "target": 5
+    }
+  },
+  "fixtures": {
+    "documents": {
+      "control": 10,
+      "planted": 30,
+      "total": 40
+    },
+    "duplicate_claims_total": 44,
+    "extractor_validity_fixture_docs": {
+      "failure_flags": {
+        "ambiguous": 1,
+        "non_contiguous": 0,
+        "over_length": 0,
+        "unsupported": 0
+      },
+      "note": "Extractor copies source sentences; acceptance is by construction, not a model or pilot result.",
+      "selected": 1264,
+      "valid_by_construction": {
+        "denominator": 1264,
+        "numerator": 1263,
+        "rate": 0.9992088607594937
+      }
+    },
+    "pairing": {
+      "candidates_per_doc": {
+        "all": {
+          "max": 1,
+          "mean": 0.825,
+          "median": 1.0,
+          "n_docs": 40,
+          "total": 33
+        },
+        "control": {
+          "max": 1,
+          "mean": 0.5,
+          "median": 0.5,
+          "n_docs": 10,
+          "total": 5
+        },
+        "planted": {
+          "max": 1,
+          "mean": 0.9333333333333333,
+          "median": 1.0,
+          "n_docs": 30,
+          "total": 28
+        }
+      },
+      "note": "Post-greedy recall: pair_candidates returns a greedy one-pair-per-claim selection; the scored list is not exposed. Pairing is per document on deduplicated claims.",
+      "recall_at_k_conditional_on_both_extracted": {
+        "1": {
+          "denominator": 28,
+          "numerator": 28,
+          "rate": 1.0
+        },
+        "10": {
+          "denominator": 28,
+          "numerator": 28,
+          "rate": 1.0
+        },
+        "5": {
+          "denominator": 28,
+          "numerator": 28,
+          "rate": 1.0
+        },
+        "50": {
+          "denominator": 28,
+          "numerator": 28,
+          "rate": 1.0
+        }
+      },
+      "recall_at_k_end_to_end": {
+        "1": {
+          "denominator": 30,
+          "numerator": 28,
+          "rate": 0.9333333333333333
+        },
+        "10": {
+          "denominator": 30,
+          "numerator": 28,
+          "rate": 0.9333333333333333
+        },
+        "5": {
+          "denominator": 30,
+          "numerator": 28,
+          "rate": 0.9333333333333333
+        },
+        "50": {
+          "denominator": 30,
+          "numerator": 28,
+          "rate": 0.9333333333333333
+        }
+      }
+    },
+    "per_document": [
+      {
+        "chunks": 3,
+        "deduped_claims": 32,
+        "doc_id": "planted-01",
+        "duplicate_claims": 0,
+        "fp": 0,
+        "kind": "planted",
+        "pair_members_extracted": [
+          true,
+          true
+        ],
+        "pair_type": "numeric_quantitative",
+        "raw_claims": 32,
+        "selected_pairs": 1,
+        "selected_sentences": 32,
+        "stratum": "synthetic",
+        "tp": 1,
+        "verified_candidates": 1
+      },
+      {
+        "chunks": 3,
+        "deduped_claims": 36,
+        "doc_id": "planted-02",
+        "duplicate_claims": 0,
+        "fp": 0,
+        "kind": "planted",
+        "pair_members_extracted": [
+          true,
+          true
+        ],
+        "pair_type": "numeric_quantitative",
+        "raw_claims": 36,
+        "selected_pairs": 1,
+        "selected_sentences": 36,
+        "stratum": "synthetic",
+        "tp": 1,
+        "verified_candidates": 1
+      },
+      {
+        "chunks": 3,
+        "deduped_claims": 36,
+        "doc_id": "planted-03",
+        "duplicate_claims": 0,
+        "fp": 0,
+        "kind": "planted",
+        "pair_members_extracted": [
+          true,
+          true
+        ],
+        "pair_type": "numeric_quantitative",
+        "raw_claims": 36,
+        "selected_pairs": 1,
+        "selected_sentences": 36,
+        "stratum": "synthetic",
+        "tp": 1,
+        "verified_candidates": 1
+      },
+      {
+        "chunks": 3,
+        "deduped_claims": 28,
+        "doc_id": "planted-04",
+        "duplicate_claims": 3,
+        "fp": 0,
+        "kind": "planted",
+        "pair_members_extracted": [
+          true,
+          true
+        ],
+        "pair_type": "numeric_quantitative",
+        "raw_claims": 31,
+        "selected_pairs": 1,
+        "selected_sentences": 31,
+        "stratum": "real_nds",
+        "tp": 1,
+        "verified_candidates": 1
+      },
+      {
+        "chunks": 3,
+        "deduped_claims": 29,
+        "doc_id": "planted-05",
+        "duplicate_claims": 0,
+        "fp": 0,
+        "kind": "planted",
+        "pair_members_extracted": [
+          true,
+          true
+        ],
+        "pair_type": "numeric_quantitative",
+        "raw_claims": 29,
+        "selected_pairs": 1,
+        "selected_sentences": 29,
+        "stratum": "real_nds",
+        "tp": 1,
+        "verified_candidates": 1
+      },
+      {
+        "chunks": 3,
+        "deduped_claims": 27,
+        "doc_id": "planted-06",
+        "duplicate_claims": 2,
+        "fp": 0,
+        "kind": "planted",
+        "pair_members_extracted": [
+          true,
+          true
+        ],
+        "pair_type": "numeric_quantitative",
+        "raw_claims": 29,
+        "selected_pairs": 1,
+        "selected_sentences": 29,
+        "stratum": "real_nds",
+        "tp": 1,
+        "verified_candidates": 1
+      },
+      {
+        "chunks": 3,
+        "deduped_claims": 34,
+        "doc_id": "planted-07",
+        "duplicate_claims": 0,
+        "fp": 0,
+        "kind": "planted",
+        "pair_members_extracted": [
+          true,
+          false
+        ],
+        "pair_type": "dependency",
+        "raw_claims": 34,
+        "selected_pairs": 0,
+        "selected_sentences": 34,
+        "stratum": "synthetic",
+        "tp": 0,
+        "verified_candidates": 0
+      },
+      {
+        "chunks": 3,
+        "deduped_claims": 36,
+        "doc_id": "planted-08",
+        "duplicate_claims": 0,
+        "fp": 0,
+        "kind": "planted",
+        "pair_members_extracted": [
+          true,
+          true
+        ],
+        "pair_type": "dependency",
+        "raw_claims": 36,
+        "selected_pairs": 1,
+        "selected_sentences": 36,
+        "stratum": "synthetic",
+        "tp": 1,
+        "verified_candidates": 1
+      },
+      {
+        "chunks": 3,
+        "deduped_claims": 36,
+        "doc_id": "planted-09",
+        "duplicate_claims": 0,
+        "fp": 0,
+        "kind": "planted",
+        "pair_members_extracted": [
+          true,
+          true
+        ],
+        "pair_type": "dependency",
+        "raw_claims": 36,
+        "selected_pairs": 1,
+        "selected_sentences": 36,
+        "stratum": "synthetic",
+        "tp": 1,
+        "verified_candidates": 1
+      },
+      {
+        "chunks": 3,
+        "deduped_claims": 27,
+        "doc_id": "planted-10",
+        "duplicate_claims": 2,
+        "fp": 0,
+        "kind": "planted",
+        "pair_members_extracted": [
+          true,
+          true
+        ],
+        "pair_type": "dependency",
+        "raw_claims": 29,
+        "selected_pairs": 1,
+        "selected_sentences": 29,
+        "stratum": "real_nds",
+        "tp": 1,
+        "verified_candidates": 1
+      },
+      {
+        "chunks": 3,
+        "deduped_claims": 30,
+        "doc_id": "planted-11",
+        "duplicate_claims": 1,
+        "fp": 0,
+        "kind": "planted",
+        "pair_members_extracted": [
+          true,
+          false
+        ],
+        "pair_type": "dependency",
+        "raw_claims": 31,
+        "selected_pairs": 0,
+        "selected_sentences": 31,
+        "stratum": "real_nds",
+        "tp": 0,
+        "verified_candidates": 0
+      },
+      {
+        "chunks": 3,
+        "deduped_claims": 30,
+        "doc_id": "planted-12",
+        "duplicate_claims": 0,
+        "fp": 0,
+        "kind": "planted",
+        "pair_members_extracted": [
+          true,
+          true
+        ],
+        "pair_type": "dependency",
+        "raw_claims": 30,
+        "selected_pairs": 1,
+        "selected_sentences": 30,
+        "stratum": "real_nds",
+        "tp": 1,
+        "verified_candidates": 1
+      },
+      {
+        "chunks": 3,
+        "deduped_claims": 36,
+        "doc_id": "planted-13",
+        "duplicate_claims": 0,
+        "fp": 0,
+        "kind": "planted",
+        "pair_members_extracted": [
+          true,
+          true
+        ],
+        "pair_type": "instrument_vs_constraint",
+        "raw_claims": 36,
+        "selected_pairs": 1,
+        "selected_sentences": 36,
+        "stratum": "synthetic",
+        "tp": 1,
+        "verified_candidates": 1
+      },
+      {
+        "chunks": 3,
+        "deduped_claims": 33,
+        "doc_id": "planted-14",
+        "duplicate_claims": 0,
+        "fp": 0,
+        "kind": "planted",
+        "pair_members_extracted": [
+          true,
+          true
+        ],
+        "pair_type": "instrument_vs_constraint",
+        "raw_claims": 33,
+        "selected_pairs": 1,
+        "selected_sentences": 33,
+        "stratum": "synthetic",
+        "tp": 1,
+        "verified_candidates": 1
+      },
+      {
+        "chunks": 3,
+        "deduped_claims": 32,
+        "doc_id": "planted-15",
+        "duplicate_claims": 0,
+        "fp": 0,
+        "kind": "planted",
+        "pair_members_extracted": [
+          true,
+          true
+        ],
+        "pair_type": "instrument_vs_constraint",
+        "raw_claims": 32,
+        "selected_pairs": 1,
+        "selected_sentences": 32,
+        "stratum": "synthetic",
+        "tp": 1,
+        "verified_candidates": 1
+      },
+      {
+        "chunks": 3,
+        "deduped_claims": 25,
+        "doc_id": "planted-16",
+        "duplicate_claims": 3,
+        "fp": 0,
+        "kind": "planted",
+        "pair_members_extracted": [
+          true,
+          true
+        ],
+        "pair_type": "instrument_vs_constraint",
+        "raw_claims": 28,
+        "selected_pairs": 1,
+        "selected_sentences": 28,
+        "stratum": "real_nds",
+        "tp": 1,
+        "verified_candidates": 1
+      },
+      {
+        "chunks": 3,
+        "deduped_claims": 28,
+        "doc_id": "planted-17",
+        "duplicate_claims": 0,
+        "fp": 0,
+        "kind": "planted",
+        "pair_members_extracted": [
+          true,
+          true
+        ],
+        "pair_type": "instrument_vs_constraint",
+        "raw_claims": 28,
+        "selected_pairs": 1,
+        "selected_sentences": 28,
+        "stratum": "real_nds",
+        "tp": 1,
+        "verified_candidates": 1
+      },
+      {
+        "chunks": 3,
+        "deduped_claims": 25,
+        "doc_id": "planted-18",
+        "duplicate_claims": 4,
+        "fp": 0,
+        "kind": "planted",
+        "pair_members_extracted": [
+          true,
+          true
+        ],
+        "pair_type": "instrument_vs_constraint",
+        "raw_claims": 29,
+        "selected_pairs": 1,
+        "selected_sentences": 29,
+        "stratum": "real_nds",
+        "tp": 1,
+        "verified_candidates": 1
+      },
+      {
+        "chunks": 3,
+        "deduped_claims": 33,
+        "doc_id": "planted-19",
+        "duplicate_claims": 0,
+        "fp": 0,
+        "kind": "planted",
+        "pair_members_extracted": [
+          true,
+          true
+        ],
+        "pair_type": "commitment_vs_commitment",
+        "raw_claims": 33,
+        "selected_pairs": 1,
+        "selected_sentences": 33,
+        "stratum": "synthetic",
+        "tp": 1,
+        "verified_candidates": 1
+      },
+      {
+        "chunks": 3,
+        "deduped_claims": 33,
+        "doc_id": "planted-20",
+        "duplicate_claims": 0,
+        "fp": 0,
+        "kind": "planted",
+        "pair_members_extracted": [
+          true,
+          true
+        ],
+        "pair_type": "commitment_vs_commitment",
+        "raw_claims": 33,
+        "selected_pairs": 1,
+        "selected_sentences": 33,
+        "stratum": "synthetic",
+        "tp": 1,
+        "verified_candidates": 1
+      },
+      {
+        "chunks": 3,
+        "deduped_claims": 35,
+        "doc_id": "planted-21",
+        "duplicate_claims": 1,
+        "fp": 0,
+        "kind": "planted",
+        "pair_members_extracted": [
+          true,
+          true
+        ],
+        "pair_type": "commitment_vs_commitment",
+        "raw_claims": 36,
+        "selected_pairs": 1,
+        "selected_sentences": 36,
+        "stratum": "synthetic",
+        "tp": 1,
+        "verified_candidates": 1
+      },
+      {
+        "chunks": 3,
+        "deduped_claims": 25,
+        "doc_id": "planted-22",
+        "duplicate_claims": 4,
+        "fp": 0,
+        "kind": "planted",
+        "pair_members_extracted": [
+          true,
+          true
+        ],
+        "pair_type": "commitment_vs_commitment",
+        "raw_claims": 29,
+        "selected_pairs": 1,
+        "selected_sentences": 29,
+        "stratum": "real_nds",
+        "tp": 1,
+        "verified_candidates": 1
+      },
+      {
+        "chunks": 3,
+        "deduped_claims": 23,
+        "doc_id": "planted-23",
+        "duplicate_claims": 4,
+        "fp": 0,
+        "kind": "planted",
+        "pair_members_extracted": [
+          true,
+          true
+        ],
+        "pair_type": "commitment_vs_commitment",
+        "raw_claims": 27,
+        "selected_pairs": 1,
+        "selected_sentences": 27,
+        "stratum": "real_nds",
+        "tp": 1,
+        "verified_candidates": 1
+      },
+      {
+        "chunks": 3,
+        "deduped_claims": 26,
+        "doc_id": "planted-24",
+        "duplicate_claims": 1,
+        "fp": 0,
+        "kind": "planted",
+        "pair_members_extracted": [
+          true,
+          true
+        ],
+        "pair_type": "commitment_vs_commitment",
+        "raw_claims": 27,
+        "selected_pairs": 1,
+        "selected_sentences": 27,
+        "stratum": "real_nds",
+        "tp": 1,
+        "verified_candidates": 1
+      },
+      {
+        "chunks": 3,
+        "deduped_claims": 31,
+        "doc_id": "planted-25",
+        "duplicate_claims": 1,
+        "fp": 0,
+        "kind": "planted",
+        "pair_members_extracted": [
+          true,
+          true
+        ],
+        "pair_type": "target_vs_constraint_timeline",
+        "raw_claims": 32,
+        "selected_pairs": 1,
+        "selected_sentences": 32,
+        "stratum": "synthetic",
+        "tp": 1,
+        "verified_candidates": 1
+      },
+      {
+        "chunks": 3,
+        "deduped_claims": 30,
+        "doc_id": "planted-26",
+        "duplicate_claims": 0,
+        "fp": 0,
+        "kind": "planted",
+        "pair_members_extracted": [
+          true,
+          true
+        ],
+        "pair_type": "target_vs_constraint_timeline",
+        "raw_claims": 30,
+        "selected_pairs": 1,
+        "selected_sentences": 30,
+        "stratum": "synthetic",
+        "tp": 1,
+        "verified_candidates": 1
+      },
+      {
+        "chunks": 3,
+        "deduped_claims": 32,
+        "doc_id": "planted-27",
+        "duplicate_claims": 0,
+        "fp": 0,
+        "kind": "planted",
+        "pair_members_extracted": [
+          true,
+          true
+        ],
+        "pair_type": "target_vs_constraint_timeline",
+        "raw_claims": 32,
+        "selected_pairs": 1,
+        "selected_sentences": 32,
+        "stratum": "synthetic",
+        "tp": 1,
+        "verified_candidates": 1
+      },
+      {
+        "chunks": 3,
+        "deduped_claims": 32,
+        "doc_id": "planted-28",
+        "duplicate_claims": 0,
+        "fp": 0,
+        "kind": "planted",
+        "pair_members_extracted": [
+          true,
+          true
+        ],
+        "pair_type": "target_vs_constraint_timeline",
+        "raw_claims": 32,
+        "selected_pairs": 1,
+        "selected_sentences": 32,
+        "stratum": "real_nds",
+        "tp": 1,
+        "verified_candidates": 1
+      },
+      {
+        "chunks": 3,
+        "deduped_claims": 25,
+        "doc_id": "planted-29",
+        "duplicate_claims": 2,
+        "fp": 0,
+        "kind": "planted",
+        "pair_members_extracted": [
+          true,
+          true
+        ],
+        "pair_type": "target_vs_constraint_timeline",
+        "raw_claims": 27,
+        "selected_pairs": 1,
+        "selected_sentences": 27,
+        "stratum": "real_nds",
+        "tp": 1,
+        "verified_candidates": 1
+      },
+      {
+        "chunks": 3,
+        "deduped_claims": 28,
+        "doc_id": "planted-30",
+        "duplicate_claims": 3,
+        "fp": 0,
+        "kind": "planted",
+        "pair_members_extracted": [
+          true,
+          true
+        ],
+        "pair_type": "target_vs_constraint_timeline",
+        "raw_claims": 31,
+        "selected_pairs": 1,
+        "selected_sentences": 31,
+        "stratum": "real_nds",
+        "tp": 1,
+        "verified_candidates": 1
+      },
+      {
+        "chunks": 3,
+        "deduped_claims": 36,
+        "doc_id": "control-01",
+        "duplicate_claims": 0,
+        "fp": 0,
+        "kind": "control",
+        "pair_members_extracted": [
+          true,
+          true
+        ],
+        "pair_type": "compatible_numeric",
+        "raw_claims": 36,
+        "selected_pairs": 1,
+        "selected_sentences": 36,
+        "stratum": "synthetic",
+        "tp": 0,
+        "verified_candidates": 0
+      },
+      {
+        "chunks": 3,
+        "deduped_claims": 25,
+        "doc_id": "control-02",
+        "duplicate_claims": 4,
+        "fp": 0,
+        "kind": "control",
+        "pair_members_extracted": [
+          true,
+          true
+        ],
+        "pair_type": "compatible_numeric",
+        "raw_claims": 29,
+        "selected_pairs": 1,
+        "selected_sentences": 29,
+        "stratum": "real_nds",
+        "tp": 0,
+        "verified_candidates": 0
+      },
+      {
+        "chunks": 3,
+        "deduped_claims": 36,
+        "doc_id": "control-03",
+        "duplicate_claims": 0,
+        "fp": 0,
+        "kind": "control",
+        "pair_members_extracted": [
+          true,
+          true
+        ],
+        "pair_type": "aligned_instrument_target",
+        "raw_claims": 36,
+        "selected_pairs": 1,
+        "selected_sentences": 36,
+        "stratum": "synthetic",
+        "tp": 0,
+        "verified_candidates": 0
+      },
+      {
+        "chunks": 3,
+        "deduped_claims": 28,
+        "doc_id": "control-04",
+        "duplicate_claims": 2,
+        "fp": 0,
+        "kind": "control",
+        "pair_members_extracted": [
+          true,
+          true
+        ],
+        "pair_type": "aligned_instrument_target",
+        "raw_claims": 30,
+        "selected_pairs": 1,
+        "selected_sentences": 30,
+        "stratum": "real_nds",
+        "tp": 0,
+        "verified_candidates": 0
+      },
+      {
+        "chunks": 3,
+        "deduped_claims": 31,
+        "doc_id": "control-05",
+        "duplicate_claims": 0,
+        "fp": 0,
+        "kind": "control",
+        "pair_members_extracted": [
+          true,
+          false
+        ],
+        "pair_type": "historical_context_plus_commitment",
+        "raw_claims": 31,
+        "selected_pairs": 0,
+        "selected_sentences": 32,
+        "stratum": "synthetic",
+        "tp": 0,
+        "verified_candidates": 0
+      },
+      {
+        "chunks": 3,
+        "deduped_claims": 29,
+        "doc_id": "control-06",
+        "duplicate_claims": 1,
+        "fp": 0,
+        "kind": "control",
+        "pair_members_extracted": [
+          true,
+          true
+        ],
+        "pair_type": "historical_context_plus_commitment",
+        "raw_claims": 30,
+        "selected_pairs": 0,
+        "selected_sentences": 30,
+        "stratum": "real_nds",
+        "tp": 0,
+        "verified_candidates": 0
+      },
+      {
+        "chunks": 3,
+        "deduped_claims": 33,
+        "doc_id": "control-07",
+        "duplicate_claims": 0,
+        "fp": 0,
+        "kind": "control",
+        "pair_members_extracted": [
+          true,
+          true
+        ],
+        "pair_type": "capability_plus_target",
+        "raw_claims": 33,
+        "selected_pairs": 0,
+        "selected_sentences": 33,
+        "stratum": "synthetic",
+        "tp": 0,
+        "verified_candidates": 0
+      },
+      {
+        "chunks": 3,
+        "deduped_claims": 28,
+        "doc_id": "control-08",
+        "duplicate_claims": 3,
+        "fp": 0,
+        "kind": "control",
+        "pair_members_extracted": [
+          false,
+          true
+        ],
+        "pair_type": "capability_plus_target",
+        "raw_claims": 31,
+        "selected_pairs": 0,
+        "selected_sentences": 31,
+        "stratum": "real_nds",
+        "tp": 0,
+        "verified_candidates": 0
+      },
+      {
+        "chunks": 3,
+        "deduped_claims": 35,
+        "doc_id": "control-09",
+        "duplicate_claims": 0,
+        "fp": 1,
+        "kind": "control",
+        "pair_members_extracted": [
+          true,
+          true
+        ],
+        "pair_type": "unrelated_topics_target_constraint",
+        "raw_claims": 35,
+        "selected_pairs": 1,
+        "selected_sentences": 35,
+        "stratum": "synthetic",
+        "tp": 0,
+        "verified_candidates": 1
+      },
+      {
+        "chunks": 3,
+        "deduped_claims": 25,
+        "doc_id": "control-10",
+        "duplicate_claims": 3,
+        "fp": 0,
+        "kind": "control",
+        "pair_members_extracted": [
+          true,
+          true
+        ],
+        "pair_type": "unrelated_topics_target_constraint",
+        "raw_claims": 28,
+        "selected_pairs": 0,
+        "selected_sentences": 28,
+        "stratum": "real_nds",
+        "tp": 0,
+        "verified_candidates": 0
+      }
+    ],
+    "plant_extraction": {
+      "both_members": {
+        "denominator": 30,
+        "numerator": 28,
+        "rate": 0.9333333333333333
+      },
+      "both_members_by_stratum": {
+        "real_nds": {
+          "denominator": 15,
+          "numerator": 14,
+          "rate": 0.9333333333333333
+        },
+        "synthetic": {
+          "denominator": 15,
+          "numerator": 14,
+          "rate": 0.9333333333333333
+        }
+      },
+      "members": {
+        "denominator": 60,
+        "numerator": 58,
+        "rate": 0.9666666666666667
+      }
+    },
+    "verification": {
+      "control_docs_with_verified_candidate": {
+        "denominator": 10,
+        "numerator": 1,
+        "rate": 0.1
+      },
+      "control_pair_itself_verified": {
+        "denominator": 10,
+        "numerator": 0,
+        "rate": 0.0
+      },
+      "direct_verify_denominator_both_extracted": 28,
+      "direct_verify_on_true_pair_labels": {
+        "conditional": 22,
+        "demonstrated": 6
+      },
+      "false_negative_details": [
+        {
+          "classified_kinds": [
+            "target",
+            "constraint"
+          ],
+          "direct_verify_label": null,
+          "doc_id": "planted-07",
+          "failure_stage": "not_extracted",
+          "intended_kinds": [
+            "target",
+            "constraint"
+          ],
+          "pair_type": "dependency",
+          "quotes": [
+            "The goal is self-sufficient domestic energy supply within 3 years.",
+            "Nearly all energy inputs are imported, and domestic substitutes are insufficient for current demand."
+          ],
+          "stratum": "synthetic"
+        },
+        {
+          "classified_kinds": [
+            "target",
+            "constraint"
+          ],
+          "direct_verify_label": null,
+          "doc_id": "planted-11",
+          "failure_stage": "not_extracted",
+          "intended_kinds": [
+            "target",
+            "constraint"
+          ],
+          "pair_type": "dependency",
+          "quotes": [
+            "The goal is self-sufficient domestic procurement supply within 4 years.",
+            "Nearly all procurement inputs are imported, and domestic substitutes are insufficient for current demand."
+          ],
+          "stratum": "real_nds"
+        }
+      ],
+      "false_positive_details": [
+        {
+          "doc_id": "control-09",
+          "doc_kind": "control",
+          "kinds": [
+            "instrument",
+            "constraint"
+          ],
+          "label": "conditional",
+          "pair_type": "unrelated_topics_target_constraint",
+          "quotes": [
+            "The Department will invest in a programme to modernise energy facilities over the next decade.",
+            "Grid capacity is limited and energy supply cannot meet peak demand in summer."
+          ],
+          "shared_topics": [
+            "energy"
+          ],
+          "source": "pair_member_with_other",
+          "stratum": "synthetic",
+          "types": [
+            "instrument_vs_constraint"
+          ]
+        }
+      ],
+      "fn": 2,
+      "fp": 1,
+      "per_planted_type": {
+        "commitment_vs_commitment": {
+          "both_extracted": 6,
+          "paired_at_50": 6,
+          "planted": 6,
+          "verified_tp": 6
+        },
+        "dependency": {
+          "both_extracted": 4,
+          "paired_at_50": 4,
+          "planted": 6,
+          "verified_tp": 4
+        },
+        "instrument_vs_constraint": {
+          "both_extracted": 6,
+          "paired_at_50": 6,
+          "planted": 6,
+          "verified_tp": 6
+        },
+        "numeric_quantitative": {
+          "both_extracted": 6,
+          "paired_at_50": 6,
+          "planted": 6,
+          "verified_tp": 6
+        },
+        "target_vs_constraint_timeline": {
+          "both_extracted": 6,
+          "paired_at_50": 6,
+          "planted": 6,
+          "verified_tp": 6
+        }
+      },
+      "precision": {
+        "denominator": 29,
+        "numerator": 28,
+        "rate": 0.9655172413793104
+      },
+      "recall_end_to_end": {
+        "denominator": 30,
+        "numerator": 28,
+        "rate": 0.9333333333333333
+      },
+      "tp": 28,
+      "verified_label_split": {
+        "conditional": 23,
+        "demonstrated": 6
+      }
+    }
+  },
+  "meta": {
+    "engine_sha256": {
+      "claims.py": "3391baf78f8ce169a4c0eca98d787f9c61c1de00afdeb3f4550eb5cd019f41cf",
+      "extraction.py": "f41408693f864218571eb75c5ddce330e696302de147f0b6ca7f04eae1fbdaff",
+      "pairing.py": "b8756d3fd7d89339a4158696e3496f90bcccf45e76002f1c7c5d70baadbade9a",
+      "validator.py": "4e34c60b0978b5523708b4670a6ce3f3e55e60dff21308108ded239d4ce4c82e",
+      "verification.py": "75652d691d5a9542cb87db1281ba85e7942f081308e507b85a87aaf01a5df65a"
+    },
+    "fixtures_sha256": "2f523872095d24dcd0b39bdfb6f573447acdc16507e21dc9b34cab866ed5e5aa",
+    "ir2023_used": false,
+    "labels_sha256": "26f35542920d135a3ee8405a42c20c6453e6b99cd886db5c6c7641788d1e73c7",
+    "model_calls": 0,
+    "protocol_sha256": "491b8da661cb09ae10fe4601dca1d2284854fd4bef3fc2155e7eb51a146a6c9f",
+    "run_at_utc": "2026-12-17T09:57:13.917600+00:00",
+    "seed": 20261217
+  },
+  "nds": {
+    "candidates": [],
+    "caveat": "NDS has no analyst labels. These are unadjudicated candidates, NOT measured false positives; no precision or false-positive rate can be computed from them. NDS is also a development corpus, not held out.",
+    "chars": 63020,
+    "chunks": 20,
+    "claim_kinds": {
+      "commitment": 116,
+      "constraint": 1,
+      "context": 11,
+      "instrument": 10,
+      "target": 10
+    },
+    "deduped_claims": 148,
+    "duplicate_claims": 18,
+    "extractor_validity": {
+      "failure_flags": {
+        "ambiguous": 0,
+        "non_contiguous": 0,
+        "over_length": 0,
+        "unsupported": 0
+      },
+      "note": "Extractor copies source sentences; acceptance is by construction, not a model or pilot result.",
+      "selected": 166,
+      "valid_by_construction": {
+        "denominator": 166,
+        "numerator": 166,
+        "rate": 1.0
+      }
+    },
+    "label_split": {},
+    "raw_claims": 166,
+    "selected_pairs": 0,
+    "source": "data/nds_canonical_text.txt",
+    "verified_candidates_unadjudicated": 0,
+    "verified_per_100_deduped_claims": {
+      "denominator": 148,
+      "numerator": 0,
+      "rate": 0.0
+    }
+  },
+  "pre_fix_comparison": [
+    {
+      "metric": "verification precision",
+      "post": "96.6% (28/29)",
+      "pre": "81.8% (18/22)"
+    },
+    {
+      "metric": "verification recall",
+      "post": "93.3% (28/30)",
+      "pre": "60.0% (18/30)"
+    },
+    {
+      "metric": "pairing recall@10 conditional",
+      "post": "100.0% (28/28)",
+      "pre": "75.0% (21/28)"
+    },
+    {
+      "metric": "pairing recall@50 conditional",
+      "post": "100.0% (28/28)",
+      "pre": "75.0% (21/28)"
+    },
+    {
+      "metric": "control docs with verified candidate",
+      "post": "10.0% (1/10)",
+      "pre": "30.0% (3/10)"
+    },
+    {
+      "metric": "classification accuracy",
+      "post": "86.1% (62/72)",
+      "pre": "79.2% (57/72)"
+    },
+    {
+      "metric": "NDS verified candidates (unadjudicated)",
+      "post": "0",
+      "pre": "0"
+    }
+  ],
+  "pre_fix_thresholds_pass": 10,
+  "thresholds": [
+    {
+      "denominator": 1264,
+      "metric": "extractor quote validity, fixture docs (by construction)",
+      "numerator": 1263,
+      "pass": true,
+      "threshold": ">= 0.95",
+      "value": 0.9992088607594937
+    },
+    {
+      "denominator": 15,
+      "metric": "plant extraction, both members, synthetic background",
+      "numerator": 14,
+      "pass": true,
+      "threshold": ">= 0.8",
+      "value": 0.9333333333333333
+    },
+    {
+      "denominator": 15,
+      "metric": "plant extraction, both members, real-NDS background",
+      "numerator": 14,
+      "pass": true,
+      "threshold": ">= 0.5",
+      "value": 0.9333333333333333
+    },
+    {
+      "denominator": 28,
+      "metric": "pairing recall@10 conditional on both extracted",
+      "numerator": 28,
+      "pass": true,
+      "threshold": ">= 0.7",
+      "value": 1.0
+    },
+    {
+      "denominator": 28,
+      "metric": "pairing recall@50 conditional on both extracted",
+      "numerator": 28,
+      "pass": true,
+      "threshold": ">= 0.8",
+      "value": 1.0
+    },
+    {
+      "denominator": 40,
+      "metric": "candidates/doc, mean selected pairs, all fixture docs",
+      "numerator": 33,
+      "pass": true,
+      "threshold": "<= 5.0",
+      "value": 0.825
+    },
+    {
+      "denominator": 29,
+      "metric": "verification precision (planted + controls)",
+      "numerator": 28,
+      "pass": true,
+      "threshold": ">= 0.6",
+      "value": 0.9655172413793104
+    },
+    {
+      "denominator": 30,
+      "metric": "verification recall, end-to-end vs planted pairs",
+      "numerator": 28,
+      "pass": true,
+      "threshold": ">= 0.6",
+      "value": 0.9333333333333333
+    },
+    {
+      "denominator": 10,
+      "metric": "clean control docs with >=1 verified candidate (count)",
+      "numerator": 1,
+      "pass": true,
+      "threshold": "<= 2",
+      "value": 1
+    },
+    {
+      "denominator": 148,
+      "metric": "NDS verified candidates per 100 deduped claims (burden only)",
+      "numerator": 0,
+      "pass": true,
+      "threshold": "<= 10",
+      "value": 0
+    },
+    {
+      "denominator": 72,
+      "metric": "classification accuracy, all labelled sentences",
+      "numerator": 62,
+      "pass": true,
+      "threshold": ">= 0.7",
+      "value": 0.8611111111111112
+    },
+    {
+      "denominator": 7,
+      "metric": "classification recall, constraint kind",
+      "numerator": 6,
+      "pass": true,
+      "threshold": ">= 0.7",
+      "value": 0.8571428571428571
+    }
+  ]
+}
