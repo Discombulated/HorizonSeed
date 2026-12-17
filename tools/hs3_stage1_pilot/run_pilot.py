@@ -54,6 +54,28 @@ from pathlib import Path
 CAP = 200
 PRIOR_ATTEMPTS = 60  # run 50028861944; cumulative cap across revisions
 REVISION = 1  # call-setting revision 1 of max 2
+# Revision 2 (prompt revision, max 2): after pilot rev1 (60) + fixtures (60),
+# cumulative prior = 180, 20 remain. Plan = 6 chunks x 3 = 18 + 2 retry
+# reserve = 20. Chunk stride [0,3,6,9,12,15] was fixed in revision2-plan.json
+# before any per-chunk unsupported breakdown was known.
+REV2_PRIOR_ATTEMPTS = 180
+REV2_CHUNKS = (0, 3, 6, 9, 12, 15)
+REV2_PLANNED_CALLS = 18
+REV2_RETRY_RESERVE = 2
+PROMPT_V2_SHA256 = "d3fa89462593f02289e69133507c9b142c2520f6a087b84be5ba94b70be8d08a"
+PROMPT_V2_PATH = "docs/hs3-stage1-pilot/prompt-v2.md"
+
+
+def _cfg(revision):
+    if revision == 1:
+        return {"revision": 1, "prior": PRIOR_ATTEMPTS,
+                "prompt_path": PATHS["prompt"], "prompt_sha": EXPECTED["prompt"],
+                "chunks": None, "planned": 60}
+    if revision == 2:
+        return {"revision": 2, "prior": REV2_PRIOR_ATTEMPTS,
+                "prompt_path": PROMPT_V2_PATH, "prompt_sha": PROMPT_V2_SHA256,
+                "chunks": REV2_CHUNKS, "planned": REV2_PLANNED_CALLS}
+    fail(f"unknown revision {revision!r}")
 L_MAX = 500
 MODEL = "nvidia/nemotron-3.5-super-vl-120b-a12b"
 ENDPOINT = "https://integrate.api.nvidia.com/v1/chat/completions"
@@ -115,7 +137,7 @@ def now_utc():
     return datetime.now(timezone.utc).isoformat()
 
 
-def extract_system_prompt(raw):
+def extract_system_prompt(raw, revision=1):
     """Extract section-2 system message, preserving internal spaces/newlines
     exactly (only leading/trailing whitespace of the block is stripped)."""
     marker = "## 2. System message"
@@ -130,19 +152,27 @@ def extract_system_prompt(raw):
     if end < 0:
         fail("section 3 marker missing after system message")
     prompt = body[:end].strip()
-    verify_system_prompt(prompt)
+    verify_system_prompt(prompt, revision)
     return prompt
 
 
-def verify_system_prompt(prompt):
+def verify_system_prompt(prompt, revision=1):
     if not re.match(r"You extract claims\s+from\b", prompt):
         fail(f"system prompt does not start 'You extract claims from': {prompt[:60]!r}")
     if "claimsfrom" in prompt:
         fail("system prompt contains 'claimsfrom' (lost space in extraction)")
-    if not re.search(r"4\.\s+Each quotation must be no longer than\s+500\b", prompt):
-        fail("rule 4 (500 character limit) not found in system prompt")
-    if not re.search(r"5\.\s+List every distinct claim\b", prompt):
-        fail("rule 5 (every distinct claim) not found in system prompt")
+    if revision == 2:
+        if "Page furniture breaks continuity" not in prompt:
+            fail("revision-2 page-furniture rule not found in system prompt")
+        if not re.search(r"6\.\s+Each quotation must be no longer than\s+500\b", prompt):
+            fail("rule 6 (500 character limit) not found in revision-2 prompt")
+        if not re.search(r"7\.\s+List every distinct claim\b", prompt):
+            fail("rule 7 (every distinct claim) not found in revision-2 prompt")
+    else:
+        if not re.search(r"4\.\s+Each quotation must be no longer than\s+500\b", prompt):
+            fail("rule 4 (500 character limit) not found in system prompt")
+        if not re.search(r"5\.\s+List every distinct claim\b", prompt):
+            fail("rule 5 (every distinct claim) not found in system prompt")
     return True
 
 
@@ -166,15 +196,19 @@ def regen_chunks(text):
         end = len(text) if start + 4000 >= len(text) else snap(text, start + 4000)
 
 
-def verify_hashes(root="."):
+def verify_hashes(root=".", revision=1):
     root = Path(root)
+    cfg = _cfg(revision)
     actual = {}
-    for key, rel in PATHS.items():
+    paths = dict(PATHS)
+    paths["prompt"] = cfg["prompt_path"]
+    for key, rel in paths.items():
         path = root / rel
         if not path.exists():
             fail(f"missing required file: {rel}")
         actual[key] = sha256_file(path)
-        expected = EXPECTED["nds"] if key == "nds_tests_copy" else EXPECTED[key]
+        expected = (EXPECTED["nds"] if key == "nds_tests_copy"
+                    else cfg["prompt_sha"] if key == "prompt" else EXPECTED[key])
         if actual[key] != expected:
             fail(f"{key} hash mismatch for {rel}: got {actual[key]}, expected {expected}")
     return actual
@@ -187,24 +221,33 @@ def load_approved(root="."):
     return text, approved
 
 
-def prepare(root=".", plan_path="pilot-plan.json"):
+def prepare(root=".", plan_path="pilot-plan.json", revision=1):
     root = Path(root)
-    actual = verify_hashes(root)
+    cfg = _cfg(revision)
+    actual = verify_hashes(root, revision)
     text, approved = load_approved(root)
     if approved.get("source_sha256") != EXPECTED["nds"]:
         fail("chunk list source_sha256 does not match pinned NDS hash")
     regenerated = regen_chunks(text)
     if regenerated != approved["chunks"]:
         fail("chunk regeneration does not equal approved chunks")
-    prompt = extract_system_prompt((root / PATHS["prompt"]).read_text(encoding="utf-8"))
+    prompt = extract_system_prompt(
+        (root / cfg["prompt_path"]).read_text(encoding="utf-8"), revision)
+    selected = [c for c in approved["chunks"]
+                if cfg["chunks"] is None or c["id"] in cfg["chunks"]]
+    if cfg["chunks"] is not None and [c["id"] for c in selected] != list(cfg["chunks"]):
+        fail("revision-2 chunk selection does not match approved chunks")
+    call_settings = {**CALL_SETTINGS, "revision": revision,
+                     "prior_attempts": cfg["prior"],
+                     "call_cap_remaining_this_run": CAP - cfg["prior"]}
     plan = {
         "plan_version": 2,
-        "revision": REVISION,
-        "prior_attempts": PRIOR_ATTEMPTS,
-        "cap_remaining": CAP - PRIOR_ATTEMPTS,
+        "revision": revision,
+        "prior_attempts": cfg["prior"],
+        "cap_remaining": CAP - cfg["prior"],
         "created_utc": now_utc(),
         "model": MODEL,
-        "call_settings": CALL_SETTINGS,
+        "call_settings": call_settings,
         "hashes": {
             "prompt_sha256": actual["prompt"],
             "chunk_list_sha256": actual["chunk"],
@@ -213,19 +256,24 @@ def prepare(root=".", plan_path="pilot-plan.json"):
             "nds_sha256": actual["nds"],
         },
         "system_prompt_sha256": hashlib.sha256(prompt.encode("utf-8")).hexdigest(),
-        "call_count": len(approved["chunks"]) * len(REPEATS),
+        "call_count": len(selected) * len(REPEATS),
+        "planned_calls": cfg["planned"],
+        "retry_reserve": (CAP - cfg["prior"] - cfg["planned"]),
+        "selected_chunks": [c["id"] for c in selected],
         "call_cap": CAP,
-        "call_cap_remaining_this_run": CAP - PRIOR_ATTEMPTS,
+        "call_cap_remaining_this_run": CAP - cfg["prior"],
         "calls": [
             {"chunk_id": c["id"], "chunk_start": c["start"], "chunk_end": c["end"],
              "chunk_sha256": c["sha256"], "repeat": r,
              "prompt_sha256": actual["prompt"],
              "reasoning_mode": CALL_SETTINGS["reasoning_mode"]}
-            for c in approved["chunks"] for r in REPEATS
+            for c in selected for r in REPEATS
         ],
     }
-    if plan["call_count"] != 60:
-        fail(f"plan must contain 60 calls, got {plan['call_count']}")
+    if plan["call_count"] != cfg["planned"]:
+        fail(f"plan must contain {cfg['planned']} calls, got {plan['call_count']}")
+    if cfg["prior"] + plan["call_count"] > CAP:
+        fail("planned calls exceed cumulative cap")
     Path(plan_path).write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
     print(f"prepare OK: hashes verified (prompt={actual['prompt'][:12]}... "
           f"chunk={actual['chunk'][:12]}... validator={actual['validator'][:12]}... "
@@ -233,8 +281,8 @@ def prepare(root=".", plan_path="pilot-plan.json"):
           f"chunk regeneration equals approved ({len(regenerated)} chunks), "
           f"system prompt verified, plan={plan['call_count']} calls, model={MODEL}, "
           f"reasoning_mode=off (chat_template_kwargs.enable_thinking=false), "
-          f"revision={REVISION}, prior_attempts={PRIOR_ATTEMPTS}, "
-          f"cap_remaining={CAP - PRIOR_ATTEMPTS}")
+          f"revision={revision}, prior_attempts={cfg['prior']}, "
+          f"cap_remaining={CAP - cfg['prior']}")
     return plan
 
 
@@ -271,28 +319,43 @@ def _response_meta(raw):
 
 
 def execute(root=".", plan_path="pilot-plan.json", records_path="pilot-records.jsonl",
-            environ=None, opener=None, sleep=time.sleep):
+            environ=None, opener=None, sleep=time.sleep, revision=1):
     root = Path(root)
     environ = os.environ if environ is None else environ
     opener = urllib.request.urlopen if opener is None else opener
     key = environ.get("NVIDIA_API_KEY")
     if not key:
         fail("NVIDIA_API_KEY is not set; refusing to execute")
-    verify_hashes(root)
+    cfg = _cfg(revision)
+    verify_hashes(root, revision)
     plan = json.loads(Path(plan_path).read_text(encoding="utf-8"))
+    if isinstance(plan, dict) and "revision" in plan:
+        if plan.get("revision") != revision or plan.get("prior_attempts") != cfg["prior"]:
+            fail(f"plan revision/prior mismatch: plan revision={plan.get('revision')} "
+                 f"prior={plan.get('prior_attempts')}, expected {revision}/{cfg['prior']}")
+        if plan.get("call_count") != cfg["planned"]:
+            fail(f"plan call_count {plan.get('call_count')} != planned {cfg['planned']}")
     calls = plan["calls"] if isinstance(plan, dict) else plan
+    if isinstance(plan, dict) and "revision" in plan and len(calls) != cfg["planned"]:
+        fail(f"plan has {len(calls)} calls, expected {cfg['planned']}")
+    if cfg["chunks"] is not None and {c["chunk_id"] for c in calls} != set(cfg["chunks"]):
+        fail("plan chunk ids do not match revision-2 selection")
     text, approved = load_approved(root)
     chunks = {c["id"]: c for c in approved["chunks"]}
-    prompt = extract_system_prompt((root / PATHS["prompt"]).read_text(encoding="utf-8"))
+    prompt = extract_system_prompt(
+        (root / cfg["prompt_path"]).read_text(encoding="utf-8"), revision)
+    call_settings = {**CALL_SETTINGS, "revision": revision,
+                     "prior_attempts": cfg["prior"],
+                     "call_cap_remaining_this_run": CAP - cfg["prior"]}
     if Path(records_path).exists() and Path(records_path).stat().st_size > 0:
         fail(f"{records_path} already exists and is non-empty; refusing to mix runs")
     count = 0
     with open(records_path, "a", encoding="utf-8") as out:
         for item in calls:
             for attempt in (0, 1):
-                if PRIOR_ATTEMPTS + count >= CAP:
+                if cfg["prior"] + count >= CAP:
                     fail(f"cumulative {CAP} call cap reached "
-                         f"({PRIOR_ATTEMPTS} prior + {count} this run); stopping "
+                         f"({cfg['prior']} prior + {count} this run); stopping "
                          f"(records flushed to {records_path})")
                 count += 1
                 c = chunks[item["chunk_id"]]
@@ -311,9 +374,9 @@ def execute(root=".", plan_path="pilot-plan.json", records_path="pilot-records.j
                     headers={"Authorization": f"Bearer {key}",
                              "Content-Type": "application/json"})
                 rec = {**item, "attempt": attempt, "model": MODEL,
-                       "call_settings": CALL_SETTINGS,
+                       "call_settings": call_settings,
                        "reasoning_mode": CALL_SETTINGS["reasoning_mode"],
-                       "revision": REVISION, "prior_attempts": PRIOR_ATTEMPTS,
+                       "revision": revision, "prior_attempts": cfg["prior"],
                        "started_utc": now_utc(), "http_status": None,
                        "response_model": None, "finish_reason": None,
                        "usage": None, "reasoning_tokens": None,
@@ -345,7 +408,7 @@ def execute(root=".", plan_path="pilot-plan.json", records_path="pilot-records.j
                         sleep(RETRY_BACKOFF_SECONDS)
                         continue
                     break
-    print(f"execute done: attempts={count} this run, cumulative={PRIOR_ATTEMPTS + count}/{CAP}, records={records_path}")
+    print(f"execute done: attempts={count} this run, cumulative={cfg['prior'] + count}/{CAP}, records={records_path}")
     return count
 
 
@@ -448,9 +511,11 @@ def decision_band(m0_rate, g5_rate):
     return "hold: M0 >= 90% but G5 < 95%, do not proceed"
 
 
-def score(root=".", records_path="pilot-records.jsonl", metrics_path="metrics.json"):
+def score(root=".", records_path="pilot-records.jsonl", metrics_path="metrics.json",
+          revision=1):
     root = Path(root)
-    verify_hashes(root)
+    cfg = _cfg(revision)
+    verify_hashes(root, revision)
     sys.path.insert(0, str(root / "tools/hs3_stage1_pilot/validator"))
     import hs3_stage1_validator as validator
     text, approved = load_approved(root)
@@ -587,15 +652,15 @@ def score(root=".", records_path="pilot-records.jsonl", metrics_path="metrics.js
                                 "already-seen span (overlap/repeat double-count), "
                                 "denominator reduced by the same count",
         },
-        "hashes": {"prompt_sha256": EXPECTED["prompt"],
+        "hashes": {"prompt_sha256": cfg["prompt_sha"],
                    "chunk_list_sha256": EXPECTED["chunk"],
                    "validator_sha256": EXPECTED["validator"],
                    "nds_sha256": EXPECTED["nds"]},
         "model": MODEL,
-        "revision": REVISION,
-        "prior_attempts": PRIOR_ATTEMPTS,
-        "cumulative_attempts": PRIOR_ATTEMPTS + attempted,
-        "cap_remaining_after": CAP - PRIOR_ATTEMPTS - attempted,
+        "revision": revision,
+        "prior_attempts": cfg["prior"],
+        "cumulative_attempts": cfg["prior"] + attempted,
+        "cap_remaining_after": CAP - cfg["prior"] - attempted,
         "reasoning": {
             "mode": CALL_SETTINGS["reasoning_mode"],
             "records_with_reasoning_tokens": len(reasoning_tokens),
@@ -643,8 +708,16 @@ def score(root=".", records_path="pilot-records.jsonl", metrics_path="metrics.js
             "G5": (_rate(valid_calls, attempted)["rate"] or 0) >= 0.95,
             "G6": "flag only, not a gate",
         },
-        "decision": decision_band(_rate(n_valid, total)["rate"],
-                                  _rate(valid_calls, attempted)["rate"]),
+        "decision": (
+            ("revision-2 descriptive check (18 calls cannot confirm G3<=5%): "
+             + ("G3 <= 5% here is encouraging, not a gate pass; a larger "
+                "preregistered run under a new cap decision is required"
+                if (_rate(n_uns, total)["rate"] or 1) <= 0.05 else
+                "G3 > 5% here means prompt revision alone did not fix it "
+                "within remaining cap; any further run needs a new cap decision"))
+            if revision == 2 else
+            decision_band(_rate(n_valid, total)["rate"],
+                          _rate(valid_calls, attempted)["rate"])),
     }
     Path(metrics_path).write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8")
     summary = {k: metrics[k] for k in (
@@ -660,6 +733,11 @@ def score(root=".", records_path="pilot-records.jsonl", metrics_path="metrics.js
 
 if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else ""
-    if mode not in {"prepare", "execute", "score"}:
-        fail("usage: run_pilot.py {prepare|execute|score}")
-    {"prepare": prepare, "execute": execute, "score": score}[mode]()
+    modes = {"prepare": (prepare, 1), "execute": (execute, 1), "score": (score, 1),
+             "prepare-rev2": (prepare, 2), "execute-rev2": (execute, 2),
+             "score-rev2": (score, 2)}
+    if mode not in modes:
+        fail("usage: run_pilot.py {prepare|execute|score|"
+             "prepare-rev2|execute-rev2|score-rev2}")
+    fn, rev = modes[mode]
+    fn(revision=rev)
