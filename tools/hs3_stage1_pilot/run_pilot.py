@@ -92,7 +92,7 @@ def score():
     total=len(results); valid=sum(1 for r in results if r.valid)
     uns=sum(1 for r in results if "unsupported" in r.failures)
     m0=valid/total if total else 0
-    metrics={"M0":m0,"per_chunk":{},"G6_flag":{},"empty_call_rate":0,"quotes_per_chunk":{},"classes":{},"probable_splice_rate":0,"pass":{"G3":(uns/total if total else 0)<=0.05,"G4":(1-m0)<=0.10}}; Path("metrics.json").write_text(json.dumps(metrics,indent=2)); print(json.dumps({"M0":m0,"G3":uns/total if total else 0,"G4":sum(1 for r in results if r.failures)/total if total else 0,
+    metrics={"M0":m0,"per_chunk":{},"G6_flag":{},"empty_call_rate":0,"quotes_per_chunk":{},"classes":{},"probable_splice_rate":0,"pass":{"G3":(uns/total if total else 0)<=0.05,"G4":(sum(1 for r in results if r.failures or getattr(r,"probable_splice",False))/total if total else 0)<=0.10}}; Path("metrics.json").write_text(json.dumps(metrics,indent=2)); print(json.dumps({"M0":m0,"G3":uns/total if total else 0,"G4":sum(1 for r in results if r.failures)/total if total else 0,
       "G5":valid_calls/len(records) if records else 0,"total":total,"valid":valid},indent=2))
 if __name__=="__main__":
     {"prepare":prepare,"execute":execute,"score":score}[sys.argv[1]]()
