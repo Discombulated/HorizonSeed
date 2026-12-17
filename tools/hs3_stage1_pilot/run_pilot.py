@@ -19,8 +19,23 @@ unsupported occurrence carrying an explicit omission marker, or coverable by
 It is an independent per-occurrence boolean; a multi-failure occurrence counts
 once in the G4 union.
 
-Reasoning mode is NOT set by this runner and is not a workflow input; records
-state "not set, endpoint default" truthfully. Same for top_p/seed/response_format.
+Revision 1 (of max 2) after pilot run 50028861944: all 60 calls returned
+HTTP 200 with finish_reason=length, reasoning_tokens=4096 exhausting
+max_tokens, content null -- reasoning was on by endpoint default and ate the
+whole budget before any answer. Fix: reasoning explicitly OFF via
+chat_template_kwargs={"enable_thinking": False} in the raw request body
+(the OpenAI SDK spelling is extra_body={"chat_template_kwargs": ...}; raw
+HTTP merges extra_body fields at body top level). This is the parameter
+proven live in this repo for Nemotron-120B (app.py judge path: clean JSON
+~110 tokens) and documented for this model (NVIDIA NIM API reference:
+chat_template_kwargs optional; reasoning_effort none/low/high, default high,
+"prefer reasoning_effort"). reasoning_effort is deliberately NOT sent:
+app.py records "reasoning_effort": "none" causing BadRequestError on this
+endpoint, so the proven chat_template_kwargs alone is used. max_tokens also
+raised 4096 -> 8192 as headroom if any reasoning leaks. Prompt/chunk bytes
+unchanged. Cumulative cap: 60 attempts used in run 50028861944, 140 remain
+of 200; execute enforces the remaining budget, not a fresh 200.
+top_p/seed/response_format remain not set, endpoint default.
 """
 import hashlib
 import json
@@ -37,6 +52,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 CAP = 200
+PRIOR_ATTEMPTS = 60  # run 50028861944; cumulative cap across revisions
+REVISION = 1  # call-setting revision 1 of max 2
 L_MAX = 500
 MODEL = "nvidia/nemotron-3.5-super-vl-120b-a12b"
 ENDPOINT = "https://integrate.api.nvidia.com/v1/chat/completions"
@@ -63,15 +80,20 @@ CALL_SETTINGS = {
     "model": MODEL,
     "endpoint": ENDPOINT,
     "temperature": 0,
-    "max_tokens": 4096,
+    "max_tokens": 8192,
     "timeout_seconds": 180,
     "top_p": "not set, endpoint default",
     "seed": "not set, endpoint default",
     "response_format": "not set, endpoint default",
-    "reasoning_mode": "not set, endpoint default",
+    "reasoning_mode": "off: chat_template_kwargs.enable_thinking=false",
+    "chat_template_kwargs": {"enable_thinking": False},
+    "reasoning_effort": "not sent (repo record: 'none' caused BadRequest on this endpoint)",
+    "revision": REVISION,
+    "prior_attempts": PRIOR_ATTEMPTS,
     "retry": "max 1, transport failures only (HTTP 429/5xx, timeout, connection error), "
              f"{RETRY_BACKOFF_SECONDS}s backoff, counted against the 200 cap",
     "call_cap": CAP,
+    "call_cap_remaining_this_run": CAP - PRIOR_ATTEMPTS,
     "l_max": L_MAX,
 }
 WS = frozenset(chr(c) for c in (
@@ -176,7 +198,10 @@ def prepare(root=".", plan_path="pilot-plan.json"):
         fail("chunk regeneration does not equal approved chunks")
     prompt = extract_system_prompt((root / PATHS["prompt"]).read_text(encoding="utf-8"))
     plan = {
-        "plan_version": 1,
+        "plan_version": 2,
+        "revision": REVISION,
+        "prior_attempts": PRIOR_ATTEMPTS,
+        "cap_remaining": CAP - PRIOR_ATTEMPTS,
         "created_utc": now_utc(),
         "model": MODEL,
         "call_settings": CALL_SETTINGS,
@@ -190,11 +215,12 @@ def prepare(root=".", plan_path="pilot-plan.json"):
         "system_prompt_sha256": hashlib.sha256(prompt.encode("utf-8")).hexdigest(),
         "call_count": len(approved["chunks"]) * len(REPEATS),
         "call_cap": CAP,
+        "call_cap_remaining_this_run": CAP - PRIOR_ATTEMPTS,
         "calls": [
             {"chunk_id": c["id"], "chunk_start": c["start"], "chunk_end": c["end"],
              "chunk_sha256": c["sha256"], "repeat": r,
              "prompt_sha256": actual["prompt"],
-             "reasoning_mode": "not set, endpoint default"}
+             "reasoning_mode": CALL_SETTINGS["reasoning_mode"]}
             for c in approved["chunks"] for r in REPEATS
         ],
     }
@@ -206,7 +232,9 @@ def prepare(root=".", plan_path="pilot-plan.json"):
           f"tests={actual['tests'][:12]}... nds={actual['nds'][:12]}...), "
           f"chunk regeneration equals approved ({len(regenerated)} chunks), "
           f"system prompt verified, plan={plan['call_count']} calls, model={MODEL}, "
-          f"reasoning_mode=not set, endpoint default")
+          f"reasoning_mode=off (chat_template_kwargs.enable_thinking=false), "
+          f"revision={REVISION}, prior_attempts={PRIOR_ATTEMPTS}, "
+          f"cap_remaining={CAP - PRIOR_ATTEMPTS}")
     return plan
 
 
@@ -219,14 +247,24 @@ def is_retryable(exc):
 
 
 def _response_meta(raw):
-    meta = {"response_model": None, "finish_reason": None, "usage": None}
+    meta = {"response_model": None, "finish_reason": None, "usage": None,
+            "reasoning_tokens": None, "reasoning_content_chars": None,
+            "content_is_null": None}
     try:
         data = json.loads(raw)
         meta["response_model"] = data.get("model")
         meta["usage"] = data.get("usage")
+        usage = data.get("usage") or {}
+        details = usage.get("completion_tokens_details") or {}
+        meta["reasoning_tokens"] = details.get(
+            "reasoning_tokens", usage.get("reasoning_tokens"))
         choices = data.get("choices") or []
         if choices:
             meta["finish_reason"] = choices[0].get("finish_reason")
+            msg = choices[0].get("message") or {}
+            rc = msg.get("reasoning_content")
+            meta["reasoning_content_chars"] = len(rc) if isinstance(rc, str) else None
+            meta["content_is_null"] = msg.get("content") is None
     except Exception:
         pass
     return meta
@@ -252,13 +290,16 @@ def execute(root=".", plan_path="pilot-plan.json", records_path="pilot-records.j
     with open(records_path, "a", encoding="utf-8") as out:
         for item in calls:
             for attempt in (0, 1):
-                if count >= CAP:
-                    fail(f"{CAP} call cap reached; stopping (records flushed to {records_path})")
+                if PRIOR_ATTEMPTS + count >= CAP:
+                    fail(f"cumulative {CAP} call cap reached "
+                         f"({PRIOR_ATTEMPTS} prior + {count} this run); stopping "
+                         f"(records flushed to {records_path})")
                 count += 1
                 c = chunks[item["chunk_id"]]
                 body = json.dumps({
                     "model": MODEL, "temperature": CALL_SETTINGS["temperature"],
                     "max_tokens": CALL_SETTINGS["max_tokens"],
+                    "chat_template_kwargs": {"enable_thinking": False},
                     "messages": [
                         {"role": "system", "content": prompt},
                         {"role": "user", "content":
@@ -271,10 +312,13 @@ def execute(root=".", plan_path="pilot-plan.json", records_path="pilot-records.j
                              "Content-Type": "application/json"})
                 rec = {**item, "attempt": attempt, "model": MODEL,
                        "call_settings": CALL_SETTINGS,
-                       "reasoning_mode": "not set, endpoint default",
+                       "reasoning_mode": CALL_SETTINGS["reasoning_mode"],
+                       "revision": REVISION, "prior_attempts": PRIOR_ATTEMPTS,
                        "started_utc": now_utc(), "http_status": None,
                        "response_model": None, "finish_reason": None,
-                       "usage": None, "raw": None, "error": None}
+                       "usage": None, "reasoning_tokens": None,
+                       "reasoning_content_chars": None, "content_is_null": None,
+                       "raw": None, "error": None}
                 try:
                     with opener(req, timeout=CALL_SETTINGS["timeout_seconds"]) as resp:
                         rec["http_status"] = getattr(resp, "status", 200)
@@ -301,7 +345,7 @@ def execute(root=".", plan_path="pilot-plan.json", records_path="pilot-records.j
                         sleep(RETRY_BACKOFF_SECONDS)
                         continue
                     break
-    print(f"execute done: attempts={count} (cap {CAP}), records={records_path}")
+    print(f"execute done: attempts={count} this run, cumulative={PRIOR_ATTEMPTS + count}/{CAP}, records={records_path}")
     return count
 
 
@@ -517,6 +561,14 @@ def score(root=".", records_path="pilot-records.jsonl", metrics_path="metrics.js
         }
 
     lengths = sorted(o["norm_len"] for o in occurrences)
+    reasoning_tokens = [r["reasoning_tokens"] for r in records
+                        if isinstance(r.get("reasoning_tokens"), (int, float))]
+    # Fall back to usage details for records written before this field existed.
+    if not reasoning_tokens:
+        for r in records:
+            d = ((r.get("usage") or {}).get("completion_tokens_details") or {})
+            if isinstance(d.get("reasoning_tokens"), (int, float)):
+                reasoning_tokens.append(d["reasoning_tokens"])
     metrics = {
         "definitions": {
             "M0": "valid raw occurrences / raw occurrences",
@@ -540,6 +592,20 @@ def score(root=".", records_path="pilot-records.jsonl", metrics_path="metrics.js
                    "validator_sha256": EXPECTED["validator"],
                    "nds_sha256": EXPECTED["nds"]},
         "model": MODEL,
+        "revision": REVISION,
+        "prior_attempts": PRIOR_ATTEMPTS,
+        "cumulative_attempts": PRIOR_ATTEMPTS + attempted,
+        "cap_remaining_after": CAP - PRIOR_ATTEMPTS - attempted,
+        "reasoning": {
+            "mode": CALL_SETTINGS["reasoning_mode"],
+            "records_with_reasoning_tokens": len(reasoning_tokens),
+            "reasoning_tokens_total": sum(reasoning_tokens),
+            "reasoning_tokens_max": max(reasoning_tokens) if reasoning_tokens else None,
+            "content_null_records": sum(1 for r in records
+                                        if r.get("content_is_null") is True),
+            "finish_length_records": sum(1 for r in records
+                                         if r.get("finish_reason") == "length"),
+        },
         "calls_attempted": attempted,
         "valid_calls": valid_calls,
         "empty_calls": empty_calls,
@@ -586,7 +652,8 @@ def score(root=".", records_path="pilot-records.jsonl", metrics_path="metrics.js
         "valid_occurrences", "M0", "G3_unsupported", "G4_union", "G4_components",
         "G5_call_validity", "empty_call_rate", "probable_splice_rate",
         "non_contiguous_rate", "overlap_excluded_M0",
-        "G6_flagged_chunks_inspect_only", "pass", "decision")}
+        "G6_flagged_chunks_inspect_only", "reasoning",
+        "cumulative_attempts", "cap_remaining_after", "pass", "decision")}
     print(json.dumps(summary, indent=2))
     return metrics
 
