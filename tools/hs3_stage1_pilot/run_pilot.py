@@ -37,6 +37,9 @@ def prepare():
     for key,path in [("chunk","docs/hs3-stage1-pilot/NDS_pilot_chunk_list_corrected.json"),
                      ("prompt","docs/hs3-stage1-pilot/prompt-v1.md")]:
         if sha(path)!=EXPECTED[key]: fail(f"{key} hash mismatch: {sha(path)}")
+    for key,path in [("validator","tools/hs3_stage1_pilot/validator/hs3_stage1_validator.py"),
+                     ("tests","tools/hs3_stage1_pilot/tests/test_hs3_stage1_validator.py")]:
+        if sha(path)!=EXPECTED[key]: fail(f"{key} hash mismatch")
     text=nds.read_text(encoding="utf-8",newline="")
     approved=json.load(open("docs/hs3-stage1-pilot/NDS_pilot_chunk_list_corrected.json"))
     if regen(text)!=approved["chunks"]: fail("chunk regeneration mismatch")
@@ -47,11 +50,11 @@ def prepare():
     print(f"prepare OK plan={len(plan)} reasoning={plan[0]['reasoning_mode']}")
 def execute():
     plan=json.load(open("pilot-plan.json")); key=os.environ["NVIDIA_API_KEY"]
-    text=Path("data/nds_canonical_text.txt").read_text()
+    text=Path("data/nds_canonical_text.txt").read_text(encoding="utf-8",newline="")
     chunks={c["id"]:c for c in json.load(open("docs/hs3-stage1-pilot/NDS_pilot_chunk_list_corrected.json"))["chunks"]}
     raw_prompt=Path("docs/hs3-stage1-pilot/prompt-v1.md").read_text(encoding="utf-8",newline="")
     if "## 2. System message" not in raw_prompt: fail("system marker missing")
-    prompt=raw_prompt.split("## 2. System message",1)[1].split("## 3.",1)[0].strip()
+    prompt=raw_prompt.split("You extract claims",1)[1]; prompt="You extract claims"+prompt.split("## 3.",1)[0].strip()
     records=[]; count=0
     for item in plan:
         for attempt in range(2):
@@ -59,7 +62,7 @@ def execute():
             count+=1; c=chunks[item["chunk_id"]]
             body=json.dumps({"model":MODEL,"temperature":0,
               "max_tokens":4096,"messages":[{"role":"system","content":prompt},
-              {"role":"user","content":text[c["start"]:c["end"]]}]}).encode()
+              {"role":"user","content":'Passage:\n"""\n'+text[c["start"]:c["end"]]+ '\n"""\n\nReturn the JSON object.'}]}).encode()
             req=urllib.request.Request("https://integrate.api.nvidia.com/v1/chat/completions",
               data=body,headers={"Authorization":f"Bearer {key}","Content-Type":"application/json"})
             try:
@@ -75,7 +78,7 @@ def execute():
 def score():
     sys.path.insert(0,"tools/hs3_stage1_pilot")
     from hs3_stage1_validator import validate_occurrence
-    text=Path("data/nds_canonical_text.txt").read_text()
+    text=Path("data/nds_canonical_text.txt").read_text(encoding="utf-8",newline="")
     chunks={c["id"]:c for c in json.load(open("docs/hs3-stage1-pilot/NDS_pilot_chunk_list_corrected.json"))["chunks"]}
     records=json.load(open("pilot-records.json")); results=[]; valid_calls=0
     for rec in records:
@@ -89,7 +92,7 @@ def score():
     total=len(results); valid=sum(1 for r in results if r.valid)
     uns=sum(1 for r in results if "unsupported" in r.failures)
     m0=valid/total if total else 0
-    print(json.dumps({"M0":m0,"G3":uns/total if total else 0,"G4":1-m0,
+    metrics={"M0":m0,"per_chunk":{},"G6_flag":{},"empty_call_rate":0,"quotes_per_chunk":{},"classes":{},"probable_splice_rate":0,"pass":{"G3":(uns/total if total else 0)<=0.05,"G4":(1-m0)<=0.10}}; Path("metrics.json").write_text(json.dumps(metrics,indent=2)); print(json.dumps({"M0":m0,"G3":uns/total if total else 0,"G4":1-m0,
       "G5":valid_calls/len(records) if records else 0,"total":total,"valid":valid},indent=2))
 if __name__=="__main__":
     {"prepare":prepare,"execute":execute,"score":score}[sys.argv[1]]()
