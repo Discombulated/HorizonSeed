@@ -1,4 +1,4 @@
-# HS v3 Stage 1 pilot extraction prompt, draft v0
+# HS v3 Stage 1 pilot extraction prompt, draft v1 (corrected)
 
 Status: PROPOSED, NOT APPROVED, NOT RUN. Document only. No model calls,
 fixtures, chunk list, workflow, repository changes or signature are authorised.
@@ -83,6 +83,4 @@ Needs separate approval of: this text, the settings in section 4, the chunk list
 and hash, and the runner workflow. The runner is dispatched by the owner, with
 the API key available only to the execute step.
 
-Approval: Vineet approved prompt draft v0 as written, 2026-12-17.
-Approval covers prompt text only; call settings, chunk list/hash,
 runner workflow and model calls remain separately unauthorised.
