@@ -18,9 +18,10 @@ on the fresh synthetic validation set (`validation_fresh/RESULTS.md`,
 single pre-registered run, not blind, single annotator) it met **10/14
 thresholds, with pairing recall@10 conditional at 40% (16/40, FAIL)**
 and verification recall 33.3% (16/48, FAIL); there is no
-analyst-labelled real-document evaluation. Model-call cap: **180/200
-used, 20 attempts remain** (owner brief, 2026-12-17; this service makes
-no model calls and authorises none). Phase-by-phase readiness and blockers:
+analyst-labelled real-document evaluation. Model-call cap: **198/200 attempts recorded, 2 remain** (revision-2
+pilot Run `50058492284`, 2026-12-17; its scoring step reported G3 >5%,
+so the gate remained failed. This service makes no model calls and
+authorises none). Phase-by-phase readiness and blockers:
 [`docs/PRODUCTION_READINESS.md`](PRODUCTION_READINESS.md). Nothing in this layer merges, dispatches,
 or touches the Stage 1 pilot track (`tools/hs3_stage1_pilot`,
 `docs/hs3-stage1-pilot`, `.github/workflows/hs3-stage1-pilot.yml`).
