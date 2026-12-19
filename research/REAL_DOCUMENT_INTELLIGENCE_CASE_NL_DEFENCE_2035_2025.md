@@ -1,228 +1,215 @@
-# Real-Document Intelligence Case: Netherlands Defence Capacity Chain (2020–2025)
+# Real-Document Intelligence Case: Netherlands Defence Capacity Chain (2020–2030)
 
-**Status:** Research case record; source-grounded analysis, not an engine run and not a verified finding.
-**Date:** 2026-12-19
-**Repository baseline:** `recovery/authoritative-engine-v236` at `d9d8f7e0cfb4bb8b570afda9fe15df16a6cd1399`
+**Record status:** Source-grounded analyst research and static engine audit. **Not** an engine-generated result.
 **Research branch:** `research/formal-semantics-v1-on-v236`
-**Scope:** Cross-document dependency analysis using two official Netherlands Ministry of Defence policy documents.
-**No claims:** No code execution, solver run, benchmark, independent analyst adjudication, or production validation is claimed.
+**Engine baseline inspected:** `recovery/authoritative-engine-v236` at `d9d8f7e0cfb4bb8b570afda9fe15df16a6cd1399`
+**Scope:** Two official Netherlands Ministry of Defence policy documents; cross-document dependency and bottleneck analysis.
+**Execution status:** No local engine run, solver execution, test run, or PDF extraction replay is claimed.
 
-## 1. Executive result
+## 1. Defensible intelligence result
 
-The two documents expose a real, explicitly acknowledged dependency bottleneck:
+The Netherlands Ministry of Defence's 2025 industry strategy identifies a present European defence-industrial production bottleneck and explicitly links industrial scale-up to strengthening the armed forces. It also lays out Dutch 2030 capability and industrial ambitions. The 2020 Defence Vision provides earlier context: it acknowledges a mismatch between growing defence demands and available resources, and states that specialised equipment can take more than ten years from initial purchase decision to delivery.
 
-> The Netherlands' stated ambition to field stronger, more capable armed forces depends in part on scaling defence-industrial production capacity, while the 2025 strategy itself says European production capacity is not scaling fast enough to meet current demand.
+**Candidate classification:** `DEPENDENCY_BOTTLENECK / POTENTIAL_STRUCTURAL_TENSION`
 
-The 2020 Defence Vision separately records a mismatch between growing operational demands and available resources, including a gap between tasks and capabilities, supplies and support. The 2025 industrial strategy identifies industrial scale-up as a necessary mechanism for strengthening armed forces and reducing dependence.
+**Not established:** direct contradiction; target infeasibility; a Netherlands-only production shortfall; failure of a specific capability; or persistence of the 2020 resource mismatch unchanged through 2025.
 
-**Classification:** `DEPENDENCY_BOTTLENECK / POTENTIAL_STRUCTURAL_TENSION`
+The 2025 strategy may be a policy response to the earlier constraints. A responsible system must not convert a diagnosis plus a proposed remedy into a contradiction finding.
 
-**Not classified as:** direct contradiction, proven infeasibility, or a forecast that a specific capability will fail.
+## 2. Primary sources
 
-This is not a claim that the 2020 and 2025 documents contradict one another. The later strategy may be a response to the earlier constraint. The evidence establishes a bottleneck acknowledged by the policy owner, not whether the remedies will succeed or fail.
-
-## 2. Source register
-
-### S1 — Defence Vision 2035 (2020)
+### S1 — Netherlands Defence Vision 2035 (2020)
 
 - Issuer: Netherlands Ministry of Defence.
-- Publication date: 15 October 2020.
+- Published: 15 October 2020.
 - Official landing page: https://www.ministryofdefence.nl/documents/2020/10/15/defence-vision-2035
-- Official PDF: https://english.defensie.nl/binaries/defence/documenten/publications/2020/10/15/defence-vision-2035/Defence_Vision_2035.pdf
-- Length: 64 pages.
-- Relevant printed pages: 6, 7, 11, and 40–41.
+- Official 64-page PDF: https://english.defensie.nl/binaries/defence/documenten/publications/2020/10/15/defence-vision-2035/Defence_Vision_2035.pdf
+- Relevant printed pages: 7 and 11.
 
 ### S2 — Defence Strategy for Industry and Innovation 2025–2029 (2025)
 
 - Issuer: Netherlands Ministry of Defence.
-- Publication date: 4 April 2025.
+- Published: 4 April 2025.
 - Official landing page: https://www.ministryofdefence.nl/documents/2025/04/04/defence-strategy-for-industry-and-innovation-2025-2029
-- Official PDF: https://english.defensie.nl/site/binaries/site-content/collections/documents/2025/04/04/defence-strategy-for-industry-and-innovation-2025-2029/Defence%2BStrategy%2Bfor%2BIndustry%2Band%2BInnovation%2B%28D-SII%29%2B2025-2029%2BEN.pdf
-- Length: 55 pages.
-- Relevant printed pages: 3–5 and Annex 1 (printed pages 38 onward).
+- Official 55-page PDF: https://english.defensie.nl/site/binaries/site-content/collections/documents/2025/04/04/defence-strategy-for-industry-and-innovation-2025-2029/Defence%2BStrategy%2Bfor%2BIndustry%2Band%2BInnovation%2B%28D-SII%29%2B2025-2029%2BEN.pdf
+- Relevant printed pages: 4, 5, 11 and 41.
 
 ## 3. Evidence ledger
 
-Quotes below are short, verbatim excerpts from the official English-language PDFs. Page references refer to printed page numbers, not PDF viewer indices.
+Page numbers below are printed page numbers. Excerpts are deliberately short.
 
-| Evidence ID | Source / page | Exact excerpt | Evidentiary role |
+| ID | Source / page | Verbatim excerpt or tightly bounded statement | Role |
 |---|---|---|---|
-| NL20-E1 | S1, p. 6 | “mismatch between the growing demands on the defence organisation and the available resources” | Explicit demand/resource mismatch |
-| NL20-E2 | S1, p. 6 | “not everything is possible and not everything can be done at the same time” | Explicit prioritisation constraint |
-| NL20-E3 | S1, p. 6 | “Higher demand for deployment and too few means, supplies and support” | Explicit operational-capacity shortfall |
-| NL20-E4 | S1, p. 11 | Equipment can take “more than ten years” from initial purchase decision to delivery | Long procurement lead-time constraint |
-| NL20-E5 | S1, p. 40–41 | The organisation cannot fully meet demands or honour agreements under the then-current tasks/budget mismatch | Explicit historical capability/budget gap |
-| NL25-E1 | S2, p. 4 | “The production capacity of European industry is not scaling up fast enough to meet current demand” | Explicit industrial bottleneck |
-| NL25-E2 | S2, p. 4 | Scaling production capacity and shortening innovation cycles are described as essential to readiness and reduced dependence | Explicit dependency/mechanism |
-| NL25-E3 | S2, p. 3 | Procurement should encourage companies to scale production; financiers must invest and research institutions must innovate | Named implementation instruments and external dependencies |
-| NL25-E4 | S2, p. 4 | Strong armed forces are linked to sufficient military equipment and a strong innovation capability | Capability-to-equipment dependency |
-| NL25-E5 | S2, Annex 1, 2030 ambition section | A healthy Dutch uncrewed-systems ecosystem should provide scalable and innovative products | Dated industrial capability ambition |
-| NL25-E6 | S2, Annex 1, 2030 ambition section | The NLDTIB is expected to produce Dutch components for unmanned and autonomous systems, with alternative raw-material supply chains | Dated domestic production and supply-chain ambition |
+| NL20-E1 | S1, p. 7 | “mismatch between the growing demands on the defence organisation and the available resources” | Historical demand/resource mismatch |
+| NL20-E2 | S1, p. 7 | “not everything is possible and not everything can be done at the same time” | Explicit prioritisation constraint |
+| NL20-E3 | S1, p. 11 | Equipment can take “more than ten years” from initial purchase decision to actual delivery | Procurement lead-time constraint |
+| NL20-E4 | S1, p. 11 | The organisation was “not adequately equipped for the changing threats” | Reported capability/equipment shortfall at that time |
+| NL25-E1 | S2, p. 4 | “The production capacity of European industry is not scaling up fast enough to meet current demand” | Explicit European-level industrial bottleneck |
+| NL25-E2 | S2, p. 4 | It is “essential” to “scale-up production capacity of military equipment” | Stated policy dependency / response |
+| NL25-E3 | S2, p. 4 | The strategy links strong armed forces to “sufficient military equipment and a strong innovative ability” | Capability-to-equipment dependency |
+| NL25-E4 | S2, p. 5 | The NLDTIB needs scaling; this includes scaling successful innovations into production and increasing current production facilities | Implementation mechanism |
+| NL25-E5 | S2, p. 11 | Scaling requires government orders and additional investment by research institutions and industry | Named actors and external dependencies |
+| NL25-E6 | S2, p. 41 | By 2030, the Netherlands aims for a healthy uncrewed-systems ecosystem supplying scalable, innovative products | Dated target |
+| NL25-E7 | S2, p. 41 | By 2030, the NLDTIB is expected to produce Dutch components for unmanned/autonomous systems, with alternative raw-material supply chains | Dated industrial and supply-chain target |
 
-**Extraction limitation:** This ledger was assembled from the official searchable PDF text and page-linked excerpts. It is not a fresh byte-level PDF extraction run through HorizonSeed. Exact quote containment, PDF hashes, extraction offsets, and layout fidelity have not been independently replayed here. Therefore these records are research evidence, not proof-eligible engine evidence.
+**Source verification note:** The 2020 p. 7 mismatch and prioritisation passages are visible in the official PDF's page-indexed text; the p. 11 lead-time passage is separately page-indexed. The 2025 bottleneck is visible on p. 4; scale-up actions on pp. 5 and 11; uncrewed-system ambitions on p. 41. This is web-source verification, not byte-level PDF extraction through HorizonSeed. Source file hashes, exact engine offsets, quote containment, and Poppler layout fidelity have not been replayed.
 
-## 4. Typed proposition set
+## 4. Typed propositions
 
-The following is an explicit analyst interpretation of the quoted source passages. It is not represented as machine-extracted ground truth.
+These are analyst interpretations, not machine-extracted ground truth.
 
-| Proposition | Type | Actor / scope | Time | Interpretation |
+| Proposition | Type | Actor / scope | Time | Meaning |
 |---|---|---|---|---|
-| P1 | Reported state | Netherlands defence organisation | 2020 baseline | Operational demand exceeded available means, supplies and support |
-| P2 | Constraint | Netherlands defence organisation | 2020 baseline | Tasks and budget/capabilities were not aligned; prioritisation was necessary |
-| P3 | Dependency | Netherlands Ministry of Defence / armed forces | 2025 strategy | Stronger armed forces depend in part on sufficient equipment and innovation capability |
-| P4 | Reported state | European defence-industrial base | 2025 strategy | Industrial production capacity was not scaling fast enough to meet current demand |
-| P5 | Instrument | Netherlands Ministry of Defence and industrial ecosystem | 2025–2029 | Procurement, investment, R&D cooperation and scale-up are intended to expand capacity |
-| P6 | Target | Netherlands Ministry of Defence / NLDTIB | 2030 | Domestic ecosystem and component-production ambitions are stated |
+| P1 | Reported state | Netherlands defence organisation | 2020 baseline | Demand exceeded available resources |
+| P2 | Constraint | Netherlands defence organisation | 2020 baseline | Prioritisation was unavoidable |
+| P3 | Temporal constraint | Defence procurement | General statement in 2020 vision | Specialised equipment may have very long acquisition-to-delivery lead times |
+| P4 | Reported state | European defence industry | 2025 strategy baseline | Production capacity was not scaling fast enough for current demand |
+| P5 | Dependency | Dutch armed forces / NLDTIB / European industrial base | 2025 strategy | Readiness depends in part on sufficient equipment and industrial/innovation capacity |
+| P6 | Instrument | Ministries, industry, research and finance actors | 2025–2029 | Orders, investment, innovation and production scale-up are intended mechanisms |
+| P7 | Target | Netherlands Ministry of Defence / NLDTIB | 2030 | Uncrewed-systems ecosystem and domestic component ambitions |
 
-Important semantic distinctions:
-- P1 and P2 are reported conditions in the 2020 document, not claims that the same quantitative gap persists unchanged in 2025.
-- P4 is a 2025 diagnosis about European industrial capacity, not a quantified Netherlands-only production deficit.
-- P5 is a policy mechanism, not proof that capacity has already expanded.
-- P6 is an ambition, not evidence that the target has been met or missed.
-- “Essential” in P3/P4 supports a dependency interpretation, but the exact sufficiency and exclusivity of the mechanism are not quantified.
+Semantic safeguards:
+- P1/P2 are 2020 historical diagnoses; they are not evidence that the same shortfall persisted in 2025.
+- P4 concerns **European** production capacity; it cannot be silently narrowed to Netherlands-only capacity.
+- P6 describes intended interventions, not achieved output.
+- P7 is a future ambition, not a completed result or a quantified demand forecast.
+- P3 is a general lead-time statement, not the delivery schedule for a named 2025 programme.
 
-## 5. Multi-hop dependency graph
+## 5. Multi-hop dependency hypothesis
 
 ```text
-Operational readiness / stronger armed forces
+Operational readiness / future capability
                  |
                  | requires sufficient equipment
                  v
-       Availability of military equipment
+       Equipment availability and sustainment
                  |
                  | depends in part on
                  v
-     Defence-industrial production capacity
+    Defence-industrial production capacity
                  |
-                 | current bottleneck stated in S2
+                 | current bottleneck acknowledged
                  v
- European production capacity not scaling fast
+ European industry not scaling fast enough
                  |
-                 | intended response mechanisms
+                 | policy response
                  v
- Procurement incentives + investment + R&D
+ Orders + investment + R&D + industrial cooperation
                  |
-                 | intended to produce
+                 | intended to increase
                  v
-       Industrial scale-up / innovation
+     Production scale and innovation capacity
                  |
-                 | supports dated ambition
+                 | supports, but does not prove
                  v
-  2030 domestic ecosystem and component output
+  2030 uncrewed-systems and domestic-component targets
 ```
-
-The 2020 document adds a prior operational constraint: deployment demand was already described as exceeding means, supplies and support, with procurement lead times potentially exceeding a decade. This increases the strategic relevance of the industrial bottleneck, but does not by itself prove that a specific 2030 target is infeasible.
 
 ### Edge audit
 
-| Edge | Relation | Evidence | Status |
+| Edge | Relation | Evidence | Strength |
 |---|---|---|---|
-| Readiness → sufficient equipment | REQUIRES / DEPENDS_ON | NL25-E4 | Source-supported dependency |
-| Equipment availability → industrial capacity | DEPENDS_ON | NL25-E1, NL25-E2 | Source-supported at sector level; exact national share unresolved |
-| Industrial capacity → readiness | ENABLES | NL25-E1, NL25-E2 | Source-supported mechanism, not exclusive cause |
-| Procurement/investment/R&D → scale-up | INTENDED_TO_ENABLE | NL25-E3 | Policy mechanism; outcome not yet demonstrated |
-| Scale-up → 2030 ecosystem/component ambition | SUPPORTS_TARGET | NL25-E5, NL25-E6 | Strategic alignment, not a proven causal guarantee |
-| Deployment demand → pressure on means/support | CONSTRAINS | NL20-E1, NL20-E3 | Explicit 2020 diagnosis |
-| Equipment procurement → delivery timing | TEMPORAL_CONSTRAINT | NL20-E4 | General lead-time statement; not tied to a specific 2025 procurement item |
+| Readiness → sufficient equipment | REQUIRES | NL25-E3 | Explicit policy dependency |
+| Equipment availability → production capacity | DEPENDS_ON | NL25-E1, NL25-E2 | Strong sector-level mechanism; no product-specific throughput data |
+| Production capacity → readiness | ENABLES | NL25-E1, NL25-E3 | Mechanism supported; not exclusive |
+| Orders/investment/R&D → production scale | INTENDED_TO_ENABLE | NL25-E4, NL25-E5 | Stated intervention, outcome not verified |
+| Scale-up → 2030 industrial ambitions | SUPPORTS_TARGET | NL25-E6, NL25-E7 | Strategic alignment; not a guaranteed causal link |
+| Demand pressure → resource prioritisation | CONSTRAINS | NL20-E1, NL20-E2 | Explicit 2020 diagnosis |
+| Procurement → delivery timing | TEMPORAL_CONSTRAINT | NL20-E3 | General lead-time constraint; not target-specific |
 
-No edge should be upgraded to a causal proof merely because it appears in this chain. In particular, the documents do not provide a complete quantitative model connecting production throughput to each 2030 capability target.
+The chain is an analyst-constructed multi-hop relationship. Every edge is evidence-linked, but not every edge is a directly stated causal edge. The graph must preserve that distinction.
 
-## 6. What HorizonSeed should report
+## 6. Candidate intelligence output
 
-**Candidate finding ID:** `NL-DEF-INDUSTRIAL-CAPACITY-2020-2025-001`
+**Candidate ID:** `NL-DEF-INDUSTRIAL-CAPACITY-2020-2030-001`
 
-**Title:** Defence capability ambitions depend on industrial scale-up while the policy owner acknowledges a current production-capacity bottleneck.
+**Title:** Dutch defence capability ambitions depend partly on industrial scale-up while the policy owner acknowledges a European production-capacity bottleneck.
 
 **Classification:** `DEPENDENCY_BOTTLENECK / POTENTIAL_STRUCTURAL_TENSION`
 
-**Evidence:** S1 pp. 6, 11, 40–41; S2 pp. 3–4 and Annex 1 (2030 ambitions).
+**Mechanism:** Future readiness requires equipment. The 2025 strategy identifies insufficiently scaling European production capacity as an obstacle to strengthening armed forces and proposes procurement, investment and innovation mechanisms to scale the industrial base. The same strategy sets 2030 uncrewed-system and domestic-component ambitions.
 
-**Mechanism:** Readiness depends on sufficient equipment; equipment availability depends partly on production capacity; the 2025 strategy says European production capacity is not scaling fast enough for current demand. The policy response relies on procurement incentives, financing, R&D and industrial cooperation to scale production.
+**Why it matters:** If industrial scale-up, supply-chain access or procurement delivery lags, capability development may be delayed. The 2020 vision's long acquisition-to-delivery lead-time statement reinforces the importance of timing, but cannot be applied as a precise schedule for the 2030 targets.
 
-**Why it matters:** A delay or under-delivery in industrial scale-up could propagate into equipment availability and capability delivery. The long procurement lead-time described in the 2020 vision makes the timing of the industrial response strategically relevant.
+**Established:** The policy owner acknowledges the European industrial bottleneck and identifies scale-up as necessary to its readiness objective.
 
-**What is actually established:** The policy documents themselves acknowledge the bottleneck and identify industrial scale-up as a necessary response.
+**Not established:** Dutch target failure; a quantified gap between required and available equipment; the insufficiency of announced measures; or the persistence of the 2020 resource gap.
 
-**What is not established:** That the Netherlands will miss a 2030 or 2035 target; that the 2025 measures are inadequate; that a specific equipment class is unavailable; or that the 2020 budget/resource mismatch remains unchanged in 2025.
-
-**Confidence:** No numerical confidence score assigned. The classification is evidence-bounded, not probabilistic.
+No numeric confidence score is assigned.
 
 ## 7. Countermodels and defeaters
 
-A serious intelligence system must try to defeat its own candidate.
-
-| Countermodel / defeater | Could it remove the apparent incompatibility? | Evidence needed |
+| Countermodel | Could defeat an overstrong finding? | Evidence required |
 |---|---|---|
-| European production capacity scales sufficiently during 2025–2029 | Yes | Annual output, order books, delivery rates, factory expansion and target-specific demand |
-| Netherlands obtains required equipment through allied imports | Potentially | Procurement contracts, delivery schedules, export restrictions, allocation priority |
-| The 2030 ambitions are phased, prioritised or limited to selected capability areas | Yes | Annual action agendas, funded milestones and capability-specific schedules |
-| The 2020 resource mismatch was materially reduced after 2020 | Yes | Later budget execution, staffing, readiness and capability reports |
-| Production bottlenecks concern other equipment classes, not the items needed for the cited ambitions | Yes | Product-level industrial capacity and procurement mapping |
-| Raw-material supply chains remain constrained despite domestic component ambitions | Could preserve or worsen the bottleneck | Material-specific sourcing, processing capacity, lead times and substitution evidence |
+| European production capacity expands sufficiently during 2025–2029 | Yes | Product-level output, delivery rates, capacity additions and order books |
+| Netherlands procures from allied suppliers | Potentially | Contracts, schedules, export controls and allocation priority |
+| Targets are phased, prioritised or scoped to selected capabilities | Yes | Annual action agendas, funded milestones and operational requirements |
+| The 2020 resource mismatch was reduced after 2020 | Yes | Later budgets, readiness, staffing and delivery reports |
+| The bottleneck concerns different equipment classes | Yes | Product-level mapping of industrial capacity to target equipment |
+| Raw-material constraints persist despite alternative-chain ambitions | Could preserve the risk | Material-specific sourcing, processing capacity and lead times |
 
-No countermodel has been empirically tested in this research record. These are falsification paths that a proper analysis must investigate, not facts asserted about the Netherlands.
+These are falsification paths, not asserted facts. None has been empirically tested in this record.
 
 ## 8. Formalisation boundary
 
-A future formal model could represent target-specific equipment demand (D_{k,t}), domestic production (P_{k,t}), allied/imported deliveries (A_{k,t}), and required equipment (R_{k,t}):
+A target-specific feasibility test would require compatible time-indexed values for required equipment (R_{k,t}), domestic production (P_{k,t}), and allied/imported deliveries (A_{k,t}):
 
 [
-P_{k,t}+A_{k,t} ge R_{k,t}
+P_{k,t}+A_{k,t} \ge R_{k,t}
 ]
 
-But the two documents do not supply the required compatible numeric values, target-specific mapping, delivery intervals, or allocation rules. Therefore no satisfiability result can be responsibly computed from these passages.
+The documents cited here do not provide those compatible values, product-level mappings, allocation rules or delivery schedules. Therefore no SAT/UNSAT result is justified.
 
-The correct engine result today is:
-
+Required output state:
 - semantic candidate: present;
-- source-level dependency: partially supported;
-- quantified feasibility: NOT_ENCODED;
+- evidence-backed bottleneck: present at European sector scope;
+- target-specific feasibility: NOT_ENCODED;
 - countermodel search: INCOMPLETE;
-- solver status: NOT_RUN;
+- solver: NOT_RUN;
 - PROVEN: false;
 - final status: POTENTIAL / NEEDS EVIDENCE.
 
-## 9. What this case reveals about the intelligence architecture
+## 9. Static audit of the recovered v236 implementation
 
-The case demonstrates why HorizonSeed needs more than pairwise contradiction detection:
+Inspected source at `recovery/authoritative-engine-v236`:
 
-1. **Cross-document continuity:** a 2020 operational resource gap and a 2025 industrial bottleneck must be linked without assuming the earlier gap persisted unchanged.
-2. **Multi-hop dependency:** readiness → equipment → production capacity → industrial scale-up → dated capability ambition.
-3. **Typed time:** baseline diagnosis, current bottleneck, policy period and future target must remain distinct.
-4. **Actor and scope control:** European production capacity must not be silently recast as Netherlands-only capacity.
-5. **Policy mechanism vs outcome:** announced procurement and investment instruments are not proof of successful industrial scale-up.
-6. **Countermodel-first review:** imports, prioritisation, capacity growth or a changed resource position could defeat an overstrong incompatibility claim.
-7. **Abstention:** without target-specific demand, supply, throughput and delivery data, the system must not claim infeasibility.
+- `horizonseed_engine/cli.py`: `analyse-integrated` reads inputs with `Path.read_text(encoding="utf-8")`; the integrated CLI path does not call the PDF ingestion function.
+- `horizonseed_engine/integrated_pipeline.py`: the integrated pipeline has an offline sentence extractor, regex-based claim typing, and a `_DEPENDS` expression for dependency edges. Its graph builder attaches a dependency edge based on the matching sentence and a limited string-prefix subject-resolution heuristic.
+- `horizonseed_engine/ingestion.py`: a separate PDF ingestion path exists using Poppler `pdftotext -layout`, preserving page starts when form-feed markers exist. That ingestion path is not wired into the `analyse-integrated` CLI branch inspected above.
+- `horizonseed_engine/integrated_pipeline.py`: multi-hop discovery composes two recorded `DEPENDS_ON` edges. It does not independently establish the semantics of each edge; it inherits the extraction and graph-construction decisions.
+- The pipeline's own module docstring and `LIMITATIONS` explicitly state that the integration is controlled-fixture proof, not real-document validation.
 
-### Concrete research-layer changes proposed from this case
+**Implication:** The recovered v236 CLI cannot currently be claimed to reproduce this case directly from the original PDFs through `analyse-integrated`. Even if PDF text is manually extracted and supplied, the current dependency extractor's regex and subject-resolution logic are not sufficient evidence that it will recover this particular cross-document chain correctly.
 
-- Add a first-class `DEPENDENCY_BOTTLENECK` finding type distinct from contradiction and resource infeasibility.
-- Require every multi-hop path to carry an evidence-bearing edge record and a temporal/scope compatibility check at every hop.
-- Add a cross-document temporal bridge object that records whether two claims refer to the same baseline, policy period, or future target.
-- Add explicit `sector_scope` vs `national_scope` typing to prevent European industrial capacity claims from becoming Netherlands-only claims.
-- Require a target-to-delivery mapping before a dated capability ambition can support a feasibility verdict.
-- Preserve countermodels and missing-data obligations in the user-facing finding, rather than burying them in an analyst note.
+**No source code was changed in this audit. No engine run or test run was performed.** The research branch contains the analysis record; it does not contain an implementation of these changes.
 
-These are research changes and design requirements, not code implemented in v236.
+## 10. Required engineering work before this becomes an engine result
 
-## 10. Acceptance tests for a future implementation
+1. Wire a page-preserving PDF ingestion route into the integrated pipeline without changing existing default behaviour.
+2. Represent source passages as typed propositions with issuer, speaker, obligated actor, scope, speech act, modality, qualification, validity interval and epistemic status.
+3. Represent dependency edges as first-class typed records with their own quote, source hash, page/offset locator, extraction method and interpretation provenance.
+4. Replace sentence-prefix dependency subject resolution with explicit subject/object binding; unresolved subjects must remain unresolved.
+5. Add temporal and jurisdiction/scope compatibility checks to every hop.
+6. Distinguish `INTENDED_TO_ENABLE` from `ENABLES`, and distinguish reported bottlenecks from quantified resource infeasibility.
+7. Keep candidate discovery separate from proof eligibility; do not allow a chain of candidate edges to become PROVEN by composition.
+8. Add this case as a real-document acceptance target only after independent source extraction, byte/hash verification, and adjudication protocol are defined. Do not use it as a held-out benchmark after tuning on it.
 
-A future implementation should pass all of these before this case can be called an engine success:
+## 11. Acceptance criteria
 
-1. Recover NL20-E1 and NL20-E3 with exact source quotes and correct printed pages.
-2. Recover NL25-E1 and NL25-E2 without converting European scope to Netherlands-only scope.
-3. Distinguish NL25-E5/NL25-E6 future ambitions from achieved states.
-4. Construct the multi-hop path only when every edge has its own supporting evidence.
-5. Reject the inference that the 2020 resource mismatch necessarily persisted through 2025.
-6. Reject the inference that the 2030 targets are already infeasible.
-7. Return NOT_ENCODED/UNKNOWN when target-specific demand, production and delivery values are absent.
-8. Preserve the allied-import and prioritisation countermodels.
-9. Produce a replayable evidence/provenance object before any PROVEN label is allowed.
+A future implementation must:
+1. Ingest both original PDFs and preserve source hashes, page boundaries and offsets.
+2. Recover NL20-E1 through NL20-E4 and NL25-E1 through NL25-E7 with exact quote containment and correct page locators.
+3. Keep European scope distinct from Netherlands national scope.
+4. distinguish reported state, policy instrument, dependency and future target.
+5. Build each dependency edge with its own evidence record.
+6. Reject the inference that the 2020 mismatch necessarily persisted into 2025.
+7. Reject the inference that the 2030 targets are already infeasible.
+8. Preserve allied procurement, phasing and capacity-growth countermodels.
+9. Return NOT_ENCODED/UNKNOWN for quantitative feasibility when demand and supply values are absent.
+10. Produce a replayable provenance record before any PROVEN label can be emitted.
 
-## 11. Final assessment
+## 12. Final assessment
 
-This is a real, cross-document policy dependency with explicit source support. It is a useful intelligence lead because the policy owner identifies both the operational need and the industrial bottleneck, and states that industrial scale-up is essential to the response.
+This is a real and strategically relevant policy dependency, explicitly acknowledged by the Netherlands Ministry of Defence. The strongest defensible result is a potential dependency bottleneck with evidence, temporal and jurisdictional boundaries, countermodels and missing-data obligations.
 
-It is **not** a proven contradiction or a demonstrated failure of Dutch defence policy. The strongest defensible output is a dependency-bottleneck finding with a clear mechanism, exact source references, explicit scope limits, falsification paths, and a list of missing data required to test feasibility.
-
-That distinction is the intelligence improvement: the system should expose a strategically important structural dependency without inventing certainty.
+It is not a proven contradiction or a demonstrated failure of Dutch defence policy. The research finding is human-authored and source-grounded. HorizonSeed has not yet reproduced it from the PDFs. That is the next engineering gate—not a claim that has already been passed.
