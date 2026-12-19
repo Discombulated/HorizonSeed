@@ -163,7 +163,8 @@ def is_scope_breakdown_pair(evidence: str, claim_text: str) -> bool:
     # not a general numerical contradiction rule.
     arithmetic_markers = (
         "loan", "contribution", "forgivable", "component", "breakdown",
-        "split between", "split across",
+        "split between", "split across", "additional", "for a total",
+        "total of", "overall total", "in total",
     )
     for hay in (evidence or "", claim_text or ""):
         if not hay:

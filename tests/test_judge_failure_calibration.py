@@ -82,3 +82,20 @@ def test_successful_single_judge_clears_stale_batch_error(monkeypatch):
     assert card._judge_error is None
     assert card._judge_batch_error is None
     assert state.judge_failures == []
+
+
+
+def test_publication_floor_is_uniform_and_retains_below_floor(monkeypatch):
+    app = _load_app()
+    # No finding class, verification state, or evidence-strength exception is
+    # passed to this classifier: the same floor applies to every candidate.
+    assert app.classify_publication_status(0.4725, floor=0.40) == "shipped"
+    assert app.classify_publication_status(0.20, floor=0.40) == "below_floor_retained"
+    assert app.classify_publication_status(0.3999, floor=0.40) == "below_floor_retained"
+    assert app.classify_publication_status(0.40, floor=0.40) == "shipped"
+
+
+def test_missing_or_failed_judge_is_unscored_not_zero_or_shipped():
+    app = _load_app()
+    assert app.classify_publication_status(None, floor=0.40) == "unscored"
+    assert app.classify_publication_status(0.0, judge_error="timeout", floor=0.40) == "unscored"

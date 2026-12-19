@@ -29,6 +29,7 @@ from contradiction_logic import (
     _pair_up,
 )
 from gates import should_filter_agent_attribution, _has_dual_contradiction_grounding
+from contradiction_logic import is_scope_breakdown_pair
 
 
 def make_card(**overrides):
@@ -273,3 +274,23 @@ class TestNumericToleranceMeasurementBasis:
         decision, reason = deterministic_finding_gate(card, card._evidence_excerpt)
         assert decision == "reject"
         assert "4%" in reason
+
+
+
+def test_additive_percentage_components_are_not_a_contradiction():
+    evidence = (
+        "3.5% of gross domestic product (GDP) on core military spending "
+        "and an additional 1.5% on security-related spending, for a total "
+        "of 5% of GDP."
+    )
+    claim = "The strategy sets core military spending at 3.5% and total spending at 5% of GDP."
+    assert is_scope_breakdown_pair(evidence, claim) is True
+
+
+def test_arithmetic_guard_does_not_treat_unrelated_values_as_a_breakdown():
+    evidence = (
+        "The programme targets 3.5% emissions reduction in one sector, "
+        "while a separate fund receives an additional 1.5% of GDP."
+    )
+    claim = "The programme has a 3.5% emissions target and a separate 1.5% funding allocation."
+    assert is_scope_breakdown_pair(evidence, claim) is False
