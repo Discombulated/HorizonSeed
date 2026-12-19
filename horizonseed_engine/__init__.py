@@ -17,6 +17,12 @@ from .evidence_bridge import run_bridge, BRIDGE_VERSION
 from .formal import FORMAL_VERSION, SourceRegistry, smt_solve
 from .discovery import run_discovery, verify_proof_object, DISCOVERY_VERSION
 from .analyst_queue import build_analyst_queue, QUEUE_VERSION
+from .dependency_audit import (
+    Evidence as DependencyEvidence,
+    Node as DependencyNode,
+    Edge as DependencyEdge,
+    audit_dependency_paths,
+)
 
 __all__ = ["analyse", "analyse_documents", "analyse_from_records",
            "classify_unsupported", "validate_occurrence",
@@ -24,7 +30,8 @@ __all__ = ["analyse", "analyse_documents", "analyse_from_records",
            "BRIDGE_VERSION", "FORMAL_VERSION", "SourceRegistry", "smt_solve",
            "run_discovery", "verify_proof_object", "DISCOVERY_VERSION",
            "build_analyst_queue", "QUEUE_VERSION",
-           "__version__"]
+           "DependencyEvidence", "DependencyNode", "DependencyEdge",
+           "audit_dependency_paths", "__version__"]
 
 from .fidelity_gate import assess_document as assess_fidelity_gate, gate_findings
 from .proof_eligibility import ELIGIBILITY_VERSION
