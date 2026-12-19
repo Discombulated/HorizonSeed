@@ -181,7 +181,7 @@ Inspected source at `recovery/authoritative-engine-v236`:
 
 **Implication:** The recovered v236 CLI cannot currently be claimed to reproduce this case directly from the original PDFs through `analyse-integrated`. Even if PDF text is manually extracted and supplied, the current dependency extractor's regex and subject-resolution logic are not sufficient evidence that it will recover this particular cross-document chain correctly.
 
-**No source code was changed in this audit. No engine run or test run was performed.** The research branch contains the analysis record; it does not contain an implementation of these changes.
+**No HorizonSeed engine module was changed.** A separate diagnostic runner and a manual-dispatch workflow were added on the research branch; neither has been executed. No engine run or test run is claimed. The research branch contains the analysis record; it does not contain an implementation of these changes.
 
 ## 10. Required engineering work before this becomes an engine result
 
@@ -213,3 +213,18 @@ A future implementation must:
 This is a real and strategically relevant policy dependency, explicitly acknowledged by the Netherlands Ministry of Defence. The strongest defensible result is a potential dependency bottleneck with evidence, temporal and jurisdictional boundaries, countermodels and missing-data obligations.
 
 It is not a proven contradiction or a demonstrated failure of Dutch defence policy. The research finding is human-authored and source-grounded. HorizonSeed has not yet reproduced it from the PDFs. That is the next engineering gate—not a claim that has already been passed.
+
+
+## 13. Reproduction runner added
+
+- Runner: `tools/reproduce_nl_policy_case.py`
+- Workflow: `.github/workflows/reproduce-nl-policy-case.yml`
+- Trigger: manual `workflow_dispatch` only; it checks out the selected research branch.
+- Inputs: downloads the two official PDFs, verifies PDF headers and a 50 MiB size cap, hashes both PDFs and extracted text, ingests them through the existing Poppler-backed `ingest_pdf`, and calls the existing `run_integrated`.
+- Model calls: none. No API key or model secret is used.
+- Output artifact: `reproduction-report.json`, including source-anchor checks, retained-claim checks, claims, graph edges, multi-hop candidates, kernel output, rejections and limitations.
+- Focused regression command: `python -m pytest -q tests_engine/test_progress282_v236.py`.
+
+The runner deliberately returns a completed diagnostic report even when HorizonSeed fails to reproduce the candidate chain. It labels the outcome `SOURCE_TEXT_RECOVERED_BUT_ENGINE_DID_NOT_REPRODUCE_CASE` or `SOURCE_EXTRACTION_INCOMPLETE` rather than hiding a negative result. The reproduction gate is a diagnostic acceptance check, not an accuracy metric.
+
+**Execution state:** committed and fetched back from GitHub; not executed. The workflow has not been dispatched. No tests have been run by this assistant. The runner itself therefore remains unverified until the manual workflow completes.
