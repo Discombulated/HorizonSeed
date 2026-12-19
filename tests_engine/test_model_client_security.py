@@ -278,7 +278,7 @@ def test_ci_proof_steps_present():
 
 def test_release_and_owner_docs_exist_with_blockers():
     release = read("docs", "RELEASE_CHECKLIST.md")
-    for needle in ("180/200", "G3", "IR2023", "Docker", "digest",
+    for needle in ("198/200", "G3", "IR2023", "Docker", "digest",
                    "not production-ready", "rollback"):
         assert needle.lower() in release.lower(), needle
     owner = read("docs", "OWNER_DECISIONS_IR2023.md")
