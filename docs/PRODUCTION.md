@@ -24,7 +24,7 @@ so the gate remained failed. This service makes no model calls and
 authorises none). Phase-by-phase readiness and blockers:
 [`docs/PRODUCTION_READINESS.md`](PRODUCTION_READINESS.md). Nothing in this layer merges, dispatches,
 or touches the Stage 1 pilot track (`tools/hs3_stage1_pilot`,
-`docs/hs3-stage1-pilot`, `.github/workflows/hs3-stage1-pilot.yml`).
+`docs/hs3-stage1-pilot`, `docs/archive/workflows/hs3-stage1-pilot.yml.disabled` (the Stage 1 model-call workflows are archived and are not dispatchable from the workflow directory)).
 
 ## Run it
 
