@@ -1,0 +1,79 @@
+name: HS3 Stage 1 Phase 1 fixtures (manual only)
+# Manual dispatch only. No inputs. Preregistered in
+# docs/hs3-stage1-fixtures/PREREGISTRATION.md: 18 plants / 9 pairs / 3
+# families in 18 of 20 chunks, chunks 0 and 2 unmodified controls, same
+# prompt/model/call settings as pilot revision 1 (temperature 0,
+# max_tokens 8192, chat_template_kwargs enable_thinking=false).
+# Cumulative cap 200: 120 used (60 pilot rev0 + 60 pilot rev1), 60 planned,
+# at most 20 retries; runner enforces the cap. The API key secret is
+# exposed only to the execute step. Dispatching is a separate owner
+# decision; merging this file runs nothing.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: hs3-stage1-fixtures
+  cancel-in-progress: false
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Offline unit tests (no secret, no model calls)
+        run: |
+          python -I -W ignore -m unittest discover -s tools/hs3_stage1_pilot/tests -p "test_*.py" -v
+          python -I -W ignore -m unittest discover -s tools/hs3_stage1_fixtures/tests -p "test_*.py" -v
+      - name: Verify fixtures regenerate deterministically
+        run: python tools/hs3_stage1_fixtures/generate_fixtures.py verify
+      - name: Verify pinned hashes and write 60-call plan
+        run: |
+          echo "Phase 1 fixtures: prior_attempts=120 planned=60 retry_budget=20 cap=200 reasoning_mode=off chat_template_kwargs.enable_thinking=false" >> "$GITHUB_STEP_SUMMARY"
+          python tools/hs3_stage1_fixtures/run_fixtures.py prepare
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fixtures-plan
+          path: fixtures-plan.json
+          if-no-files-found: error
+  execute:
+    needs: prepare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: fixtures-plan
+      - name: Execute 60 planned calls (cumulative cap 200; 120 prior, 20 retry budget)
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+        run: python tools/hs3_stage1_fixtures/run_fixtures.py execute
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fixtures-records
+          path: fixtures-records.jsonl
+          if-no-files-found: warn
+  score:
+    needs: execute
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: fixtures-records
+      - name: Score G1/G2/M0/G3/G4/G5 with pinned validator (no secret)
+        run: python tools/hs3_stage1_fixtures/run_fixtures.py score
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hs3-stage1-fixtures-results
+          path: fixtures-metrics.json
+          if-no-files-found: error
