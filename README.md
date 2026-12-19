@@ -6,6 +6,8 @@ It proposes contradictions, delivery risks and external critiques. Its current
 independently adjudicated raw-document result is poor: **0 TP, 6 FN, 4 FP**.
 It is not production-ready.
 
+> **Repository status note (2026-12-19):** This default branch now contains two distinct tracks: the earlier curated policy-analysis source derivative described below, and a later offline demo engine / Stage 1 pilot record set. The December 5 engineering update and the original 56-file derivative description below are historical descriptions, not a complete inventory or status report for the current tree. The demo analysis is still not production-ready. The Stage 1 revision-2 run completed 18 calls (GitHub Actions Run `50058492284`), reached 198/200 recorded attempts, and did not clear G3; all three stale Stage 1 model-call workflows are archived under [`docs/archive/workflows/`](docs/archive/workflows/). No further model call is authorised by this note.
+
 > **Latest engineering update (2026-12-05):** the review branch now includes a
 > bounded reliability and evaluation-integrity repair. The selected public
 > offline regression suite passes **322 tests** on Ubuntu / CPython 3.12.16.
