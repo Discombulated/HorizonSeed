@@ -43,41 +43,65 @@ not establish recovered recall, general semantic accuracy or deployment readines
 
 ## What the evidence says
 
+The available evidence is mixed. Historical replay results, raw-document
+evaluation, later offline repairs and the NDS live-pipeline runs measure
+different things. They should not be collapsed into a single accuracy claim.
+
 | Evaluation | Scope | Recorded result |
 | --- | --- | --- |
 | V4.2.1 | Replay of saved predictions against 80 abstracted claim-pair cases | TP 24, FN 0, FP 0, TN 56; precision/recall/F1 1.0 |
 | V4.3-R1 | Independently adjudicated raw-document evaluation; 3/3 cases completed | **TP 0, FN 6, FP 4; precision 0.0, recall 0.0, F1 0.0** |
 | V4.3-R2 attempt (2026-10-02) | All 26 API attempts returned HTTP 403; no usable model responses | **Not semantically evaluable; no valid recall result** |
+| NDS Run #26 | Live analysis of the National Defense Strategy PDF; 47 candidate cards | 2 final findings: one part-whole false positive and one weak burden-sharing hypothesis |
+| NDS Run #27 | Same canonical extracted-text source; 41 candidate cards | **0 final findings**; this is an observed output, not proof that the document contains no contradictions |
 
 V4.2.1 measures claim-pair replay, **not real-document recall** and not a fresh
 evaluation of this engine. Its historical producing source revision remains
-unverified. The three R1 cases completed operationally; their semantic result
-must not be explained away as an infrastructure failure.
+unverified. The R1 cases completed operationally; their semantic result must
+not be explained away as an infrastructure failure.
 
-Phase 3A/B subsequently reproduced and repaired the four demonstrated R1
+The NDS runs are engineering observations, not a scored benchmark. The two
+Run #26 findings were not established as true positives; Run #27's zero
+findings do not establish a true-negative result or reliable absence detection.
+The runs also differed in application revision and pipeline execution, so the
+difference between their outputs is not, by itself, a controlled measure of
+model or system improvement. Both used the same canonical legacy Poppler text
+extracted from the NDS PDF; that text has known layout limitations, including
+caption interleaving. The results do not establish performance on arbitrary
+policy documents.
+
+Phase 3A/B subsequently reproduced and repaired four demonstrated R1
 false-positive construction paths **offline**, with nearby valid numeric,
 delivery-risk and external-critique fixtures surviving. The repairs reject
 non-quantity numbers and overlapping/duplicate source assertions, retain
 category scope, and make invalid signal evidence terminal. Optional discovery
-tracing records more of the candidate and decision path.
+tracing records more of the candidate and decision path. These are regression
+results, not evidence of improved live-document precision.
 
-Subsequent canonical development localized candidates for all six R1 misses,
-which survived offline pipeline tests with stubbed model responses while the
-four saved FP paths remained rejected. Those later recall repairs are not yet
-part of this public source derivative and do not establish live recall improvement.
+Later canonical development localized candidates for all six R1 misses. Those
+candidates survived offline pipeline tests with stubbed model responses while
+the four saved FP paths remained rejected. That later recall work is not part of
+this public source derivative and does not establish live recall improvement.
 
 **R2 was attempted on 2026-10-02, but all 26 calls failed with HTTP 403.** Every
 case ended before discovery with no Pass-1 results. Its generated
-`0 TP / 6 FN / 0 FP` score is not a valid semantic result. Live recovery of the
-six misses remains unverified. A subsequent private canonical repair makes
+`0 TP / 6 FN / 0 FP` score is not a valid semantic result. Live recovery of
+the six misses remains unverified. A subsequent private canonical repair makes
 runtime validity fail closed before scoring; it is not included in this public
-source. Its initial bounded endpoint preflight stopped after one HTTP 403 response.
-After credential replacement, a fresh synthetic preflight returned usable HTTP
-200 responses from both configured models. The private deterministic suite now
-passes all 401 tests after two stale wording assertions were corrected; no
-production thresholds changed. This is endpoint-access and offline regression
-evidence, not a live recall result. No fresh live evaluation has run.
-The public synthetic tests do not reproduce the private corpus replay.
+source. Its initial bounded endpoint preflight stopped after one HTTP 403
+response. After credential replacement, a fresh synthetic preflight returned
+usable HTTP 200 responses from both configured models. The private
+deterministic suite recorded **401 passed, zero failed** after two stale
+wording assertions were corrected; no production thresholds changed. This is
+endpoint-access and offline regression evidence, not a live recall result. No
+fresh live evaluation has run. The public synthetic tests do not reproduce the
+private corpus replay.
+
+A later, separately authorized Pass 1 capture successfully extracted and froze
+a new context using the current source configuration. It is a new
+configuration, not a reproduction of Run #27's original context. It involved
+one model request and no Pass 2 calls. It is provenance and extraction evidence
+only, not a new NDS benchmark result or evidence of finding accuracy.
 
 [Evaluation methodology](docs/EVALUATION.md), [aggregate metrics](docs/aggregate_metrics.json)
 and [validation record](docs/VALIDATION.md) separate these claims and their limits.
