@@ -4,12 +4,15 @@ Honesty boundary (do not soften): the engine behind this API is an offline
 deterministic sentence selector + unvalidated heuristic pairing. Serving it
 over HTTP makes the *plumbing* production-shaped; it does not validate the
 analysis. Limitations are returned in every /analyse response and shown
-first in the UI. The optional local/open-model client
-(horizonseed_engine.model_client) is disabled by default and this server
-never calls it: /analyse always uses the offline selector, so by default
-this server makes no outbound network requests (no egress). It only
-listens, parses submitted documents in memory (PDFs via a local pdftotext
-subprocess on a private temp file), and replies.
+first in the UI. The optional local/open-model path
+(horizonseed_engine.model_client + model_extraction) is disabled by
+default (two opt-ins: HS_MODEL_ENABLED + HS_MODEL_EXTRACTION_ENABLED)
+and runs only for an authenticated ``model``-scope caller explicitly
+requesting options.extraction="model", identity-checked per call with
+a per-request budget. By default this server makes no outbound
+requests (no egress); it listens, parses submitted documents in
+memory (PDFs via a local pdftotext subprocess on a private temp
+file), and replies.
 
 Endpoints:
   GET  /          browser UI (limitations banner first)
@@ -20,17 +23,22 @@ Endpoints:
   POST /analyse   {documents:[{name, text | pdf_base64}], options:{...}}
                   Server filesystem paths are never accepted.
 
+Auth: multi-key with scopes (auth.py) -- HS_API_KEYS
+(id:secret:scope+scope;...), HS_API_KEYS_FILE (hash-only JSON), or
+legacy HS_API_KEY (id ``legacy``, admin scope). /analyse needs the
+``analyse`` scope; model extraction additionally needs ``model``.
+Every auth decision is audit-logged by key id (never the secret).
+Binding a non-loopback host with no keys fails startup unless
+HS_ALLOW_UNAUTHENTICATED=1 is set explicitly.
+
 Config is via environment (see docs/PRODUCTION.md): HS_HOST, HS_PORT,
-HS_API_KEY (when set, /analyse requires it; binding a non-loopback host
-without one fails startup unless HS_ALLOW_UNAUTHENTICATED=1 is set
-explicitly), HS_MAX_BODY_BYTES, HS_MAX_DOCUMENTS, HS_MAX_DOC_CHARS,
-HS_MAX_TOTAL_CHARS, HS_MAX_PDF_BYTES, HS_RATE_LIMIT_PER_MINUTE,
-HS_MAX_CONCURRENT, HS_MAX_CONNECTIONS, HS_LOG_LEVEL.
+HS_API_KEY/HS_API_KEYS/HS_API_KEYS_FILE, HS_MAX_BODY_BYTES,
+HS_MAX_DOCUMENTS, HS_MAX_DOC_CHARS, HS_MAX_TOTAL_CHARS,
+HS_MAX_PDF_BYTES, HS_RATE_LIMIT_PER_MINUTE, HS_MAX_CONCURRENT,
+HS_MAX_CONNECTIONS, HS_LOG_LEVEL, HS_MODEL_*.
 """
 import base64
 import binascii
-import hashlib
-import hmac
 import html
 import ipaddress
 import json
@@ -51,7 +59,11 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from . import __version__
 from .ingestion import (PdfExtractionTimeout, PdfOutputTooLarge,
                         document_from_pdf_bytes, document_from_text)
-from .model_client import ModelConfig
+from .auth import ApiKeyRecord, audit_record, authenticate, load_api_keys
+from .model_client import (ModelCallError, ModelClient,
+                           ModelClientDisabled, ModelConfig,
+                           ModelIdentityMismatch)
+from .model_extraction import ModelExtractor
 from .pipeline import LIMITATIONS, analyse_documents
 
 logger = logging.getLogger("horizonseed_engine.server")
@@ -102,9 +114,24 @@ class Config:
     max_connections: int = 64         # hard cap on handler threads
     allow_unauthenticated: bool = False
     log_level: str = "INFO"
-    # Optional local/open-model config; disabled by default and never
-    # invoked by this server (see model_client.py gates).
+    # Scoped API keys (auth.py). api_key above is the legacy single
+    # key, kept for compatibility; it becomes id "legacy" (admin).
+    api_keys: tuple = ()
+    # Optional local/open-model config; disabled by default, two
+    # opt-ins before /analyse may call it (see model_client.py).
     model: ModelConfig = field(default_factory=ModelConfig)
+
+    def __post_init__(self):
+        if self.api_key and not self.api_keys:
+            import hashlib as _hl
+            object.__setattr__(self, "api_keys", (ApiKeyRecord(
+                "legacy",
+                _hl.sha256(self.api_key.encode()).digest(),
+                frozenset({"admin"}), "legacy"),))
+
+    @property
+    def auth_configured(self):
+        return bool(self.api_keys)
 
     @classmethod
     def from_env(cls, env=None):
@@ -133,6 +160,7 @@ class Config:
             allow_unauthenticated=(env.get("HS_ALLOW_UNAUTHENTICATED") or "")
                 .strip().lower() in ("1", "true", "yes"),
             log_level=level,
+            api_keys=load_api_keys(env),
             model=ModelConfig.from_env(env),
         )
 
@@ -226,7 +254,7 @@ def parse_analyse_request(payload, config):
     options = payload.get("options") or {}
     if not isinstance(options, dict):
         raise ApiError(400, "invalid_request", "options must be an object.")
-    unknown_opts = set(options) - {"max_findings", "l_max"}
+    unknown_opts = set(options) - {"max_findings", "l_max", "extraction"}
     if unknown_opts:
         raise ApiError(400, "invalid_request",
                        f"Unknown option(s): {', '.join(sorted(unknown_opts))}.")
@@ -236,6 +264,11 @@ def parse_analyse_request(payload, config):
         raise ApiError(400, "invalid_request", "options.max_findings must be an integer 1-50.")
     if not _is_int(l_max) or not 50 <= l_max <= 2000:
         raise ApiError(400, "invalid_request", "options.l_max must be an integer 50-2000.")
+    extraction = options.get("extraction", "offline")
+    if extraction not in ("offline", "model"):
+        raise ApiError(400, "invalid_request",
+                       'options.extraction must be "offline" (default) '
+                       'or "model" (opt-in, model scope required).')
 
     docs, taken, total_chars = [], set(), 0
     # Whole-request PDF budget: per-document timeouts alone would let
@@ -326,7 +359,8 @@ def parse_analyse_request(payload, config):
             raise ApiError(413, "documents_too_large",
                            f"Total submitted text exceeds {config.max_total_chars} characters.")
         docs.append(doc)
-    return docs, {"max_findings": max_findings, "l_max": l_max}
+    return docs, {"max_findings": max_findings, "l_max": l_max,
+                  "extraction": extraction}
 
 
 def render_ui():
@@ -371,8 +405,8 @@ only, never stored) <input id="apikey" type="password" autocomplete="off"></labe
 <button id="sample" type="button">Load sample documents</button>
 <button id="download" type="button" disabled>Download result JSON</button></p>
 <p id="model-status" class="muted">Extraction: offline deterministic
-selector. Model client: disabled by default; this server makes no model
-calls.</p>
+selector by default. Model client: disabled by default (opt-in only,
+model scope required).</p>
 <p id="status" class="muted"></p><p id="error"></p>
 <div id="results"></div>
 <script>
@@ -492,7 +526,7 @@ fetch('/ready').then(r=>r.json()).then(r=>{
  document.getElementById('model-status').textContent=
   'Extraction: '+(m.extraction||'offline deterministic selector')+
   ' · model provider: '+(m.provider||'none')+
-  ' · model client enabled: '+(m.enabled?'yes (explicit caller only; /analyse stays offline)':'no')+
+  ' · model client enabled: '+(m.enabled?(m.extraction_enabled?'yes (opt-in per request, model scope)':'yes (explicit caller only; /analyse stays offline)'):'no')+
   ' · engine version '+(r.version||'');}).catch(()=>{});
 </script>
 <footer><p>HorizonSeed demo engine — candidate pairs for analyst review,
@@ -548,7 +582,7 @@ def openapi_document(config):
             "/version": {"get": {"summary": "Version + extraction mode"}},
             "/analyse": {"post": {
                 "summary": "Analyse submitted documents (in memory)",
-                "security": [{"bearerAuth": []}] if config.api_key else [],
+                "security": [{"bearerAuth": []}] if config.auth_configured else [],
                 "requestBody": {"required": True, "content": {
                     "application/json": {"schema": {
                         "type": "object", "required": ["documents"],
@@ -567,18 +601,34 @@ def openapi_document(config):
                                                  "minimum": 1, "maximum": 50},
                                 "l_max": {"type": "integer",
                                           "minimum": 50,
-                                          "maximum": 2000}}}}}}}}}},
+                                          "maximum": 2000},
+                                "extraction": {"type": "string",
+                                    "enum": ["offline", "model"],
+                                    "default": "offline",
+                                    "description": "model requires "
+                                        "server opt-in + model scope; "
+                                        "no silent fallback"}}}}}}}}}},
         },
         "components": {"securitySchemes": {"bearerAuth": {
             "type": "http", "scheme": "bearer",
-            "description": "HS_API_KEY, when configured"}}},
-        "x-horizonseed": {"demo_label": "demo, offline extractor, "
-                                        "heuristic pairing",
+            "description": "Scoped API key (analyse scope; model scope "
+                                "for options.extraction=model). "
+                                "HS_API_KEYS / HS_API_KEYS_FILE / "
+                                "legacy HS_API_KEY."}}},
+        "x-horizonseed": {"demo_label": "demo, offline extractor by "
+                                        "default, heuristic pairing",
+                          "auth": {"configured": config.auth_configured,
+                                   "key_count": len(config.api_keys),
+                                   "scopes": ["analyse", "model",
+                                              "admin"]},
                           "model": model},
     }
 
 
-def make_handler(config, limiter=None, semaphore=None):
+def make_handler(config, limiter=None, semaphore=None,
+                 model_transport=None):
+    # model_transport is injectable for tests (fake, no network);
+    # production uses ModelClient's default urllib transport.
     limiter = limiter or RateLimiter(config.rate_limit_per_minute)
     semaphore = semaphore or threading.BoundedSemaphore(config.max_concurrent)
 
@@ -645,22 +695,27 @@ def make_handler(config, limiter=None, semaphore=None):
                                          "request_id": request_id}},
                               "application/json", request_id, err.headers)
 
-        def _authorised(self):
-            if not config.api_key:
-                return True
-            if (len(self.headers.get_all("Authorization", [])) > 1
-                    or len(self.headers.get_all("X-API-Key", [])) > 1):
-                return False  # duplicate credential headers: ambiguous
+        def _authenticate(self):
+            """Return AuthResult. Duplicate credential headers are
+            ambiguous and rejected, even if one value is correct."""
+            duplicate = (len(self.headers.get_all("Authorization", [])) > 1
+                         or len(self.headers.get_all("X-API-Key", [])) > 1)
             supplied = ""
             auth = self.headers.get("Authorization", "")
             if auth.lower().startswith("bearer "):
                 supplied = auth[7:].strip()
             elif self.headers.get("X-API-Key"):
                 supplied = self.headers["X-API-Key"].strip()
-            # Compare digests so length differences do not short-circuit.
-            return hmac.compare_digest(
-                hashlib.sha256(supplied.encode()).digest(),
-                hashlib.sha256(config.api_key.encode()).digest())
+            return authenticate(config.api_keys, supplied,
+                                duplicate_headers=duplicate)
+
+        def _audit(self, result, request_id, required_scope, outcome):
+            _log("auth_audit", request_id=request_id,
+                 client_ip=(self.client_address[0]
+                            if self.client_address else None),
+                 **audit_record(result, route="/analyse",
+                                required_scope=required_scope,
+                                outcome=outcome))
 
         # -- routes -----------------------------------------------------
         def _handle(self):
@@ -682,7 +737,8 @@ def make_handler(config, limiter=None, semaphore=None):
                             "version": __version__,
                             "demo_label": "demo, offline extractor, "
                                           "heuristic pairing",
-                            "extraction_mode": "offline",
+                            "extraction_mode": ("model-opt-in" if config.model.extraction_enabled else "offline"),
+                            "auth_configured": config.auth_configured,
                             "model": config.model.public_status()},
                             "application/json", request_id)
                     elif path == "/openapi.json":
@@ -703,12 +759,17 @@ def make_handler(config, limiter=None, semaphore=None):
                                 "engine": "ok",
                                 "pdf_extraction": ("available" if shutil.which("pdftotext")
                                                    else "unavailable (pdftotext missing; text still works)"),
-                                "auth_configured": bool(config.api_key),
+                                "auth_configured": config.auth_configured,
+                                "auth_key_count": len(config.api_keys),
                                 "model_client": (
                                     "none (offline demo; no model calls)"
                                     if not config.model.enabled else
                                     "enabled for explicit caller use only; "
-                                    "/analyse remains offline"),
+                                    "/analyse remains offline"
+                                    if not config.model.extraction_enabled
+                                    else "extraction opt-in enabled; "
+                                    "model scope + per-request opt-in "
+                                    "required, identity-checked"),
                             },
                             "model": config.model.public_status()},
                             "application/json", request_id)
@@ -736,15 +797,40 @@ def make_handler(config, limiter=None, semaphore=None):
                  client_ip=self.client_address[0] if self.client_address else None)
 
         def _analyse(self, request_id):
-            allowed, retry = limiter.check(self.client_address[0])
+            result_auth = self._authenticate()
+            if config.auth_configured and not result_auth.authenticated:
+                self._audit(result_auth, request_id, "analyse", "rejected")
+                # Rate-limit unauthenticated attempts per IP too, so
+                # credential guessing is braked; the 401 is returned
+                # either way (no oracle for which limit tripped first
+                # beyond the documented 429).
+                allowed, retry = limiter.check(
+                    "ip:" + self.client_address[0])
+                if not allowed:
+                    raise ApiError(429, "rate_limited",
+                                   "Rate limit exceeded; retry later.",
+                                   {"Retry-After": str(retry)})
+                raise ApiError(401, "unauthorised",
+                               "A valid API key is required (Authorization: Bearer <key>).",
+                               {"WWW-Authenticate": "Bearer"})
+            if config.auth_configured and not result_auth.has_scope("analyse"):
+                self._audit(result_auth, request_id, "analyse",
+                            "forbidden_scope")
+                raise ApiError(403, "forbidden",
+                               "This API key lacks the 'analyse' scope.")
+            self._audit(result_auth, request_id, "analyse",
+                        "authenticated" if result_auth.authenticated
+                        else "unauthenticated_loopback")
+            # Per-key bucket when identified (a shared NAT/proxy IP no
+            # longer merges distinct clients); per-IP otherwise.
+            bucket = ("key:" + result_auth.key_id
+                      if result_auth.key_id
+                      else "ip:" + self.client_address[0])
+            allowed, retry = limiter.check(bucket)
             if not allowed:
                 raise ApiError(429, "rate_limited",
                                "Rate limit exceeded; retry later.",
                                {"Retry-After": str(retry)})
-            if not self._authorised():
-                raise ApiError(401, "unauthorised",
-                               "A valid API key is required (Authorization: Bearer <key>).",
-                               {"WWW-Authenticate": "Bearer"})
             if len(self.headers.get_all("Content-Type", [])) > 1:
                 raise ApiError(400, "invalid_request",
                                "Duplicate Content-Type headers.")
@@ -799,35 +885,96 @@ def make_handler(config, limiter=None, semaphore=None):
                     raise ApiError(400, "invalid_json",
                                    "Request body is not valid JSON.") from None
                 docs, options = parse_analyse_request(payload, config)
-                result = analyse_documents(docs, l_max=options["l_max"],
-                                           max_findings=options["max_findings"])
+                extractor = None
+                if options["extraction"] == "model":
+                    if not result_auth.has_scope("model"):
+                        self._audit(result_auth, request_id, "model",
+                                    "forbidden_scope")
+                        raise ApiError(
+                            403, "forbidden",
+                            "Model extraction requires an authenticated "
+                            "API key with the 'model' scope.")
+                    if not config.model.extraction_enabled:
+                        raise ApiError(
+                            503, "model_not_enabled",
+                            "Model extraction is not enabled on this "
+                            "server (HS_MODEL_ENABLED + "
+                            "HS_MODEL_EXTRACTION_ENABLED); no silent "
+                            "fallback to offline was performed.")
+                    extractor = ModelExtractor(
+                        ModelClient(config.model,
+                                    transport=model_transport),
+                        config.model.max_calls_per_request)
+                try:
+                    if extractor is None:
+                        result = analyse_documents(
+                            docs, l_max=options["l_max"],
+                            max_findings=options["max_findings"])
+                    else:
+                        result = analyse_documents(
+                            docs, l_max=options["l_max"],
+                            max_findings=options["max_findings"],
+                            extractor=extractor,
+                            extraction_mode="model")
+                except ModelIdentityMismatch:
+                    _log("model_identity_mismatch", level="warning",
+                         request_id=request_id,
+                         key_id=result_auth.key_id,
+                         requested_model=config.model.model_name,
+                         endpoint_host=config.model.endpoint_host)
+                    raise ApiError(
+                        502, "model_identity_mismatch",
+                        "The model endpoint reported a different model "
+                        "than the pinned HS_MODEL_NAME; content was "
+                        "discarded and no result was produced.") from None
+                except (ModelCallError, ModelClientDisabled):
+                    raise ApiError(
+                        502, "model_call_failed",
+                        "The local model call failed or returned "
+                        "unusable output; no result was produced and "
+                        "no offline fallback was performed.") from None
             finally:
                 semaphore.release()
+            records = extractor.identity_records if extractor else []
+            returned = sorted({r["returned_model"] for r in records
+                               if r.get("returned_model")})
             result["meta"] = {
                 "request_id": request_id,
                 "duration_ms": round((time.monotonic() - started) * 1000, 1),
                 "engine_version": __version__,
                 "documents_submitted": len(docs),
-                "extraction_mode": "offline",
-                # Model identity for this result: no model ran. If a
-                # future approved path ever calls one, this must carry
-                # requested AND returned model (identity_log_record).
+                "extraction_mode": options["extraction"],
+                "key_id": result_auth.key_id,
+                # Identity for THIS result: offline = no model ran;
+                # model = requested AND returned per call, exact match
+                # enforced before any content was used.
                 "model_identity": {
                     "provider": config.model.provider or "none",
                     "enabled": config.model.enabled,
+                    "extraction_enabled":
+                        config.model.extraction_enabled,
                     "requested_model": config.model.model_name or None,
-                    "returned_model": None,
-                    "identity_match": None,
-                    "calls_made": 0},
+                    "returned_model": (returned[0]
+                                       if len(returned) == 1 else None),
+                    "returned_models": returned,
+                    "identity_match": (all(r["identity_match"]
+                                           for r in records)
+                                       if records else None),
+                    "calls_made": len(records),
+                    "records": records},
             }
             _log("analyse", request_id=request_id, documents=len(docs),
                  total_chars=sum(len(d.text) for d in docs),
                  candidate_pairs=len(result["candidate_pairs"]),
-                 extraction_mode="offline",
+                 extraction_mode=options["extraction"],
+                 key_id=result_auth.key_id,
+                 scopes=sorted(result_auth.scopes),
                  model_provider=config.model.provider or "none",
                  model_enabled=config.model.enabled,
+                 model_extraction_enabled=config.model.extraction_enabled,
                  requested_model=config.model.model_name or None,
-                 returned_model=None, model_calls_made=0,
+                 returned_models=returned,
+                 model_calls_made=len(records),
                  duration_ms=result["meta"]["duration_ms"])
             return self._send(200, result, "application/json", request_id)
 
@@ -878,9 +1025,10 @@ class _BoundedServerV6(_BoundedServer):
     address_family = socket.AF_INET6
 
 
-def create_server(config):
+def create_server(config, model_transport=None):
     cls = _BoundedServerV6 if ":" in config.host else _BoundedServer
-    return cls((config.host, config.port), make_handler(config),
+    return cls((config.host, config.port),
+               make_handler(config, model_transport=model_transport),
                config.max_connections)
 
 
@@ -893,14 +1041,26 @@ def main(argv=None):
         print(f"configuration error: {exc}", file=sys.stderr)
         return 2
     logging.getLogger("horizonseed_engine").setLevel(config.log_level)
-    if (not config.api_key and not config.allow_unauthenticated
+    if (not config.auth_configured and not config.allow_unauthenticated
             and not is_loopback_host(config.host)):
-        print("configuration error: HS_API_KEY is not set and HS_HOST "
+        print("configuration error: no API keys configured "
+              "(HS_API_KEYS / HS_API_KEYS_FILE / HS_API_KEY) and HS_HOST "
               f"{config.host!r} is not loopback; refusing to serve "
-              "/analyse unauthenticated. Set HS_API_KEY, bind loopback, "
-              "or set HS_ALLOW_UNAUTHENTICATED=1 if a proxy/container "
-              "port mapping already restricts access to localhost.",
-              file=sys.stderr)
+              "/analyse unauthenticated. Configure scoped keys, bind "
+              "loopback, or set HS_ALLOW_UNAUTHENTICATED=1 if a "
+              "proxy/container port mapping already restricts access "
+              "to localhost.", file=sys.stderr)
+        return 2
+    if config.api_key and len(config.api_key) < 16 \
+            and not is_loopback_host(config.host):
+        # A short legacy key is an admin credential; warning-only is
+        # not enough once it is reachable off-host. Loopback dev use
+        # keeps working (startup warning below).
+        print("configuration error: legacy HS_API_KEY is shorter "
+              "than 16 characters and HS_HOST "
+              f"{config.host!r} is not loopback; refusing to serve "
+              "with a weak admin key. Use scoped HS_API_KEYS with "
+              "CSPRNG keys (openssl rand -hex 32).", file=sys.stderr)
         return 2
     try:
         server = create_server(config)
@@ -911,25 +1071,42 @@ def main(argv=None):
               f"{exc.strerror or exc}", file=sys.stderr)
         return 2
     host, port = server.server_address[:2]
-    if not config.api_key:
+    if not config.auth_configured:
         _log("startup_warning", level="warning",
-             message="HS_API_KEY is not set: /analyse is unauthenticated. "
-                     "Bind to localhost only or set HS_API_KEY before exposing.")
-    elif len(config.api_key) < 16:
+             message="No API keys configured: /analyse is "
+                     "unauthenticated (offline only; model extraction "
+                     "still requires a model-scope key). Bind to "
+                     "localhost only or configure HS_API_KEYS before "
+                     "exposing.")
+    elif config.api_key and len(config.api_key) < 16:
         _log("startup_warning", level="warning",
-             message="HS_API_KEY is shorter than 16 characters; use a "
-                     "CSPRNG-generated key (e.g. openssl rand -hex 32).")
+             message="Legacy HS_API_KEY is shorter than 16 characters; "
+                     "use scoped HS_API_KEYS with CSPRNG keys "
+                     "(e.g. openssl rand -hex 32).")
+    if any(r.source == "legacy" for r in config.api_keys):
+        _log("startup_warning", level="warning",
+             message="Legacy HS_API_KEY in use (id 'legacy', admin "
+                     "scope). Migrate to scoped HS_API_KEYS / "
+                     "HS_API_KEYS_FILE for per-client audit.")
     if config.model.enabled:
         _log("startup_warning", level="warning",
-             message="HS_MODEL_ENABLED=1: model client is enabled for "
-                     "explicit caller use only; /analyse remains offline "
-                     "and this server makes no model calls. Model: "
+             message="HS_MODEL_ENABLED=1: model "
                      f"{config.model.provider}/{config.model.model_name} "
-                     f"at {config.model.endpoint_host}.")
+                     f"at {config.model.endpoint_host}; extraction "
+                     + ("OPT-IN ENABLED (model scope + per-request "
+                        "options.extraction=model, budget "
+                        f"{config.model.max_calls_per_request}/request)"
+                        if config.model.extraction_enabled else
+                        "not wired into /analyse (explicit caller "
+                        "use only; /analyse remains offline)"))
     _log("startup", host=host, port=port, version=__version__,
-         auth_configured=bool(config.api_key),
+         auth_configured=config.auth_configured,
+         auth_key_ids=[r.key_id for r in config.api_keys],
+         auth_scopes={r.key_id: sorted(r.scopes)
+                      for r in config.api_keys},
          model_provider=config.model.provider or "none",
          model_enabled=config.model.enabled,
+         model_extraction_enabled=config.model.extraction_enabled,
          requested_model=config.model.model_name or None,
          model_endpoint_host=config.model.endpoint_host,
          rate_limit_per_minute=config.rate_limit_per_minute,

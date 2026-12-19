@@ -5,7 +5,7 @@ markers (form feeds from pdftotext, or form feeds in a text file). A
 canonical text with no form feeds -- e.g. the NDS canonical text -- has
 unknown pages; offsets are the locator, and no default "p.1" is invented.
 """
-import hashlib, os, re, subprocess, shutil, tempfile
+import hashlib, os, re, subprocess, shutil, tempfile, time
 from dataclasses import dataclass
 from pathlib import Path
 from .registries import WHITESPACE
@@ -26,6 +26,24 @@ class PdfExtractionTimeout(ValueError):
 
 def sha256_bytes(b): return hashlib.sha256(b).hexdigest()
 
+def extraction_quality(text):
+    """Garbled-glyph census for provenance. Ingestion never rewrites
+    the text (offsets and hashes must stay those of the source);
+    replacement/private-use/control glyphs are counted here and the
+    quote-level evidence guard rejects any quote carrying them."""
+    counts = {"replacement_chars": 0, "private_use_chars": 0,
+              "control_chars": 0}
+    for c in text:
+        o = ord(c)
+        if o == 0xFFFD:
+            counts["replacement_chars"] += 1
+        elif 0xE000 <= o <= 0xF8FF:
+            counts["private_use_chars"] += 1
+        elif (o < 0x20 and c not in "\t\n\r\f\x07\x08") or 0x7F <= o <= 0x9F:
+            counts["control_chars"] += 1
+    counts["garbled_chars"] = sum(counts.values())
+    return counts
+
 @dataclass
 class Document:
     doc_id: str; title: str; source_path: str; version: str
@@ -43,7 +61,8 @@ class Document:
                 "pages": len(self.page_starts) if self.has_page_markers else None,
                 "page_markers": self.has_page_markers,
                 "page_note": (None if self.has_page_markers else
-                              "unknown: source text has no page markers; use offsets")}
+                              "unknown: source text has no page markers; use offsets"),
+                "extraction_quality": extraction_quality(self.text)}
     def page_of(self, offset):
         """1-based page, or None when the source has no page markers."""
         if not self.has_page_markers:
@@ -71,34 +90,44 @@ def _run_pdftotext(path, timeout=PDF_TIMEOUT_SECONDS,
                    max_output_bytes=PDF_MAX_OUTPUT_BYTES):
     """pdftotext -layout, output to a private temp file. Argv list only
     (no shell), hard timeout, stderr discarded (it can echo client file
-    details), output size capped: over-cap output is rejected without
-    being read into memory. Note the temp file itself can grow until the
-    timeout fires; the container's small /tmp tmpfs bounds that in the
-    compose deployment (see docs/PRODUCTION.md)."""
+    details), output size capped: the temp file is polled while
+    pdftotext runs and the process is killed as soon as output exceeds
+    the cap, so a crafted PDF cannot fill the disk before the timeout
+    (the compose deployment's small /tmp tmpfs is a second bound)."""
     if not shutil.which("pdftotext"):
         raise RuntimeError("pdftotext (poppler-utils) not available")
+    # A local path beginning with "-" would be parsed as a pdftotext
+    # option; "./-name" names the same file unambiguously.
+    pdf_arg = str(path)
+    if pdf_arg.startswith("-"):
+        pdf_arg = "./" + pdf_arg
     fd, out_path = tempfile.mkstemp(prefix="hs-pdf-out-", suffix=".txt")
     try:
         with os.fdopen(fd, "wb") as out_fh:
-            try:
-                proc = subprocess.run(
-                    ["pdftotext", "-layout", "-enc", "UTF-8", str(path), "-"],
-                    stdout=out_fh, stderr=subprocess.DEVNULL, timeout=timeout)
-            except subprocess.TimeoutExpired:
-                raise PdfExtractionTimeout(
-                    "PDF text extraction timed out") from None
+            proc = subprocess.Popen(
+                ["pdftotext", "-layout", "-enc", "UTF-8", pdf_arg, "-"],
+                stdout=out_fh, stderr=subprocess.DEVNULL)
+            deadline = time.monotonic() + timeout
+            while True:
+                try:
+                    proc.wait(timeout=0.05)
+                    break
+                except subprocess.TimeoutExpired:
+                    pass
+                if os.path.getsize(out_path) > max_output_bytes:
+                    proc.kill(); proc.wait()
+                    raise PdfOutputTooLarge(
+                        f"extracted PDF text exceeds "
+                        f"{max_output_bytes} bytes")
+                if time.monotonic() >= deadline:
+                    proc.kill(); proc.wait()
+                    raise PdfExtractionTimeout(
+                        "PDF text extraction timed out")
         if os.path.getsize(out_path) > max_output_bytes:
             raise PdfOutputTooLarge(
                 f"extracted PDF text exceeds {max_output_bytes} bytes")
         with open(out_path, "rb") as fh:
             data = fh.read(max_output_bytes + 1)
-        if not data and getattr(proc, "stdout", None):
-            # pdftotext builds/wrappers that write to stdout despite the
-            # redirect target above; bounded by the same cap.
-            data = proc.stdout[:max_output_bytes + 1]
-            if len(data) > max_output_bytes:
-                raise PdfOutputTooLarge(
-                    f"extracted PDF text exceeds {max_output_bytes} bytes")
     finally:
         try:
             os.unlink(out_path)
@@ -188,13 +217,16 @@ def document_from_pdf_bytes(name, data, taken=None, version="submitted",
     return _document_from_pdf_text(_doc_id(clean, taken), clean,
                                    f"<submitted:{clean}>", version, out)
 
-def _snap(text, p):
+def _snap(text, p, floor=0):
     if p >= len(text):
         return len(text)
     if p <= 0:
         return 0
     q = p
-    while q > 0 and text[q - 1] not in WHITESPACE:
+    # Bounded scan: never search before floor (the chunk window), so
+    # whitespace-free text is linear, not quadratic. Returning floor
+    # signals the caller to hard-cut.
+    while q > floor and text[q - 1] not in WHITESPACE:
         q -= 1
     return q
 
@@ -209,14 +241,17 @@ def chunk_document(doc, size=4000, overlap=800):
     boundaries are exactly the historical snap rule, so chunk hashes for
     ordinary documents are unchanged.
     """
-    if size <= 0 or not 0 <= overlap < size:
-        raise ValueError("chunk size must be > 0 and 0 <= overlap < size")
+    if (isinstance(size, bool) or isinstance(overlap, bool)
+            or not isinstance(size, int) or not isinstance(overlap, int)
+            or size <= 0 or not 0 <= overlap < size):
+        raise ValueError("chunk size/overlap must be ints with "
+                         "size > 0 and 0 <= overlap < size")
     text = doc.text; chunks = []; start = 0
     while True:
         if start + size >= len(text):
             end = len(text)
         else:
-            end = _snap(text, start + size)
+            end = _snap(text, start + size, floor=start)
             if end <= start:  # no whitespace in window: hard cut
                 end = start + size
         chunks.append({"id": len(chunks), "doc_id": doc.doc_id, "start": start, "end": end,
@@ -225,7 +260,7 @@ def chunk_document(doc, size=4000, overlap=800):
             "page_end": doc.page_of(max(start, end - 1))})
         if end >= len(text):
             break
-        nxt = _snap(text, end - overlap)
+        nxt = _snap(text, end - overlap, floor=start)
         # Overlap must still move forward; if a huge token defeats the
         # snap, continue from the previous end (no gap, no overlap).
         start = nxt if nxt > start else end

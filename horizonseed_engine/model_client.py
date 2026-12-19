@@ -1,22 +1,23 @@
 """Optional local / open-model client (Ollama or OpenAI-compatible).
 
-DISABLED BY DEFAULT. Nothing in the demo pipeline or HTTP server calls
-this module's network path: ``POST /analyse`` always uses the offline
-deterministic selector. This module exists so that a future, separately
-owner-approved integration has a reviewed, fail-closed starting point
-instead of an ad-hoc provider call -- and so model-identity logging is
-defined and tested before any call is ever made.
+DISABLED BY DEFAULT. ``POST /analyse`` uses the offline deterministic
+selector unless every opt-in gate below holds AND the authenticated
+caller (``model`` scope) explicitly requests
+``options.extraction="model"`` for that request. There is no silent
+fallback in either direction.
 
-Gates (all must hold before a call can happen):
+Gates (all must hold before a server model call can happen):
   1. ``HS_MODEL_ENABLED=1`` explicitly (default: disabled).
-  2. ``HS_MODEL_PROVIDER=ollama`` or ``openai-compatible``.
-  3. ``HS_MODEL_NAME`` set to the exact model id to pin.
-  4. Endpoint is loopback, or ``HS_MODEL_ALLOW_REMOTE=1`` is also set
+  2. ``HS_MODEL_EXTRACTION_ENABLED=1`` explicitly (default: disabled;
+     enabling the client alone does not wire it into /analyse).
+  3. ``HS_MODEL_PROVIDER=ollama`` or ``openai-compatible``.
+  4. ``HS_MODEL_NAME`` set to the exact model id to pin.
+  5. Endpoint is loopback, or ``HS_MODEL_ALLOW_REMOTE=1`` is also set
      (remote endpoints then require https). Plain http is loopback-only.
-  5. A caller explicitly invokes ``ModelClient.chat(...)``. The server
-     never does; wiring extraction to this client is a separate owner
-     decision (terms, consent, call budget, validator) -- see
-     docs/PRODUCTION.md "Local / open-model alternative".
+  6. Per-request call budget ``HS_MODEL_MAX_CALLS_PER_REQUEST``
+     (default 20) enforced before each call; output must parse as
+     strict JSON quotes and pass the deterministic validator
+     (model_extraction.py). See docs/PRODUCTION.md.
 
 Model identity: every response must report the exact pinned model id.
 A missing or different ``model`` field raises ``ModelIdentityMismatch``
@@ -37,6 +38,7 @@ model calls, in the test suite or by default at runtime.
 """
 import ipaddress
 import json
+import math
 import os
 import time
 import urllib.error
@@ -49,6 +51,10 @@ _DEFAULT_BASE_URLS = {
     "ollama": "http://127.0.0.1:11434",
     "openai-compatible": "http://127.0.0.1:11434/v1",
 }
+# Hard cap on a model endpoint response body. 20 quotes of <=500 chars
+# plus envelope is far below this; an endpoint streaming unbounded
+# bytes must not be able to exhaust server memory.
+MAX_RESPONSE_BYTES = 4 * 1024 * 1024
 
 
 class ModelClientDisabled(RuntimeError):
@@ -85,6 +91,8 @@ class ModelConfig:
     base_url: str = ""            # normalised, no trailing slash
     api_key: str = field(default="", repr=False)  # never logged/repr'd
     allow_remote: bool = False
+    extraction_enabled: bool = False
+    max_calls_per_request: int = 20
     timeout_seconds: float = 120.0
 
     @classmethod
@@ -113,10 +121,25 @@ class ModelConfig:
         if not 1 <= timeout <= 3600:
             raise ValueError(
                 f"HS_MODEL_TIMEOUT_SECONDS must be 1-3600, got {timeout}")
+        extraction_enabled = _truthy(
+            env.get("HS_MODEL_EXTRACTION_ENABLED"))
+        raw_max = (env.get("HS_MODEL_MAX_CALLS_PER_REQUEST") or "").strip()
+        try:
+            max_calls = int(raw_max) if raw_max else 20
+        except ValueError:
+            raise ValueError(
+                "HS_MODEL_MAX_CALLS_PER_REQUEST must be an integer, got "
+                f"{raw_max!r}") from None
+        if not 1 <= max_calls <= 200:
+            raise ValueError(
+                "HS_MODEL_MAX_CALLS_PER_REQUEST must be 1-200, got "
+                f"{max_calls}")
         cfg = cls(enabled=enabled, provider=provider,
                   model_name=model_name, base_url=base_url,
                   api_key=(env.get("HS_MODEL_API_KEY") or "").strip(),
-                  allow_remote=allow_remote, timeout_seconds=timeout)
+                  allow_remote=allow_remote, extraction_enabled=extraction_enabled,
+                  max_calls_per_request=max_calls,
+                  timeout_seconds=timeout)
         cfg.validate()
         return cfg
 
@@ -157,6 +180,31 @@ class ModelConfig:
                     "exact model id to pin (identity is checked per call)")
             if not self.base_url:
                 raise ValueError("HS_MODEL_ENABLED=1 requires a base URL")
+        if self.extraction_enabled and not self.enabled:
+            raise ValueError(
+                "HS_MODEL_EXTRACTION_ENABLED=1 requires "
+                "HS_MODEL_ENABLED=1 (two separate opt-ins; neither "
+                "implies the other)")
+        if isinstance(self.max_calls_per_request, bool) or not isinstance(
+                self.max_calls_per_request, int) or not (
+                1 <= self.max_calls_per_request <= 200):
+            raise ValueError(
+                "HS_MODEL_MAX_CALLS_PER_REQUEST must be an integer 1-200")
+        if isinstance(self.timeout_seconds, bool) or not isinstance(
+                self.timeout_seconds, (int, float)) or not math.isfinite(
+                self.timeout_seconds) or not (
+                1 <= self.timeout_seconds <= 3600):
+            raise ValueError(
+                "HS_MODEL_TIMEOUT_SECONDS must be a finite number "
+                "1-3600")
+        if any(c.isspace() or ord(c) < 0x20 or ord(c) == 0x7f
+               for c in self.api_key):
+            # The key goes into an Authorization header; whitespace /
+            # control characters are a header-injection attempt or a
+            # paste error. Never echo the key in the error.
+            raise ValueError(
+                "HS_MODEL_API_KEY must not contain whitespace or "
+                "control characters")
         if len(self.model_name) > 200 or any(
                 c.isspace() for c in self.model_name):
             raise ValueError("HS_MODEL_NAME must be a single model id")
@@ -169,29 +217,42 @@ class ModelConfig:
 
     def public_status(self):
         """Safe for /ready and startup logs: no key, no full URL."""
-        if not self.provider and not self.enabled:
-            return {"provider": "none", "enabled": False,
-                    "extraction": "offline deterministic selector",
-                    "model_name": None, "identity_logging": True,
-                    "calls_made_by_server": 0}
-        return {"provider": self.provider or "none",
+        extraction = ("local model (opt-in per request, model scope)"
+                      if self.extraction_enabled
+                      else "offline deterministic selector")
+        base = {"provider": self.provider or "none",
                 "enabled": self.enabled,
-                "extraction": "offline deterministic selector",
+                "extraction_enabled": self.extraction_enabled,
+                "extraction": extraction,
                 "model_name": self.model_name or None,
+                "identity_logging": True,
+                "max_calls_per_request": self.max_calls_per_request}
+        if not self.provider and not self.enabled:
+            return base
+        return {**base,
                 "endpoint_host": self.endpoint_host,
                 "allow_remote": self.allow_remote,
-                "identity_logging": True,
-                "calls_made_by_server": 0,
                 "note": ("configured but disabled; server makes no model "
                          "calls" if not self.enabled else
                          "enabled for explicit caller use only; "
-                         "/analyse remains offline")}
+                         "/analyse remains offline"
+                         if not self.extraction_enabled else
+                         "extraction opt-in enabled; /analyse uses the "
+                         "model only for authenticated model-scope "
+                         "requests naming options.extraction=model")}
 
 
 def identity_log_record(config, returned_model, *, http_status=None,
                         duration_ms=None, finish_reason=None, usage=None):
     """Operational metadata only. Never include prompts, document text,
     response content, or the API key in a log record."""
+    # returned_model is untrusted endpoint output headed for logs and
+    # API responses: keep it only if it is a plausible model id, so a
+    # hostile/broken endpoint cannot inject log lines or megabytes.
+    if not isinstance(returned_model, str) or len(returned_model) > 200 \
+            or any(c.isspace() or ord(c) < 0x20 or ord(c) == 0x7f
+                   for c in returned_model):
+        returned_model = None
     record = {
         "event": "model_call",
         "provider": config.provider or "none",
@@ -213,16 +274,38 @@ def identity_log_record(config, returned_model, *, http_status=None,
                            ("prompt_tokens", "completion_tokens",
                             "total_tokens", "prompt_eval_count",
                             "eval_count")
-                           if isinstance(usage.get(k), int)}
+                           if isinstance(usage.get(k), int)
+                           and not isinstance(usage.get(k), bool)}
     return record
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Refuse redirects. urllib would otherwise follow a 30x from the
+    pinned (loopback/approved) endpoint to an arbitrary host --
+    defeating the endpoint pin and potentially forwarding the
+    Authorization header. A redirecting model endpoint is a
+    misconfiguration; fail closed instead of following it."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise ModelCallError(
+            f"model endpoint returned HTTP {code} redirect; "
+            "redirects are not followed (pin the final base URL)")
 
 
 def _default_transport(url, body_bytes, headers, timeout):
     request = urllib.request.Request(url, data=body_bytes, method="POST",
                                      headers=headers)
+    opener = urllib.request.build_opener(_NoRedirect)
     try:
-        with urllib.request.urlopen(request, timeout=timeout) as resp:
-            return resp.status, resp.read()
+        with opener.open(request, timeout=timeout) as resp:
+            body = resp.read(MAX_RESPONSE_BYTES + 1)
+            if len(body) > MAX_RESPONSE_BYTES:
+                raise ModelCallError(
+                    "model endpoint response exceeds "
+                    f"{MAX_RESPONSE_BYTES} bytes; discarded")
+            return resp.status, body
+    except ModelCallError:
+        raise
     except urllib.error.HTTPError as exc:
         # Status only: error bodies can echo request content.
         raise ModelCallError(
@@ -268,7 +351,8 @@ class ModelClient:
         if not cfg.enabled:
             raise ModelClientDisabled(
                 "model client is disabled (HS_MODEL_ENABLED is not set); "
-                "the offline selector is the only extraction path")
+                "offline extraction is the default; model extraction needs "
+                "HS_MODEL_ENABLED=1 + HS_MODEL_EXTRACTION_ENABLED=1")
         if (not isinstance(messages, list) or not messages or any(
                 not isinstance(m, dict)
                 or m.get("role") not in ("system", "user", "assistant")
@@ -278,10 +362,18 @@ class ModelClient:
                 "messages must be a non-empty list of {role, content}")
         url, body, headers = self._request(messages)
         started = time.monotonic()
+        # Count the attempt BEFORE the transport runs: a failing
+        # endpoint must still consume the per-request call budget,
+        # otherwise failures are free and the budget is unenforceable.
+        self.calls_made += 1
         status, raw = self._transport(url, body, headers,
                                       cfg.timeout_seconds)
         duration_ms = (time.monotonic() - started) * 1000
-        self.calls_made += 1
+        if isinstance(raw, (bytes, bytearray)) and \
+                len(raw) > MAX_RESPONSE_BYTES:
+            raise ModelCallError(
+                "model endpoint response exceeds "
+                f"{MAX_RESPONSE_BYTES} bytes; discarded")
         if status != 200:
             record = identity_log_record(cfg, None, http_status=status,
                                          duration_ms=duration_ms)
@@ -316,9 +408,10 @@ class ModelClient:
         self.last_identity_record = record
         if not record["identity_match"]:
             raise ModelIdentityMismatch(
-                f"endpoint reported model {returned_model!r}, pinned "
-                f"HS_MODEL_NAME is {cfg.model_name!r}; content discarded, "
-                "do not report results under either name until resolved")
+                f"endpoint reported model {record['returned_model']!r}, "
+                f"pinned HS_MODEL_NAME is {cfg.model_name!r}; content "
+                "discarded, do not report results under either name "
+                "until resolved")
         if not isinstance(content, str) or not content:
             raise ModelCallError(
                 "model endpoint returned no message content "

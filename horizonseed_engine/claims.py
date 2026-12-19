@@ -25,6 +25,20 @@ opposite-polarity different-subject controls linked through generic
 keep/running stems. The fixes for those defects are in this module,
 extraction.py, pairing.py and verification.py; they are heuristics and
 remain UNVALIDATED until a v3 fresh held-out set is run.
+
+Claim-typing redesign (swarm team A, synthetic examples only; no tuning
+on any held-out/review document set): the old single ``context`` bucket
+hid three different non-pair-eligible speech acts, and bare modal cues
+labelled observations as commitments and explanations as constraints.
+``type_claim()`` is now the primary typing: commitment / target /
+constraint / observation / explanation / instrument / assumption /
+unknown (fail-closed), with actor, scope phrases, time scope and the
+rule basis recorded. ``Claim.kind`` carries the detailed kind, so
+pairing's complement table already fails closed on observation /
+explanation / unknown. ``classify()`` is a legacy shim mapping those
+three back to ``context`` for existing pools/tests; new code should
+use ``type_claim()``. No numeric confidence is emitted: a rule basis
+is auditable, an invented probability would not be.
 """
 import re
 from dataclasses import dataclass, field, asdict
@@ -55,16 +69,17 @@ from dataclasses import dataclass, field, asdict
 # maintaining something under an existing agreement stays a commitment.
 KINDS = {
  "constraint": r"\b(limited to|(?:is|are|remains?|stays?) limited|capped(?: at)?|cap of|unavoidable|waiting lists?|(?:drops|dropping|dropped) beneath|shortages?(?: of)?|insufficient|cannot|can not|unable to|constraint|bottleneck|ceiling|maximum|only \d|not enough|lack of|unavailable|not available|shortfall|scarce|scarcity|below (?:the )?(?:required|standard|target|needed)|delayed until|(?:beyond|out of) reach|overstretched|understaffed|short-staffed|unfilled (?:vacancies|posts|roles)|vacancies (?:remain|are|stay) unfilled|(?:falls|falling|fell|fallen|drops|dropping|dropped|is|are|was|were|remains?|stays?) below (?:the )?(?:agreed|published|promised|committed|expected|planned|required) (?:level|standard|target)|(?:growing|rising|persistent|severe) backlogs?|backlogs? (?:mean|means|delay|delays|prevent|prevents|block|blocks|leave|leaves|persist|persists|remain|remains|grow|grows|rise|rises))\b",
- "target": r"\b(targets? (?:is|for|of|to|by 20\d\d)|aims?|aiming|achieves?|(?<!beyond )(?<!out of )reach(?:es|ed)?|goals?|ambitions?|independence by|objective is|self-reliance|self-sufficiency|objective for|should (?:meet|reach) (?:the )?standard|full coverage|seeks? to|intends? to)\b",
- "instrument": r"\b(invest(?:s|ed|ing)?|funds|funded|funding|procure[sd]?|procuring|(?<!nation )(?:build|builds|building(?! on\b))|built|establish(?:es|ed|ing)?|subsid\w*|grants?(?: for| to)?|allocat\w*|appropriat\w*|financ\w*|(?:launch|introduc|establish)\w* (?:a |the |new )?(?:programme|program|policy|scheme|fund|initiative)|(?:new |additional |further )?(?:contracts?|framework agreements?|agreements?) (?:will |shall |to )?(?:expand|increase|deliver|provide|fund|support|add|create|build|supply|extend)|(?:expand\w*|increas\w*|deliver\w*|provid\w*|add\w*|creat\w*|build\w*|suppl\w*|fund\w*|extend\w*) [^.]{0,60}?\b(?:under|through|via) (?:a |the |new )?(?:framework )?(?:agreement|contract)s?|(?:sign\w*|award\w*|let|letting) (?:a |the |new )?(?:framework )?(?:contracts?|agreements?) to)\b",
+ "target": r"\b(targets? (?:is|for|of|to|by 20\d\d)|aims?|aiming|achieves? [^.]{0,50}?\bby 20\d\d|achieves? (?:a |an |the )?(?:\w+ ){0,3}?(?:independence|self-sufficiency|balance|coverage|readiness)|(?<!beyond )(?<!out of )reach(?:es|ed)?|goals? (?:is|for|of|to)|ambitions? (?:is|for|of|to)|independence by|objective is|self-reliance|self-sufficiency|objective for|should (?:meet|reach) (?:the )?standard|full coverage|seeks? to|intends? to)\b",
+ "instrument": r"\b(reinvest(?:s|ed|ing)?|invest(?:s|ed|ing)?|funds|funded|funding|procure[sd]?|procuring|(?<!nation )(?<!nation-)(?:build|builds|building(?! on\b))|built|establish(?:es|ed|ing)?(?!\s+(?:a\s+|the\s+)?(?:position|presence|dominance|deterrence|balance|conditions|credibility|superiority)\b)|subsid\w*|grants?(?: for| to)?|allocat\w*|appropriat\w*|financ\w*|(?:launch|introduc|establish|creat)\w* (?:a |the |new )?(?:programme|program|policy|scheme|fund|initiative|tax credit|levy|charge|subsid\w*|grant scheme|loan scheme|guarantee scheme)|(?:new |a |the )?(?:levy|tax|charge|fund|scheme) (?:will |shall )?(?:fund|finance|pay for)|(?:programme|program|scheme|policy|fund|levy) is (?:designed|intended) to|(?:new |additional |further )?(?:contracts?|framework agreements?|agreements?) (?:will |shall |to )?(?:expand|increase|deliver|provide|fund|support|add|create|build|supply|extend)|(?:expand\w*|increas\w*|deliver\w*|provid\w*|add\w*|creat\w*|build\w*|suppl\w*|fund\w*|extend\w*) [^.]{0,60}?\b(?:under|through|via) (?:a |the |new )?(?:framework )?(?:agreement|contract)s?|(?:sign\w*|award\w*|let|letting) (?:a |the |new )?(?:framework )?(?:contracts?|agreements?) to)\b",
  "assumption": r"\b(assumes?|assumed|expects?|forecasts?|projects?|projected|anticipates?|anticipated|predicts?|predicted|likely to)\b",
- "commitment": r"\b(will|must|shall|commits?|committed|pledges?|pledged|ensures?|delivers?|promises?|promised|vows?|undertakes?|guarantee[sd]?|guaranteeing|upholds?|upholding|assures?|never (?:fall|drop|dip) below)\b",
+ "commitment": r"\b(will|must|shall|commits?|committed|pledges?|pledged|ensures?|delivers?|promises?|promised|vows?|undertakes?|guarantee[sd]?|guaranteeing|upholds?|upholding|assures?|never (?:fall|drop|dip) below|prioriti[sz](?:e|es|ed|ing)|stands? ready|laser-focused|direct(?:s|ing) [^.]{0,40}? to|(?:does|do) not (?:neglect|demand|require|seek|intend)|opportunity (?:now )?to|taking the lead|prudent [^.]{0,80}?prepared)\b",
 }
+_KINDS_RX = {k: re.compile(v, re.I) for k, v in KINDS.items()}
 HISTORICAL = re.compile(
     r"\b(last administration|previous administration|prior administration|"
     r"effectively encouraged|free-ride|free ride|had previously|in the past|"
     r"formerly (?:limited|dependent|constrained)|previous administrations|"
-    r"past leaders|for too long|decades of [^.]{0,60}?(?:subsid\w*|depend\w*)|"
+    r"past leaders|for too long|predecessors (?:recognized|recognised|understood|believed)|as early as the \d|(?:meets with|render\w* honors|pictured|salutes? during) [^.]{0,60}?(?:world war|veterans|ceremony|memorial)|decades of [^.]{0,60}?(?:subsid\w*|depend\w*)|"
     r"have been content to let|had spent [^.]{0,40}?invest\w*|"
     r"spent recent decades investing)\b", re.I)
 # A limitation that the quote itself says has ended is not a present
@@ -137,7 +152,7 @@ DEPENDENCY_CONSTRAINT = re.compile(
     r"(?:dib|defen[cs]e industrial base|industrial base|industry|"
     r"supply chain|single (?:supplier|source|plant|facility))\b|"
     r"\b(?:readiness|capability|options|forces?) [^.]{0,60}?linked to "
-    r"(?:the )?\w+(?:'s|’s)? ability to\b", re.I)
+    r"[^.]{0,40}?ability to\b", re.I)
 # Timeline constraint: a shortfall that persists/remains, output below the
 # required standard, or capability unavailable until a year. "Will remain
 # below standard until 2031" and "specialist shortages will persist" were
@@ -504,6 +519,12 @@ class Claim:
     years: list = field(default_factory=list)
     polarity: str = "positive"
     actor: str | None = None
+    # Detailed-typing attributes (type_claim); defaults keep positional
+    # construction in older tests/callers working.
+    scope: list = field(default_factory=list)
+    time_scope: dict = field(default_factory=dict)
+    typing_basis: str = ""
+    typing_cues: list = field(default_factory=list)
     def to_dict(self): return asdict(self)
 
 # Hypothetical conditional limitation + fallback pledge ("if partners
@@ -521,13 +542,49 @@ _WILL_NOUN = re.compile(r"\b(?:has|have|had) the will to\b", re.I)
 # will require mobilisation", "will make up half the economy") are
 # assumptions, not speaker commitments. Action arrangements ("allies
 # will take the lead") stay commitments.
+# An adverb may intervene ("will therefore require leadership from
+# allies"); without the slot that forecast classified commitment.
+# "will set the conditions for lasting peace" (inanimate subject, no
+# speaker modal) forecasts an effect, likewise a third party that
+# "will do so" out of its own interests -- an anaphoric prediction,
+# unlike a stated arrangement ("allies will take the lead").
 _STATIVE_FORECAST = re.compile(
-    r"\bwill (?:remain|persist|be (?:essential|vital|critical|able)|"
-    r"require|entail|make up|try again|continue to (?:pose|threaten))\b|"
-    r"\bwill soon make up\b|\bpossibility that they will\b", re.I)
+    r"\bwill (?:\w+ly |therefore |also |soon )?"
+    r"(?:remain|persist|be (?:essential|vital|critical|able)|"
+    r"require|entail|make up|try again|set the conditions|"
+    r"continue to (?:pose|threaten))\b|"
+    r"\bpossibility that they will\b|"
+    r"\b(?:allies|partners|they) will do so\b", re.I)
+# Speaker modal, including dashed parentheticals ("we must—and
+# will—prioritize"): a main-clause speaker pledge overrides a stative
+# subordinate clause ("although we will remain engaged, we must...").
 _SPEAKER_WILL = re.compile(
-    r"\b(?:we|the department|the united states|dow|america) "
-    r"(?:will|shall)\b", re.I)
+    r"\b(?:we|the department(?: of war)?|the united states|dow|america)"
+    r"(?:\s*(?:\u2014|-)\s*(?:and\s*(?:\u2014|-)\s*)?|\s+)"
+    r"(?:will|shall|must)\b|"
+    r"\bwe at [^.]{0,40}?\b(?:will|shall|must)\b", re.I)
+# Explicit pledge verb: "have committed to raise spending ... invested
+# in capabilities" is the commitment, not the instrument it mentions.
+_EXPLICIT_PLEDGE = re.compile(
+    r"\b(?:have|has|had) (?:committed|pledged|promised) to\b|"
+    r"\bcommitted to \w+", re.I)
+# Purpose clause + mechanism list: "To achieve this, we will reinvest
+# ..., building out capacity; empowering ...; adopting ..." -- the
+# primary speech act is the mechanism, not the purpose. A sentence-
+# initial gerund mechanism list is the same act in fragment form.
+_PURPOSE_MECHANISM = re.compile(
+    r"^\W*to (?:achieve|do|meet|deliver|accomplish)\b[^,]{0,40},", re.I)
+_GERUND_MECHANISM_LIST = re.compile(
+    r"^\W*(?:building|expanding|adopting|empowering|investing|funding|"
+    r"clearing|modernising|modernizing)\b[^.;]{0,80};", re.I)
+# Impersonal principle, not a pledge: "It must practically correlate
+# ends, ways, and means" states a requirement on strategy itself.
+_IMPERSONAL_PRINCIPLE = re.compile(
+    r"^\W*it must (?:\w+ly )?(?:correlate|align|balance|reflect|match)\b",
+    re.I)
+_FINITE_OR_MODAL = re.compile(
+    r"\b(?:will|shall|must|is|are|was|were|has|have|does|do|can|cannot)\b",
+    re.I)
 
 # Scope-vs-breadth tension (prioritisation/limitation vs expansive
 # commitment over the same alliance/regional scope). Defined generically:
@@ -563,8 +620,89 @@ def scope_tension(quote_a, quote_b):
                 or (LIMITING_SCOPE.search(quote_b)
                     and EXPANSIVE_SCOPE.search(quote_a)))
 
+# Typed scope subtypes. Prioritisation alone is ordinary strategy and
+# simultaneous action alone is not a coverage obligation; pairing every
+# prioritise statement with every simultaneous statement floods the
+# candidate list with consistent pairs. Strong scope tension needs a
+# capacity-limiting subtype (limited support / primary responsibility
+# elsewhere, or an explicit refusal to backfill shortfalls) against a
+# coverage subtype (forces/balances in every/each region) or the
+# conditional unilateral fallback that undercuts a refusal to backfill.
+_COVERAGE_EXPANSIVE = re.compile(
+    r"\b(?:every (?:key )?region|each (?:key )?region|"
+    r"balances? of power in each|field the forces required [^.]{0,60}?"
+    r"every|in every (?:key )?region)\b", re.I)
+_FALLBACK_EXPANSIVE = re.compile(
+    r"\b(?:act decisively on our own|prepared to act [^.]{0,30}?on our own|"
+    r"act (?:alone|unilaterally)|on our own if)\b", re.I)
+_LIMITED_SUPPORT = re.compile(
+    r"\b(?:critical but (?:more )?limited|limited (?:support|role)|"
+    r"take primary responsibility|primary responsibility for their own)\b",
+    re.I)
+_REFUSAL_BACKFILL = re.compile(
+    r"\b(?:(?:not|nor will we|will not|won't) (?:make up for|compensate for) "
+    r"[^.]{0,40}?shortfalls?|neither [^.]{0,40}?duty [^.]{0,40}?"
+    r"act everywhere)\b", re.I)
+_SCOPE_MARKERS = (_COVERAGE_EXPANSIVE, _FALLBACK_EXPANSIVE,
+                  _LIMITED_SUPPORT, _REFUSAL_BACKFILL,
+                  re.compile(r"\bsimultaneous\w*\b", re.I),
+                  re.compile(r"\belsewhere\b", re.I),
+                  re.compile(r"\bfocus(?:es|ed)? on\b", re.I))
 
-def classify(quote):
+def scope_tension_strength(quote_a, quote_b):
+    """0 none, 1 weak (prioritise/simultaneous only), 2 moderate,
+    3 strong typed complement (coverage vs limited support, or
+    refusal-to-backfill vs conditional unilateral fallback)."""
+    if not scope_tension(quote_a, quote_b):
+        return 0
+    def has(pat, q):
+        return bool(pat.search(q))
+    strong = (
+        (has(_COVERAGE_EXPANSIVE, quote_a) and has(_LIMITED_SUPPORT, quote_b))
+        or (has(_COVERAGE_EXPANSIVE, quote_b) and has(_LIMITED_SUPPORT, quote_a))
+        or (has(_REFUSAL_BACKFILL, quote_a) and has(_FALLBACK_EXPANSIVE, quote_b))
+        or (has(_REFUSAL_BACKFILL, quote_b) and has(_FALLBACK_EXPANSIVE, quote_a)))
+    if strong:
+        return 3
+    moderate = (
+        (has(_COVERAGE_EXPANSIVE, quote_a) and has(_REFUSAL_BACKFILL, quote_b))
+        or (has(_COVERAGE_EXPANSIVE, quote_b) and has(_REFUSAL_BACKFILL, quote_a))
+        or (has(_FALLBACK_EXPANSIVE, quote_a) and has(_LIMITED_SUPPORT, quote_b))
+        or (has(_FALLBACK_EXPANSIVE, quote_b) and has(_LIMITED_SUPPORT, quote_a)))
+    return 2 if moderate else 1
+
+def scope_marker_count(quote):
+    """Explicit scope markers in a quote; richer statements are the
+    better-evidenced side of a scope pair when several candidates tie."""
+    return sum(1 for pat in _SCOPE_MARKERS if pat.search(quote))
+
+# Dependency + remedy is complementary, not tension: "depends on the
+# industrial base to produce" alongside "will bolster ... industrial
+# vendors/sustainment" is the response to the dependency. An expansive
+# scale ambition over the same base ("premier arsenal ... at scale,
+# rapidly, highest quality") is not a remedy and still tensions.
+_REMEDY_VERB = re.compile(
+    r"\b(?:bolster\w*|rebuild\w*|strengthen\w*|grow\w*|restore\w*|"
+    r"reinvigorat\w*|revitali[sz]\w*)\b", re.I)
+_SCALE_AMBITION = re.compile(
+    r"\b(?:at scale|premier|every (?:key )?region|simultaneous\w*|"
+    r"highest (?:levels? of )?quality|world's (?:premier|largest|leading))\b",
+    re.I)
+_DEPENDENCY_STATEMENT = re.compile(
+    r"\b(?:depend\w*|reliant|reliance|rely|relies) on\b", re.I)
+
+def dependency_remedy_pair(quote_a, quote_b):
+    """True if one quote states a dependency and the other is a remedy
+    directed at that base, with no expansive scale ambition."""
+    for dep, other in ((quote_a, quote_b), (quote_b, quote_a)):
+        if _DEPENDENCY_STATEMENT.search(dep) \
+                and _REMEDY_VERB.search(other) \
+                and not _SCALE_AMBITION.search(other):
+            return True
+    return False
+
+
+def _classify_cues(quote):
     if _HYPOTHETICAL.search(quote):
         return "commitment"
     if _WILL_NOUN.search(quote) and not _SPEAKER_WILL.search(quote):
@@ -572,7 +710,7 @@ def classify(quote):
     if HISTORICAL.search(quote) or is_resolved_constraint(quote) \
             or is_historical_resolved_limitation(quote):
         return "context"
-    if CAPABILITY.search(quote) and not re.search(KINDS["constraint"], quote, re.I):
+    if CAPABILITY.search(quote) and not _KINDS_RX["constraint"].search(quote):
         return "context"
     if DEPENDENCY_CONSTRAINT.search(quote) or TIMELINE_CONSTRAINT.search(quote):
         return "constraint"
@@ -588,25 +726,447 @@ def classify(quote):
             r"commit\w*)\b", quote, re.I):
         return "assumption"
     if _STATIVE_FORECAST.search(quote) and not _SPEAKER_WILL.search(quote) \
-            and not re.search(KINDS["target"], quote, re.I):
+            and not _KINDS_RX["target"].search(quote):
         return "assumption"
-    for kind, pat in KINDS.items():
-        if re.search(pat, quote, re.I):
+    if _EXPLICIT_PLEDGE.search(quote):
+        return "commitment"
+    if (_PURPOSE_MECHANISM.search(quote)
+            or _GERUND_MECHANISM_LIST.search(quote)) \
+            and _KINDS_RX["instrument"].search(quote):
+        return "instrument"
+    if _IMPERSONAL_PRINCIPLE.search(quote):
+        return "context"
+    # Lowercase fragment with no finite verb/modal ("partners to take
+    # primary responsibility ... with limited support") is a truncated
+    # copy, not a speech act of its own.
+    stripped = quote.lstrip()
+    if stripped and stripped[0].islower() \
+            and not _FINITE_OR_MODAL.search(quote):
+        return "context"
+    for kind, pat in _KINDS_RX.items():
+        if pat.search(quote):
             if kind == "commitment" and THIRD_PARTY_WILL.search(quote):
                 return "context"
             return kind
     return "context"
+
+# --- detailed claim typing (redesign) -------------------------------------
+# Speech-act gates run BEFORE the cue table: the main clause's act wins
+# over cue words in subordinate clauses. An explanation of a past outcome
+# stays an explanation even when its because-clause mentions a limitation;
+# a past attainment stays an observation even though "reached" is a target
+# cue; a forecast about beneficiaries/third parties is an assumption even
+# though it contains "will". Anything with no positive evidence of a
+# speech act is "unknown" (fail-closed), never a guessed commitment.
+CLAIM_KINDS = ("commitment", "target", "constraint", "observation",
+               "explanation", "instrument", "assumption", "unknown")
+# Kinds that must never be paired as one side of a tension. Pairing's
+# complement table already excludes them; this tuple is the explicit
+# interface for pairing/verification owners.
+NON_PAIRABLE_KINDS = ("observation", "explanation", "unknown")
+LEGACY_KIND = {"observation": "context", "explanation": "context",
+               "unknown": "context"}
+
+@dataclass
+class ClaimTyping:
+    kind: str
+    actor: str | None = None
+    scope: list = field(default_factory=list)
+    time_scope: dict = field(default_factory=dict)
+    basis: str = ""
+    cues: list = field(default_factory=list)
+    def to_dict(self): return asdict(self)
+
+_JUNK_REF = re.compile(
+    r"^\W*(?:table|figure|fig\.|chapter|section|annex|appendix|box|"
+    r"contents|list of (?:tables|figures))\b\s*[\dIVX]", re.I)
+_CROSS_REF = re.compile(
+    r"^\W*(?:see|refer to|for (?:further )?details,? see)\b[^.]{0,80}?"
+    r"\b(?:annex|appendix|table|figure|section|chapter|details)\b", re.I)
+_CAPTION_MARK = re.compile(
+    r"\b(?:pictured|shown (?:above|below)|photo(?:graph)? (?:shows|"
+    r"depicts)|render\w* honors|salutes? during|wreath-laying)\b", re.I)
+_EXPLANATION_MARK = re.compile(
+    r"\b(?:because|due to|owing to|as a result of|explained by|"
+    r"attributable to|driven by|caused by|reflects|reflected|"
+    r"led to|resulted (?:in|from)|arose (?:because|from)|thanks to)\b",
+    re.I)
+_PAST_OUTCOME = re.compile(
+    r"\b(?:rose|fell|increased|decreased|grew|declined|dropped|"
+    r"improved|worsened|occurred|arose|reached|stood|totalled|totaled|"
+    r"amounted|sent|reaped|neglected|spent|(?:published|reported|released|announced) (?:its|the|a|an)|"
+    r"has (?:risen|fallen|increased|decreased|grown|declined)|"
+    r"have (?:risen|fallen|increased|decreased|grown|declined))\b", re.I)
+_PAST_STATE = re.compile(
+    r"\b(?:was|were|had been)\b[^.]{0,40}?\b(?:limited|capped|set|"
+    r"built|funded|introduced|launched|established|closed|below|"
+    r"above|higher|lower)\b", re.I)
+# Past-tense mechanism verbs alone describe a past event, not a live
+# instrument ("the plant was built in 2020", "repairs were funded").
+# A launched/introduced programme/scheme/fund is the exception: the
+# mechanism itself is the claim, handled by the instrument cue table.
+_PAST_MECHANISM = re.compile(
+    r"\b(?:was|were|has been|have been) (?:built|funded|financed|"
+    r"procured|constructed)\b|\b(?:built|funded|financed) [^.]{0,40}?"
+    r"\bin (?:19|20)\d\d\b", re.I)
+_STATIVE_MEASURE = re.compile(
+    r"\b(?:is|are|stands?|stood|runs at|sits at|accounts? for|"
+    r"comprises?|consists? of|"
+    r"employs?|totals?|amounts? to|represents?)\b[^.]{0,50}?"
+    r"(?:(?!(?:19|20)\d\d\b)\d|percent|a third|a quarter|half|"
+    r"per cent)", re.I)
+_PASSIVE_SCHEDULED = re.compile(
+    r"\bwill be (?:published|reported|released|closed|held|announced|"
+    r"reviewed|issued)\b", re.I)
+_REPORTED_SPEECH = re.compile(
+    r"\b(?:said|says|stated|states|noted|notes|remarked|told)\b"
+    r"[^.]{0,60}?\b(?:will|would|must|shall)\b|"
+    r"\baccording to\b[^.]{0,60}?\bwill\b", re.I)
+_PLEDGE_VERB = re.compile(
+    r"\b(?:pledge[sd]?|pledged|commit(?:s|ted)?|promis\w+|vow\w*|"
+    r"guarantee[sd]?|undertakes?)\b", re.I)
+# Obligation imposed on generic regulated parties is a rule, not the
+# speaker's commitment and not (without a cap/prohibition) a stated
+# limitation: fail closed as unknown. A numeric cap inside such a rule
+# ("operators must not exceed 50 units") IS a constraint.
+_GENERIC_PARTY = (r"(?:applicants|operators|providers|households|"
+                  r"employers|landlords|tenants|drivers|passengers|"
+                  r"students|patients|residents|businesses|firms|"
+                  r"companies|users|customers|members)")
+_GENERIC_OBLIGATION = re.compile(
+    r"^\W*(?:most |all |the )?" + _GENERIC_PARTY +
+    r"\b[^.]{0,40}?\b(?:must|shall|are required to|is required to)\b",
+    re.I)
+_CAP_RULE = re.compile(
+    r"\b(?:must not|shall not|may not|not permitted to|prohibited from)\b"
+    r"[^.]{0,40}?\b(?:exceed|operate|run|emit|discharge)\b[^.]{0,30}?\d|"
+    r"\b(?:must not|shall not) exceed \d", re.I)
+# Beneficiary / inanimate-effect "will" forecasts an effect; it is not
+# the speaker pledging an action ("households will benefit", "the
+# policy will help families").
+_EFFECT_WILL = re.compile(
+    r"\bwill (?:benefit|help|face|experience|see|enjoy|suffer)\b", re.I)
+_FORECAST_SUBJECT_WILL = re.compile(
+    r"^\W*(?:adversaries|enemies|rivals|competitors|opponents|"
+    r"the threat|threats|demand|prices|costs|population|the market|"
+    r"technology|climate|the environment|households|families|"
+    r"consumers|voters)\b[^.]{0,60}?\bwill\b", re.I)
+_FORECAST_GOVERNS = re.compile(
+    r"\b(?:expects?|expected|anticipates?|forecasts?|projects?|"
+    r"predicts?|assumes?|assumed)\b[^.]{0,50}?\b(?:to|that)\b", re.I)
+_DESCRIPTIVE = re.compile(
+    r"\b(?:sets out|describes|outlines|presents|contains|includes|"
+    r"comprises|consists of|is|are|remains?|stands?)\b", re.I)
+_SPEAKER_PLEDGE = re.compile(
+    r"\b(?:we|the government|the department|the ministry|the agency|"
+    r"the authority|the state)\b[^.]{0,30}?"
+    r"\b(?:will|shall|must|pledge\w*|commit\w*|promise\w*)\b", re.I)
+
+def _is_junk(quote):
+    """Extraction junk: headings, table/figure pointers, captions,
+    numeric rows, cross-references, truncated fragments."""
+    q = quote.strip()
+    words = q.split()
+    if len(words) < 3:
+        return "too_short"
+    if _JUNK_REF.search(q) or _CROSS_REF.search(q):
+        return "document_pointer"
+    if _CAPTION_MARK.search(q):
+        return "caption"
+    if re.search(r"\.{3,}", q):
+        return "contents_line"
+    numeric = sum(1 for w in words
+                  if re.fullmatch(r"[\d,.\-%()]+", w))
+    alpha = sum(1 for w in words if re.search(r"[A-Za-z]{3,}", w))
+    if numeric >= 3 and numeric >= alpha:
+        return "numeric_row"
+    # Truncated fragment copied mid-sentence (gerund mechanism lists
+    # are a real speech act and are checked by the caller first).
+    if q[0].islower() and re.match(r"(?:and|but|or|which|that)\b", q):
+        return "fragment"
+    if q[0].islower() and not _FINITE_OR_MODAL.search(q):
+        return "fragment"
+    # Heading: short, no finite verb/modal, title-case or all-caps.
+    if len(words) <= 9 and not _FINITE_OR_MODAL.search(q) \
+            and not q.endswith((".", "!", "?")):
+        titled = sum(1 for w in words if w[:1].isupper())
+        if titled >= max(2, len(words) - 1):
+            return "heading"
+    return None
+
+_ACTOR_PATTERNS = [
+    # Speaker first person.
+    (re.compile(r"^\W*(we)\b", re.I), None),
+    (re.compile(r"\b(we)\b[^.]{0,30}?\b(?:will|shall|must)\b", re.I), None),
+    # Institution subject, optionally with a proper-name prefix
+    # ("The Harbour Board", "the ministry", "the rescue authority").
+    (re.compile(r"^\W*((?:[Tt]he )?(?:[\w'-]+ ){0,3}?"
+                r"(?:government|ministry|department|agency|authority|"
+                r"board|committee|council|commission|state|"
+                r"administration|office|service|force|bank|fund|"
+                r"programme|program|scheme))\b"), None),
+    # Forecaster / generic-party subject.
+    (re.compile(r"^\W*((?:[Tt]he )?(?:analysts|forecasters|officials|"
+                r"adversaries|enemies|rivals|allies|partners|"
+                r"households|families|operators|providers|"
+                r"applicants|employers|residents|consumers))\b", re.I),
+     None),
+    # Proper-name subject before a modal/pledge verb.
+    (re.compile(r"^\W*([A-Z][\w'-]+(?: [A-Z][\w'-]+){1,3})\b"
+                r"[^.]{0,40}?\b(?:will|shall|must|pledges?|commits?|"
+                r"aims?|targets?|guarantees?|is capable)\b"), None),
+    # Passive agent: "... will be delivered by the agency".
+    (re.compile(r"\bby ((?:the )?(?:[A-Z][\w'-]+ )?"
+                r"(?:government|ministry|department|agency|authority|"
+                r"board|committee|council|state))\b", re.I), None),
+]
+
+def extract_actor(quote):
+    """Verbatim actor phrase where the quote states one, else None.
+    Never inferred from document context: absence stays absence."""
+    for pat, _ in _ACTOR_PATTERNS:
+        m = pat.search(quote)
+        if m:
+            actor = m.group(1).strip()
+            # Sentence-initial capitalisation is not a proper name.
+            if actor.lower() in ("the", "a", "an", "this", "it"):
+                continue
+            return actor
+    return None
+
+_SCOPE_PATTERNS = [
+    re.compile(r"\b(?:in|across|throughout) every (?:key )?region\b", re.I),
+    re.compile(r"\b(?:nationwide|nationally|domestically|"
+               r"across the country|in every region|in each region)\b",
+               re.I),
+    re.compile(r"\b(?:in|across) (?:the )?(?:rural|urban|coastal|"
+               r"northern|southern|eastern|western|remote) "
+               r"(?:areas|regions|communities|districts)\b", re.I),
+    re.compile(r"\bfor (?:households|families|small businesses|"
+               r"patients|students|workers|residents|communities|"
+               r"allies|partners)\b", re.I),
+    # Capitalised place after in/across/throughout ("in Europe",
+    # "across the Indo-Pacific"); sentence-initial words excluded by
+    # requiring the preposition.
+    re.compile(r"\b(?:in|across|throughout) (?:the )?"
+               r"([A-Z][\w'-]+(?: [A-Z][\w'-]+){0,2})\b"),
+]
+
+def extract_scope(quote):
+    """Explicit scope phrases stated in the quote (verbatim, deduped).
+    Empty list means the quote states no scope -- not 'everywhere'."""
+    out = []
+    for pat in _SCOPE_PATTERNS:
+        for m in pat.finditer(quote):
+            phrase = m.group(0).strip()
+            # Skip a capitalised common noun that is really the next
+            # clause's subject after a year ("in 2028 The ...") --
+            # the place pattern requires a capitalised word directly
+            # after the preposition, so only filter known non-places.
+            if phrase.split()[-1].lower() in (
+                    "the", "a", "an", "this", "that", "it",
+                    "january", "february", "march", "april", "may",
+                    "june", "july", "august", "september", "october",
+                    "november", "december", "monday", "tuesday",
+                    "wednesday", "thursday", "friday", "saturday",
+                    "sunday"):
+                continue
+            if phrase not in out:
+                out.append(phrase)
+    return out
+
+_TIME_PHRASE = re.compile(
+    r"\b(?:by|before|until|through|from|in|during|after) "
+    r"(?:20\d\d|(?:january|february|march|april|may|june|july|august|"
+    r"september|october|november|december)(?: 20\d\d)?)\b|"
+    r"\b(?:last year|next year|this year|every (?:year|month|quarter|"
+    r"week)|per (?:year|month|week|day|annum)|over the (?:decade|"
+    r"coming years)|in recent years|for decades|within \d+ years)\b",
+    re.I)
+
+def extract_time_scope(quote):
+    """Stated time scope: years, deadline/lift years, period phrases,
+    and a coarse tense. Years alone do not say whether they are a
+    deadline, a reporting year or a lift year, so each role is only
+    filled where the quote's own preposition states it."""
+    years = [int(y) for y in YEAR.findall(quote)]
+    deadline = re.search(r"\b(?:by|before) (20\d\d)\b", quote, re.I)
+    until = re.search(r"\b(?:until|through) (20\d\d)\b", quote, re.I)
+    if _PAST_OUTCOME.search(quote) or HISTORICAL.search(quote) \
+            or re.search(r"\b(?:last year|in recent years|for decades|"
+                         r"formerly|previously)\b", quote, re.I):
+        tense = "past"
+    elif re.search(r"\b(?:will|shall|next year)\b", quote, re.I):
+        tense = "future"
+    elif re.search(r"\b(?:is|are|remains?|stands?)\b", quote, re.I):
+        tense = "present"
+    else:
+        tense = "unknown"
+    return {
+        "years": years,
+        "deadline_year": int(deadline.group(1)) if deadline else None,
+        "until_year": int(until.group(1)) if until else None,
+        "phrases": [m.group(0) for m in _TIME_PHRASE.finditer(quote)],
+        "tense": tense,
+    }
+
+def _type_kind(quote):
+    """(kind, basis, cues). Basis names the rule that decided; cues are
+    the verbatim matched phrases, so a label can be audited."""
+    def done(kind, basis, m=None):
+        return kind, basis, ([m.group(0)] if m else [])
+    # Gerund/purpose mechanism lists are fragments in form only.
+    if _GERUND_MECHANISM_LIST.search(quote) \
+            and _KINDS_RX["instrument"].search(quote):
+        return done("instrument", "gerund_mechanism_list",
+                    _GERUND_MECHANISM_LIST.search(quote))
+    junk = _is_junk(quote)
+    if junk:
+        return done("unknown", "extraction_junk:" + junk)
+    if _HYPOTHETICAL.search(quote):
+        return done("commitment", "conditional_fallback_pledge",
+                    _HYPOTHETICAL.search(quote))
+    # Explanation of a past/present outcome beats limitation vocabulary
+    # inside the causal clause. A present-tense ongoing state caused by
+    # a present limitation ("waiting lists grow because capacity is
+    # capped") is NOT demoted: the limitation is the live claim.
+    m = _EXPLANATION_MARK.search(quote)
+    if m and not _SPEAKER_PLEDGE.search(quote) \
+            and not re.search(r"\btarget (?:is|for)\b", quote, re.I):
+        before = quote[:m.start()]
+        explicit = re.search(
+            r"\b(?:explained by|reflects|reflected|due to|"
+            r"attributable to)\b", m.group(0), re.I)
+        outcome_noun = re.search(
+            r"\b(?:increase|decrease|rise|fall|shortfall|delay|growth|"
+            r"decline|change|gap)\b[^.]{0,40}$", before, re.I)
+        if _PAST_OUTCOME.search(before) or _PAST_STATE.search(before) \
+                or (explicit and (outcome_noun
+                                  or re.match(r"\W*(?:this|that|it)\b",
+                                              quote, re.I))):
+            return done("explanation", "causal_explanation_of_outcome", m)
+    if HISTORICAL.search(quote) or is_resolved_constraint(quote) \
+            or is_historical_resolved_limitation(quote):
+        return done("observation", "historical_or_resolved_state")
+    if _WILL_NOUN.search(quote) and not _SPEAKER_WILL.search(quote):
+        return done("observation", "will_as_noun_disposition",
+                    _WILL_NOUN.search(quote))
+    if CAPABILITY.search(quote) \
+            and not _KINDS_RX["constraint"].search(quote):
+        return done("observation", "capability_statement",
+                    CAPABILITY.search(quote))
+    # Reported speech: the embedded act is not the speaker's, unless a
+    # pledge verb is itself reported with its actor.
+    if _REPORTED_SPEECH.search(quote) and not _PLEDGE_VERB.search(quote):
+        return done("unknown", "reported_speech_unattributed_act",
+                    _REPORTED_SPEECH.search(quote))
+    # Past outcome / past state / past mechanism: observation, whatever
+    # target/instrument cue words it contains. Explicit pledges and
+    # present limitations in a separate clause are exempt.
+    if not _EXPLICIT_PLEDGE.search(quote) \
+            and not _SPEAKER_PLEDGE.search(quote):
+        m = _PAST_OUTCOME.search(quote) or _PAST_STATE.search(quote) \
+            or _PAST_MECHANISM.search(quote)
+        if m and not re.search(
+                r"\b(?:is|are|remains?|cannot|unable|limited to|"
+                r"capped at|shortages? (?:will|persist|remain))\b"
+                r"[^.]{0,40}?\b(?:now|currently|until 20\d\d)\b",
+                quote, re.I):
+            # A present limitation stated alongside a past event is
+            # still a constraint; a merely past limitation is not.
+            if _KINDS_RX["constraint"].search(quote) and re.search(
+                    r"\b(?:is|are|remains?|stays?)\b[^.]{0,30}?"
+                    r"\b(?:limited|capped|unavailable|insufficient|"
+                    r"overstretched|below)\b", quote, re.I):
+                pass
+            else:
+                return done("observation", "past_outcome_or_state", m)
+    m = _STATIVE_MEASURE.search(quote)
+    if m and not _KINDS_RX["constraint"].search(quote) \
+            and not re.search(r"\b(?:targets?|goals?|aims?|ambitions?|"
+                              r"objectives?)\b", quote, re.I):
+        return done("observation", "present_stative_measurement", m)
+    if _PASSIVE_SCHEDULED.search(quote):
+        return done("observation", "passive_scheduled_event",
+                    _PASSIVE_SCHEDULED.search(quote))
+    if _CAP_RULE.search(quote):
+        return done("constraint", "numeric_cap_rule",
+                    _CAP_RULE.search(quote))
+    if _GENERIC_OBLIGATION.search(quote) \
+            and not _SPEAKER_PLEDGE.search(quote):
+        return done("unknown", "obligation_on_generic_party",
+                    _GENERIC_OBLIGATION.search(quote))
+    # Forecasts: assumption, even when the forecast content is a
+    # mechanism or an expansion.
+    if _FORECAST_GOVERNS.search(quote) \
+            and not _SPEAKER_PLEDGE.search(quote):
+        # "assumes no major war" etc. is already assumption in the cue
+        # table; this gate only needs to beat instrument/commitment.
+        cue = _classify_cues(quote)
+        if cue in ("instrument", "commitment", "target"):
+            return done("assumption", "forecast_governs_content",
+                        _FORECAST_GOVERNS.search(quote))
+    if _EFFECT_WILL.search(quote) and not _SPEAKER_PLEDGE.search(quote):
+        return done("assumption", "beneficiary_effect_forecast",
+                    _EFFECT_WILL.search(quote))
+    if _FORECAST_SUBJECT_WILL.search(quote):
+        return done("assumption", "third_party_or_environment_forecast",
+                    _FORECAST_SUBJECT_WILL.search(quote))
+    if _IMPERSONAL_PRINCIPLE.search(quote):
+        return done("unknown", "impersonal_principle_no_actor",
+                    _IMPERSONAL_PRINCIPLE.search(quote))
+    kind = _classify_cues(quote)
+    if kind == "context":
+        # No speech-act cue fired. A descriptive present-tense
+        # statement is an observation; anything else stays unknown.
+        if _DESCRIPTIVE.search(quote) and (
+                _FINITE_OR_MODAL.search(quote)
+                or re.search(r"\b(?:sets out|describes|outlines|presents|"
+                             r"contains|includes|comprises)\b",
+                             quote, re.I)):
+            return done("observation", "descriptive_statement",
+                        _DESCRIPTIVE.search(quote))
+        return done("unknown", "no_speech_act_cue")
+    if kind == "commitment" and THIRD_PARTY_WILL.search(quote):
+        return done("assumption", "third_party_will_forecast",
+                    THIRD_PARTY_WILL.search(quote))
+    return done(kind, "cue_table:" + kind)
+
+def type_claim(quote):
+    """Detailed deterministic typing of one quoted sentence.
+
+    Returns a ClaimTyping with kind in CLAIM_KINDS plus actor / scope /
+    time_scope extracted only where the quote states them (None / []
+    otherwise) and the deciding rule as ``basis``.
+    """
+    kind, basis, cues = _type_kind(quote)
+    return ClaimTyping(kind=kind, actor=extract_actor(quote),
+                       scope=extract_scope(quote),
+                       time_scope=extract_time_scope(quote),
+                       basis=basis, cues=cues)
+
+def classify(quote):
+    """Legacy label: detailed kind with observation / explanation /
+    unknown mapped to the old ``context`` bucket. Prefer type_claim()
+    in new code; Claim.kind already carries the detailed kind."""
+    kind = type_claim(quote).kind
+    return LEGACY_KIND.get(kind, kind)
+
 
 def topics_of(quote):
     return [t for t, p in TOPICS.items() if re.search(p, quote, re.I)]
 
 def structure(claim_id, doc, chunk, validation):
     q = validation.quote
+    typing = type_claim(q)
     return Claim(claim_id, doc.doc_id, chunk["id"], q,
         validation.start, validation.end, doc.page_of(validation.start),
-        classify(q), topics_of(q),
+        typing.kind, topics_of(q),
         [{"value": float(m.group(1).replace(",", "")),
           "unit": (m.group(2) or "").lower()}
          for m in NUM.finditer(q)],
         [int(y) for y in YEAR.findall(q)],
-        "negative" if NEG.search(q) else "positive")
+        "negative" if NEG.search(q) else "positive",
+        actor=typing.actor, scope=typing.scope,
+        time_scope=typing.time_scope, typing_basis=typing.basis,
+        typing_cues=typing.cues)

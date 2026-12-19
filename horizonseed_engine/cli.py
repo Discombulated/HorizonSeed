@@ -18,12 +18,19 @@ def main(argv=None):
                    help="optional approved chunk-list JSON (verified vs source)")
     r.add_argument("--html", default="horizonseed-records-report.html")
     r.add_argument("--json", default="horizonseed-records-report.json")
+    ai = sub.add_parser("analyse-integrated",
+        help="Progress 36 integrated pipeline on text files, offline "
+             "(candidate-only hypotheses; not real-document validated)")
+    ai.add_argument("files", nargs="+")
+    ai.add_argument("--json", default="horizonseed-integrated.json")
     s = sub.add_parser("serve", help="run the HTTP API/UI (config via HS_* env; see docs/PRODUCTION.md)")
     s.add_argument("--host", default=None, help="override HS_HOST")
     s.add_argument("--port", type=int, default=None, help="override HS_PORT")
     f = sub.add_parser("feasibility")
     f.add_argument("--target", type=float, required=True)
-    f.add_argument("--yield", dest="y", type=float, default=1.0)
+    f.add_argument("--yield", dest="y", type=float, default=None,
+                   help="yield fraction in [0,1]; required for a "
+                        "feasibility judgement (never defaulted)")
     f.add_argument("--capacity", action="append", default=[],
                    help="name=value, same units")
     args = ap.parse_args(argv)
@@ -35,13 +42,32 @@ def main(argv=None):
             os.environ["HS_PORT"] = str(args.port)
         from .server import main as serve_main
         return serve_main()
-    if args.cmd == "analyse":
+    if args.cmd == "analyse-integrated":
+        from pathlib import Path
+        from .integrated_pipeline import run_integrated
+        try:
+            docs = [(Path(f).name, Path(f).read_text(encoding="utf-8"))
+                    for f in args.files]
+            result = run_integrated(docs)
+            Path(args.json).write_text(
+                json.dumps(result, indent=2), encoding="utf-8")
+        except (OSError, ValueError) as exc:
+            print(f"FAIL: {exc}", file=sys.stderr)
+            return 2
+        print(json.dumps({"pipeline": result["pipeline"],
+          "limitations": result["limitations"],
+          "counts": result["counts"], "json": args.json}, indent=2))
+    elif args.cmd == "analyse":
         try:
             result = analyse(args.files)
         except (OSError, ValueError) as exc:
             print(f"FAIL: {exc}", file=sys.stderr)
             return 2
-        write_report(result, args.html, args.json)
+        try:
+            write_report(result, args.html, args.json)
+        except OSError as exc:
+            print(f"FAIL: {exc}", file=sys.stderr)
+            return 2
         print(json.dumps({"demo_label": result["demo_label"],
           "documents": len(result["documents"]),
           "claims": len(result["claims"]),
@@ -55,7 +81,11 @@ def main(argv=None):
         except (OSError, ValueError) as exc:
             print(f"FAIL: {exc}", file=sys.stderr)
             return 2
-        write_report(result, args.html, args.json)
+        try:
+            write_report(result, args.html, args.json)
+        except OSError as exc:
+            print(f"FAIL: {exc}", file=sys.stderr)
+            return 2
         e = result["extraction"]
         print(json.dumps({"demo_label": result["demo_label"],
           "limitations": result["limitations"],
@@ -69,8 +99,18 @@ def main(argv=None):
           "html": args.html, "json": args.json}, indent=2))
     else:
         try:
-            caps = {k: float(v) for k, v in
-                    (c.split("=", 1) for c in args.capacity)}
+            caps = {}
+            for c in args.capacity:
+                k, sep, v = c.partition("=")
+                if not sep or not k.strip():
+                    raise ValueError(
+                        f"capacity must be name=value with a non-empty "
+                        f"name, got {c!r}")
+                if k in caps:
+                    raise ValueError(
+                        f"duplicate capacity {k!r}: refusing to silently "
+                        f"overwrite {caps[k]} with {v!r}")
+                caps[k] = float(v)
             result = production_ceiling(caps, args.y, args.target)
         except ValueError as exc:
             print(f"FAIL: {exc}", file=sys.stderr)

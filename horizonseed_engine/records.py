@@ -11,7 +11,7 @@ structure -> pair -> verify -> pathway pipeline.
 Honesty boundary (do not soften):
 - The Stage 1 pilot HAS run (revision 1). Reported rev1 numbers: M0 93.94%,
   G5 98.33% (59/60), G3 unsupported 6.06% -- a FAIL against the <=5% gate --
-  G4 1.04%, cap used 120/200 after rev1, cumulative 180/200. The G3 failure is not hidden here.
+  G4 1.04%, cap used 120/200 after rev1, cumulative 198/200. The G3 failure is not hidden here.
 - The rev1 records are NOT on this machine, so those numbers are reported,
   not recomputed locally. Any records file supplied to this module must carry
   its own provenance (model / revision / prompt & chunk hashes / timestamps);
@@ -65,7 +65,7 @@ UNSUPPORTED_CATEGORIES = (
 RECORDS_LIMITATIONS = [
     "PILOT HAS RUN (revision 1), G3 GATE FAILED: reported rev1 M0 93.94%, "
     "G5 98.33% (59/60), G3 unsupported 6.06% against a <=5% threshold "
-    "(FAIL), G4 1.04%, call cap 120/200 after rev1, cumulative 180/200. Do not quote the "
+    "(FAIL), G4 1.04%, call cap 120/200 after rev1, cumulative 198/200. Do not quote the "
     "M0/G5 numbers without the G3 failure.",
     "Records provenance required: the rev1 pilot-records.jsonl is not on "
     "this machine, so the rev1 numbers above are reported, not recomputed "
@@ -162,8 +162,19 @@ def load_chunks(chunks_path, doc):
             f"chunk list source_sha256 {source_sha} does not match source "
             f"{doc.sha256}; refusing to validate against mismatched text")
     out = []
+    seen_ids = set()
     for c in chunks:
-        start, end = int(c["start"]), int(c["end"])
+        if not isinstance(c, dict):
+            raise ValueError(f"chunk entry is not an object: {c!r}")
+        for field_name in ("id", "start", "end"):
+            v = c.get(field_name)
+            if isinstance(v, bool) or not isinstance(v, int):
+                raise ValueError(
+                    f"chunk {field_name} must be an int, got {v!r}")
+        if c["id"] in seen_ids:
+            raise ValueError(f"duplicate chunk id {c['id']}")
+        seen_ids.add(c["id"])
+        start, end = c["start"], c["end"]
         if not (0 <= start < end <= len(doc.text)):
             raise ValueError(f"chunk {c.get('id')} span [{start},{end}) outside source")
         sha = hashlib.sha256(doc.text[start:end].encode("utf-8")).hexdigest()
@@ -171,7 +182,7 @@ def load_chunks(chunks_path, doc):
             raise ValueError(
                 f"chunk {c.get('id')} sha256 mismatch: file {c['sha256']}, "
                 f"source slice {sha}")
-        out.append({"id": int(c["id"]), "doc_id": doc.doc_id,
+        out.append({"id": c["id"], "doc_id": doc.doc_id,
                     "start": start, "end": end, "sha256": sha,
                     "page_start": doc.page_of(start),
                     "page_end": doc.page_of(max(start, end - 1))})
@@ -463,13 +474,19 @@ def analyse_from_records(records_path, source_path, chunks_path=None,
                                     prepared=prepared_by_chunk[cid])
             occ = {"chunk_id": cid, "record_index": idx, "quote": q,
                    "valid": v.valid, "failures": list(v.failures),
+                   "evidence_valid": v.evidence_valid,
+                   "evidence_failures": list(v.evidence_failures),
+                   "qualifications": list(v.qualifications),
                    "cls": v.cls, "start": v.start, "end": v.end,
                    "norm_len": v.norm_len}
             occurrences.append(occ)
             if "unsupported" in v.failures:
                 unsupported.append({**occ,
                                     **classify_unsupported(q, chunk_text)})
-            if v.valid:
+            # M0/G3/G4 below stay verbatim measurements; only
+            # evidence-valid quotes (not TOC/heading/furniture/
+            # garbled, qualification preserved) become claims.
+            if v.evidence_valid:
                 claims.append(structure(f"C{len(claims) + 1:04d}", doc, chunk, v))
 
     # De-duplicate valid claims by span before pairing (pilot repeats chunks).
@@ -528,6 +545,8 @@ def analyse_from_records(records_path, source_path, chunks_path=None,
         "invalid_call_reasons": dict(invalid_call_reasons),
         "raw_occurrences": total,
         "valid_occurrences": n_valid,
+        "evidence_valid_occurrences":
+            sum(o["evidence_valid"] for o in occurrences),
         "M0": _rate(n_valid, total),
         "G3_unsupported": g3,
         "G4_union": _rate(n_g4, total, threshold=0.10, pass_if="le"),
@@ -540,7 +559,7 @@ def analyse_from_records(records_path, source_path, chunks_path=None,
         "note": ("M0/G3/G4/G5 recomputed with the engine validator on the "
                  "supplied records (see limitations: reported rev1 was "
                  "M0 93.94%, G3 6.06% FAIL >5%, G4 1.04%, G5 98.33% "
-                 "59/60, cap 120/200 after rev1, cumulative 180/200; rev1 records are not local)."),
+                 "59/60, cap 120/200 after rev1, cumulative 198/200; rev1 records are not local)."),
     }
     return {
         "demo_label": "pilot-records extraction (saved records, offline "

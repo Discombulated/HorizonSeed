@@ -37,8 +37,11 @@ import math
 import re
 from collections import Counter, defaultdict
 
-from .claims import (EXPANSIVE_SCOPE, is_historical_resolved_limitation,
-                     opposite_polarity_link, scope_tension, subject_terms)
+from .claims import (EXPANSIVE_SCOPE, LIMITING_SCOPE,
+                     dependency_remedy_pair,
+                     is_historical_resolved_limitation,
+                     opposite_polarity_link, scope_marker_count,
+                     scope_tension, scope_tension_strength, subject_terms)
 
 SPECIFIC_TOPICS = {"semiconductors", "energy", "supply_chain"}
 # Cross-cutting functions: shared workforce/procurement paired unrelated
@@ -129,10 +132,34 @@ def pair_candidates(claims, max_pairs=50):
                         numeric_buckets[(num["unit"], t)][side].append(
                             (num["value"], i))
     candidate_idx = set()
-    for idxs in buckets.values():
+    for (kind, _key), idxs in buckets.items():
+        # A topic shared by a large share of claims is corpus-generic
+        # and cannot link alone (stem/bigram buckets still generate
+        # subject-linked pairs). Without this cap topic buckets make
+        # candidate generation quadratic on shared-topic corpora.
+        if kind == "topic" and len(idxs) > max(50, df_cap * 4):
+            continue
         for x in range(len(idxs)):
             for y in range(x + 1, len(idxs)):
                 candidate_idx.add((idxs[x], idxs[y]))
+    # Scope pairs may share no subject stem at all (refusal to backfill
+    # vs conditional unilateral fallback), so stem buckets never
+    # generate them. Generate limiting x expansive cross pairs, but
+    # only typed moderate/strong complements (strength >= 2):
+    # prioritise-only x simultaneous-only would flood the list.
+    # Sides are capped so a corpus repeating scope phrases cannot make
+    # candidate generation quadratic; one-pair-per-claim selection
+    # needs at most max_pairs of them.
+    limiting_idx = [i for i, f in enumerate(facts)
+                    if LIMITING_SCOPE.search(f["claim"].quote)][:200]
+    expansive_idx = [i for i, f in enumerate(facts)
+                     if EXPANSIVE_SCOPE.search(f["claim"].quote)][:200]
+    for i in limiting_idx:
+        for j in expansive_idx:
+            if i != j and scope_tension_strength(
+                    facts[i]["claim"].quote,
+                    facts[j]["claim"].quote) >= 2:
+                candidate_idx.add((min(i, j), max(i, j)))
     for sides in numeric_buckets.values():
         # Bounded matching, not the full aim x limit cross product: pairs
         # corroborated only by a shared topic are interchangeable for the
@@ -157,7 +184,19 @@ def pair_candidates(claims, max_pairs=50):
             c = a if a.kind == "constraint" else b
             if c.polarity != "negative":
                 continue
-        scope = scope_tension(a.quote, b.quote)
+        scope = None
+        scope_strength = 0
+        if a.kind == b.kind == "commitment":
+            # Scope tension is the bypass for same-polarity commitment
+            # pairs, so it must be known before that filter.
+            scope = scope_tension(a.quote, b.quote)
+        # Dependency + remedy directed at the depended base is the
+        # response to the dependency, not a tension with it; letting
+        # it pair also consumes the constraint's one pair slot.
+        if "constraint" in (a.kind, b.kind) \
+                and dependency_remedy_pair(a.quote, b.quote) \
+                and not _numeric_tension(a, b):
+            continue
         if a.kind == b.kind == "commitment" and not scope and (
                 a.polarity == b.polarity
                 or not opposite_polarity_link(a.quote, b.quote)):
@@ -169,6 +208,10 @@ def pair_candidates(claims, max_pairs=50):
         shared_any_topic = fa["topics"] & fb["topics"]
         shared_stems = sorted(fa["stems"] & fb["stems"])
         shared_bigrams = sorted(" ".join(x) for x in fa["bigrams"] & fb["bigrams"])
+        if scope is None:
+            scope = scope_tension(a.quote, b.quote)
+        scope_strength = scope_tension_strength(a.quote, b.quote) \
+            if scope else 0
         subject_link = bool(shared_bigrams) or len(shared_stems) >= 2 or \
             (len(shared_stems) == 1 and stem_df[shared_stems[0]] <= 2)
         numeric = _numeric_tension(a, b)
@@ -188,18 +231,26 @@ def pair_candidates(claims, max_pairs=50):
             "constraint" in (a.kind, b.kind) and shared_stems
             and shared_any_topic
             and (fa["dep"] or fb["dep"]))
-        link = subject_link or shared_specific or scope or \
+        # Weak scope (prioritise/simultaneous only) does not link on
+        # its own; it needs subject/specific-topic corroboration.
+        link = subject_link or shared_specific or \
+            (scope and scope_strength >= 2) or \
             dep_constraint_link or \
             (numeric and corroborated) or (dependency and corroborated)
         if not link:
             continue
         subject_score = 4 if shared_bigrams else \
             min(2 + max(len(shared_stems) - 2, 0), 4) if len(shared_stems) >= 2 else \
-            2 if subject_link else 0
+            2 if subject_link else 1 if len(shared_stems) == 1 else 0
         score = len(shared_specific) * 2 + len(shared_weak) + subject_score \
             + (4 if numeric else 0) + (3 if dependency else 0)
-        if scope:
-            score += 4
+        if scope and scope_strength >= 2:
+            # Typed complement strength plus explicit marker richness:
+            # a coverage claim pairs best with the limiting statement
+            # that states limited support, primary responsibility and
+            # focus elsewhere, not a bare prioritisation.
+            score += 3 * scope_strength + scope_marker_count(a.quote) \
+                + scope_marker_count(b.quote)
         if a.polarity != b.polarity:
             score += 1
         if a.doc_id != b.doc_id:
@@ -212,7 +263,8 @@ def pair_candidates(claims, max_pairs=50):
                        "subject_link": subject_link,
                        "numeric_tension": numeric,
                        "dependency_tension": dependency,
-                       "scope_tension": scope})
+                       "scope_tension": scope,
+                       "scope_strength": scope_strength})
     scored.sort(key=lambda p: (-p["score"], p["a"], p["b"]))
     used, selected = set(), []
     for p in scored:

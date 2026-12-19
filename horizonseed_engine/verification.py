@@ -15,13 +15,25 @@ calls), or a shared specific topic domain. A shared weak/generic topic
 alone is explicitly insufficient. Historical/resolved constraints and
 feasible timelines (the constraint lifts before the target year) are
 downgraded: they are evidence against present tension, not for it.
+
+Every pair then passes through incompatibility.evaluate_incompatibility:
+actor / scope / time / constraint-prevents / exception-qualification-
+sequencing gates, each pass/fail/unknown.  A failed gate, or unknown
+actor/scope, rejects the pair as unsupported with reasons (shared
+vocabulary or a topic label alone never makes a finding, dependency
+alone is insufficient, and compatible/unrelated pairs are rejected).
+Unknown time (or unknown prevents/exception) caps the label at
+conditional and is flagged.  Demonstrated requires every gate to pass;
+an explicit opposite-polarity pair with every gate passing is
+demonstrated, as is numeric infeasibility with every gate passing.
 """
 import re
 
-from .claims import (constraint_lift_year,
+from .claims import (constraint_lift_year, dependency_remedy_pair,
                      is_historical_resolved_limitation,
                      is_resolved_constraint, opposite_polarity_link,
-                     scope_tension, subject_overlap)
+                     scope_tension, scope_tension_strength, subject_overlap)
+from .incompatibility import evaluate_incompatibility
 from .pairing import SPECIFIC_TOPICS, WEAK_TOPICS
 
 def verify_pair(a, b, pair):
@@ -104,7 +116,8 @@ def verify_pair(a, b, pair):
                        "dependency constraint on the same subject/topic "
                        f"({link_text}). Capacity figures are not in the quotes.")
         label = "conditional"
-    if scope_tension(a.quote, b.quote):
+    if scope_tension(a.quote, b.quote) \
+            and scope_tension_strength(a.quote, b.quote) >= 2:
         types.append("scope_vs_breadth")
         reasons.append("Candidate only: a limiting-scope statement "
                        "(limited support / prioritisation / primary "
@@ -193,6 +206,13 @@ def verify_pair(a, b, pair):
                        f"{nx['value']} {nx['unit']} is at or below the stated "
                        f"limit {ny['value']} {ny['unit']}.")
 
+    if label != "unsupported" and "constraint" in kinds \
+            and dependency_remedy_pair(a.quote, b.quote) \
+            and not numeric_tension:
+        label = "unsupported"
+        reasons.append("Downgraded: the second quote is a remedy "
+                       "directed at the stated dependency, not in "
+                       "tension with it.")
     # Downgrades: evidence in the quotes against present tension.
     # Historical-resolved limitation on EITHER side, whatever kind it was
     # classified as and whichever order the pair arrives in (v2 controls:
@@ -219,15 +239,82 @@ def verify_pair(a, b, pair):
             f"Downgraded: stated limitation lifts by {lift}, before the "
             f"target year {target_year}; feasible on the stated timeline "
             "unless post-lift capacity is shown insufficient.")
+    # Named link basis: every conditional candidate must say what
+    # links it (subject overlap, specific topic, typed scope, or a
+    # dependency pattern on a shared subject/topic).
+    dependency_link = bool(dependency or (
+        "constraint" in kinds and overlap_stems
+        and (set(a.topics) & set(b.topics))
+        and dep.search((a if a.kind == "constraint" else b).quote)))
+    # Incompatibility gates: the candidate patterns above propose; the
+    # gates dispose.  Rejection clears the finding types (the proposed
+    # candidate types are kept separately for audit), unknown
+    # time/prevents/exception caps at conditional with flags, and
+    # demonstrated requires every gate to pass.
+    candidate_types = sorted(set(types))
+    incompatibility = evaluate_incompatibility(a, b, {
+        "subject_link": subject_link,
+        "opposite_polarity": opposite_polarity_link(a.quote, b.quote),
+        "scope_strength": scope_tension_strength(a.quote, b.quote),
+        "numeric_tension": numeric_tension,
+        "compatible_numeric": bool(compatible) and not numeric_tension,
+        "dependency": dependency_link,
+        "timeline_conflict": timeline_conflict,
+        "feasible_timeline": feasible_timeline,
+    })
+    if incompatibility["verdict"] == "rejected":
+        if label != "unsupported":
+            reasons.append(
+                "Rejected by incompatibility gates: "
+                + "; ".join(incompatibility["rejection_reasons"]) + ".")
+        else:
+            for reason in incompatibility["rejection_reasons"]:
+                if not any(reason.split(": ", 1)[-1][:40] in r
+                           for r in reasons):
+                    reasons.append("Rejected: " + reason + ".")
+        label = "unsupported"
+        types = []
+    elif label != "unsupported":
+        if incompatibility["max_label"] == "conditional" \
+                and label == "demonstrated":
+            label = "conditional"
+            reasons.append(
+                "Capped at conditional: "
+                + "; ".join(incompatibility["flags"]) + ".")
+        elif incompatibility["flags"]:
+            reasons.append(
+                "Flagged: " + "; ".join(incompatibility["flags"]) + ".")
+        elif label == "conditional" and (
+                "commitment_vs_commitment" in candidate_types
+                or "target_vs_commitment" in candidate_types):
+            # Explicit opposite polarity with actor, scope, time,
+            # prevents and exception gates all passing is a
+            # demonstrated incompatibility, not merely a candidate.
+            label = "demonstrated"
+            reasons.append(
+                "Demonstrated: explicit opposite polarity with actor, "
+                "scope, time, constraint-prevents and "
+                "exception/qualification/sequencing gates all passing.")
+    missing_evidence = []
+    if label != "demonstrated":
+        missing_evidence = [
+            "Same-scope/same-period confirmation for both quotes",
+            "Quantified capacity/demand/timeline figures to test feasibility"]
+        for name, gate in incompatibility["gates"].items():
+            if gate["status"] == "unknown":
+                missing_evidence.append(
+                    f"{name} gate unknown: {gate['reason']}")
     return {"a": a.claim_id, "b": b.claim_id, "score": pair.get("score", 0),
             "shared_topics": shared_topics, "weak_topics": weak_topics,
+            "dependency_tension": dependency_link,
+            "scope_strength": scope_tension_strength(a.quote, b.quote),
             "subject_overlap": overlap_stems, "scope_tension": scope_tension(a.quote, b.quote),
             "shared_bigrams": overlap_bigrams, "subject_link": subject_link,
             "types": sorted(set(types)),
+            "candidate_types": candidate_types,
+            "incompatibility": incompatibility,
             "label": label, "reasons": reasons,
             "evidence": [{"claim_id": c.claim_id, "doc_id": c.doc_id, "page": c.page,
                           "start": c.start, "end": c.end, "quote": c.quote,
                           "kind": c.kind} for c in (a, b)],
-            "missing_evidence": ([] if label == "demonstrated" else
-                ["Same-scope/same-period confirmation for both quotes",
-                 "Quantified capacity/demand/timeline figures to test feasibility"])}
+            "missing_evidence": missing_evidence}
