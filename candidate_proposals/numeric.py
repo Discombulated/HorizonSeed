@@ -166,6 +166,11 @@ def numeric_propose(document: str, document_id: str = "doc", discovery_trace=Non
 
             for na in nums_a:
                 for nb in nums_b:
+                    # Structural labels (for example, "Line of Effort 1") are
+                    # extracted for diagnostics but are not measured quantities.
+                    # Do not let them enter the numeric proposer at all.
+                    if not na.get("comparable", False) or not nb.get("comparable", False):
+                        continue
                     val_a = na["value"]
                     val_b = nb["value"]
                     if val_a == val_b:

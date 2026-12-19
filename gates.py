@@ -224,9 +224,15 @@ def _has_dual_contradiction_grounding(card, doc_text) -> bool:
     # contradictions even when both quoted passages were verbatim.
     quote_a = getattr(card, "source_quote_a", "") or ""
     quote_b = getattr(card, "source_quote_b", "") or ""
-    if (_quote_is_verbatim(quote_a, doc_text) and _quote_is_verbatim(quote_b, doc_text)
-            and _normalize_source_quote(quote_a) != _normalize_source_quote(quote_b)):
-        return True
+    # If either dedicated quote field is supplied, both sides must pass
+    # exact normalized source matching. Numeric tokens elsewhere in the card
+    # must not silently downgrade a paraphrased quote into "dual" grounding.
+    if quote_a or quote_b:
+        return (
+            _quote_is_verbatim(quote_a, doc_text)
+            and _quote_is_verbatim(quote_b, doc_text)
+            and _normalize_source_quote(quote_a) != _normalize_source_quote(quote_b)
+        )
     claim_text = f"{card.title} {card.description} {card.why_dangerous}"
     claims = extract_number_claims(claim_text)
     if len(claims) < 2:

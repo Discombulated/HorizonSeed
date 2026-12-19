@@ -1384,8 +1384,30 @@ def compute_verification_confidence(
         "mechanism_support": 0.0,
         "modality_penalty": 0.0,
         "details": [],
+        # Diagnostic telemetry only. These fields explain which verifier
+        # families were applicable; they do not change acceptance thresholds.
+        "diagnostics": {
+            "claim_numeric_count": len(extract_number_claims(claim_text)),
+            "dedicated_quote_fields_present": bool(
+                (getattr(insight, "source_quote_a", "") or "").strip()
+                and (getattr(insight, "source_quote_b", "") or "").strip()
+            ),
+            "semantic": {"passed": False, "strength": "none", "reason": ""},
+            "strict_numeric": {"passed": False, "strength": "none", "reason": "not_run_no_source"},
+            "target_funding": {"passed": False, "strength": "none", "reason": ""},
+        },
     }
     semantic_passed, semantic_strength = _verify_semantic(insight, elements)
+    evidence["diagnostics"]["semantic"] = {
+        "passed": bool(semantic_passed),
+        "strength": semantic_strength,
+        "reason": (
+            "semantic_check_passed" if semantic_passed else
+            "fewer_than_two_numeric_claims"
+            if evidence["diagnostics"]["claim_numeric_count"] < 2 else
+            "no_numeric_semantic_conflict"
+        ),
+    }
     is_internal = getattr(insight, "_contradiction_type", "") in (
         "internal", "internal_structural")
     if semantic_passed:
@@ -1404,6 +1426,16 @@ def compute_verification_confidence(
         verbatim_passed, verbatim_strength, verbatim_excerpt = _verify_strict(
             insight, elements, evidence_source, doc_claims_index=doc_claims_index
         )
+        evidence["diagnostics"]["strict_numeric"] = {
+            "passed": bool(verbatim_passed),
+            "strength": verbatim_strength,
+            "reason": (
+                "strict_numeric_check_passed" if verbatim_passed else
+                "fewer_than_two_numeric_claims"
+                if evidence["diagnostics"]["claim_numeric_count"] < 2 else
+                "no_source_grounded_comparable_numeric_pair"
+            ),
+        }
         if verbatim_passed:
             modality_weights = {"hard": 1.0, "mixed": 0.6, "soft": 0.3, "unknown": 0.5}
             modality_weight = modality_weights.get(insight._modality, 0.5)
@@ -1424,6 +1456,19 @@ def compute_verification_confidence(
     mechanism_passed, mechanism_strength, mechanism_excerpt = _verify_mechanism_cross(
         insight, elements, evidence_source, doc_claims_index
     )
+    target_funding_pattern = bool(
+        has_target_funding_conflict(insight._evidence_excerpt or "", claim_text)
+        or has_target_funding_conflict(evidence_source, claim_text)
+    )
+    evidence["diagnostics"]["target_funding"] = {
+        "passed": bool(mechanism_passed),
+        "strength": mechanism_strength or "none",
+        "reason": (
+            "target_funding_check_passed" if mechanism_passed else
+            "target_funding_pattern_not_found" if not target_funding_pattern else
+            "target_funding_evidence_not_reconstructed"
+        ),
+    }
     if mechanism_passed:
         modality_weights = {"hard": 1.0, "mixed": 0.6, "soft": 0.3, "unknown": 0.5}
         weight = modality_weights.get(insight._modality, 0.5)
@@ -2625,6 +2670,38 @@ def _cross_measurement_conflict(claim_text: str) -> bool:
     return any(a in t and b in t for a, b in pairs)
 
 
+def _percentage_total_component_pair(text: str) -> bool:
+    """Return True only when nearby source language explicitly relates a
+    smaller percentage to a larger total (component/subset, not conflict)."""
+    matches = list(re.finditer(r"(?<![\w.])(\d+(?:\.\d+)?)\s*%", text or "", re.IGNORECASE))
+    subset_markers = (
+        "core", "hard capabilities", "hard-capabilities", "military capabilities",
+        "component", "subset", "portion", "share of", "part of",
+    )
+    for i, left in enumerate(matches):
+        for right in matches[i + 1:]:
+            lv, rv = float(left.group(1)), float(right.group(1))
+            if lv == rv or min(lv, rv) <= 0:
+                continue
+            smaller, larger = (left, right) if lv < rv else (right, left)
+            # Keep contexts local to each number. A generic "total" elsewhere
+            # in a long document must not turn unrelated measures into a subset.
+            small_ctx = text[max(0, smaller.start() - 90):smaller.end() + 90].casefold()
+            between = text[min(left.end(), right.end()):max(left.start(), right.start())].casefold()
+            # Require an explicit grammatical scope relation between the
+            # figures. Nearby words like "core" and "total" in separate
+            # sentences are not enough to establish a subset.
+            relationship_markers = (
+                "including", "comprising", "comprises", "of which",
+                "made up of", "consists of", "within that total",
+                "part of", "subset of",
+            )
+            if (any(m in small_ctx for m in subset_markers)
+                    and any(m in between for m in relationship_markers)):
+                return True
+    return False
+
+
 def _precondition_dependency_language(claim_text: str) -> bool:
     t = claim_text.lower()
     return any(k in t for k in (
@@ -2645,6 +2722,14 @@ def deterministic_finding_gate(insight: 'InsightCard', doc_text: str = "") -> Tu
     claims = _text_claim_numbers(insight)
     ev = getattr(insight, "_evidence_excerpt", "") or ""
     combined = f"{insight.title} {insight.description} {insight.why_dangerous} {ev}"
+
+    # A named component/subset and its stated aggregate are compatible.
+    # This guard runs before generic dimension/tolerance checks so 3.5% core
+    # capabilities inside a 5% total cannot be promoted as a contradiction.
+    if _percentage_total_component_pair(combined):
+        insight.finding_class = "external_critique"
+        insight.claim_relation = "subset_of"
+        return "reject", "percentage component is a subset of the stated total"
 
     # Target-vs-funding is never a logical contradiction. It is a delivery relationship,
     # but we only keep it when the SOURCE evidence itself establishes insufficiency.
@@ -2715,14 +2800,40 @@ def deterministic_finding_gate(insight: 'InsightCard', doc_text: str = "") -> Tu
                     continue
                 left_raw = re.sub(r"^[\d,.$£€₹\s]+", "", str(left.get("raw", ""))).casefold().strip()
                 right_raw = re.sub(r"^[\d,.$£€₹\s]+", "", str(right.get("raw", ""))).casefold().strip()
-                same_explicit_unit = bool(left_raw and right_raw and left_raw == right_raw and left_raw != "%")
-                if not same_explicit_unit:
-                    left_context = claim_text[int(left.get("end", 0)):int(left.get("end", 0)) + 35]
-                    right_context = claim_text[int(right.get("end", 0)):int(right.get("end", 0)) + 35]
-                    left_terms = {w for w in re.findall(r"[a-z]{3,}", left_context.lower()) if w not in metric_stop}
-                    right_terms = {w for w in re.findall(r"[a-z]{3,}", right_context.lower()) if w not in metric_stop}
-                    if not (left_terms & right_terms):
-                        continue
+                # Units and dimensions alone do not establish that two
+                # values measure the same construct. Compare local claim
+                # contexts around each number and require at least two shared,
+                # non-generic metric terms within separate clauses.
+                metric_stop.update({
+                    "national", "security", "policy", "government", "programme",
+                    "program", "strategy", "plan", "target", "targets", "measure",
+                    "rate", "total", "overall", "reported", "figure", "figures",
+                    "commitment", "commitments", "spending", "amount",
+                })
+                separators = list(re.finditer(
+                    r"[.!?;]|\b(?:versus|vs\.?|but|whereas|while|however)\b",
+                    claim_text, re.IGNORECASE,
+                ))
+                def metric_clause(position, value_end):
+                    clause_start = max(
+                        (match.end() for match in separators if match.end() <= position),
+                        default=0,
+                    )
+                    clause_end = min(
+                        (match.start() for match in separators if match.start() >= value_end),
+                        default=len(claim_text),
+                    )
+                    return claim_text[clause_start:clause_end]
+                left_start = int(left.get("start", left.get("pos", 0)))
+                right_start = int(right.get("start", right.get("pos", 0)))
+                left_end = int(left.get("end", left_start))
+                right_end = int(right.get("end", right_start))
+                left_context = metric_clause(left_start, left_end)
+                right_context = metric_clause(right_start, right_end)
+                left_terms = {w for w in re.findall(r"[a-z]{3,}", left_context.lower()) if w not in metric_stop}
+                right_terms = {w for w in re.findall(r"[a-z]{3,}", right_context.lower()) if w not in metric_stop}
+                if len(left_terms & right_terms) < 2:
+                    continue
                 a, b = left.get("value"), right.get("value")
                 if isinstance(a, (int, float)) and isinstance(b, (int, float)):
                     hi, lo = max(abs(float(a)), abs(float(b))), min(abs(float(a)), abs(float(b)))
