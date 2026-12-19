@@ -1,0 +1,71 @@
+name: HS3 Stage 1 pilot (manual only)
+# Manual dispatch only. No inputs. Revision 1 (of max 2) after run
+# 50028861944 (60/60 finish=length, reasoning ate max_tokens, content null):
+# runner sends chat_template_kwargs={"enable_thinking": false}, max_tokens
+# 8192. Cumulative cap 200: 60 used, 140 remain; runner enforces remainder.
+# Dispatching is a separate owner decision; merging this file runs nothing.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: hs3-stage1-pilot
+  cancel-in-progress: false
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validator and runner unit tests (no secret, no model calls)
+        run: python -I -W ignore -m unittest discover -s tools/hs3_stage1_pilot/tests -p "test_*.py" -v
+      - name: Verify pinned hashes, regenerate chunks, write 60-call plan
+        run: |
+          echo "reasoning_mode=off chat_template_kwargs.enable_thinking=false revision=1 prior_attempts=60 cap_remaining=140" >> "$GITHUB_STEP_SUMMARY"
+          python tools/hs3_stage1_pilot/run_pilot.py prepare
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pilot-plan
+          path: pilot-plan.json
+          if-no-files-found: error
+  execute:
+    needs: prepare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: pilot-plan
+      - name: Execute 60 planned calls (cumulative cap 200; 60 prior, 140 remain)
+        env:
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+        run: python tools/hs3_stage1_pilot/run_pilot.py execute
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pilot-records
+          path: pilot-records.jsonl
+          if-no-files-found: warn
+  score:
+    needs: execute
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: pilot-records
+      - name: Score records with pinned validator (no secret)
+        run: python tools/hs3_stage1_pilot/run_pilot.py score
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hs3-stage1-pilot-results
+          path: metrics.json
+          if-no-files-found: error
