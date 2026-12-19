@@ -1,0 +1,52 @@
+name: Reproduce Netherlands policy case (v236, offline)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: horizonseed-nl-policy-reproduction
+  cancel-in-progress: false
+
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the selected research branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install PDF and test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-test.txt
+          python -m pip check
+
+      - name: Run focused v236 regression tests
+        run: python -m pytest -q tests_engine/test_progress282_v236.py
+
+      - name: Run real-document reproduction (no model calls)
+        run: |
+          python tools/reproduce_nl_policy_case.py nl-policy-run
+
+      - name: Upload complete reproduction record
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: horizonseed-nl-policy-reproduction-${{ github.run_id }}
+          path: nl-policy-run/
+          if-no-files-found: warn
+          retention-days: 7
