@@ -165,7 +165,8 @@ HS_API_KEY="$(openssl rand -hex 32)" docker compose up --build
   3.11 + 3.12, packaging smoke, live smoke test, Docker build +
   container smoke, and a compose-stack smoke including a PDF
   submission under the read-only rootfs/tmpfs; separate from the
-  Stage 1 pilot workflow, manually dispatchable). The Docker build was
+  archived Stage 1 pilot workflows (see `docs/archive/workflows/`); no
+  Stage 1 model-call workflow is currently active under `.github/workflows/`). The Docker build was
   not verified on the dev machine (no Docker binary, 2026-12-17) — CI
   is the verification path until it has run green. **The analysis is
   not production-ready** (see limitations above); only the plumbing is
