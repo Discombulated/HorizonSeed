@@ -39,18 +39,22 @@ tag, release, or existing pull request was deleted or modified.
    A green workflow conclusion means the workflow completed, not that the
    quality gate passed. No further model call is authorised by this report.
 
-3. Updated `README.md` to distinguish the older curated derivative narrative
+3. Archived the cancelled isolated Mistral benchmark workflow, preserving
+   its exact contents at `docs/archive/workflows/mistral-isolated-benchmark.yml.disabled`.
+   It was removed from the active workflow directory; no benchmark was run.
+
+4. Updated `README.md` to distinguish the older curated derivative narrative
    from the later offline demo engine and Stage 1 records now present in the
    default branch.
 
-4. Updated `docs/CHANGES.md` to clarify that its 56-file allowlist and the
+5. Updated `docs/CHANGES.md` to clarify that its 56-file allowlist and the
    historical `provenance/manifest.json` describe the original derivative
    snapshot, not the current repository tree.
 
-5. Updated `docs/PRODUCTION.md` to point to the archived Stage 1 workflow
+6. Updated `docs/PRODUCTION.md` to point to the archived Stage 1 workflow
    rather than the removed active workflow path.
 
-6. Added this audit report.
+7. Added this audit report.
 
 ## Items deliberately not changed
 
