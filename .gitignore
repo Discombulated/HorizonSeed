@@ -44,3 +44,15 @@ tools/_*.py
 *calibration*.jsonl
 tools/predictions_llm.jsonl
 # Synthetic samples have distinct names and remain versioned.
+# recovery hygiene
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+demo/reports/*.pdf
+**/engine_snapshot*/
+**/*_snapshot*/
+*.tar.gz
+recovery-archive/
