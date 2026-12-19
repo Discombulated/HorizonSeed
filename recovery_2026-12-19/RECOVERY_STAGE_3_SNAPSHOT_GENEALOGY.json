@@ -1,0 +1,6808 @@
+{
+ "stage": "Recovery Stage 3 \u2014 snapshot genealogy",
+ "date": "2026-12-19",
+ "worst_number": "0/238 snapshots with independent real-document precision/recall; NOT EVALUABLE at v236, precision undefined 0/0",
+ "snapshots": 238,
+ "total_files_incl_manifests": 9852,
+ "total_bytes": 244539173,
+ "code_files": 9614,
+ "unique_code_contents": 1051,
+ "redundant_code_copies": 8563,
+ "distinct_manifests": 238,
+ "identical_snapshot_pairs": 0,
+ "transitions": [
+  {
+   "from": "decision_d/engine_snapshot_frozen_2026-12-17",
+   "to": "validation_v5/engine_snapshot",
+   "from_v": null,
+   "to_v": null,
+   "changed": [
+    "horizonseed_engine/claims.py",
+    "horizonseed_engine/cli.py",
+    "horizonseed_engine/extraction.py",
+    "horizonseed_engine/feasibility.py",
+    "horizonseed_engine/ingestion.py",
+    "horizonseed_engine/pipeline.py",
+    "horizonseed_engine/records.py",
+    "horizonseed_engine/validator.py",
+    "horizonseed_engine/verification.py"
+   ],
+   "new": [
+    "horizonseed_engine/incompatibility.py"
+   ],
+   "removed": [],
+   "unchanged": 12
+  },
+  {
+   "from": "validation_v5/engine_snapshot",
+   "to": "progress37/engine_snapshot",
+   "from_v": null,
+   "to_v": null,
+   "changed": [],
+   "new": [
+    "__init__.py",
+    "__main__.py",
+    "adversarial_verification.py",
+    "auth.py",
+    "claims.py",
+    "cli.py",
+    "extraction.py",
+    "feasibility.py",
+    "hypothesis_generation.py",
+    "incompatibility.py",
+    "ingestion.py",
+    "integrated_pipeline.py",
+    "model_client.py",
+    "model_extraction.py",
+    "pairing.py",
+    "pathway.py",
+    "pdf.py",
+    "pipeline.py",
+    "precedent.py",
+    "reasoning/__init__.py",
+    "reasoning/causal.py",
+    "reasoning/constraints.py",
+    "reasoning/counterfactual.py",
+    "reasoning/graph.py",
+    "reasoning/graph_analysis.py",
+    "reasoning/kernel.py",
+    "reasoning/logical.py",
+    "reasoning/resources.py",
+    "reasoning/temporal.py",
+    "reasoning/types.py",
+    "records.py",
+    "registries.py",
+    "report.py",
+    "server.py",
+    "validator.py",
+    "verification.py"
+   ],
+   "removed": [
+    "horizonseed_engine/__init__.py",
+    "horizonseed_engine/__main__.py",
+    "horizonseed_engine/auth.py",
+    "horizonseed_engine/claims.py",
+    "horizonseed_engine/cli.py",
+    "horizonseed_engine/extraction.py",
+    "horizonseed_engine/feasibility.py",
+    "horizonseed_engine/incompatibility.py",
+    "horizonseed_engine/ingestion.py",
+    "horizonseed_engine/model_client.py",
+    "horizonseed_engine/model_extraction.py",
+    "horizonseed_engine/pairing.py",
+    "horizonseed_engine/pathway.py",
+    "horizonseed_engine/pdf.py",
+    "horizonseed_engine/pipeline.py",
+    "horizonseed_engine/precedent.py",
+    "horizonseed_engine/records.py",
+    "horizonseed_engine/registries.py",
+    "horizonseed_engine/report.py",
+    "horizonseed_engine/server.py",
+    "horizonseed_engine/validator.py",
+    "horizonseed_engine/verification.py"
+   ],
+   "unchanged": 0
+  },
+  {
+   "from": "progress37/engine_snapshot",
+   "to": "progress37/engine_snapshot_v2_candidate",
+   "from_v": null,
+   "to_v": 2,
+   "changed": [
+    "__init__.py",
+    "adversarial_verification.py",
+    "cli.py",
+    "hypothesis_generation.py",
+    "ingestion.py",
+    "integrated_pipeline.py",
+    "pairing.py",
+    "pipeline.py",
+    "reasoning/causal.py",
+    "reasoning/constraints.py",
+    "reasoning/counterfactual.py",
+    "reasoning/graph.py",
+    "reasoning/graph_analysis.py",
+    "reasoning/kernel.py",
+    "reasoning/resources.py",
+    "reasoning/temporal.py",
+    "records.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 19
+  },
+  {
+   "from": "progress37/engine_snapshot_v2_candidate",
+   "to": "progress48/engine_snapshot_v3_candidate",
+   "from_v": 2,
+   "to_v": 3,
+   "changed": [],
+   "new": [
+    "evidence_bridge.py"
+   ],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress48/engine_snapshot_v3_candidate",
+   "to": "progress50/engine_snapshot_v4_candidate",
+   "from_v": 3,
+   "to_v": 4,
+   "changed": [
+    "__init__.py",
+    "evidence_bridge.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 35
+  },
+  {
+   "from": "progress50/engine_snapshot_v4_candidate",
+   "to": "progress52/engine_snapshot_v5_candidate",
+   "from_v": 4,
+   "to_v": 5,
+   "changed": [
+    "__init__.py",
+    "evidence_bridge.py"
+   ],
+   "new": [
+    "formal.py"
+   ],
+   "removed": [],
+   "unchanged": 35
+  },
+  {
+   "from": "progress52/engine_snapshot_v5_candidate",
+   "to": "progress53/engine_snapshot_v6_candidate",
+   "from_v": 5,
+   "to_v": 6,
+   "changed": [
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress53/engine_snapshot_v6_candidate",
+   "to": "progress54/engine_snapshot_v7_candidate",
+   "from_v": 6,
+   "to_v": 7,
+   "changed": [
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress54/engine_snapshot_v7_candidate",
+   "to": "progress53_semantic/engine_snapshot_v8_candidate",
+   "from_v": 7,
+   "to_v": 8,
+   "changed": [
+    "__init__.py"
+   ],
+   "new": [
+    "discovery.py"
+   ],
+   "removed": [],
+   "unchanged": 37
+  },
+  {
+   "from": "progress53_semantic/engine_snapshot_v8_candidate",
+   "to": "progress55/engine_snapshot_v9_candidate",
+   "from_v": 8,
+   "to_v": 9,
+   "changed": [
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress55/engine_snapshot_v9_candidate",
+   "to": "progress56/engine_snapshot_v10_candidate",
+   "from_v": 9,
+   "to_v": 10,
+   "changed": [
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress56/engine_snapshot_v10_candidate",
+   "to": "progress57/engine_snapshot_v11_candidate",
+   "from_v": 10,
+   "to_v": 11,
+   "changed": [
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress57/engine_snapshot_v11_candidate",
+   "to": "progress58/engine_snapshot_v12_candidate",
+   "from_v": 11,
+   "to_v": 12,
+   "changed": [
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress58/engine_snapshot_v12_candidate",
+   "to": "progress59/engine_snapshot_v13_candidate",
+   "from_v": 12,
+   "to_v": 13,
+   "changed": [
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress59/engine_snapshot_v13_candidate",
+   "to": "progress60/engine_snapshot_v14_candidate",
+   "from_v": 13,
+   "to_v": 14,
+   "changed": [
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress60/engine_snapshot_v14_candidate",
+   "to": "progress61/engine_snapshot_v15_candidate",
+   "from_v": 14,
+   "to_v": 15,
+   "changed": [
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress61/engine_snapshot_v15_candidate",
+   "to": "progress62/engine_snapshot_v16_candidate",
+   "from_v": 15,
+   "to_v": 16,
+   "changed": [
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress62/engine_snapshot_v16_candidate",
+   "to": "progress63/engine_snapshot_v17_candidate",
+   "from_v": 16,
+   "to_v": 17,
+   "changed": [
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress63/engine_snapshot_v17_candidate",
+   "to": "progress64/engine_snapshot_v18_candidate",
+   "from_v": 17,
+   "to_v": 18,
+   "changed": [
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress64/engine_snapshot_v18_candidate",
+   "to": "progress65/engine_snapshot_v19_candidate",
+   "from_v": 18,
+   "to_v": 19,
+   "changed": [
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress65/engine_snapshot_v19_candidate",
+   "to": "progress66/engine_snapshot_v20_candidate",
+   "from_v": 19,
+   "to_v": 20,
+   "changed": [
+    "__init__.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "reasoning/graph_analysis.py",
+    "reasoning/types.py"
+   ],
+   "new": [
+    "analyst_queue.py"
+   ],
+   "removed": [],
+   "unchanged": 33
+  },
+  {
+   "from": "progress66/engine_snapshot_v20_candidate",
+   "to": "progress67/engine_snapshot_v21_candidate",
+   "from_v": 20,
+   "to_v": 21,
+   "changed": [
+    "analyst_queue.py",
+    "claims.py",
+    "discovery.py",
+    "evidence_bridge.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress67/engine_snapshot_v21_candidate",
+   "to": "progress68/engine_snapshot_v22_candidate",
+   "from_v": 21,
+   "to_v": 22,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress68/engine_snapshot_v22_candidate",
+   "to": "progress69/engine_snapshot_v23_candidate",
+   "from_v": 22,
+   "to_v": 23,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 37
+  },
+  {
+   "from": "progress69/engine_snapshot_v23_candidate",
+   "to": "progress70/engine_snapshot_v24_candidate",
+   "from_v": 23,
+   "to_v": 24,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress70/engine_snapshot_v24_candidate",
+   "to": "progress71/engine_snapshot_v25_candidate",
+   "from_v": 24,
+   "to_v": 25,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 37
+  },
+  {
+   "from": "progress71/engine_snapshot_v25_candidate",
+   "to": "progress72/engine_snapshot_v26_candidate",
+   "from_v": 25,
+   "to_v": 26,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 37
+  },
+  {
+   "from": "progress72/engine_snapshot_v26_candidate",
+   "to": "progress73/engine_snapshot_v27_candidate",
+   "from_v": 26,
+   "to_v": 27,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 37
+  },
+  {
+   "from": "progress73/engine_snapshot_v27_candidate",
+   "to": "progress74/engine_snapshot_v28_candidate",
+   "from_v": 27,
+   "to_v": 28,
+   "changed": [
+    "analyst_queue.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 38
+  },
+  {
+   "from": "progress74/engine_snapshot_v28_candidate",
+   "to": "progress75/engine_snapshot_v29_candidate",
+   "from_v": 28,
+   "to_v": 29,
+   "changed": [
+    "analyst_queue.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 38
+  },
+  {
+   "from": "progress75/engine_snapshot_v29_candidate",
+   "to": "progress76/engine_snapshot_v30_candidate",
+   "from_v": 29,
+   "to_v": 30,
+   "changed": [
+    "analyst_queue.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 38
+  },
+  {
+   "from": "progress76/engine_snapshot_v30_candidate",
+   "to": "progress77/engine_snapshot_v31_candidate",
+   "from_v": 30,
+   "to_v": 31,
+   "changed": [
+    "analyst_queue.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 38
+  },
+  {
+   "from": "progress77/engine_snapshot_v31_candidate",
+   "to": "progress78/engine_snapshot_v32_candidate",
+   "from_v": 31,
+   "to_v": 32,
+   "changed": [
+    "analyst_queue.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 38
+  },
+  {
+   "from": "progress78/engine_snapshot_v32_candidate",
+   "to": "progress79/engine_snapshot_v33_candidate",
+   "from_v": 32,
+   "to_v": 33,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress79/engine_snapshot_v33_candidate",
+   "to": "progress80/engine_snapshot_v34_candidate",
+   "from_v": 33,
+   "to_v": 34,
+   "changed": [
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 37
+  },
+  {
+   "from": "progress80/engine_snapshot_v34_candidate",
+   "to": "progress81/engine_snapshot_v35_candidate",
+   "from_v": 34,
+   "to_v": 35,
+   "changed": [
+    "discovery.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 38
+  },
+  {
+   "from": "progress81/engine_snapshot_v35_candidate",
+   "to": "progress82/engine_snapshot_v36_candidate",
+   "from_v": 35,
+   "to_v": 36,
+   "changed": [
+    "discovery.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 38
+  },
+  {
+   "from": "progress82/engine_snapshot_v36_candidate",
+   "to": "progress83/engine_snapshot_v37_candidate",
+   "from_v": 36,
+   "to_v": 37,
+   "changed": [
+    "evidence_bridge.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 39
+  },
+  {
+   "from": "progress83/engine_snapshot_v37_candidate",
+   "to": "progress84/engine_snapshot_v38_candidate",
+   "from_v": 37,
+   "to_v": 38,
+   "changed": [
+    "discovery.py",
+    "evidence_bridge.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 38
+  },
+  {
+   "from": "progress84/engine_snapshot_v38_candidate",
+   "to": "progress85/engine_snapshot_v39_candidate",
+   "from_v": 38,
+   "to_v": 39,
+   "changed": [
+    "discovery.py",
+    "evidence_bridge.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 38
+  },
+  {
+   "from": "progress85/engine_snapshot_v39_candidate",
+   "to": "progress86/engine_snapshot_v40_candidate",
+   "from_v": 39,
+   "to_v": 40,
+   "changed": [
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 37
+  },
+  {
+   "from": "progress86/engine_snapshot_v40_candidate",
+   "to": "progress87/engine_snapshot_v41_candidate",
+   "from_v": 40,
+   "to_v": 41,
+   "changed": [
+    "discovery.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 39
+  },
+  {
+   "from": "progress87/engine_snapshot_v41_candidate",
+   "to": "progress88/engine_snapshot_v42_candidate",
+   "from_v": 41,
+   "to_v": 42,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 38
+  },
+  {
+   "from": "progress88/engine_snapshot_v42_candidate",
+   "to": "progress89/engine_snapshot_v43_candidate",
+   "from_v": 42,
+   "to_v": 43,
+   "changed": [
+    "discovery.py",
+    "evidence_bridge.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 38
+  },
+  {
+   "from": "progress89/engine_snapshot_v43_candidate",
+   "to": "progress90/engine_snapshot_v44_candidate",
+   "from_v": 43,
+   "to_v": 44,
+   "changed": [
+    "discovery.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 39
+  },
+  {
+   "from": "progress90/engine_snapshot_v44_candidate",
+   "to": "progress91/engine_snapshot_v45_candidate",
+   "from_v": 44,
+   "to_v": 45,
+   "changed": [
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 38
+  },
+  {
+   "from": "progress91/engine_snapshot_v45_candidate",
+   "to": "progress92/engine_snapshot_v46_candidate",
+   "from_v": 45,
+   "to_v": 46,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 38
+  },
+  {
+   "from": "progress92/engine_snapshot_v46_candidate",
+   "to": "progress93/engine_snapshot_v47_candidate",
+   "from_v": 46,
+   "to_v": 47,
+   "changed": [
+    "evidence_bridge.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 39
+  },
+  {
+   "from": "progress93/engine_snapshot_v47_candidate",
+   "to": "progress94/engine_snapshot_v48_candidate",
+   "from_v": 47,
+   "to_v": 48,
+   "changed": [
+    "discovery.py",
+    "evidence_bridge.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 38
+  },
+  {
+   "from": "progress94/engine_snapshot_v48_candidate",
+   "to": "progress95/engine_snapshot_v49_candidate",
+   "from_v": 48,
+   "to_v": 49,
+   "changed": [
+    "discovery.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 39
+  },
+  {
+   "from": "progress95/engine_snapshot_v49_candidate",
+   "to": "progress96/engine_snapshot_v50_candidate",
+   "from_v": 49,
+   "to_v": 50,
+   "changed": [
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 39
+  },
+  {
+   "from": "progress96/engine_snapshot_v50_candidate",
+   "to": "progress97/engine_snapshot_v51_candidate",
+   "from_v": 50,
+   "to_v": 51,
+   "changed": [
+    "evidence_bridge.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 39
+  },
+  {
+   "from": "progress97/engine_snapshot_v51_candidate",
+   "to": "progress98/engine_snapshot_v52_candidate",
+   "from_v": 51,
+   "to_v": 52,
+   "changed": [
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 39
+  },
+  {
+   "from": "progress98/engine_snapshot_v52_candidate",
+   "to": "progress99/engine_snapshot_v53_candidate",
+   "from_v": 52,
+   "to_v": 53,
+   "changed": [
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 39
+  },
+  {
+   "from": "progress99/engine_snapshot_v53_candidate",
+   "to": "progress100/engine_snapshot_v54_candidate",
+   "from_v": 53,
+   "to_v": 54,
+   "changed": [
+    "analyst_queue.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 39
+  },
+  {
+   "from": "progress100/engine_snapshot_v54_candidate",
+   "to": "progress101/engine_snapshot_v55_candidate",
+   "from_v": 54,
+   "to_v": 55,
+   "changed": [
+    "evidence_bridge.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 39
+  },
+  {
+   "from": "progress101/engine_snapshot_v55_candidate",
+   "to": "progress102/engine_snapshot_v56_candidate",
+   "from_v": 55,
+   "to_v": 56,
+   "changed": [
+    "evidence_bridge.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 39
+  },
+  {
+   "from": "progress102/engine_snapshot_v56_candidate",
+   "to": "progress103/engine_snapshot_v57_candidate",
+   "from_v": 56,
+   "to_v": 57,
+   "changed": [
+    "evidence_bridge.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 39
+  },
+  {
+   "from": "progress103/engine_snapshot_v57_candidate",
+   "to": "progress104/engine_snapshot_v58_candidate",
+   "from_v": 57,
+   "to_v": 58,
+   "changed": [
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 39
+  },
+  {
+   "from": "progress104/engine_snapshot_v58_candidate",
+   "to": "progress105/engine_snapshot_v59_candidate",
+   "from_v": 58,
+   "to_v": 59,
+   "changed": [
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 39
+  },
+  {
+   "from": "progress105/engine_snapshot_v59_candidate",
+   "to": "progress106/engine_snapshot_v60_candidate",
+   "from_v": 59,
+   "to_v": 60,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress106/engine_snapshot_v60_candidate",
+   "to": "progress107/engine_snapshot_v61_candidate",
+   "from_v": 60,
+   "to_v": 61,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress107/engine_snapshot_v61_candidate",
+   "to": "progress108/engine_snapshot_v62_candidate",
+   "from_v": 61,
+   "to_v": 62,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress108/engine_snapshot_v62_candidate",
+   "to": "progress109/engine_snapshot_v63_candidate",
+   "from_v": 62,
+   "to_v": 63,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress109/engine_snapshot_v63_candidate",
+   "to": "progress110/engine_snapshot_v64_candidate",
+   "from_v": 63,
+   "to_v": 64,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress110/engine_snapshot_v64_candidate",
+   "to": "progress111/engine_snapshot_v65_candidate",
+   "from_v": 64,
+   "to_v": 65,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress111/engine_snapshot_v65_candidate",
+   "to": "progress112/engine_snapshot_v66_candidate",
+   "from_v": 65,
+   "to_v": 66,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress112/engine_snapshot_v66_candidate",
+   "to": "progress113/engine_snapshot_v67_candidate",
+   "from_v": 66,
+   "to_v": 67,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress113/engine_snapshot_v67_candidate",
+   "to": "progress114/engine_snapshot_v68_candidate",
+   "from_v": 67,
+   "to_v": 68,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress114/engine_snapshot_v68_candidate",
+   "to": "progress115/engine_snapshot_v69_candidate",
+   "from_v": 68,
+   "to_v": 69,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress115/engine_snapshot_v69_candidate",
+   "to": "progress116/engine_snapshot_v70_candidate",
+   "from_v": 69,
+   "to_v": 70,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress116/engine_snapshot_v70_candidate",
+   "to": "progress117/engine_snapshot_v71_candidate",
+   "from_v": 70,
+   "to_v": 71,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress117/engine_snapshot_v71_candidate",
+   "to": "progress118/engine_snapshot_v72_candidate",
+   "from_v": 71,
+   "to_v": 72,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress118/engine_snapshot_v72_candidate",
+   "to": "progress119/engine_snapshot_v73_candidate",
+   "from_v": 72,
+   "to_v": 73,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress119/engine_snapshot_v73_candidate",
+   "to": "progress120/engine_snapshot_v74_candidate",
+   "from_v": 73,
+   "to_v": 74,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress120/engine_snapshot_v74_candidate",
+   "to": "progress121/engine_snapshot_v75_candidate",
+   "from_v": 74,
+   "to_v": 75,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress121/engine_snapshot_v75_candidate",
+   "to": "progress122/engine_snapshot_v76_candidate",
+   "from_v": 75,
+   "to_v": 76,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress122/engine_snapshot_v76_candidate",
+   "to": "progress123/engine_snapshot_v77_candidate",
+   "from_v": 76,
+   "to_v": 77,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress123/engine_snapshot_v77_candidate",
+   "to": "progress124/engine_snapshot_v78_candidate",
+   "from_v": 77,
+   "to_v": 78,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress124/engine_snapshot_v78_candidate",
+   "to": "progress125/engine_snapshot_v79_candidate",
+   "from_v": 78,
+   "to_v": 79,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress125/engine_snapshot_v79_candidate",
+   "to": "progress126/engine_snapshot_v80_candidate",
+   "from_v": 79,
+   "to_v": 80,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress126/engine_snapshot_v80_candidate",
+   "to": "progress127/engine_snapshot_v81_candidate",
+   "from_v": 80,
+   "to_v": 81,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress127/engine_snapshot_v81_candidate",
+   "to": "progress128/engine_snapshot_v82_candidate",
+   "from_v": 81,
+   "to_v": 82,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress128/engine_snapshot_v82_candidate",
+   "to": "progress129/engine_snapshot_v83_candidate",
+   "from_v": 82,
+   "to_v": 83,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress129/engine_snapshot_v83_candidate",
+   "to": "progress130/engine_snapshot_v84_candidate",
+   "from_v": 83,
+   "to_v": 84,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress130/engine_snapshot_v84_candidate",
+   "to": "progress131/engine_snapshot_v85_candidate",
+   "from_v": 84,
+   "to_v": 85,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress131/engine_snapshot_v85_candidate",
+   "to": "progress132/engine_snapshot_v86_candidate",
+   "from_v": 85,
+   "to_v": 86,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress132/engine_snapshot_v86_candidate",
+   "to": "progress133/engine_snapshot_v87_candidate",
+   "from_v": 86,
+   "to_v": 87,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress133/engine_snapshot_v87_candidate",
+   "to": "progress134/engine_snapshot_v88_candidate",
+   "from_v": 87,
+   "to_v": 88,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress134/engine_snapshot_v88_candidate",
+   "to": "progress135/engine_snapshot_v89_candidate",
+   "from_v": 88,
+   "to_v": 89,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress135/engine_snapshot_v89_candidate",
+   "to": "progress136/engine_snapshot_v90_candidate",
+   "from_v": 89,
+   "to_v": 90,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress136/engine_snapshot_v90_candidate",
+   "to": "progress137/engine_snapshot_v91_candidate",
+   "from_v": 90,
+   "to_v": 91,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress137/engine_snapshot_v91_candidate",
+   "to": "progress138/engine_snapshot_v92_candidate",
+   "from_v": 91,
+   "to_v": 92,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress138/engine_snapshot_v92_candidate",
+   "to": "progress139/engine_snapshot_v93_candidate",
+   "from_v": 92,
+   "to_v": 93,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress139/engine_snapshot_v93_candidate",
+   "to": "progress140/engine_snapshot_v94_candidate",
+   "from_v": 93,
+   "to_v": 94,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress140/engine_snapshot_v94_candidate",
+   "to": "progress141/engine_snapshot_v95_candidate",
+   "from_v": 94,
+   "to_v": 95,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress141/engine_snapshot_v95_candidate",
+   "to": "progress142/engine_snapshot_v96_candidate",
+   "from_v": 95,
+   "to_v": 96,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress142/engine_snapshot_v96_candidate",
+   "to": "progress143/engine_snapshot_v97_candidate",
+   "from_v": 96,
+   "to_v": 97,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py"
+   ],
+   "new": [
+    "semantics.py"
+   ],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress143/engine_snapshot_v97_candidate",
+   "to": "progress144/engine_snapshot_v98_candidate",
+   "from_v": 97,
+   "to_v": 98,
+   "changed": [
+    "discovery.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 38
+  },
+  {
+   "from": "progress144/engine_snapshot_v98_candidate",
+   "to": "progress145/engine_snapshot_v99_candidate",
+   "from_v": 98,
+   "to_v": 99,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress145/engine_snapshot_v99_candidate",
+   "to": "progress146/engine_snapshot_v100_candidate",
+   "from_v": 99,
+   "to_v": 100,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress146/engine_snapshot_v100_candidate",
+   "to": "progress147/engine_snapshot_v101_candidate",
+   "from_v": 100,
+   "to_v": 101,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress147/engine_snapshot_v101_candidate",
+   "to": "progress148/engine_snapshot_v102_candidate",
+   "from_v": 101,
+   "to_v": 102,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress148/engine_snapshot_v102_candidate",
+   "to": "progress149/engine_snapshot_v103_candidate",
+   "from_v": 102,
+   "to_v": 103,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress149/engine_snapshot_v103_candidate",
+   "to": "progress150/engine_snapshot_v104_candidate",
+   "from_v": 103,
+   "to_v": 104,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress150/engine_snapshot_v104_candidate",
+   "to": "progress151/engine_snapshot_v105_candidate",
+   "from_v": 104,
+   "to_v": 105,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress151/engine_snapshot_v105_candidate",
+   "to": "progress152/engine_snapshot_v106_candidate",
+   "from_v": 105,
+   "to_v": 106,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress152/engine_snapshot_v106_candidate",
+   "to": "progress153/engine_snapshot_v107_candidate",
+   "from_v": 106,
+   "to_v": 107,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress153/engine_snapshot_v107_candidate",
+   "to": "progress154/engine_snapshot_v108_candidate",
+   "from_v": 107,
+   "to_v": 108,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress154/engine_snapshot_v108_candidate",
+   "to": "progress155/engine_snapshot_v109_candidate",
+   "from_v": 108,
+   "to_v": 109,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress155/engine_snapshot_v109_candidate",
+   "to": "progress156/engine_snapshot_v110_candidate",
+   "from_v": 109,
+   "to_v": 110,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress156/engine_snapshot_v110_candidate",
+   "to": "progress157/engine_snapshot_v111_candidate",
+   "from_v": 110,
+   "to_v": 111,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress157/engine_snapshot_v111_candidate",
+   "to": "progress158/engine_snapshot_v112_candidate",
+   "from_v": 111,
+   "to_v": 112,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress158/engine_snapshot_v112_candidate",
+   "to": "progress159/engine_snapshot_v113_candidate",
+   "from_v": 112,
+   "to_v": 113,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress159/engine_snapshot_v113_candidate",
+   "to": "progress160/engine_snapshot_v114_candidate",
+   "from_v": 113,
+   "to_v": 114,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress160/engine_snapshot_v114_candidate",
+   "to": "progress161/engine_snapshot_v115_candidate",
+   "from_v": 114,
+   "to_v": 115,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress161/engine_snapshot_v115_candidate",
+   "to": "progress162/engine_snapshot_v116_candidate",
+   "from_v": 115,
+   "to_v": 116,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress162/engine_snapshot_v116_candidate",
+   "to": "progress163/engine_snapshot_v117_candidate",
+   "from_v": 116,
+   "to_v": 117,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress163/engine_snapshot_v117_candidate",
+   "to": "progress164/engine_snapshot_v118_candidate",
+   "from_v": 117,
+   "to_v": 118,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress164/engine_snapshot_v118_candidate",
+   "to": "progress165/engine_snapshot_v119_candidate",
+   "from_v": 118,
+   "to_v": 119,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress165/engine_snapshot_v119_candidate",
+   "to": "progress166/engine_snapshot_v120_candidate",
+   "from_v": 119,
+   "to_v": 120,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress166/engine_snapshot_v120_candidate",
+   "to": "progress167/engine_snapshot_v121_candidate",
+   "from_v": 120,
+   "to_v": 121,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress167/engine_snapshot_v121_candidate",
+   "to": "progress168/engine_snapshot_v122_candidate",
+   "from_v": 121,
+   "to_v": 122,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress168/engine_snapshot_v122_candidate",
+   "to": "progress169/engine_snapshot_v123_candidate",
+   "from_v": 122,
+   "to_v": 123,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress169/engine_snapshot_v123_candidate",
+   "to": "progress170/engine_snapshot_v124_candidate",
+   "from_v": 123,
+   "to_v": 124,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress170/engine_snapshot_v124_candidate",
+   "to": "progress171/engine_snapshot_v125_candidate",
+   "from_v": 124,
+   "to_v": 125,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress171/engine_snapshot_v125_candidate",
+   "to": "progress172/engine_snapshot_v126_candidate",
+   "from_v": 125,
+   "to_v": 126,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress172/engine_snapshot_v126_candidate",
+   "to": "progress173/engine_snapshot_v127_candidate",
+   "from_v": 126,
+   "to_v": 127,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress173/engine_snapshot_v127_candidate",
+   "to": "progress174/engine_snapshot_v128_candidate",
+   "from_v": 127,
+   "to_v": 128,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress174/engine_snapshot_v128_candidate",
+   "to": "progress175/engine_snapshot_v129_candidate",
+   "from_v": 128,
+   "to_v": 129,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress175/engine_snapshot_v129_candidate",
+   "to": "progress176/engine_snapshot_v130_candidate",
+   "from_v": 129,
+   "to_v": 130,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress176/engine_snapshot_v130_candidate",
+   "to": "progress177/engine_snapshot_v131_candidate",
+   "from_v": 130,
+   "to_v": 131,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress177/engine_snapshot_v131_candidate",
+   "to": "progress178/engine_snapshot_v132_candidate",
+   "from_v": 131,
+   "to_v": 132,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress178/engine_snapshot_v132_candidate",
+   "to": "progress179/engine_snapshot_v133_candidate",
+   "from_v": 132,
+   "to_v": 133,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress179/engine_snapshot_v133_candidate",
+   "to": "progress180/engine_snapshot_v134_candidate",
+   "from_v": 133,
+   "to_v": 134,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress180/engine_snapshot_v134_candidate",
+   "to": "progress181/engine_snapshot_v135_candidate",
+   "from_v": 134,
+   "to_v": 135,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress181/engine_snapshot_v135_candidate",
+   "to": "progress182/engine_snapshot_v136_candidate",
+   "from_v": 135,
+   "to_v": 136,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress182/engine_snapshot_v136_candidate",
+   "to": "progress183/engine_snapshot_v137_candidate",
+   "from_v": 136,
+   "to_v": 137,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress183/engine_snapshot_v137_candidate",
+   "to": "progress184/engine_snapshot_v138_candidate",
+   "from_v": 137,
+   "to_v": 138,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress184/engine_snapshot_v138_candidate",
+   "to": "progress185/engine_snapshot_v139_candidate",
+   "from_v": 138,
+   "to_v": 139,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress185/engine_snapshot_v139_candidate",
+   "to": "progress186/engine_snapshot_v140_candidate",
+   "from_v": 139,
+   "to_v": 140,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress186/engine_snapshot_v140_candidate",
+   "to": "progress187/engine_snapshot_v141_candidate",
+   "from_v": 140,
+   "to_v": 141,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress187/engine_snapshot_v141_candidate",
+   "to": "progress188/engine_snapshot_v142_candidate",
+   "from_v": 141,
+   "to_v": 142,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress188/engine_snapshot_v142_candidate",
+   "to": "progress189/engine_snapshot_v143_candidate",
+   "from_v": 142,
+   "to_v": 143,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress189/engine_snapshot_v143_candidate",
+   "to": "progress190/engine_snapshot_v144_candidate",
+   "from_v": 143,
+   "to_v": 144,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress190/engine_snapshot_v144_candidate",
+   "to": "progress191/engine_snapshot_v145_candidate",
+   "from_v": 144,
+   "to_v": 145,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress191/engine_snapshot_v145_candidate",
+   "to": "progress192/engine_snapshot_v146_candidate",
+   "from_v": 145,
+   "to_v": 146,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress192/engine_snapshot_v146_candidate",
+   "to": "progress193/engine_snapshot_v147_candidate",
+   "from_v": 146,
+   "to_v": 147,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress193/engine_snapshot_v147_candidate",
+   "to": "progress194/engine_snapshot_v148_candidate",
+   "from_v": 147,
+   "to_v": 148,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress194/engine_snapshot_v148_candidate",
+   "to": "progress195/engine_snapshot_v149_candidate",
+   "from_v": 148,
+   "to_v": 149,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress195/engine_snapshot_v149_candidate",
+   "to": "progress196/engine_snapshot_v150_candidate",
+   "from_v": 149,
+   "to_v": 150,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress196/engine_snapshot_v150_candidate",
+   "to": "progress197/engine_snapshot_v151_candidate",
+   "from_v": 150,
+   "to_v": 151,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress197/engine_snapshot_v151_candidate",
+   "to": "progress198/engine_snapshot_v152_candidate",
+   "from_v": 151,
+   "to_v": 152,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress198/engine_snapshot_v152_candidate",
+   "to": "progress199/engine_snapshot_v153_candidate",
+   "from_v": 152,
+   "to_v": 153,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress199/engine_snapshot_v153_candidate",
+   "to": "progress200/engine_snapshot_v154_candidate",
+   "from_v": 153,
+   "to_v": 154,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress200/engine_snapshot_v154_candidate",
+   "to": "progress201/engine_snapshot_v155_candidate",
+   "from_v": 154,
+   "to_v": 155,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress201/engine_snapshot_v155_candidate",
+   "to": "progress202/engine_snapshot_v156_candidate",
+   "from_v": 155,
+   "to_v": 156,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress202/engine_snapshot_v156_candidate",
+   "to": "progress203/engine_snapshot_v157_candidate",
+   "from_v": 156,
+   "to_v": 157,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress203/engine_snapshot_v157_candidate",
+   "to": "progress204/engine_snapshot_v158_candidate",
+   "from_v": 157,
+   "to_v": 158,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress204/engine_snapshot_v158_candidate",
+   "to": "progress205/engine_snapshot_v159_candidate",
+   "from_v": 158,
+   "to_v": 159,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress205/engine_snapshot_v159_candidate",
+   "to": "progress206/engine_snapshot_v160_candidate",
+   "from_v": 159,
+   "to_v": 160,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress206/engine_snapshot_v160_candidate",
+   "to": "progress207/engine_snapshot_v161_candidate",
+   "from_v": 160,
+   "to_v": 161,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress207/engine_snapshot_v161_candidate",
+   "to": "progress208/engine_snapshot_v162_candidate",
+   "from_v": 161,
+   "to_v": 162,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress208/engine_snapshot_v162_candidate",
+   "to": "progress209/engine_snapshot_v163_candidate",
+   "from_v": 162,
+   "to_v": 163,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress209/engine_snapshot_v163_candidate",
+   "to": "progress210/engine_snapshot_v164_candidate",
+   "from_v": 163,
+   "to_v": 164,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress210/engine_snapshot_v164_candidate",
+   "to": "progress211/engine_snapshot_v165_candidate",
+   "from_v": 164,
+   "to_v": 165,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress211/engine_snapshot_v165_candidate",
+   "to": "progress212/engine_snapshot_v166_candidate",
+   "from_v": 165,
+   "to_v": 166,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress212/engine_snapshot_v166_candidate",
+   "to": "progress213/engine_snapshot_v167_candidate",
+   "from_v": 166,
+   "to_v": 167,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress213/engine_snapshot_v167_candidate",
+   "to": "progress214/engine_snapshot_v168_candidate",
+   "from_v": 167,
+   "to_v": 168,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress214/engine_snapshot_v168_candidate",
+   "to": "progress215/engine_snapshot_v169_candidate",
+   "from_v": 168,
+   "to_v": 169,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress215/engine_snapshot_v169_candidate",
+   "to": "progress216/engine_snapshot_v170_candidate",
+   "from_v": 169,
+   "to_v": 170,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress216/engine_snapshot_v170_candidate",
+   "to": "progress217/engine_snapshot_v171_candidate",
+   "from_v": 170,
+   "to_v": 171,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress217/engine_snapshot_v171_candidate",
+   "to": "progress218/engine_snapshot_v172_candidate",
+   "from_v": 171,
+   "to_v": 172,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress218/engine_snapshot_v172_candidate",
+   "to": "progress219/engine_snapshot_v173_candidate",
+   "from_v": 172,
+   "to_v": 173,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress219/engine_snapshot_v173_candidate",
+   "to": "progress220/engine_snapshot_v174_candidate",
+   "from_v": 173,
+   "to_v": 174,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress220/engine_snapshot_v174_candidate",
+   "to": "progress221/engine_snapshot_v175_candidate",
+   "from_v": 174,
+   "to_v": 175,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress221/engine_snapshot_v175_candidate",
+   "to": "progress222/engine_snapshot_v176_candidate",
+   "from_v": 175,
+   "to_v": 176,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress222/engine_snapshot_v176_candidate",
+   "to": "progress223/engine_snapshot_v177_candidate",
+   "from_v": 176,
+   "to_v": 177,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress223/engine_snapshot_v177_candidate",
+   "to": "progress224/engine_snapshot_v178_candidate",
+   "from_v": 177,
+   "to_v": 178,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress224/engine_snapshot_v178_candidate",
+   "to": "progress225/engine_snapshot_v179_candidate",
+   "from_v": 178,
+   "to_v": 179,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress225/engine_snapshot_v179_candidate",
+   "to": "progress226/engine_snapshot_v180_candidate",
+   "from_v": 179,
+   "to_v": 180,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress226/engine_snapshot_v180_candidate",
+   "to": "progress227/engine_snapshot_v181_candidate",
+   "from_v": 180,
+   "to_v": 181,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress227/engine_snapshot_v181_candidate",
+   "to": "progress228/engine_snapshot_v182_candidate",
+   "from_v": 181,
+   "to_v": 182,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress228/engine_snapshot_v182_candidate",
+   "to": "progress229/engine_snapshot_v183_candidate",
+   "from_v": 182,
+   "to_v": 183,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress229/engine_snapshot_v183_candidate",
+   "to": "progress230/engine_snapshot_v184_candidate",
+   "from_v": 183,
+   "to_v": 184,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress230/engine_snapshot_v184_candidate",
+   "to": "progress231/engine_snapshot_v185_candidate",
+   "from_v": 184,
+   "to_v": 185,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress231/engine_snapshot_v185_candidate",
+   "to": "progress232/engine_snapshot_v186_candidate",
+   "from_v": 185,
+   "to_v": 186,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress232/engine_snapshot_v186_candidate",
+   "to": "progress233/engine_snapshot_v187_candidate",
+   "from_v": 186,
+   "to_v": 187,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress233/engine_snapshot_v187_candidate",
+   "to": "progress234/engine_snapshot_v188_candidate",
+   "from_v": 187,
+   "to_v": 188,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress234/engine_snapshot_v188_candidate",
+   "to": "progress235/engine_snapshot_v189_candidate",
+   "from_v": 188,
+   "to_v": 189,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress235/engine_snapshot_v189_candidate",
+   "to": "progress236/engine_snapshot_v190_candidate",
+   "from_v": 189,
+   "to_v": 190,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress236/engine_snapshot_v190_candidate",
+   "to": "progress237/engine_snapshot_v191_candidate",
+   "from_v": 190,
+   "to_v": 191,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress237/engine_snapshot_v191_candidate",
+   "to": "progress238/engine_snapshot_v192_candidate",
+   "from_v": 191,
+   "to_v": 192,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress238/engine_snapshot_v192_candidate",
+   "to": "progress239/engine_snapshot_v193_candidate",
+   "from_v": 192,
+   "to_v": 193,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress239/engine_snapshot_v193_candidate",
+   "to": "progress240/engine_snapshot_v194_candidate",
+   "from_v": 193,
+   "to_v": 194,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress240/engine_snapshot_v194_candidate",
+   "to": "progress241/engine_snapshot_v195_candidate",
+   "from_v": 194,
+   "to_v": 195,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress241/engine_snapshot_v195_candidate",
+   "to": "progress242/engine_snapshot_v196_candidate",
+   "from_v": 195,
+   "to_v": 196,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress242/engine_snapshot_v196_candidate",
+   "to": "progress243/engine_snapshot_v197_candidate",
+   "from_v": 196,
+   "to_v": 197,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress243/engine_snapshot_v197_candidate",
+   "to": "progress244/engine_snapshot_v198_candidate",
+   "from_v": 197,
+   "to_v": 198,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress244/engine_snapshot_v198_candidate",
+   "to": "progress245/engine_snapshot_v199_candidate",
+   "from_v": 198,
+   "to_v": 199,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress245/engine_snapshot_v199_candidate",
+   "to": "progress246/engine_snapshot_v200_candidate",
+   "from_v": 199,
+   "to_v": 200,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress246/engine_snapshot_v200_candidate",
+   "to": "progress247/engine_snapshot_v201_candidate",
+   "from_v": 200,
+   "to_v": 201,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress247/engine_snapshot_v201_candidate",
+   "to": "progress248/engine_snapshot_v202_candidate",
+   "from_v": 201,
+   "to_v": 202,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress248/engine_snapshot_v202_candidate",
+   "to": "progress249/engine_snapshot_v203_candidate",
+   "from_v": 202,
+   "to_v": 203,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress249/engine_snapshot_v203_candidate",
+   "to": "progress250/engine_snapshot_v204_candidate",
+   "from_v": 203,
+   "to_v": 204,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress250/engine_snapshot_v204_candidate",
+   "to": "progress251/engine_snapshot_v205_candidate",
+   "from_v": 204,
+   "to_v": 205,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress251/engine_snapshot_v205_candidate",
+   "to": "progress252/engine_snapshot_v206_candidate",
+   "from_v": 205,
+   "to_v": 206,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress252/engine_snapshot_v206_candidate",
+   "to": "progress253/engine_snapshot_v207_candidate",
+   "from_v": 206,
+   "to_v": 207,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress253/engine_snapshot_v207_candidate",
+   "to": "progress254/engine_snapshot_v208_candidate",
+   "from_v": 207,
+   "to_v": 208,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress254/engine_snapshot_v208_candidate",
+   "to": "progress255/engine_snapshot_v209_candidate",
+   "from_v": 208,
+   "to_v": 209,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress255/engine_snapshot_v209_candidate",
+   "to": "progress256/engine_snapshot_v210_candidate",
+   "from_v": 209,
+   "to_v": 210,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress256/engine_snapshot_v210_candidate",
+   "to": "progress257/engine_snapshot_v211_candidate",
+   "from_v": 210,
+   "to_v": 211,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress257/engine_snapshot_v211_candidate",
+   "to": "progress258/engine_snapshot_v212_candidate",
+   "from_v": 211,
+   "to_v": 212,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress258/engine_snapshot_v212_candidate",
+   "to": "progress259/engine_snapshot_v213_candidate",
+   "from_v": 212,
+   "to_v": 213,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress259/engine_snapshot_v213_candidate",
+   "to": "progress260/engine_snapshot_v214_candidate",
+   "from_v": 213,
+   "to_v": 214,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress260/engine_snapshot_v214_candidate",
+   "to": "progress261/engine_snapshot_v215_candidate",
+   "from_v": 214,
+   "to_v": 215,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress261/engine_snapshot_v215_candidate",
+   "to": "progress262/engine_snapshot_v216_candidate",
+   "from_v": 215,
+   "to_v": 216,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress262/engine_snapshot_v216_candidate",
+   "to": "progress263/engine_snapshot_v217_candidate",
+   "from_v": 216,
+   "to_v": 217,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress263/engine_snapshot_v217_candidate",
+   "to": "progress264/engine_snapshot_v218_candidate",
+   "from_v": 217,
+   "to_v": 218,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress264/engine_snapshot_v218_candidate",
+   "to": "progress265/engine_snapshot_v219_candidate",
+   "from_v": 218,
+   "to_v": 219,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [
+    "clearance.py"
+   ],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress265/engine_snapshot_v219_candidate",
+   "to": "progress266/engine_snapshot_v220_candidate",
+   "from_v": 219,
+   "to_v": 220,
+   "changed": [
+    "analyst_queue.py",
+    "clearance.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress266/engine_snapshot_v220_candidate",
+   "to": "progress267/engine_snapshot_v221_candidate",
+   "from_v": 220,
+   "to_v": 221,
+   "changed": [
+    "analyst_queue.py",
+    "clearance.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress267/engine_snapshot_v221_candidate",
+   "to": "progress268/engine_snapshot_v222_candidate",
+   "from_v": 221,
+   "to_v": 222,
+   "changed": [
+    "analyst_queue.py",
+    "clearance.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress268/engine_snapshot_v222_candidate",
+   "to": "progress269/engine_snapshot_v223_candidate",
+   "from_v": 222,
+   "to_v": 223,
+   "changed": [
+    "analyst_queue.py",
+    "clearance.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress269/engine_snapshot_v223_candidate",
+   "to": "progress270/engine_snapshot_v224_candidate",
+   "from_v": 223,
+   "to_v": 224,
+   "changed": [
+    "analyst_queue.py",
+    "clearance.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress270/engine_snapshot_v224_candidate",
+   "to": "progress271/engine_snapshot_v225_candidate",
+   "from_v": 224,
+   "to_v": 225,
+   "changed": [
+    "analyst_queue.py",
+    "clearance.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress271/engine_snapshot_v225_candidate",
+   "to": "progress272/engine_snapshot_v226_candidate",
+   "from_v": 225,
+   "to_v": 226,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 37
+  },
+  {
+   "from": "progress272/engine_snapshot_v226_candidate",
+   "to": "progress273/engine_snapshot_v227_candidate",
+   "from_v": 226,
+   "to_v": 227,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 37
+  },
+  {
+   "from": "progress273/engine_snapshot_v227_candidate",
+   "to": "progress274/engine_snapshot_v228_candidate",
+   "from_v": 227,
+   "to_v": 228,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 37
+  },
+  {
+   "from": "progress274/engine_snapshot_v228_candidate",
+   "to": "progress275/engine_snapshot_v229_candidate",
+   "from_v": 228,
+   "to_v": 229,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 37
+  },
+  {
+   "from": "progress275/engine_snapshot_v229_candidate",
+   "to": "progress276/engine_snapshot_v230_candidate",
+   "from_v": 229,
+   "to_v": 230,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 37
+  },
+  {
+   "from": "progress276/engine_snapshot_v230_candidate",
+   "to": "progress277/engine_snapshot_v231_candidate",
+   "from_v": 230,
+   "to_v": 231,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 37
+  },
+  {
+   "from": "progress277/engine_snapshot_v231_candidate",
+   "to": "progress278/engine_snapshot_v232_candidate",
+   "from_v": 231,
+   "to_v": 232,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 37
+  },
+  {
+   "from": "progress278/engine_snapshot_v232_candidate",
+   "to": "progress279/engine_snapshot_v233_candidate",
+   "from_v": 232,
+   "to_v": 233,
+   "changed": [
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [
+    "fidelity_gate.py"
+   ],
+   "removed": [],
+   "unchanged": 37
+  },
+  {
+   "from": "progress279/engine_snapshot_v233_candidate",
+   "to": "progress280/engine_snapshot_v234_candidate",
+   "from_v": 233,
+   "to_v": 234,
+   "changed": [
+    "analyst_queue.py",
+    "clearance.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "fidelity_gate.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress280/engine_snapshot_v234_candidate",
+   "to": "progress281/engine_snapshot_v235_candidate",
+   "from_v": 234,
+   "to_v": 235,
+   "changed": [
+    "__init__.py",
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "fidelity_gate.py",
+    "formal.py",
+    "semantics.py"
+   ],
+   "new": [],
+   "removed": [],
+   "unchanged": 36
+  },
+  {
+   "from": "progress281/engine_snapshot_v235_candidate",
+   "to": "progress282/engine_snapshot_v236_candidate",
+   "from_v": 235,
+   "to_v": 236,
+   "changed": [
+    "__init__.py",
+    "analyst_queue.py",
+    "discovery.py",
+    "evidence_bridge.py",
+    "fidelity_gate.py",
+    "semantics.py"
+   ],
+   "new": [
+    "proof_eligibility.py"
+   ],
+   "removed": [],
+   "unchanged": 37
+  }
+ ],
+ "changed_file_instances": 1007,
+ "stamp_only_changed": 548,
+ "substantive_changed": 459,
+ "all_stamp_transitions": 0,
+ "embedded_manifests_verified": 238,
+ "embedded_manifests_total": 238,
+ "snapshots_with_parent_report": 229,
+ "module_addition_transitions": 9,
+ "modules_ever_removed_after_flattening": 0,
+ "live_engine_files": 44,
+ "live_engine_identical_to": "progress282/engine_snapshot_v236_candidate",
+ "github_main_context_given": "6450d520 early engine 19 files (not re-fetched in Stage 3)",
+ "local_head_context_given": "d92f7c0",
+ "rates_wilson95_in_sample_census": {
+  "distinct_manifests": "238/238 = 100.0% (Wilson 95% CI 98.4\u2013100.0%, n=238, in-sample census of local tree)",
+  "embedded_manifest_verified": "238/238 = 100.0% (Wilson 95% CI 98.4\u2013100.0%, n=238, in-sample census of local tree)",
+  "stamp_only_of_changed": "548/1007 = 54.4% (Wilson 95% CI 51.3\u201357.5%, n=1007, in-sample census of local tree)",
+  "redundant_code_copies": "8563/9614 = 89.1% (Wilson 95% CI 88.4\u201389.7%, n=9614, in-sample census of local tree)",
+  "parent_report_present": "229/238 = 96.2% (Wilson 95% CI 93.0\u201398.0%, n=238, in-sample census of local tree)"
+ },
+ "modules": {
+  "horizonseed_engine/__init__.py": {
+   "distinct_contents": 1,
+   "present_in": 2,
+   "first": "decision_d/engine_snapshot_frozen_2026-12-17",
+   "last": "validation_v5/engine_snapshot"
+  },
+  "horizonseed_engine/__main__.py": {
+   "distinct_contents": 1,
+   "present_in": 2,
+   "first": "decision_d/engine_snapshot_frozen_2026-12-17",
+   "last": "validation_v5/engine_snapshot"
+  },
+  "horizonseed_engine/auth.py": {
+   "distinct_contents": 1,
+   "present_in": 2,
+   "first": "decision_d/engine_snapshot_frozen_2026-12-17",
+   "last": "validation_v5/engine_snapshot"
+  },
+  "horizonseed_engine/claims.py": {
+   "distinct_contents": 2,
+   "present_in": 2,
+   "first": "decision_d/engine_snapshot_frozen_2026-12-17",
+   "last": "validation_v5/engine_snapshot"
+  },
+  "horizonseed_engine/cli.py": {
+   "distinct_contents": 2,
+   "present_in": 2,
+   "first": "decision_d/engine_snapshot_frozen_2026-12-17",
+   "last": "validation_v5/engine_snapshot"
+  },
+  "horizonseed_engine/extraction.py": {
+   "distinct_contents": 2,
+   "present_in": 2,
+   "first": "decision_d/engine_snapshot_frozen_2026-12-17",
+   "last": "validation_v5/engine_snapshot"
+  },
+  "horizonseed_engine/feasibility.py": {
+   "distinct_contents": 2,
+   "present_in": 2,
+   "first": "decision_d/engine_snapshot_frozen_2026-12-17",
+   "last": "validation_v5/engine_snapshot"
+  },
+  "horizonseed_engine/ingestion.py": {
+   "distinct_contents": 2,
+   "present_in": 2,
+   "first": "decision_d/engine_snapshot_frozen_2026-12-17",
+   "last": "validation_v5/engine_snapshot"
+  },
+  "horizonseed_engine/model_client.py": {
+   "distinct_contents": 1,
+   "present_in": 2,
+   "first": "decision_d/engine_snapshot_frozen_2026-12-17",
+   "last": "validation_v5/engine_snapshot"
+  },
+  "horizonseed_engine/model_extraction.py": {
+   "distinct_contents": 1,
+   "present_in": 2,
+   "first": "decision_d/engine_snapshot_frozen_2026-12-17",
+   "last": "validation_v5/engine_snapshot"
+  },
+  "horizonseed_engine/pairing.py": {
+   "distinct_contents": 1,
+   "present_in": 2,
+   "first": "decision_d/engine_snapshot_frozen_2026-12-17",
+   "last": "validation_v5/engine_snapshot"
+  },
+  "horizonseed_engine/pathway.py": {
+   "distinct_contents": 1,
+   "present_in": 2,
+   "first": "decision_d/engine_snapshot_frozen_2026-12-17",
+   "last": "validation_v5/engine_snapshot"
+  },
+  "horizonseed_engine/pdf.py": {
+   "distinct_contents": 1,
+   "present_in": 2,
+   "first": "decision_d/engine_snapshot_frozen_2026-12-17",
+   "last": "validation_v5/engine_snapshot"
+  },
+  "horizonseed_engine/pipeline.py": {
+   "distinct_contents": 2,
+   "present_in": 2,
+   "first": "decision_d/engine_snapshot_frozen_2026-12-17",
+   "last": "validation_v5/engine_snapshot"
+  },
+  "horizonseed_engine/precedent.py": {
+   "distinct_contents": 1,
+   "present_in": 2,
+   "first": "decision_d/engine_snapshot_frozen_2026-12-17",
+   "last": "validation_v5/engine_snapshot"
+  },
+  "horizonseed_engine/records.py": {
+   "distinct_contents": 2,
+   "present_in": 2,
+   "first": "decision_d/engine_snapshot_frozen_2026-12-17",
+   "last": "validation_v5/engine_snapshot"
+  },
+  "horizonseed_engine/registries.py": {
+   "distinct_contents": 1,
+   "present_in": 2,
+   "first": "decision_d/engine_snapshot_frozen_2026-12-17",
+   "last": "validation_v5/engine_snapshot"
+  },
+  "horizonseed_engine/report.py": {
+   "distinct_contents": 1,
+   "present_in": 2,
+   "first": "decision_d/engine_snapshot_frozen_2026-12-17",
+   "last": "validation_v5/engine_snapshot"
+  },
+  "horizonseed_engine/server.py": {
+   "distinct_contents": 1,
+   "present_in": 2,
+   "first": "decision_d/engine_snapshot_frozen_2026-12-17",
+   "last": "validation_v5/engine_snapshot"
+  },
+  "horizonseed_engine/validator.py": {
+   "distinct_contents": 2,
+   "present_in": 2,
+   "first": "decision_d/engine_snapshot_frozen_2026-12-17",
+   "last": "validation_v5/engine_snapshot"
+  },
+  "horizonseed_engine/verification.py": {
+   "distinct_contents": 2,
+   "present_in": 2,
+   "first": "decision_d/engine_snapshot_frozen_2026-12-17",
+   "last": "validation_v5/engine_snapshot"
+  },
+  "horizonseed_engine/incompatibility.py": {
+   "distinct_contents": 1,
+   "present_in": 1,
+   "first": "validation_v5/engine_snapshot",
+   "last": "validation_v5/engine_snapshot"
+  },
+  "__init__.py": {
+   "distinct_contents": 8,
+   "present_in": 236,
+   "first": "progress37/engine_snapshot",
+   "last": "progress282/engine_snapshot_v236_candidate"
+  },
+  "__main__.py": {
+   "distinct_contents": 1,
+   "present_in": 236,
+   "first": "progress37/engine_snapshot",
+   "last": "progress282/engine_snapshot_v236_candidate"
+  },
+  "adversarial_verification.py": {
+   "distinct_contents": 2,
+   "present_in": 236,
+   "first": "progress37/engine_snapshot",
+   "last": "progress282/engine_snapshot_v236_candidate"
+  },
+  "auth.py": {
+   "distinct_contents": 1,
+   "present_in": 236,
+   "first": "progress37/engine_snapshot",
+   "last": "progress282/engine_snapshot_v236_candidate"
+  },
+  "claims.py": {
+   "distinct_contents": 2,
+   "present_in": 236,
+   "first": "progress37/engine_snapshot",
+   "last": "progress282/engine_snapshot_v236_candidate"
+  },
+  "cli.py": {
+   "distinct_contents": 2,
+   "present_in": 236,
+   "first": "progress37/engine_snapshot",
+   "last": "progress282/engine_snapshot_v236_candidate"
+  },
+  "extraction.py": {
+   "distinct_contents": 1,
+   "present_in": 236,
+   "first": "progress37/engine_snapshot",
+   "last": "progress282/engine_snapshot_v236_candidate"
+  },
+  "feasibility.py": {
+   "distinct_contents": 1,
+   "present_in": 236,
+   "first": "progress37/engine_snapshot",
+   "last": "progress282/engine_snapshot_v236_candidate"
+  },
+  "hypothesis_generation.py": {
+   "distinct_contents": 2,
+   "present_in": 236,
+   "first": "progress37/engine_snapshot",
+   "last": "progress282/engine_snapshot_v236_candidate"
+  },
+  "incompatibility.py": {
+   "distinct_contents": 1,
+   "present_in": 236,
+   "first": "progress37/engine_snapshot",
+   "last": "progress282/engine_snapshot_v236_candidate"
+  },
+  "ingestion.py": {
+   "distinct_contents": 2,
+   "present_in": 236,
+   "first": "progress37/engine_snapshot",
+   "last": "progress282/engine_snapshot_v236_candidate"
+  },
+  "integrated_pipeline.py": {
+   "distinct_contents": 2,
+   "present_in": 236,
+   "first": "progress37/engine_snapshot",
+   "last": "progress282/engine_snapshot_v236_candidate"
+  },
+  "model_client.py": {
+   "distinct_contents": 1,
+   "present_in": 236,
+   "first": "progress37/engine_snapshot",
+   "last": "progress282/engine_snapshot_v236_candidate"
+  },
+  "model_extraction.py": {
+   "distinct_contents": 1,
+   "present_in": 236,
+   "first": "progress37/engine_snapshot",
+   "last": "progress282/engine_snapshot_v236_candidate"
+  },
+  "pairing.py": {
+   "distinct_contents": 2,
+   "present_in": 236,
+   "first": "progress37/engine_snapshot",
+   "last": "progress282/engine_snapshot_v236_candidate"
+  },
+  "pathway.py": {
+   "distinct_contents": 1,
+   "present_in": 236,
+   "first": "progress37/engine_snapshot",
+   "last": "progress282/engine_snapshot_v236_candidate"
+  },
+  "pdf.py": {
+   "distinct_contents": 1,
+   "present_in": 236,
+   "first": "progress37/engine_snapshot",
+   "last": "progress282/engine_snapshot_v236_candidate"
+  },
+  "pipeline.py": {
+   "distinct_contents": 2,
+   "present_in": 236,
+   "first": "progress37/engine_snapshot",
+   "last": "progress282/engine_snapshot_v236_candidate"
+  },
+  "precedent.py": {
+   "distinct_contents": 1,
+   "present_in": 236,
+   "first": "progress37/engine_snapshot",
+   "last": "progress282/engine_snapshot_v236_candidate"
+  },
+  "records.py": {
+   "distinct_contents": 2,
+   "present_in": 236,
+   "first": "progress37/engine_snapshot",
+   "last": "progress282/engine_snapshot_v236_candidate"
+  },
+  "registries.py": {
+   "distinct_contents": 1,
+   "present_in": 236,
+   "first": "progress37/engine_snapshot",
+   "last": "progress282/engine_snapshot_v236_candidate"
+  },
+  "report.py": {
+   "distinct_contents": 1,
+   "present_in": 236,
+   "first": "progress37/engine_snapshot",
+   "last": "progress282/engine_snapshot_v236_candidate"
+  },
+  "server.py": {
+   "distinct_contents": 1,
+   "present_in": 236,
+   "first": "progress37/engine_snapshot",
+   "last": "progress282/engine_snapshot_v236_candidate"
+  },
+  "validator.py": {
+   "distinct_contents": 1,
+   "present_in": 236,
+   "first": "progress37/engine_snapshot",
+   "last": "progress282/engine_snapshot_v236_candidate"
+  },
+  "verification.py": {
+   "distinct_contents": 1,
+   "present_in": 236,
+   "first": "progress37/engine_snapshot",
+   "last": "progress282/engine_snapshot_v236_candidate"
+  },
+  "reasoning/__init__.py": {
+   "distinct_contents": 1,
+   "present_in": 236,
+   "first": "progress37/engine_snapshot",
+   "last": "progress282/engine_snapshot_v236_candidate"
+  },
+  "reasoning/causal.py": {
+   "distinct_contents": 2,
+   "present_in": 236,
+   "first": "progress37/engine_snapshot",
+   "last": "progress282/engine_snapshot_v236_candidate"
+  },
+  "reasoning/constraints.py": {
+   "distinct_contents": 2,
+   "present_in": 236,
+   "first": "progress37/engine_snapshot",
+   "last": "progress282/engine_snapshot_v236_candidate"
+  },
+  "reasoning/counterfactual.py": {
+   "distinct_contents": 2,
+   "present_in": 236,
+   "first": "progress37/engine_snapshot",
+   "last": "progress282/engine_snapshot_v236_candidate"
+  },
+  "reasoning/graph.py": {
+   "distinct_contents": 2,
+   "present_in": 236,
+   "first": "progress37/engine_snapshot",
+   "last": "progress282/engine_snapshot_v236_candidate"
+  },
+  "reasoning/graph_analysis.py": {
+   "distinct_contents": 3,
+   "present_in": 236,
+   "first": "progress37/engine_snapshot",
+   "last": "progress282/engine_snapshot_v236_candidate"
+  },
+  "reasoning/kernel.py": {
+   "distinct_contents": 2,
+   "present_in": 236,
+   "first": "progress37/engine_snapshot",
+   "last": "progress282/engine_snapshot_v236_candidate"
+  },
+  "reasoning/logical.py": {
+   "distinct_contents": 1,
+   "present_in": 236,
+   "first": "progress37/engine_snapshot",
+   "last": "progress282/engine_snapshot_v236_candidate"
+  },
+  "reasoning/resources.py": {
+   "distinct_contents": 2,
+   "present_in": 236,
+   "first": "progress37/engine_snapshot",
+   "last": "progress282/engine_snapshot_v236_candidate"
+  },
+  "reasoning/temporal.py": {
+   "distinct_contents": 2,
+   "present_in": 236,
+   "first": "progress37/engine_snapshot",
+   "last": "progress282/engine_snapshot_v236_candidate"
+  },
+  "reasoning/types.py": {
+   "distinct_contents": 2,
+   "present_in": 236,
+   "first": "progress37/engine_snapshot",
+   "last": "progress282/engine_snapshot_v236_candidate"
+  },
+  "evidence_bridge.py": {
+   "distinct_contents": 210,
+   "present_in": 234,
+   "first": "progress48/engine_snapshot_v3_candidate",
+   "last": "progress282/engine_snapshot_v236_candidate"
+  },
+  "formal.py": {
+   "distinct_contents": 213,
+   "present_in": 232,
+   "first": "progress52/engine_snapshot_v5_candidate",
+   "last": "progress282/engine_snapshot_v236_candidate"
+  },
+  "discovery.py": {
+   "distinct_contents": 211,
+   "present_in": 229,
+   "first": "progress53_semantic/engine_snapshot_v8_candidate",
+   "last": "progress282/engine_snapshot_v236_candidate"
+  },
+  "analyst_queue.py": {
+   "distinct_contents": 193,
+   "present_in": 217,
+   "first": "progress66/engine_snapshot_v20_candidate",
+   "last": "progress282/engine_snapshot_v236_candidate"
+  },
+  "semantics.py": {
+   "distinct_contents": 140,
+   "present_in": 140,
+   "first": "progress143/engine_snapshot_v97_candidate",
+   "last": "progress282/engine_snapshot_v236_candidate"
+  },
+  "clearance.py": {
+   "distinct_contents": 8,
+   "present_in": 18,
+   "first": "progress265/engine_snapshot_v219_candidate",
+   "last": "progress282/engine_snapshot_v236_candidate"
+  },
+  "fidelity_gate.py": {
+   "distinct_contents": 4,
+   "present_in": 4,
+   "first": "progress279/engine_snapshot_v233_candidate",
+   "last": "progress282/engine_snapshot_v236_candidate"
+  },
+  "proof_eligibility.py": {
+   "distinct_contents": 1,
+   "present_in": 1,
+   "first": "progress282/engine_snapshot_v236_candidate",
+   "last": "progress282/engine_snapshot_v236_candidate"
+  }
+ },
+ "snapshots_detail": [
+  {
+   "path": "decision_d/engine_snapshot_frozen_2026-12-17",
+   "version": null,
+   "code_files": 21,
+   "content_manifest_sha256": "d3d9d74e3e8294d21498f41aff0075b1cb188ecc401c18584101194af3c73b7c",
+   "embedded_manifest_file_sha256": "3e16b62d4b65cd575f669f4cc4cea7aa614cfa3a84c3cbf32842fcf000b179bf",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "FREEZE_RECORD.md",
+    "OWNER_REVIEW_26_FINDINGS.md",
+    "PROTOCOL_FROZEN_2026-12-17.md",
+    "SOURCE_INTEGRITY_MANIFEST.md"
+   ]
+  },
+  {
+   "path": "validation_v5/engine_snapshot",
+   "version": null,
+   "code_files": 22,
+   "content_manifest_sha256": "4a5acf0030c0c06d517708c80172f630df25ae323343fb56f8515bcdf534689c",
+   "embedded_manifest_file_sha256": "d5e8b5ac20c194ea17139ab5ae3389b8257da5a4ccf520a92c3c6ee3c4707a74",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "DOCUMENT_SELECTION.md",
+    "EXPOSURE_AUDIT.md",
+    "FREEZE_RECORD.md",
+    "PROTOCOL_V5_FROZEN.md"
+   ]
+  },
+  {
+   "path": "progress37/engine_snapshot",
+   "version": null,
+   "code_files": 36,
+   "content_manifest_sha256": "0cabf26ab1abb176127c777a21896b29d56bb85859df357153a4972c3b603815",
+   "embedded_manifest_file_sha256": "3a32c82c1f3850e948fa90396329abffa0c22ae607aec3f97a66bf868bdd6bd8",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "ANALYST_AND_THRESHOLDS_PREP_2026-12-18.md",
+    "ASSIGNMENT_B_FREEZE_UNSIGNED.md",
+    "ASSIGNMENT_B_FREEZE_V2_UNSIGNED.md",
+    "DOCUMENT_SELECTION.md",
+    "EXPOSURE_AUDIT.md",
+    "FIDELITY_PROTOCOL.md",
+    "FINAL_REFREEZE_AMENDMENT_UNSIGNED.md",
+    "FINAL_REFREEZE_AMENDMENT_V2_UNSIGNED.md",
+    "FREEZE_RECORD.md",
+    "G1_CLOSEOUT_ADDENDUM_2026-12-18.md",
+    "G1_CORPUS_ACCEPTANCE_DRAFT.md",
+    "G1_CORPUS_ACCEPTANCE_RECORD.md",
+    "G2_FORENSIC_DIAGNOSIS_2026-12-18.md",
+    "G2_RUNBOOK_P37.md",
+    "G2_RUNBOOK_P37_V2.md",
+    "LIMITATIONS_REGISTER_P37.md",
+    "OPTION_A_METRICS_FORMALISED_2026-12-18.md",
+    "OPTION_A_V2_2026-12-18.md",
+    "OPTION_A_V2_SIGNING_CLOSEOUT_2026-12-18.md",
+    "OWNER_DECISION_OPTION_A_UNSIGNED.md",
+    "OWNER_DECISION_OPTION_A_V2_UNSIGNED.md",
+    "OWNER_DECISION_REFREEZE_UNSIGNED.md",
+    "OWNER_DECISION_REFREEZE_V2_UNSIGNED.md",
+    "P37_EXPLORATORY_RUNBOOK_V1.md",
+    "P37_EXPLORATORY_SCORING_ELIGIBILITY_V1.md",
+    "P37_OWNER_LED_ADVERSARIAL_REVIEW_V1.md",
+    "P37_OWNER_LED_EXPLORATORY_AMENDMENT_V1.md",
+    "PRE_EXECUTION_READINESS_2026-12-18.md",
+    "PRE_REFREEZE_ADVERSARIAL_REVIEW_2026-12-18.md",
+    "PROTOCOL_PROGRESS37.md",
+    "RECRUITMENT_EVALUATOR_REQUIREMENTS_P37.md",
+    "REFREEZE_PACKAGE_2026-12-18.md",
+    "SCORING_CONTRACT_P37.md",
+    "SCORING_CONTRACT_P37_V2.md",
+    "SOURCE_ACQUISITION_G1.md",
+    "STEP1_SAFEGUARDS_2026-12-18.md"
+   ]
+  },
+  {
+   "path": "progress37/engine_snapshot_v2_candidate",
+   "version": 2,
+   "code_files": 36,
+   "content_manifest_sha256": "b55f116ef2c906e9a499bb5cbb65b0ba38ef883000bd26d12f3c852ae3881a88",
+   "embedded_manifest_file_sha256": "4c524561ab79c07af2d725636110d4952b113c7c923276198b16f34b94def6f7",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "ANALYST_AND_THRESHOLDS_PREP_2026-12-18.md",
+    "ASSIGNMENT_B_FREEZE_UNSIGNED.md",
+    "ASSIGNMENT_B_FREEZE_V2_UNSIGNED.md",
+    "DOCUMENT_SELECTION.md",
+    "EXPOSURE_AUDIT.md",
+    "FIDELITY_PROTOCOL.md",
+    "FINAL_REFREEZE_AMENDMENT_UNSIGNED.md",
+    "FINAL_REFREEZE_AMENDMENT_V2_UNSIGNED.md",
+    "FREEZE_RECORD.md",
+    "G1_CLOSEOUT_ADDENDUM_2026-12-18.md",
+    "G1_CORPUS_ACCEPTANCE_DRAFT.md",
+    "G1_CORPUS_ACCEPTANCE_RECORD.md",
+    "G2_FORENSIC_DIAGNOSIS_2026-12-18.md",
+    "G2_RUNBOOK_P37.md",
+    "G2_RUNBOOK_P37_V2.md",
+    "LIMITATIONS_REGISTER_P37.md",
+    "OPTION_A_METRICS_FORMALISED_2026-12-18.md",
+    "OPTION_A_V2_2026-12-18.md",
+    "OPTION_A_V2_SIGNING_CLOSEOUT_2026-12-18.md",
+    "OWNER_DECISION_OPTION_A_UNSIGNED.md",
+    "OWNER_DECISION_OPTION_A_V2_UNSIGNED.md",
+    "OWNER_DECISION_REFREEZE_UNSIGNED.md",
+    "OWNER_DECISION_REFREEZE_V2_UNSIGNED.md",
+    "P37_EXPLORATORY_RUNBOOK_V1.md",
+    "P37_EXPLORATORY_SCORING_ELIGIBILITY_V1.md",
+    "P37_OWNER_LED_ADVERSARIAL_REVIEW_V1.md",
+    "P37_OWNER_LED_EXPLORATORY_AMENDMENT_V1.md",
+    "PRE_EXECUTION_READINESS_2026-12-18.md",
+    "PRE_REFREEZE_ADVERSARIAL_REVIEW_2026-12-18.md",
+    "PROTOCOL_PROGRESS37.md",
+    "RECRUITMENT_EVALUATOR_REQUIREMENTS_P37.md",
+    "REFREEZE_PACKAGE_2026-12-18.md",
+    "SCORING_CONTRACT_P37.md",
+    "SCORING_CONTRACT_P37_V2.md",
+    "SOURCE_ACQUISITION_G1.md",
+    "STEP1_SAFEGUARDS_2026-12-18.md"
+   ]
+  },
+  {
+   "path": "progress48/engine_snapshot_v3_candidate",
+   "version": 3,
+   "code_files": 37,
+   "content_manifest_sha256": "7055a01144ecc7d85c5e10bda461112c386e61a51b012a3a225a4e2899546df3",
+   "embedded_manifest_file_sha256": "8eb66df6e7be52488543937cb1695b3d74a4c10bf4468349a0b6908bd0a00614",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "ADVERSARIAL_REVIEW_PROGRESS48_2026-12-18.md",
+    "PROGRESS48_EVIDENCE_BRIDGE.md"
+   ]
+  },
+  {
+   "path": "progress50/engine_snapshot_v4_candidate",
+   "version": 4,
+   "code_files": 37,
+   "content_manifest_sha256": "56425d120e84718a0d912f937d0439bd87afa2116e74b3f8ad61276cb53d1015",
+   "embedded_manifest_file_sha256": "fedd98d1d676991aeead6f44f11d249333658a27936e12e05cbb9c83d04e20c9",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS50_P0_REMEDIATION.md"
+   ]
+  },
+  {
+   "path": "progress52/engine_snapshot_v5_candidate",
+   "version": 5,
+   "code_files": 38,
+   "content_manifest_sha256": "46256777d88d7d926ea20935bbfdf04fc096d982a3c723c17738df5503db3b6b",
+   "embedded_manifest_file_sha256": "4fcad91d4491988a49becd7bf07b4873538abb3503e37e6e07cd8f86edf5d95d",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "ADVERSARIAL_REVIEW_V5_2026-12-18.md",
+    "FORMAL_METHODS_SPECIFICATION.md",
+    "INDEPENDENT_REVIEW_PACKAGE.md",
+    "PROGRESS52_ENGINEERING_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress53/engine_snapshot_v6_candidate",
+   "version": 6,
+   "code_files": 38,
+   "content_manifest_sha256": "8584cc68603f7155d34c5d495cc61d857820725e947b36a671159bca894e01c9",
+   "embedded_manifest_file_sha256": "b3bb7266fba78e3c3a99a47d3f94f1d2f090719b4c9a6b0e4692bd357d6fc962",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "ADVERSARIAL_SELF_REVIEW_V6_2026-12-18.md",
+    "PROGRESS53_V6_FIX_PASS.md"
+   ]
+  },
+  {
+   "path": "progress54/engine_snapshot_v7_candidate",
+   "version": 7,
+   "code_files": 38,
+   "content_manifest_sha256": "97b5588e8cba2b13fe729b1342af2a94e76b4ba4a957671d33651a9a285d79d2",
+   "embedded_manifest_file_sha256": "acc10ab3c285ff34af584a7a5e3888b4c57ad4e9ec67a56ce3e3b6f7f6e3f8bb",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS54_V7_FIX_PASS.md"
+   ]
+  },
+  {
+   "path": "progress53_semantic/engine_snapshot_v8_candidate",
+   "version": 8,
+   "code_files": 39,
+   "content_manifest_sha256": "0eb812e41b21bf0889413c0603243957cf034d394490d1f49deffcfef8eca1a3",
+   "embedded_manifest_file_sha256": "838a95b6e6f1abd586ca1323df756d6b8bb2dbdf0e40cce233f49622a0da37df",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "DESIGN_AND_AUDIT.md",
+    "INDEPENDENT_REVIEW_PACKAGE.md",
+    "PROGRESS53_TECHNICAL_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress55/engine_snapshot_v9_candidate",
+   "version": 9,
+   "code_files": 39,
+   "content_manifest_sha256": "eae65844cf56db21d812a5bf052ad7b4c28821d278884896514f994b91b33dfe",
+   "embedded_manifest_file_sha256": "2e161f26b7f497c5b45e0b356b6c91077820d83bbc8bfb005455f280b7760704",
+   "embedded_manifest_verified": true,
+   "parent_reports": []
+  },
+  {
+   "path": "progress56/engine_snapshot_v10_candidate",
+   "version": 10,
+   "code_files": 39,
+   "content_manifest_sha256": "fff596c0bf1e23afe711aac6e1868239260dcc8a12da5376ba7db20789dca614",
+   "embedded_manifest_file_sha256": "15d62c84836ceee14eaad9b82777ecb1aa6b8d7f7139a79a757378941cbc8682",
+   "embedded_manifest_verified": true,
+   "parent_reports": []
+  },
+  {
+   "path": "progress57/engine_snapshot_v11_candidate",
+   "version": 11,
+   "code_files": 39,
+   "content_manifest_sha256": "e84aadeee851c9d7040ffd6966d9b153327bfc8283d91c7a8e74473146fc44d1",
+   "embedded_manifest_file_sha256": "ab7e02cc5ae663107de0ce14cbaecc6de7e913f4c02a05d16fe8e121231e84f0",
+   "embedded_manifest_verified": true,
+   "parent_reports": []
+  },
+  {
+   "path": "progress58/engine_snapshot_v12_candidate",
+   "version": 12,
+   "code_files": 39,
+   "content_manifest_sha256": "205e705027d5fcb869645d13d19eb117fc2015e1a3d089860cb945d067264647",
+   "embedded_manifest_file_sha256": "0eb9aff9220117c00e1624aac182b4a320a9e9453aea1b0f682250ae271eabd1",
+   "embedded_manifest_verified": true,
+   "parent_reports": []
+  },
+  {
+   "path": "progress59/engine_snapshot_v13_candidate",
+   "version": 13,
+   "code_files": 39,
+   "content_manifest_sha256": "ee4036bc72bae583f8f11871139e7ba921ac0be667f393b3cf9c4bf5bbc22f3e",
+   "embedded_manifest_file_sha256": "e962e6e16e210217af5ff497777ec16a7871eb999ea57b0ee5e43c707560f899",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS59_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress60/engine_snapshot_v14_candidate",
+   "version": 14,
+   "code_files": 39,
+   "content_manifest_sha256": "1a2fc0969c507e758ed66965338e5da7910e009095f5c4dde91c259cca203df4",
+   "embedded_manifest_file_sha256": "d76a3e3c73626e8f2b2aea6c5d441c532ac78943f2e7bbcf318fbad47fa1caa7",
+   "embedded_manifest_verified": true,
+   "parent_reports": []
+  },
+  {
+   "path": "progress61/engine_snapshot_v15_candidate",
+   "version": 15,
+   "code_files": 39,
+   "content_manifest_sha256": "3b32341251d716ae42db0555577450b6479d54bec9efb849069e0eaa4ae83e7c",
+   "embedded_manifest_file_sha256": "020f160807875037038a4227293a706e9da35aea1eb4b9edb4e362a6be1df037",
+   "embedded_manifest_verified": true,
+   "parent_reports": []
+  },
+  {
+   "path": "progress62/engine_snapshot_v16_candidate",
+   "version": 16,
+   "code_files": 39,
+   "content_manifest_sha256": "49086c006b0f5279732f9688dfff02fd4328d5c69ae2ff629602aa9f4e83d230",
+   "embedded_manifest_file_sha256": "b1eb544cd7082d2b66c86c00c191ce75325e8c35feb5c399c1158530d2ca45a7",
+   "embedded_manifest_verified": true,
+   "parent_reports": []
+  },
+  {
+   "path": "progress63/engine_snapshot_v17_candidate",
+   "version": 17,
+   "code_files": 39,
+   "content_manifest_sha256": "de7b30b80b994e1d9c64a17fcb5999088fd4407301bbb4cbfd81caa0205fec46",
+   "embedded_manifest_file_sha256": "106e271b784ffb6ec03572e1288ca353d4bf15b13671b3b094289e688d37f427",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS63_V17_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress64/engine_snapshot_v18_candidate",
+   "version": 18,
+   "code_files": 39,
+   "content_manifest_sha256": "a5d0a82d4eac7570d330dca3552f1bd43c1e95ef946793d3863203f3808ae113",
+   "embedded_manifest_file_sha256": "e74ba238ac52a76cfaa7d72a7b9da6471f31ddc1cbfb73a21f8b3d3f4bc37c47",
+   "embedded_manifest_verified": true,
+   "parent_reports": []
+  },
+  {
+   "path": "progress65/engine_snapshot_v19_candidate",
+   "version": 19,
+   "code_files": 39,
+   "content_manifest_sha256": "c3b2d0970272a3786c2010dd3ab57bdb8bcf3515718d7a45e92b544e52c4416c",
+   "embedded_manifest_file_sha256": "3b344758267034149168602e9f3ef099628f61989acfd0d1e6ac5a3f2a662cd1",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS65_V19_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress66/engine_snapshot_v20_candidate",
+   "version": 20,
+   "code_files": 40,
+   "content_manifest_sha256": "328c0f61683c50ee6665589305fcfa8e8cf20774edade7769fbe6d371afae8c6",
+   "embedded_manifest_file_sha256": "05113a32021f6a82fac6b5d8fe41d1c44ae69450d8eb231720223c8442d07513",
+   "embedded_manifest_verified": true,
+   "parent_reports": []
+  },
+  {
+   "path": "progress67/engine_snapshot_v21_candidate",
+   "version": 21,
+   "code_files": 40,
+   "content_manifest_sha256": "8e2407152c8667fb40378c9526415688514dd96ab466fdf5126237ec7e219f0b",
+   "embedded_manifest_file_sha256": "76c5f5a1076ab615d8dab80b854eea5c0a737ca15e9f8ead60968379a4df3c31",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS67_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress68/engine_snapshot_v22_candidate",
+   "version": 22,
+   "code_files": 40,
+   "content_manifest_sha256": "bd64d9218d8d60fb1c3fb13bce05385224489fc48b1dcf22617faea8686775da",
+   "embedded_manifest_file_sha256": "96623265d1e5d75d50a3bdaccdb6cb72b8d753eab6ab697cc3ff810874f20344",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS68_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress69/engine_snapshot_v23_candidate",
+   "version": 23,
+   "code_files": 40,
+   "content_manifest_sha256": "bf54e95be3e5c742b8ca9add9dc157cd782e887dee67859c590ddc050c779b40",
+   "embedded_manifest_file_sha256": "55b96f9944ea073367545ea340b83d2f64e7632cddcc28e95a9d4a7fe505bdcf",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS69_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress70/engine_snapshot_v24_candidate",
+   "version": 24,
+   "code_files": 40,
+   "content_manifest_sha256": "ab0ef79c27f6dd6c15676e9c78cb314cf541687630e49f5c8caf6132b90c1546",
+   "embedded_manifest_file_sha256": "5249c1034907f6d0f54d0f40523b0a138e2984e33b3a36346b6ca589741791fe",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS70_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress71/engine_snapshot_v25_candidate",
+   "version": 25,
+   "code_files": 40,
+   "content_manifest_sha256": "e69b64206f9237dedaab50eb3ad624d46230e80a03b0f4b1a4902fb36ff33a09",
+   "embedded_manifest_file_sha256": "e7aaeeb22038200bc43eba900fb3ec668febd93ae8de5d205f7f665f3259ac99",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS71_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress72/engine_snapshot_v26_candidate",
+   "version": 26,
+   "code_files": 40,
+   "content_manifest_sha256": "4ef779f466243520d6fddde50a56c4ca0275af4b078181b0bcc666dc731eb2af",
+   "embedded_manifest_file_sha256": "0319883f631173c6d2369ce0475060b220581f837985113e9f0b8ab75124d142",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS72_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress73/engine_snapshot_v27_candidate",
+   "version": 27,
+   "code_files": 40,
+   "content_manifest_sha256": "a83aaf2773c9a4c344a6034733e1bb484d0359ff1a0f976ce57a61b97a12baf8",
+   "embedded_manifest_file_sha256": "d1b24a507f5015c032f1017fd0a265a1e92bd578de07851b8860b89481a3df0b",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS73_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress74/engine_snapshot_v28_candidate",
+   "version": 28,
+   "code_files": 40,
+   "content_manifest_sha256": "570ac77530fc7cfd83d1164042d95ac4ba5d3db02abc32f5339de13ad84618f7",
+   "embedded_manifest_file_sha256": "c49e59df95c8a30fd85f6b55fb62f9f16de94f80894b303ee4429c803b10ba64",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS74_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress75/engine_snapshot_v29_candidate",
+   "version": 29,
+   "code_files": 40,
+   "content_manifest_sha256": "6935e2fbaf753ecbf26eba349ec0c50e694fc2e2b13353006336851bc8036c4f",
+   "embedded_manifest_file_sha256": "18c2926d5570ed4a9efdecd59916fa67df7aeb0760c15e4bf98dd37d58dbfd18",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS75_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress76/engine_snapshot_v30_candidate",
+   "version": 30,
+   "code_files": 40,
+   "content_manifest_sha256": "fabc7397d6f6f1f0d696293fb9584a2de72b206e8a5cccef9d0fa0851db26f55",
+   "embedded_manifest_file_sha256": "4f32adae08982cf0f12fe3047495537221b8548228f9df9c3f9bde1a14fb3a2f",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS76_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress77/engine_snapshot_v31_candidate",
+   "version": 31,
+   "code_files": 40,
+   "content_manifest_sha256": "13e66b4688e22debf9445991648963edb2ed07bd3879ba1c090bf3b418cf3c87",
+   "embedded_manifest_file_sha256": "47ce25833fd90ada7f067abd9065cc7f8f698ed990757ffce24564f8b725115d",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS77_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress78/engine_snapshot_v32_candidate",
+   "version": 32,
+   "code_files": 40,
+   "content_manifest_sha256": "4d49d790a68dbb3923086478ba04d1ebdce4276a43c611bfa9505ae5d31c1838",
+   "embedded_manifest_file_sha256": "4790e1d0411b95a3a5a5eac1f89f03a3e81e39267b73d58dcbf352a4a4d0fd36",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS78_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress79/engine_snapshot_v33_candidate",
+   "version": 33,
+   "code_files": 40,
+   "content_manifest_sha256": "b198017b900e4fc0a783acf6d53bb432d8ca500bdce525938acd52f1901edead",
+   "embedded_manifest_file_sha256": "a08e3e3d1953083e355554ee7dc70d03ebd17465d8df83ab9385b1d9b8e861ed",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS79_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress80/engine_snapshot_v34_candidate",
+   "version": 34,
+   "code_files": 40,
+   "content_manifest_sha256": "47ade7f6b000cb8ac40c61a827c9b46a351b37167c6b1ae4a254a12604a3f00b",
+   "embedded_manifest_file_sha256": "a24d40ba361edb722f81bd62ce72060ab3e381b04164b175aad834dd909ebd9c",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS80_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress81/engine_snapshot_v35_candidate",
+   "version": 35,
+   "code_files": 40,
+   "content_manifest_sha256": "476ea2a74e5f0bf31547b36a37f07271e27ee9837a650ceaa05377c103a93d76",
+   "embedded_manifest_file_sha256": "80265f1338cc211cbfd46d3ea2fc9666a38b19ec6a68578975fb510e79b8cb91",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS81_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress82/engine_snapshot_v36_candidate",
+   "version": 36,
+   "code_files": 40,
+   "content_manifest_sha256": "65eb4f3dd9d6b38f99b78c5ec3a8e8a4dac45c91f8ce45085ca549245a4d38bf",
+   "embedded_manifest_file_sha256": "b046bcf8080e7777fc5355e82aef17f2d254f185b37adb1fbdc8994edfec1cd8",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS82_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress83/engine_snapshot_v37_candidate",
+   "version": 37,
+   "code_files": 40,
+   "content_manifest_sha256": "8e713fb89d2527dac95c28dbf8b29d1654fe98b93094d1e4add21e663f4d0955",
+   "embedded_manifest_file_sha256": "2f291af0c7bf4d90ba60e90d97c2e645f3c7b268fb24b775bd640962230dbdd5",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS83_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress84/engine_snapshot_v38_candidate",
+   "version": 38,
+   "code_files": 40,
+   "content_manifest_sha256": "e0f1e6d618fd71dc8275607f91652af1afac27f091d697360f5591834e9bfdde",
+   "embedded_manifest_file_sha256": "64f747835fd6cb3119627524d497dcd15188785e9f3a1bf4ee640bff2e642430",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS84_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress85/engine_snapshot_v39_candidate",
+   "version": 39,
+   "code_files": 40,
+   "content_manifest_sha256": "8f320c44f65055b3040432b40cfee12965dcaeacdad06b871a9c021d96dc4804",
+   "embedded_manifest_file_sha256": "4a6a9fc2a0a9130fce0f617550a4e861b08364d4f26de77bcb00cbd42b38d556",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS85_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress86/engine_snapshot_v40_candidate",
+   "version": 40,
+   "code_files": 40,
+   "content_manifest_sha256": "2f5a5c04e084dcda4324c141f65f999ece1c7457eb4714247ac56a3a33a3b950",
+   "embedded_manifest_file_sha256": "87685be644a7f4c79a6e691160761ed09e553b0cba952fcaaef61770da4aef1d",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS86_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress87/engine_snapshot_v41_candidate",
+   "version": 41,
+   "code_files": 40,
+   "content_manifest_sha256": "83faa9ae2b1d37b930171250b598f2e1ebb17896a76af70fce773a660429d0fd",
+   "embedded_manifest_file_sha256": "9fea831ea97d8b4866cbef920151f25e377a4271d896d0197d09aa449fb4ddcc",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS87_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress88/engine_snapshot_v42_candidate",
+   "version": 42,
+   "code_files": 40,
+   "content_manifest_sha256": "cd19a040a3ca02551c27e6ca9da2f5a461fa247db46fd45ebe70b274589b7552",
+   "embedded_manifest_file_sha256": "b900f75d9c1c5e0fcc061f79f633e2a2c72ed739d537769b3d1fb61bfaf866ac",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS88_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress89/engine_snapshot_v43_candidate",
+   "version": 43,
+   "code_files": 40,
+   "content_manifest_sha256": "1ea5df87e4f02cb0d327d5e6293358901ec91fbe0f1e8f410d032a7e5b0cf8d5",
+   "embedded_manifest_file_sha256": "42a70a9c38edbb5283656b29e4f03d7b9ac972f4f98b11a93894b83ad76bd8bd",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS89_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress90/engine_snapshot_v44_candidate",
+   "version": 44,
+   "code_files": 40,
+   "content_manifest_sha256": "7d3046a57550f281e755fcf8b0046ca6433bb1f73b4fbef4b31e7535f200be9d",
+   "embedded_manifest_file_sha256": "306a94b675405d6fca9b1f6aaee890e67f7ec05cb354095eb7c98c9519b291d5",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS90_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress91/engine_snapshot_v45_candidate",
+   "version": 45,
+   "code_files": 40,
+   "content_manifest_sha256": "9bec2fdae599b583522acea53eca75c3239efc257fdcf503f23292233c326117",
+   "embedded_manifest_file_sha256": "e348635574e604a975c3292a358b13b949811253c1bf4b6595824da429efae32",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS91_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress92/engine_snapshot_v46_candidate",
+   "version": 46,
+   "code_files": 40,
+   "content_manifest_sha256": "bc8c27943d07d7d8ac6d8abe6bbf549e5f1002c9cec7be519750d975fda21a67",
+   "embedded_manifest_file_sha256": "3558f7710e8e082ff4a84ccaae17b6ffc87f06dd73b24fd4043f63d66562db7e",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS92_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress93/engine_snapshot_v47_candidate",
+   "version": 47,
+   "code_files": 40,
+   "content_manifest_sha256": "062893826766bf89ce56f12e62f4b508be732f4a6d077acc2f86c3a064df76e6",
+   "embedded_manifest_file_sha256": "8d8ca926d6e7a401225bc42bc95a9df3f8b4478d9bb79d5e50557a838567c1a7",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS93_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress94/engine_snapshot_v48_candidate",
+   "version": 48,
+   "code_files": 40,
+   "content_manifest_sha256": "e33acf0353524a1f359aba37159972d07e2636fa76593b7f5f77ac2e072c7be6",
+   "embedded_manifest_file_sha256": "01d041a14b4cb3b83b477bf43d4010acbc1856f7d469a82559757b9d8ea75065",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS94_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress95/engine_snapshot_v49_candidate",
+   "version": 49,
+   "code_files": 40,
+   "content_manifest_sha256": "df3afb577d46510f132fe51ce39ec89e28f02741a5766fd1ccdc5eb405a729d2",
+   "embedded_manifest_file_sha256": "9f2ee527951b4239b6afb38f77fb36094b49286d01cd9db7d781b61feb124016",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS95_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress96/engine_snapshot_v50_candidate",
+   "version": 50,
+   "code_files": 40,
+   "content_manifest_sha256": "94abfbb5dfed38bb33ac344d4828c055ce314be118a8dc6d335afd60373873a2",
+   "embedded_manifest_file_sha256": "fa7b15cc460e1b6fafee1a8a82c1a468f200f5ccfd967957511d112bcd562d57",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS96_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress97/engine_snapshot_v51_candidate",
+   "version": 51,
+   "code_files": 40,
+   "content_manifest_sha256": "4a75b30c18a77d5ea00bfc8aae61b8dbd5bc27a23b9b54778249c80ad064d55b",
+   "embedded_manifest_file_sha256": "7e7149a30776fef06c184e80fa0097172a721ed5f2e037d24d142953e21b6516",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS97_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress98/engine_snapshot_v52_candidate",
+   "version": 52,
+   "code_files": 40,
+   "content_manifest_sha256": "0677e7bef705f2abdb818b9b6647d009d427301d98783fe34d5ab8eb55d081fb",
+   "embedded_manifest_file_sha256": "91946b975dc217717f475f1fe95df6001bd2f21873247472010d19f215ecb7ed",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS98_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress99/engine_snapshot_v53_candidate",
+   "version": 53,
+   "code_files": 40,
+   "content_manifest_sha256": "77232646f69157c779528577cfa7a15ae7e5f24e70c607144f71819d14290b1b",
+   "embedded_manifest_file_sha256": "81302a3320aea96bf04ed967227c53f9709f42d0f7aeb7e0f6e852ac6d4fcbef",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS99_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress100/engine_snapshot_v54_candidate",
+   "version": 54,
+   "code_files": 40,
+   "content_manifest_sha256": "cb1d7edf72b18253458d0b2c46ea83d867043646c657fc70ccdc0090549d9eeb",
+   "embedded_manifest_file_sha256": "f66d9bece2158d66225401d8f34e8de56af037942ec12188458c4b0842aca783",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS100_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress101/engine_snapshot_v55_candidate",
+   "version": 55,
+   "code_files": 40,
+   "content_manifest_sha256": "8c5a737ef42ee1aa7b5a9f6f3de0135206a0044b2a319ae00faafdb1c47b4dc5",
+   "embedded_manifest_file_sha256": "653008b79a315d36eb5daa35f1a558eb0066e231809589f863f74e1f81ebaa6a",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS101_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress102/engine_snapshot_v56_candidate",
+   "version": 56,
+   "code_files": 40,
+   "content_manifest_sha256": "58a6b011df8d0ca8de50a924e5aa66eebda0df780a282f455826791336b0d743",
+   "embedded_manifest_file_sha256": "f8c7e7d0c58217a55ae50f30ed742df3c41293f438736506337a472c850b9b01",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS102_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress103/engine_snapshot_v57_candidate",
+   "version": 57,
+   "code_files": 40,
+   "content_manifest_sha256": "4ecb4c8e752b38840560156da89bd520c89c9e897775694e159fb7ed341c55bd",
+   "embedded_manifest_file_sha256": "54723810cbd7c7a651796de244aa09818fc62aef6d9b26cd1c8f60b73c898312",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS103_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress104/engine_snapshot_v58_candidate",
+   "version": 58,
+   "code_files": 40,
+   "content_manifest_sha256": "9f66578fdb93a88183999b885c18677b4ea581ce77f0b5c539b8d71e4f3e0e07",
+   "embedded_manifest_file_sha256": "b80f794cf10e9ddb92b3e39b08c4e30cf2715f89c0ab08efa0c7b9727a1b65c1",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS104_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress105/engine_snapshot_v59_candidate",
+   "version": 59,
+   "code_files": 40,
+   "content_manifest_sha256": "e82cc9ec138663fe58001c8cd5e20dc9640f41c4332644dbf4db8c4fff16e410",
+   "embedded_manifest_file_sha256": "572dfa3ad6eb178d5d9c7b8005e33ea972c97615138cd0477b09536cea54be92",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS105_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress106/engine_snapshot_v60_candidate",
+   "version": 60,
+   "code_files": 40,
+   "content_manifest_sha256": "12dd146f35c0fe40d7adbfcc36738fb715d977e55227b059f480a861ee7235f6",
+   "embedded_manifest_file_sha256": "571e2306d18dbd28a6978a505f714e260bff49d0daaceaab7fa700220a1d2535",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS106_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress107/engine_snapshot_v61_candidate",
+   "version": 61,
+   "code_files": 40,
+   "content_manifest_sha256": "fa2985fe3fe798a87c5cb32fa945c0d5bc039f4c3de71810eb724155a0ea6d9f",
+   "embedded_manifest_file_sha256": "96f6d0bf1542fa2ec1576b57abf1fd8cd71f85c1d302487be420e32d83040bc2",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS107_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress108/engine_snapshot_v62_candidate",
+   "version": 62,
+   "code_files": 40,
+   "content_manifest_sha256": "0f0b4e5bd4229757a62be402e7ce01e9ffe8aa0aa04f25c09dd1cd97a25e73c3",
+   "embedded_manifest_file_sha256": "f388441caa5e8e57c5fb1d109564bc7bb1d99c2a961082e1e8da390e6ff6ef1b",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS108_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress109/engine_snapshot_v63_candidate",
+   "version": 63,
+   "code_files": 40,
+   "content_manifest_sha256": "b012fb53398dd1b32e70b3372d1e171db8b61a8c78f6a7dee9c9e85e70ff98cd",
+   "embedded_manifest_file_sha256": "bb673d099f0f8792b9b0c1d624e097eb0f76082d6f9ca32571772da701444c5d",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS109_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress110/engine_snapshot_v64_candidate",
+   "version": 64,
+   "code_files": 40,
+   "content_manifest_sha256": "e7726d4edaf8d167d25d2b242b40a13c76c14a633a91cdf9e5c98f99f1a86923",
+   "embedded_manifest_file_sha256": "8be7367d2d452f40529192aa140296da84600d1b9c71174c6c0ae19b45559a66",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS110_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress111/engine_snapshot_v65_candidate",
+   "version": 65,
+   "code_files": 40,
+   "content_manifest_sha256": "807a4d4342b04ee74f97a4d435757c41939725e60dcc8c53f683bb71c5e67a37",
+   "embedded_manifest_file_sha256": "66b86b1872400e1e4e95a602a1bb55ae7e4da58db8bb15e2a89dc28d3b535a44",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS111_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress112/engine_snapshot_v66_candidate",
+   "version": 66,
+   "code_files": 40,
+   "content_manifest_sha256": "de667dfc9b05d92873d897d3f417af54c6156cc0eaadad30d9a038e1ab836c53",
+   "embedded_manifest_file_sha256": "9f0b45c50e9be62ff4a24407bba95cb50d8e7c8710fd530d625429fd317876a9",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS112_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress113/engine_snapshot_v67_candidate",
+   "version": 67,
+   "code_files": 40,
+   "content_manifest_sha256": "4938426bd6d676ce3f874435b76cbdef2935c459622096b487b9c01098734f40",
+   "embedded_manifest_file_sha256": "c04c568205d48d7e58bc9ab69532ec2cce9c79b3e81b06e9dc89f6b15c92e02b",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS113_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress114/engine_snapshot_v68_candidate",
+   "version": 68,
+   "code_files": 40,
+   "content_manifest_sha256": "4298e6e9583af943cd82904fac2c9d869c15e1c52bc0a9e2fbf38218f6fc3684",
+   "embedded_manifest_file_sha256": "508f4d2a7d10d2011c951231b701dca96c2ba911244cc310248bc40361109d72",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS114_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress115/engine_snapshot_v69_candidate",
+   "version": 69,
+   "code_files": 40,
+   "content_manifest_sha256": "f98843c6df2be2c14d3d512f2e9f5208d3f60d73318a3550d4999a5f41451bef",
+   "embedded_manifest_file_sha256": "122d9aee5288a76c14752cf1c834d7f16c35b3f942bead32350efbc567ba1c88",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS115_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress116/engine_snapshot_v70_candidate",
+   "version": 70,
+   "code_files": 40,
+   "content_manifest_sha256": "91374d8bff66706694d27d03ca73dda297332842f23404b84a991217cb39ecc4",
+   "embedded_manifest_file_sha256": "7ff3bd7a10c8a322c779dee199ff6d964a79ac8df71f2b63964c7ff23e99b177",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS116_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress117/engine_snapshot_v71_candidate",
+   "version": 71,
+   "code_files": 40,
+   "content_manifest_sha256": "59bd48c8c6aed6e5f60b1306f1737e578e826145ecb7a85bda9a9fcbf63d7c0b",
+   "embedded_manifest_file_sha256": "8bcb64dee4ae416f3f5e4ea9971de6311d41bd4a4632f12fcfd3b3a4dcc5a5ac",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS117_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress118/engine_snapshot_v72_candidate",
+   "version": 72,
+   "code_files": 40,
+   "content_manifest_sha256": "a574e3e875ee626833c4abee40d795d6e53b9e57e3075bdf7df92d44621bb267",
+   "embedded_manifest_file_sha256": "8d3fc6d21a644083799a96f1f3f43c928be0b81993fe2527896307d6de168b97",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS118_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress119/engine_snapshot_v73_candidate",
+   "version": 73,
+   "code_files": 40,
+   "content_manifest_sha256": "7bbfe634bf1cb5abf805c49af39b80a90cd267cef01a091e8863eddc9d42d8bd",
+   "embedded_manifest_file_sha256": "5cfcee22c05a5391f3820cef6db47a6581bbae2f3578887cce413598ff7cf0d5",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS119_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress120/engine_snapshot_v74_candidate",
+   "version": 74,
+   "code_files": 40,
+   "content_manifest_sha256": "a847a924a2d301c984ea88d269854522e4cb7db51b0e27449c3396ef2008cdf4",
+   "embedded_manifest_file_sha256": "17e095f9b21d53155899addc9bee3b5ffab81fd951272fa2f666d29ff147afae",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS120_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress121/engine_snapshot_v75_candidate",
+   "version": 75,
+   "code_files": 40,
+   "content_manifest_sha256": "7c1c292c75125a8cd8d2ff38193aadbed4ffe7be9d7ac3e301b963342d027aa5",
+   "embedded_manifest_file_sha256": "31de02cac6d733bc88e85e8027426ab511630595a3344d78450c9178f9d5c433",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS121_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress122/engine_snapshot_v76_candidate",
+   "version": 76,
+   "code_files": 40,
+   "content_manifest_sha256": "6767fa7d2fbc5f97502b7e7ad71e78cee72b1d918e2e9b835216e7eed5fbe798",
+   "embedded_manifest_file_sha256": "26cd569524d1192701c895b07bf7e3b6ebb8a5946fdc0139434a1540d3dba54a",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS122_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress123/engine_snapshot_v77_candidate",
+   "version": 77,
+   "code_files": 40,
+   "content_manifest_sha256": "706afb5890742f45c8cdf81eb31b5437d95112d2fc52961c4d6b1bb474d699f5",
+   "embedded_manifest_file_sha256": "cfc3104bb89e0801a65385bb1d0ca29bcc39aca337ce31d01ce9c300ca9ff8c6",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS123_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress124/engine_snapshot_v78_candidate",
+   "version": 78,
+   "code_files": 40,
+   "content_manifest_sha256": "38b4f1b4fec08437f169436e0a977522ccab3941bd302c0c450dc55b3c92f255",
+   "embedded_manifest_file_sha256": "8ebf046a991fc09af837335894ac24f350f62d0296ecc20e5d829e380bd3087b",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS124_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress125/engine_snapshot_v79_candidate",
+   "version": 79,
+   "code_files": 40,
+   "content_manifest_sha256": "5420642f4f02bd1c5457bd3fa19af452d4a8f6a6db7c453ee9fc7bbc2011bec4",
+   "embedded_manifest_file_sha256": "8b3ccb3356b435929552c1ef619e2b2a715ca3a3f972fe423873eb645f82782f",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS125_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress126/engine_snapshot_v80_candidate",
+   "version": 80,
+   "code_files": 40,
+   "content_manifest_sha256": "69193609dc46669d9cba0614702b745a056ab9f8841ec4b822c8059000ffdd0f",
+   "embedded_manifest_file_sha256": "9f0d116727f5444c7d56b0f1fad86216e9f43da8cedadc9e196aa0c12571c1aa",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS126_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress127/engine_snapshot_v81_candidate",
+   "version": 81,
+   "code_files": 40,
+   "content_manifest_sha256": "15aacf32f89c536d2a2a1dbd7be7e27ac5287fbde809feb565427aa90a125dad",
+   "embedded_manifest_file_sha256": "cf5c40ae86c71e01608c3d741355bd027006b7e8e253ff6a82b925efa1028228",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS127_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress128/engine_snapshot_v82_candidate",
+   "version": 82,
+   "code_files": 40,
+   "content_manifest_sha256": "c313b2b23be0eefa1b5625a697e82c4b20394c842151ea1da7704f33eceeda5c",
+   "embedded_manifest_file_sha256": "03eecaa86352895acea56953db1798a12e2bd4be4eb85100ca2c14d1eaf665cf",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS128_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress129/engine_snapshot_v83_candidate",
+   "version": 83,
+   "code_files": 40,
+   "content_manifest_sha256": "0b2c53eca2e8d80794d00851300def6550ecf507217ae48dc6c29e0c282835e8",
+   "embedded_manifest_file_sha256": "1c4246df628feb4fd4190f030e0b216c40e34f054e0ea932ee87e31c0357d7fd",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS129_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress130/engine_snapshot_v84_candidate",
+   "version": 84,
+   "code_files": 40,
+   "content_manifest_sha256": "adf5189bc94efca6c50a50fdfe36317c14c2528616324b7fc566f45f8b4e8f03",
+   "embedded_manifest_file_sha256": "9059b543a2e434d0b85d190dd97535ff06d9924985612d3e84b56daea53aa43e",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS130_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress131/engine_snapshot_v85_candidate",
+   "version": 85,
+   "code_files": 40,
+   "content_manifest_sha256": "f4812757a7890c4e4639d2241ffe9314abf48bf2177935f14b2e9ce362894763",
+   "embedded_manifest_file_sha256": "651abad417fbaa953cca4e8fd56142eced45b4143dc40cb7b056e60b7bc3f69c",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS131_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress132/engine_snapshot_v86_candidate",
+   "version": 86,
+   "code_files": 40,
+   "content_manifest_sha256": "30888ea21e7c293812d1a9ad02f404006fc569c4f177c8ccae57d79775141847",
+   "embedded_manifest_file_sha256": "42cf1c137464546b8c4132851dc10e51e32cc708d5df3adbeb03770a6f4808b3",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS132_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress133/engine_snapshot_v87_candidate",
+   "version": 87,
+   "code_files": 40,
+   "content_manifest_sha256": "4777bce7b334c95063a74710220cd3b2ef2af44b66797314aacc2682974965f1",
+   "embedded_manifest_file_sha256": "650e59421d5bf468401143013e47df96a55fbe896aa3ca518d6003d13ce8779f",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS133_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress134/engine_snapshot_v88_candidate",
+   "version": 88,
+   "code_files": 40,
+   "content_manifest_sha256": "cdd94f9eccc2f670b6b0400bc87acd4992a1685354b4e50eb00b6be6fbfb85b2",
+   "embedded_manifest_file_sha256": "d9ad8980a1e99b2ba29fa82d3112fab80ef559bb04883a9ce01c720d12f68077",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS134_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress135/engine_snapshot_v89_candidate",
+   "version": 89,
+   "code_files": 40,
+   "content_manifest_sha256": "2da5d3371492a27ef57c28300b58607e3f9cf564045a14c15c505a133d67eb58",
+   "embedded_manifest_file_sha256": "d48b5482c267a02db895fe02222074279775421959741890b84d59fe1bd12649",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS135_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress136/engine_snapshot_v90_candidate",
+   "version": 90,
+   "code_files": 40,
+   "content_manifest_sha256": "1e66a6729133e9084f900543c4330dfaaa4c4a56c629529352533f0a92fb0ca0",
+   "embedded_manifest_file_sha256": "05f0582b641e19bb2be1afb85a60631ac0f2fb282519ca42a38e4d9ac215347d",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS136_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress137/engine_snapshot_v91_candidate",
+   "version": 91,
+   "code_files": 40,
+   "content_manifest_sha256": "05d292deaa1737fe938925b57ec4c7c9cf276bb5a460b695f5b9acab95d20252",
+   "embedded_manifest_file_sha256": "fe20494fcad3c57761b92b5e6cada7bed9f6260120656247c5f16d2f28803669",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS137_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress138/engine_snapshot_v92_candidate",
+   "version": 92,
+   "code_files": 40,
+   "content_manifest_sha256": "324e81650805113f7ee0f30e84c1e9098e4cfdacca1a1264550526ab02389702",
+   "embedded_manifest_file_sha256": "856e83817a818bc7eef288d5e4d8a93a8d16af3e061a144e3894e261e2e08950",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS138_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress139/engine_snapshot_v93_candidate",
+   "version": 93,
+   "code_files": 40,
+   "content_manifest_sha256": "3eac9dfddc3a5a437c181a4e9f4a9d1b7120d661d7480403455d8a733910d347",
+   "embedded_manifest_file_sha256": "ee42a1f3c1efb8bed82ad2b6a4caf3170aa2cf5a2d235041a8b6e5d1e8bbf2e6",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS139_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress140/engine_snapshot_v94_candidate",
+   "version": 94,
+   "code_files": 40,
+   "content_manifest_sha256": "bd2db4799358fd9ce5350758ac5bce200b98e7fabb6e3e4544143ef148c2cf95",
+   "embedded_manifest_file_sha256": "30bc98cf19e494dbac778e15418b5705aac955bcf2a061c4a206a92f0a0d6301",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS140_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress141/engine_snapshot_v95_candidate",
+   "version": 95,
+   "code_files": 40,
+   "content_manifest_sha256": "6cf8614fb8ac5544a197ab5b7ccf95f0a8da7bdc96345f77af97400571f58b09",
+   "embedded_manifest_file_sha256": "f24374b64afc440b74268b810114479186872390f0536a1effda3c841d9d35d0",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS141_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress142/engine_snapshot_v96_candidate",
+   "version": 96,
+   "code_files": 40,
+   "content_manifest_sha256": "37983f7788488fe340a3fe9ee8573fda704e55cdd5fed86239dd71c1d3d4f607",
+   "embedded_manifest_file_sha256": "26217366190c53ed5a378744af01b13a471fd7aff9be87794e37b65509cfad0e",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS142_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress143/engine_snapshot_v97_candidate",
+   "version": 97,
+   "code_files": 41,
+   "content_manifest_sha256": "0fa8ac4de470827c7f114b055bf5ae4a75d8012f7c39406a633b75077238c082",
+   "embedded_manifest_file_sha256": "8785ce1bafb7586ec196b1cf5e440464a12455bf6006b825178ce0406c172ce2",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS143_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress144/engine_snapshot_v98_candidate",
+   "version": 98,
+   "code_files": 41,
+   "content_manifest_sha256": "9d2805d6e5a597c6f99a9b2b30366a6bae7b8c6c225cf4fde2a557c135ca837e",
+   "embedded_manifest_file_sha256": "6e57f0e9b14bdd8649667ae816f135874a0aa181eaac688566f80466e1702828",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS144_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress145/engine_snapshot_v99_candidate",
+   "version": 99,
+   "code_files": 41,
+   "content_manifest_sha256": "b373bdf47db8e19b0da188517fb51444a10ec4a00746ae35cfb295e933216ca5",
+   "embedded_manifest_file_sha256": "828ff04be61c820ad0664e45017c6eaeb77565f8c9d2b6f931d31fb66b6c1403",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS145_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress146/engine_snapshot_v100_candidate",
+   "version": 100,
+   "code_files": 41,
+   "content_manifest_sha256": "3a39891c28119fda340ed8170cac4741568b18e1164e4872ec66d1851f4ad2ae",
+   "embedded_manifest_file_sha256": "e1bfbeaa6045158616f8ae6e5829922ef6acf8d5280b589b5217d653eb4b242f",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS146_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress147/engine_snapshot_v101_candidate",
+   "version": 101,
+   "code_files": 41,
+   "content_manifest_sha256": "008d44925bc6c7c1485178beb9c0d311ba16b4919f448a43ba88da5c78e6defe",
+   "embedded_manifest_file_sha256": "f844af0e5e3b045a76c15044d4e295ece16ebdab00a533d1e4f8ac15723b6bfb",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS147_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress148/engine_snapshot_v102_candidate",
+   "version": 102,
+   "code_files": 41,
+   "content_manifest_sha256": "343d2c937909cc270360684d058b92bab60624fa2d5ce72f54a367c779cb4f08",
+   "embedded_manifest_file_sha256": "443fa71eac2492972a8a0dc0e5cae84e2f73276a1ea52aad6cdf39b8372caf56",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS148_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress149/engine_snapshot_v103_candidate",
+   "version": 103,
+   "code_files": 41,
+   "content_manifest_sha256": "d71a8628d3be68216c236d341f02085ef20130265010f453ebab5bb5952050e0",
+   "embedded_manifest_file_sha256": "5cffb2e40098a9461b3dc2206d20cad6e00baf33de3dccae52621bca687af10d",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS149_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress150/engine_snapshot_v104_candidate",
+   "version": 104,
+   "code_files": 41,
+   "content_manifest_sha256": "eaf8895a9de6bfe8ea3cd2fb863163a5e002cbb28d6381a97a075dcb50f5c101",
+   "embedded_manifest_file_sha256": "c6f9ce9ba4529130b6dfb623717c64369c8dd05f60c4a81b540a654639b4f289",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS150_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress151/engine_snapshot_v105_candidate",
+   "version": 105,
+   "code_files": 41,
+   "content_manifest_sha256": "1b154d5ee250b5f2eca12f16b697a1b55e6248a614f45a5a24c94d4e9a0fa466",
+   "embedded_manifest_file_sha256": "7e810d305ff98d98323a61e81641e2f3cd71039c37192eea866358d2422092a7",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS151_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress152/engine_snapshot_v106_candidate",
+   "version": 106,
+   "code_files": 41,
+   "content_manifest_sha256": "965ef232c59201e9ac4cc18447f735e8bdd08afec27aa729b1d277885ffbcc64",
+   "embedded_manifest_file_sha256": "22d53dd5a825b4d6be012609c3e44647d0abeeb7feead91e99ff5e021a09a710",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS152_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress153/engine_snapshot_v107_candidate",
+   "version": 107,
+   "code_files": 41,
+   "content_manifest_sha256": "efffdd1d582ca8f0de3e9a9d3acc6abb6cd485aa38e8136332c017bc3da45cf1",
+   "embedded_manifest_file_sha256": "2007a53860ee1a3adb2a77ea05af3b25f320b4af9f354849f40d6dc563f68068",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS153_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress154/engine_snapshot_v108_candidate",
+   "version": 108,
+   "code_files": 41,
+   "content_manifest_sha256": "b16cf4a61d2bdf258aca6ac75cb200a6d0d5a7a5cb9938597cb2d6143b529ae0",
+   "embedded_manifest_file_sha256": "74df19081f56eb62c2d277eb64a36f4d07069ea75e7accbf9b61acc85a8ecc5e",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS154_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress155/engine_snapshot_v109_candidate",
+   "version": 109,
+   "code_files": 41,
+   "content_manifest_sha256": "d736dbc97b6ef51ee39182aff8f4539ee1a060e9c8088192ddbf98146b90f6c3",
+   "embedded_manifest_file_sha256": "94473c8c059253a5192dcdb6d26f24b4bbdb3b5703862003b73da82abd8b9c77",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS155_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress156/engine_snapshot_v110_candidate",
+   "version": 110,
+   "code_files": 41,
+   "content_manifest_sha256": "6840cdf9e42c859c2b4d22287111f87a499cf91211b86974100ae22be0f2887f",
+   "embedded_manifest_file_sha256": "6fc34788ee50c449fa52c1010d46e4bf062222639ffd6e76e9aca7d3cdb5ae43",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS156_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress157/engine_snapshot_v111_candidate",
+   "version": 111,
+   "code_files": 41,
+   "content_manifest_sha256": "5947c944a671a233329221c53444549d9b6b4c2fe789caf88b02bd55608c0487",
+   "embedded_manifest_file_sha256": "ebc541b7e4749818dbeb407344a49ec2a0ea8b2530ec25ce171bd0eda7c8be97",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS157_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress158/engine_snapshot_v112_candidate",
+   "version": 112,
+   "code_files": 41,
+   "content_manifest_sha256": "60654626654870e5f3118d82a035c4f443f16371ed9e02e5b83cbbced60ece49",
+   "embedded_manifest_file_sha256": "496a7af02af1432f9c7a8d9155fb0f2218dffdea8a5ca53f0c8e43ba8e7cdc74",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS158_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress159/engine_snapshot_v113_candidate",
+   "version": 113,
+   "code_files": 41,
+   "content_manifest_sha256": "f841097e088448df5b69a600289931b30fa412d2b10ec78522e44a1cb6ed8a1f",
+   "embedded_manifest_file_sha256": "8574b400575fb69833244cfebfc9afa0871471687722b716a003b0d70672d9c5",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS159_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress160/engine_snapshot_v114_candidate",
+   "version": 114,
+   "code_files": 41,
+   "content_manifest_sha256": "158fb87d720ae47df91e3eb1ac26c391bba5870d55c5e6da3471476457d0b936",
+   "embedded_manifest_file_sha256": "f45ab3e5e2af4518acfb3e27ef185200a334abf442f5cb617046b9d16516a482",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS160_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress161/engine_snapshot_v115_candidate",
+   "version": 115,
+   "code_files": 41,
+   "content_manifest_sha256": "dd92f8ed7254827551136a07e4f3b8ce4ddf3546fde725cb92750dcd635c4d96",
+   "embedded_manifest_file_sha256": "ceec7fd8a58154561b26362f1af3e2c296d64f22bd52b7eb39f9c623e0fd8ab9",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS161_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress162/engine_snapshot_v116_candidate",
+   "version": 116,
+   "code_files": 41,
+   "content_manifest_sha256": "cb3e3ec5c05da09c88da5af618118ad7470f5e52328503371a9fb79ff4c6cb24",
+   "embedded_manifest_file_sha256": "65716d02cf8db535ea1e74f07abdbc720f13a87c9bb9ea214699ed7143e4f2ed",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS162_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress163/engine_snapshot_v117_candidate",
+   "version": 117,
+   "code_files": 41,
+   "content_manifest_sha256": "2d4354eb94ff88d036e221105fdc63c47b0310796a63ad70e07d064e91f7e343",
+   "embedded_manifest_file_sha256": "fb844f20f0063a6172e4e8a3695bb09d2797d5e5ec2a5c9321bdc8f2dcfc8847",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS163_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress164/engine_snapshot_v118_candidate",
+   "version": 118,
+   "code_files": 41,
+   "content_manifest_sha256": "51475a634b820ca5bf900d99fc481298c598b5db2ed60976cce397256821a750",
+   "embedded_manifest_file_sha256": "a18f4bef907e5fe7ccb87fd47e18827e4094fe1d4512597f24129fe23f5dfe4c",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS164_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress165/engine_snapshot_v119_candidate",
+   "version": 119,
+   "code_files": 41,
+   "content_manifest_sha256": "903507758b1558130dd8e9390f68a6455038e6129b3e45e57460efd99d5ab6f5",
+   "embedded_manifest_file_sha256": "f511630939a10a3ed1599c798d5e80023a340856feb09f15e044cce792a1d31d",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS165_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress166/engine_snapshot_v120_candidate",
+   "version": 120,
+   "code_files": 41,
+   "content_manifest_sha256": "4920f146f3f926229d63cf9bab93d4348696401be22acbba1f1f5ec24dc720b1",
+   "embedded_manifest_file_sha256": "8beceb5fbbd9987cac66378f3ea5d8dc8e1fb46de6acdc78f9a7c5dd23f6da89",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS166_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress167/engine_snapshot_v121_candidate",
+   "version": 121,
+   "code_files": 41,
+   "content_manifest_sha256": "82ece1d3e41694a05538362b69f7379cbfb0f120bd5fd0f3bb7b8bc27007863b",
+   "embedded_manifest_file_sha256": "e160297d702d1ffd2fa81c1fe9e360ae240c792fe2955b9abfd180ff539fba2a",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS167_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress168/engine_snapshot_v122_candidate",
+   "version": 122,
+   "code_files": 41,
+   "content_manifest_sha256": "1a837e575213bedac938768b8268a56f15c1d41c05ef1ff547d06404f07b49a5",
+   "embedded_manifest_file_sha256": "32365827a7d01a93b75565443d01762d11da5e2595be5a30d92e356d0e3946f3",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS168_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress169/engine_snapshot_v123_candidate",
+   "version": 123,
+   "code_files": 41,
+   "content_manifest_sha256": "d9e537b9e9d94d2ebbd612d36c8ba021109a421b1b0805a7f63c813fd00cb896",
+   "embedded_manifest_file_sha256": "a37a632fabdf83e932ea67228961ba2b70a92f4fc822055f8f5d0c2c3983a3bb",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS169_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress170/engine_snapshot_v124_candidate",
+   "version": 124,
+   "code_files": 41,
+   "content_manifest_sha256": "5c180845ad3f230477f48b09ab9ca7581b688c3228eb2cf28ff177491de9ff74",
+   "embedded_manifest_file_sha256": "00ce6f40513c08e411b20db21df5e75f37de82712b60162fcf19b161ff625014",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS170_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress171/engine_snapshot_v125_candidate",
+   "version": 125,
+   "code_files": 41,
+   "content_manifest_sha256": "018fb46eb890d0e0a5373b181439770a679a22709e8d5f50b9b10ccf5d51fc0a",
+   "embedded_manifest_file_sha256": "c7a9bf97f436776e8b3a9fa9c36852dd003601fcab0ae84f72ac7e845bd22a2f",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS171_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress172/engine_snapshot_v126_candidate",
+   "version": 126,
+   "code_files": 41,
+   "content_manifest_sha256": "5d418516772642be1683ae9dc1f5301232770c06bb3611e1141208e7b7d7decb",
+   "embedded_manifest_file_sha256": "56a66ee1c175d8335dd4285502bf282545b05b417da2a5f21a6258e7f0a3b830",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS172_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress173/engine_snapshot_v127_candidate",
+   "version": 127,
+   "code_files": 41,
+   "content_manifest_sha256": "bde476a88680095cc122f209370106aa2bf7779dde125953080b502649057765",
+   "embedded_manifest_file_sha256": "19b545c53dc226fad2abc130e10b50979ed5933e10e68c99521bbfac7fcf01f4",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS173_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress174/engine_snapshot_v128_candidate",
+   "version": 128,
+   "code_files": 41,
+   "content_manifest_sha256": "934d5afaaf618f81242338d559f082c4afa18259b92b86c067771c6870fc6389",
+   "embedded_manifest_file_sha256": "ab23177e49eead1142108fcdb96c42dc5b6e4ab290c25bbcafd1b5f2ba9d0493",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS174_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress175/engine_snapshot_v129_candidate",
+   "version": 129,
+   "code_files": 41,
+   "content_manifest_sha256": "d7b18a7a29227f6141317874613d30c34f13bd9cf8960ec4da3d178f6ce652d8",
+   "embedded_manifest_file_sha256": "e30799d2397c5b211f84e4d4b407602115ed1a9fa6e946c6038f943e36b4f058",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS175_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress176/engine_snapshot_v130_candidate",
+   "version": 130,
+   "code_files": 41,
+   "content_manifest_sha256": "1f866df0a4dea2d591d08920980e03344e30baee86277ed5aee373a662e0b6b6",
+   "embedded_manifest_file_sha256": "ffd79e25aa112535992fe18b0760bc4bc6788c30eaaae9525151f1ef81b8b86f",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS176_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress177/engine_snapshot_v131_candidate",
+   "version": 131,
+   "code_files": 41,
+   "content_manifest_sha256": "87f8d1162c07c5d51131cc1390c64cf075d7ed128e67e9cd17b8a3b0cb8bb37e",
+   "embedded_manifest_file_sha256": "3b09026d24589dd2e1f316e919dc8b4b51ce884834ec45f0f972b91d04622d4d",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS177_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress178/engine_snapshot_v132_candidate",
+   "version": 132,
+   "code_files": 41,
+   "content_manifest_sha256": "c4ff257964cba4fad300ae1e3c36910358d60d084cc15643925d44eac14571cd",
+   "embedded_manifest_file_sha256": "dd21d2de22f0aaeea89384ec15fcd727e378ecdcf2d80ac6bb9164379149542e",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS178_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress179/engine_snapshot_v133_candidate",
+   "version": 133,
+   "code_files": 41,
+   "content_manifest_sha256": "42a8c5bba6f7c3dc095c5e75bca5be0e617aaf3650e546031164ca5e75e27df6",
+   "embedded_manifest_file_sha256": "13c2e9776ed0a128a266bedb882cf8cd8d726db966276e3286fcc5e609ec11c2",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS179_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress180/engine_snapshot_v134_candidate",
+   "version": 134,
+   "code_files": 41,
+   "content_manifest_sha256": "56f5247ebd4b2018fe8aa82749293726ec375750090c503bad8ee585c2f285b6",
+   "embedded_manifest_file_sha256": "87c90573a4ab27c028d50f77ccd95ce036ee6fbbbd1924cf7bed11f6d063ff6e",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS180_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress181/engine_snapshot_v135_candidate",
+   "version": 135,
+   "code_files": 41,
+   "content_manifest_sha256": "ee45949ea6aada9f088bf358ab9e151251729c955d959b7dbbccbb8c069db4ca",
+   "embedded_manifest_file_sha256": "80e82976e774713449c8cac7c0a33530401c9cc844978fbd8ef6c0d4e46e6caf",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS181_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress182/engine_snapshot_v136_candidate",
+   "version": 136,
+   "code_files": 41,
+   "content_manifest_sha256": "419732c07545e593d3eb94902ea166270623353c4372451c481b9937f351d244",
+   "embedded_manifest_file_sha256": "8658c5789ff9904eff266596b9acec028204abb234d164880902e8ed6e01b1f0",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS182_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress183/engine_snapshot_v137_candidate",
+   "version": 137,
+   "code_files": 41,
+   "content_manifest_sha256": "0ee14026578708b5e36dc49f9606a00ad1b9348596165834ae32c17dfa5511b1",
+   "embedded_manifest_file_sha256": "8433db903c980b6975b232c86f9edf0bf3ebf126a02f9a3172fba07e07ac0d51",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS183_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress184/engine_snapshot_v138_candidate",
+   "version": 138,
+   "code_files": 41,
+   "content_manifest_sha256": "e53dd94549f3e36a0aad2b29cc2308e1b27e8d81d9e8e86be6e1d80740eef2d3",
+   "embedded_manifest_file_sha256": "051f5b0671fc653a29d47d64a092fb6e98404f6d1e262af55d7b6a644d66f1eb",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS184_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress185/engine_snapshot_v139_candidate",
+   "version": 139,
+   "code_files": 41,
+   "content_manifest_sha256": "3deba46ccfe25f3c225c008183ec5485c87ac16e35c800b3cf28ab619fee67b0",
+   "embedded_manifest_file_sha256": "97e6e7f293673decd2c0cd75cdf87a251b4a35ca1f692bce163b29159fd98e9f",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS185_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress186/engine_snapshot_v140_candidate",
+   "version": 140,
+   "code_files": 41,
+   "content_manifest_sha256": "60d4f6228bf715b73d869fa8b7792c2a17568d6823e6080f5bf4f7d743261cb5",
+   "embedded_manifest_file_sha256": "cab6f2d31ddc716f13c865b24f2a4f3e709e97f66bcdd8536a5ce347936d9b9c",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS186_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress187/engine_snapshot_v141_candidate",
+   "version": 141,
+   "code_files": 41,
+   "content_manifest_sha256": "fae92b8e3e8eb1b9276c2cfdfd8bb2bc4de5a0649e4d5921d969eb37905cc230",
+   "embedded_manifest_file_sha256": "13b243a66e4bc9f69be625a58d1d7434800b9f60ffceab809ae1274e5057d46c",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS187_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress188/engine_snapshot_v142_candidate",
+   "version": 142,
+   "code_files": 41,
+   "content_manifest_sha256": "a89dd49abeedd478a3d1dd37f9f4ff7e817ced32d528cc39b0ffe940fe47c649",
+   "embedded_manifest_file_sha256": "8031ba9d7fcdb2519a50d0ee4a16e0ffb4818941cb5fdb6996366fa5dd543f47",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS188_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress189/engine_snapshot_v143_candidate",
+   "version": 143,
+   "code_files": 41,
+   "content_manifest_sha256": "0f4bf19dd9e85d698dbd37e9f1f8ade6b14d84db1efa29a586e9c200537d3679",
+   "embedded_manifest_file_sha256": "e40de5a45eadb426d71532d8a68f1f12b14e7e20b0b576a3113f22d4f16833d5",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS189_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress190/engine_snapshot_v144_candidate",
+   "version": 144,
+   "code_files": 41,
+   "content_manifest_sha256": "00b3a0ba0024f481a5c6768dcc918a2374fba58c4920c01a7dd477ed140a0faf",
+   "embedded_manifest_file_sha256": "c272ca727bc4511ee4e39e165a2e30c5c869b749f69103c2c8e6cd83deb5cf08",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS190_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress191/engine_snapshot_v145_candidate",
+   "version": 145,
+   "code_files": 41,
+   "content_manifest_sha256": "c537a567ac26c602d42a5c832e28adb11eb0b4681baacd3bac3e463235c022e4",
+   "embedded_manifest_file_sha256": "fc5fb94efc56b220fa357eac53b3bd90a2753035359ada7bb86e88be419f381b",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS191_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress192/engine_snapshot_v146_candidate",
+   "version": 146,
+   "code_files": 41,
+   "content_manifest_sha256": "00fd2ab780cdb13d37fc577edc25d6154f0abffb626abe819194b3bec5bc8b3c",
+   "embedded_manifest_file_sha256": "a06c3777f272262d041512d7c826aa90d0b986a22041eb7a8cad2c9629d3efbe",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS192_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress193/engine_snapshot_v147_candidate",
+   "version": 147,
+   "code_files": 41,
+   "content_manifest_sha256": "8ffa42e5472f9cd68c780582c8952d227f404a889b29033df701bf86ac7df378",
+   "embedded_manifest_file_sha256": "9d49aa99ee318a1473aa18639df4655a9ad95f98ae3c0c4e4a406f56e85e4b74",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS193_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress194/engine_snapshot_v148_candidate",
+   "version": 148,
+   "code_files": 41,
+   "content_manifest_sha256": "baaf778d9b3b6ac2c9ff26634e16bebcc953127b8abb8ff9beae73d2b914c6a3",
+   "embedded_manifest_file_sha256": "894c8b620f476d852d359a0dd13e94b11c4811ae3c8483c50507ea2cff6a5887",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS194_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress195/engine_snapshot_v149_candidate",
+   "version": 149,
+   "code_files": 41,
+   "content_manifest_sha256": "7bf3be01c97a53ba309fcb396fa931746cda3e8d1e644acfac2b149724c76574",
+   "embedded_manifest_file_sha256": "25950e4288e3c766289703cf7b1f12c6150c072d556857f5dd64dd09ce94712a",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS195_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress196/engine_snapshot_v150_candidate",
+   "version": 150,
+   "code_files": 41,
+   "content_manifest_sha256": "ee892a0ebf95771f495a4fb758da6f37832c872267baf652b3de08b33ed5cb7f",
+   "embedded_manifest_file_sha256": "095128b48043faf93ef66b341f37de2de7c92348d294507ffb672ed59d043ca1",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS196_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress197/engine_snapshot_v151_candidate",
+   "version": 151,
+   "code_files": 41,
+   "content_manifest_sha256": "0cc2772bd43e692f6e46511f0a8b82bb6792d5eade5a36adba172537abae425d",
+   "embedded_manifest_file_sha256": "870efd51368b941636c9ff7bb2db8e18821c63e23bd02befbf5ee4a7a0281384",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS197_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress198/engine_snapshot_v152_candidate",
+   "version": 152,
+   "code_files": 41,
+   "content_manifest_sha256": "195306fd79d86773ffb86c59273d5c37b9d25c66c0c5a99ba19d539d4feea528",
+   "embedded_manifest_file_sha256": "9c96d0d0fe76e8c416b18a767d94c9d4651ee1a28165910de3665cf38d7768c6",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS198_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress199/engine_snapshot_v153_candidate",
+   "version": 153,
+   "code_files": 41,
+   "content_manifest_sha256": "b3ed00c5e726500616c6c51fafe5958b7124321d737e8f1de4bcd62e93e85385",
+   "embedded_manifest_file_sha256": "3b100c04d9159661333616f7be990cdc3dff7ade80509f449c512077fc6e5dfb",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS199_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress200/engine_snapshot_v154_candidate",
+   "version": 154,
+   "code_files": 41,
+   "content_manifest_sha256": "d723ce8d3dd57099eae450b3bb204a39d0f50b4fb96be0269f7e50f0ec9f8056",
+   "embedded_manifest_file_sha256": "9d809f701579c55f712b1361aed80c5522bfd1259728edb540eaf00895b9797d",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS200_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress201/engine_snapshot_v155_candidate",
+   "version": 155,
+   "code_files": 41,
+   "content_manifest_sha256": "91a01f38c684ae889f63084e0abb2a4f9cd5c8d2030c8ff9aa96ffc71b985f66",
+   "embedded_manifest_file_sha256": "2c7d51b62d84f4b90c542a72129e670471db0241bf4e9113b9b2c99a7c191e31",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS201_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress202/engine_snapshot_v156_candidate",
+   "version": 156,
+   "code_files": 41,
+   "content_manifest_sha256": "e542fca190a4d07de5033438981befbb78e97170240579d4caba570795d6d66e",
+   "embedded_manifest_file_sha256": "fc2764147deadc59f14b0199948fd922656aad1aac7bad2c03f9cd4f3838ffe6",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS202_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress203/engine_snapshot_v157_candidate",
+   "version": 157,
+   "code_files": 41,
+   "content_manifest_sha256": "72ae34e965fa5c707951339c4ddfcbba901e607f4f45805d661ba0334ca91873",
+   "embedded_manifest_file_sha256": "18c362ee94576ff7ef79090f25af6dce5604d6ac07c856ba84558c306902cccf",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS203_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress204/engine_snapshot_v158_candidate",
+   "version": 158,
+   "code_files": 41,
+   "content_manifest_sha256": "0e5ea0fd0b0c0151e866e7d128c9412450e3e910b6b69570d4cc4bf08bafe7e2",
+   "embedded_manifest_file_sha256": "6ffda71664fd2898c6c82eda196a564b21d1da2febb69212e0fa55255a93788c",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS204_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress205/engine_snapshot_v159_candidate",
+   "version": 159,
+   "code_files": 41,
+   "content_manifest_sha256": "9de69ada6d69f6ef4efac42ac6ef5b103f5bcd64813120b9e137f1b273744193",
+   "embedded_manifest_file_sha256": "bf4e4b77d0ed4efafc9622ddc17888266546d157345cc69ec4de52b301108f0f",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS205_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress206/engine_snapshot_v160_candidate",
+   "version": 160,
+   "code_files": 41,
+   "content_manifest_sha256": "f54767a55fce93c3745ef5ece3edf772486c4ef8c704a70f1e695ec521612c89",
+   "embedded_manifest_file_sha256": "f13e1cbde7576888a83943fbfffdeb3bd9d50646329195d16245a324c532435f",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS206_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress207/engine_snapshot_v161_candidate",
+   "version": 161,
+   "code_files": 41,
+   "content_manifest_sha256": "e73d9902e2a1780ecd26b106f8ad1a5012907616fdcdf9c56c2761d0c2124468",
+   "embedded_manifest_file_sha256": "7db40543a278dfa699654e43d86806fb6194b86f1b9a9162baba8e57f52f7d24",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS207_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress208/engine_snapshot_v162_candidate",
+   "version": 162,
+   "code_files": 41,
+   "content_manifest_sha256": "b991b3b163f9ce8d9ebb87dec325796149814ab4ad1df12f09ca68f88f96d430",
+   "embedded_manifest_file_sha256": "494cc9e22a55358d550d6888e5b63cee404ebbec63c88e385a8e5704009a2c37",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS208_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress209/engine_snapshot_v163_candidate",
+   "version": 163,
+   "code_files": 41,
+   "content_manifest_sha256": "8e17ea3edeb6cd61a92fd4a5915acec4913fdcb3b772c5846fa935535ae78e46",
+   "embedded_manifest_file_sha256": "6fff505db526622f72ff34f1dfa70d8abd5ba892b866ea1e588e9f81baef7214",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS209_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress210/engine_snapshot_v164_candidate",
+   "version": 164,
+   "code_files": 41,
+   "content_manifest_sha256": "a0ee0b0ed87f854bad62eaacef77931166491db0d97cc1c896f51e5f0506dcc9",
+   "embedded_manifest_file_sha256": "5e566491c3160be2ecc8b40dfcbe5b69feb13b09c04d7985183ca22c3b7a5596",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS210_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress211/engine_snapshot_v165_candidate",
+   "version": 165,
+   "code_files": 41,
+   "content_manifest_sha256": "edf3b4a9229690a25b2b4e60e6ef051037df31cc3a2d12f866a1126764443a70",
+   "embedded_manifest_file_sha256": "cee8245ee0486fafa8e8b78579aaa493f4ae8c84a2f20933c421f5c57dc9d0aa",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS211_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress212/engine_snapshot_v166_candidate",
+   "version": 166,
+   "code_files": 41,
+   "content_manifest_sha256": "47297d44cc7022838f2e34963fe2ae82c673f777c9eaf77d0b1238a5131f1ddb",
+   "embedded_manifest_file_sha256": "4deec62a97dced0e5b23c859daadae1f9acd67a088d3a9d119114fb49656e3d0",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS212_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress213/engine_snapshot_v167_candidate",
+   "version": 167,
+   "code_files": 41,
+   "content_manifest_sha256": "b9b5a9985a7e108f6c392b8923753e96f0ac5a86f2a090575ed4192b6699c328",
+   "embedded_manifest_file_sha256": "a0e3972773567b24864b7cd5a4456199a157a982a846ba6ced682b376b8b4798",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS213_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress214/engine_snapshot_v168_candidate",
+   "version": 168,
+   "code_files": 41,
+   "content_manifest_sha256": "2b010e1b4d415fb06647d3817e9e9c8c4f81c27901f832cf7afaa06f1c4c73a8",
+   "embedded_manifest_file_sha256": "6edfbfe7a3b8488a07331930e5ed78819e636f8d8d8c6f227e852402ff77a67c",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS214_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress215/engine_snapshot_v169_candidate",
+   "version": 169,
+   "code_files": 41,
+   "content_manifest_sha256": "d07cba5f75c179c900fdcd7c0a03ce243fbdfc00c5f9e297ad80945547f6b910",
+   "embedded_manifest_file_sha256": "a0dc01dd69542e9747648d9b30e63c7bc43ee0f73168862393d8a6f40a20acc0",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS215_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress216/engine_snapshot_v170_candidate",
+   "version": 170,
+   "code_files": 41,
+   "content_manifest_sha256": "2747d749926e1ff113fb29c2686bc160affbf1bea7466d2876eb639735fcd81a",
+   "embedded_manifest_file_sha256": "c82db7c72af347a264d7e229124dd823e2b6a3ba5636576ab07dcb7cda2a960a",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS216_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress217/engine_snapshot_v171_candidate",
+   "version": 171,
+   "code_files": 41,
+   "content_manifest_sha256": "cae84e527eb220c69059560edb04933fca86a528c131cad63a0a81f5c86b839b",
+   "embedded_manifest_file_sha256": "c8fef1f18e7a6c0920022fb5985029489ad4f21cf594b8e74b009e40cc3ae9e9",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS217_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress218/engine_snapshot_v172_candidate",
+   "version": 172,
+   "code_files": 41,
+   "content_manifest_sha256": "f588c4acc66f67416144caad9acd75bdd1021da6cc994d6eac0109d40b798e77",
+   "embedded_manifest_file_sha256": "2ef61b2cf2de9d41d572a74a3a3ab573812925b8404fcbbf199b91e1bd18d881",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS218_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress219/engine_snapshot_v173_candidate",
+   "version": 173,
+   "code_files": 41,
+   "content_manifest_sha256": "b29bee7a07756633cc5e9d97836b9b3950abdf00aa79f7ca35cf80578388795a",
+   "embedded_manifest_file_sha256": "6c34d317fc3c05ac68f363f8e1cf9c6578a934ba2c84bfe7f40fd4ba70b32085",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS219_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress220/engine_snapshot_v174_candidate",
+   "version": 174,
+   "code_files": 41,
+   "content_manifest_sha256": "d2c5486423a4cbecd7482b1b8d7b5166397b130c2805692ff1ce5b2ab48fdfb7",
+   "embedded_manifest_file_sha256": "2377cd033a837f3c597100e0c90b04dfc59ecc7a25340c47dd61c5ae64703647",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS220_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress221/engine_snapshot_v175_candidate",
+   "version": 175,
+   "code_files": 41,
+   "content_manifest_sha256": "6811fcf58f4ecec9270898acb65cac491f3a7024f88a8feb7a576ab663353749",
+   "embedded_manifest_file_sha256": "d9140f0cc199c63671a69d253e98f6658f0a92a1b8f66c03658493180f530737",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS221_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress222/engine_snapshot_v176_candidate",
+   "version": 176,
+   "code_files": 41,
+   "content_manifest_sha256": "6ec093734c06edf585a36d0b250e6ee6e932ffbb5b3bf1c7c23106e76769c39c",
+   "embedded_manifest_file_sha256": "79255cc04cd240ee6f03d5d398708ec9917f9000e310667abf9283b58935814e",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS222_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress223/engine_snapshot_v177_candidate",
+   "version": 177,
+   "code_files": 41,
+   "content_manifest_sha256": "9bdd0fb141f58698bbcdace1cf9a8e9790e18ca92528c41cbbfc9c23a6256458",
+   "embedded_manifest_file_sha256": "1259222afb33f460fe11fd6747d7c7299dce74cee995c0f830eba70fcede89d5",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS223_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress224/engine_snapshot_v178_candidate",
+   "version": 178,
+   "code_files": 41,
+   "content_manifest_sha256": "d3549ce31b5c7950a4dc0314c2c04391c803d5fadba18f84d30de102d2bcbca5",
+   "embedded_manifest_file_sha256": "73ddd5c01dc8d4984b99f7b3fd7af2ff19d0964fdf709ebc96c2c4a639eb81fc",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS224_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress225/engine_snapshot_v179_candidate",
+   "version": 179,
+   "code_files": 41,
+   "content_manifest_sha256": "87c85e66809baf14333d68f2a63659d1d833a9f7294527ca005bff3c7c8b3890",
+   "embedded_manifest_file_sha256": "f5d3c677f65c013e77a89c5ed5528d7e69c69f3ed3e35ecb144cdb2980766d0f",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS225_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress226/engine_snapshot_v180_candidate",
+   "version": 180,
+   "code_files": 41,
+   "content_manifest_sha256": "28ede7ede9950d981453e9728488fcda3d60ce65b7c702e8064334a3c71d1845",
+   "embedded_manifest_file_sha256": "a0291853cb2a15df493d7e97a5b6ae8e1d17eecec058730b025a95c87a2ce977",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS226_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress227/engine_snapshot_v181_candidate",
+   "version": 181,
+   "code_files": 41,
+   "content_manifest_sha256": "37c01598443674c161b0d552c490ac2beeb9ef7b81ab1e9ed9f00ec7a1aff73a",
+   "embedded_manifest_file_sha256": "144bfe8818a3be9ae18cdab0a5a7cb0bc0b5056997f9b55369872681c1adff2e",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS227_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress228/engine_snapshot_v182_candidate",
+   "version": 182,
+   "code_files": 41,
+   "content_manifest_sha256": "763d27fb61cdcf8dc25c90a3bbbcfbec281512fbf04d314a1f22e8a2da281482",
+   "embedded_manifest_file_sha256": "7fe922659b8433e8cec9636bb75249a15a98103956e044e1549df435642b9ceb",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS228_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress229/engine_snapshot_v183_candidate",
+   "version": 183,
+   "code_files": 41,
+   "content_manifest_sha256": "954ba5cb208aa2476e8ec0477971714618639ca470dbefe92590977c7e2f5686",
+   "embedded_manifest_file_sha256": "8497892a2189042d79681b3c07adf38c888dbb77ecced992325fe6176ce932d8",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS229_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress230/engine_snapshot_v184_candidate",
+   "version": 184,
+   "code_files": 41,
+   "content_manifest_sha256": "c1e9a18ea2383cba7dc66afe2cc264d602c564c38891bc1252031aec24384be6",
+   "embedded_manifest_file_sha256": "4d5d598988fb0b926f795b47bd1dd35321d31019278e7ec1d72bc85521090786",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS230_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress231/engine_snapshot_v185_candidate",
+   "version": 185,
+   "code_files": 41,
+   "content_manifest_sha256": "093bf5936463007d3aecae090a922a315b9f527e976a22d37e6a20373abbd3fc",
+   "embedded_manifest_file_sha256": "d9affeb3722566d2da84cc6fdaf037e3a8cfe5c6f1c611c844fb426a0f7d19d5",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS231_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress232/engine_snapshot_v186_candidate",
+   "version": 186,
+   "code_files": 41,
+   "content_manifest_sha256": "cb973b1f1aba2908b123e5b0dfdf24761a4157a5a725ad35370dcdaf6b9660bc",
+   "embedded_manifest_file_sha256": "5c3249f6313cb0c81b39a8e84185a3ca4d7fdc3a75edead8d9bfe74164493aa1",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS232_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress233/engine_snapshot_v187_candidate",
+   "version": 187,
+   "code_files": 41,
+   "content_manifest_sha256": "f31e1e2b25b07292f53771811316c7250e878bdf355ee2492112e49370d3e31e",
+   "embedded_manifest_file_sha256": "456b3debb2a1b9eee8534eed360832b059c5de1824f9cb0dc755e7c89fcf3d6d",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS233_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress234/engine_snapshot_v188_candidate",
+   "version": 188,
+   "code_files": 41,
+   "content_manifest_sha256": "1ece609bdf07df1ef64c718d865a3b6b1cf458e2d58fc4b7aa5bd32f41714916",
+   "embedded_manifest_file_sha256": "8ec472debc92331d405a6adc7cf507a33879a70144d85cadc04d018a28868548",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS234_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress235/engine_snapshot_v189_candidate",
+   "version": 189,
+   "code_files": 41,
+   "content_manifest_sha256": "179e978758ed3ef627c5cf37b6d9f4a91c93159d788ee8dd3fefef80b47f8482",
+   "embedded_manifest_file_sha256": "9a49def872b4c2814cfee85de074b0eb75da8e1868bf90757dc534954690e9db",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS235_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress236/engine_snapshot_v190_candidate",
+   "version": 190,
+   "code_files": 41,
+   "content_manifest_sha256": "fff4edf90a3ead4376e640260f684fa00d42156d51636f8431b45931ccd6a72a",
+   "embedded_manifest_file_sha256": "4ab9933f3ff6855e4d459bc6a9a8d37ab034e2a59f247feaa06f0e2682430876",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS236_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress237/engine_snapshot_v191_candidate",
+   "version": 191,
+   "code_files": 41,
+   "content_manifest_sha256": "5c03b7665e63d9509c06bdb4ada2fb5e3048fd1f6e35fb146cbf3826b6a85720",
+   "embedded_manifest_file_sha256": "a78ddd34e7c6ba3d8fb63623977e7315a9f2498ff177be7d181fa16f76924cd5",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS237_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress238/engine_snapshot_v192_candidate",
+   "version": 192,
+   "code_files": 41,
+   "content_manifest_sha256": "f9cfa25c182d8989cef12beaa7f95752ff65abc2af125c486a364e69c7e5d293",
+   "embedded_manifest_file_sha256": "c361be1daff91c28b78e32834896cfa88ea919cfcdd89c1d805c00cb68d21449",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS238_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress239/engine_snapshot_v193_candidate",
+   "version": 193,
+   "code_files": 41,
+   "content_manifest_sha256": "4cc1690e52e21fa9c989de9ac91c9a18722dfa59d4a85812e1319681bac56ac8",
+   "embedded_manifest_file_sha256": "3bb9df4821e340a7703e230b9da4a4fa059457d780cb9dbe9c4d6abc10816f16",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS239_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress240/engine_snapshot_v194_candidate",
+   "version": 194,
+   "code_files": 41,
+   "content_manifest_sha256": "2f281c01d343c9bdada3010a0de54c16a9ab6aa79c065399771cc98027e2d0d9",
+   "embedded_manifest_file_sha256": "d264b81f9df891d4c6266274dc651302647126e8e62b6437f163efb59c7d82e4",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS240_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress241/engine_snapshot_v195_candidate",
+   "version": 195,
+   "code_files": 41,
+   "content_manifest_sha256": "deea7fbd6d6a3a78347c04162df46f7a4a46dea4ec886d743467d04dd05f530d",
+   "embedded_manifest_file_sha256": "b3af44be03dce0a9056beff8169bd281260989935e2022ebe7c9e1968d8c522e",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS241_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress242/engine_snapshot_v196_candidate",
+   "version": 196,
+   "code_files": 41,
+   "content_manifest_sha256": "d9caf3e70957a759d88ec76a87f33938a7249e8ce872b21532aabf861e0750db",
+   "embedded_manifest_file_sha256": "2be2c08fe66d1f409b1ee440f40b5dcc2346f88b52804eff387ca0265ca35318",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS242_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress243/engine_snapshot_v197_candidate",
+   "version": 197,
+   "code_files": 41,
+   "content_manifest_sha256": "6859057bda30fb1c8368f3e4e59f1a1ad7bb1f57e4a9005b27a9b65eb62247f6",
+   "embedded_manifest_file_sha256": "1ce2bba4031ffa100e7cbcf0840434f6a3cfaf04aaf540b2cf64b060f5d39578",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS243_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress244/engine_snapshot_v198_candidate",
+   "version": 198,
+   "code_files": 41,
+   "content_manifest_sha256": "e78771f12d00577bab997cb5c19f9246f1a3ea5c391d4a35bcae709669efac2f",
+   "embedded_manifest_file_sha256": "c2f5507308748a7f2fc2db00e227578382ceaa1db61d4a0f36a277c9bd654f66",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS244_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress245/engine_snapshot_v199_candidate",
+   "version": 199,
+   "code_files": 41,
+   "content_manifest_sha256": "2463608595730e98650c791573ca32b8e9ac70ff1600909812c938ccd5dca6f7",
+   "embedded_manifest_file_sha256": "4a964e411182469ac8724a6cb35543fb2266f36d130c9dff6ea82bf54e17f79d",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS245_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress246/engine_snapshot_v200_candidate",
+   "version": 200,
+   "code_files": 41,
+   "content_manifest_sha256": "3c0df0ee9579e4850ea9a013f31512970c046bed3dfceb94f050ce6a28639db8",
+   "embedded_manifest_file_sha256": "25517e4ccc48081fa55ed434b4c40abf6b1195b6cbcac4e53aed3599e9a23502",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS246_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress247/engine_snapshot_v201_candidate",
+   "version": 201,
+   "code_files": 41,
+   "content_manifest_sha256": "2d0d07ad6750dce50d6cdb964c102f93bcd539afc2706932916ccf8c371bc948",
+   "embedded_manifest_file_sha256": "e124f7bc3335ea849f2c86c5ec2bd527fb6837bea6eb74e11d4f5db2b50156d6",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS247_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress248/engine_snapshot_v202_candidate",
+   "version": 202,
+   "code_files": 41,
+   "content_manifest_sha256": "df24cf884e3f214ac34144b4502e28d6bccdca99060cf44c82213972f10a18cc",
+   "embedded_manifest_file_sha256": "f171c9ffa703b4648e1427dc4ae58312bea8ec04656d33a95c5f6e12377198d0",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS248_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress249/engine_snapshot_v203_candidate",
+   "version": 203,
+   "code_files": 41,
+   "content_manifest_sha256": "213e2776585e8e11924b98aa5af22c497f459d75310239ee2ccebfc54b5fdf22",
+   "embedded_manifest_file_sha256": "7a7f7c3ec08f0f386cda191a5f46c41e3c94d853eecc244d0b871c300070e2e4",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS249_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress250/engine_snapshot_v204_candidate",
+   "version": 204,
+   "code_files": 41,
+   "content_manifest_sha256": "e5940aac6b8a233ef9466be5a319e1cecc2769bfe6fc0108119b08c071ad6bf2",
+   "embedded_manifest_file_sha256": "ea3cc6120d12673eae8812242364fd6bc7f96a9ed25971aec1125c2cb5236cd3",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS250_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress251/engine_snapshot_v205_candidate",
+   "version": 205,
+   "code_files": 41,
+   "content_manifest_sha256": "68e3f6a5fab551e69b436987e23842004e29f59760999f67384e0ef287d380d9",
+   "embedded_manifest_file_sha256": "3b01688e653fdcb11016668e1fc7496167cb411ec5387d7d571e813bee2eb872",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS251_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress252/engine_snapshot_v206_candidate",
+   "version": 206,
+   "code_files": 41,
+   "content_manifest_sha256": "036578dd0e4094c03ff582d2415a035641104a7a1ff32e142b38ff40be3a3cc0",
+   "embedded_manifest_file_sha256": "a241c0a9357d1cf0460757b8e07580e83a92fdf8008e9ff34ea508a0033f89e5",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS252_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress253/engine_snapshot_v207_candidate",
+   "version": 207,
+   "code_files": 41,
+   "content_manifest_sha256": "fe880de71b86fe044b3290d28bcfb959a79814a93d515730e8810cf784639342",
+   "embedded_manifest_file_sha256": "c463f3fbcd00665bffe87e2a754eef8756b85a887d3b0853f8e659a1597fbc10",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS253_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress254/engine_snapshot_v208_candidate",
+   "version": 208,
+   "code_files": 41,
+   "content_manifest_sha256": "538125abb46bc8d868278e387de09857e0de3d068ec2ede5520519b11180391a",
+   "embedded_manifest_file_sha256": "252af85e7aaa36a6730bc4af3f41378a7e680e926d313550f357c1abec9ce8b7",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS254_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress255/engine_snapshot_v209_candidate",
+   "version": 209,
+   "code_files": 41,
+   "content_manifest_sha256": "383ae3b5090b32f27b4c8e7fc95f7ff3617369a406824d8e282df1b2145d03b8",
+   "embedded_manifest_file_sha256": "cc0630b33390a93c76666aebd5833786ebb2020dbd1580a232650a316c21da5d",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS255_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress256/engine_snapshot_v210_candidate",
+   "version": 210,
+   "code_files": 41,
+   "content_manifest_sha256": "59a971d735f11b9fabe5be4e5569d1aa5c438b13ca5554e65e3fc3de0a3adb1c",
+   "embedded_manifest_file_sha256": "cbad53f21d598da67412f12b1523be86b325b59d43a57fffa5ac1ac4e28af03d",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS256_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress257/engine_snapshot_v211_candidate",
+   "version": 211,
+   "code_files": 41,
+   "content_manifest_sha256": "78488d209bbc1d23e6439511fca6bf9cac022d58bd647596c75afa02eb37619f",
+   "embedded_manifest_file_sha256": "e36f06c00d1e6fdd3eeb35cf5eb7707d0c69df4a2e5ed253bb71d109bbada0d3",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS257_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress258/engine_snapshot_v212_candidate",
+   "version": 212,
+   "code_files": 41,
+   "content_manifest_sha256": "ee86037d796abe7003d8994e4f9544cc97fe692fc058c657f805c0fb3a843eee",
+   "embedded_manifest_file_sha256": "929fa53b333c53baecb25302939f0d063a0434306ff7f8863af74fb17a020a2d",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS258_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress259/engine_snapshot_v213_candidate",
+   "version": 213,
+   "code_files": 41,
+   "content_manifest_sha256": "0e905eef0e8195f57544c4446f5a18fcbc2d12b8f4d6cf77935ea29b892437f2",
+   "embedded_manifest_file_sha256": "32c50233d34256a0f017e0902862908d925b836cb7cc7947e8b1647a0483da3b",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS259_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress260/engine_snapshot_v214_candidate",
+   "version": 214,
+   "code_files": 41,
+   "content_manifest_sha256": "2640ce37361b637846cebd8534d35f7ecb808136f4edd8f21df647ce5257b906",
+   "embedded_manifest_file_sha256": "f9e1b9ce5bb65cb74a063688e7acb39040a8764dc6331de022e6d7ac044524a2",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS260_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress261/engine_snapshot_v215_candidate",
+   "version": 215,
+   "code_files": 41,
+   "content_manifest_sha256": "4cd1a93ea82812fd62d74cd6c44d374c068cd76d82d9f18846bd38835d0ffd6c",
+   "embedded_manifest_file_sha256": "7a245713f99472c2ddf98765fcbae45f1aadc712c3272551140aaba5bea76b11",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS261_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress262/engine_snapshot_v216_candidate",
+   "version": 216,
+   "code_files": 41,
+   "content_manifest_sha256": "ca97566d16229831a48d72d96a40ef87f2b69c4a3a3454d92922240d5723ae65",
+   "embedded_manifest_file_sha256": "ee7d9a0ac6f9d97fd571d0ec041c6c40993b37ba4b73a8655541649a7ed27c9b",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS262_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress263/engine_snapshot_v217_candidate",
+   "version": 217,
+   "code_files": 41,
+   "content_manifest_sha256": "feeeb6a9901582d15c6a1e8f93afe34369d0f40eaa033261e02e0d84ce83b2a1",
+   "embedded_manifest_file_sha256": "86fa67e75a08bc0b125ad824f7ac5726ca5c83135ea533951be6af29240442a9",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS263_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress264/engine_snapshot_v218_candidate",
+   "version": 218,
+   "code_files": 41,
+   "content_manifest_sha256": "c87ab86aaeb434cb71dc5d3507c87252db5df5edf3189f8adf81ca6fe6c6ba69",
+   "embedded_manifest_file_sha256": "14da6fff479b26489ed7ade2a78669c9c1d625764057c84dd84a46876d906ce6",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS264_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress265/engine_snapshot_v219_candidate",
+   "version": 219,
+   "code_files": 42,
+   "content_manifest_sha256": "09bfadd1d50efffea327c1c531aca3b67b87532be5242dce21040689030b10a4",
+   "embedded_manifest_file_sha256": "1b453961d728e05bba310e78bc2f8ffcaf565eb8de5284bcaf7a6d9bb1098e25",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS265_DEADLINE_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress266/engine_snapshot_v220_candidate",
+   "version": 220,
+   "code_files": 42,
+   "content_manifest_sha256": "bc97ebb025a1cf972156cadd92d7958e871016738b6959882dd475a5acd57d8f",
+   "embedded_manifest_file_sha256": "58c437e3c3bfd45c0281539ce343d162df1d662fed64f3d4a7d81cb28ecea903",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS266_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress267/engine_snapshot_v221_candidate",
+   "version": 221,
+   "code_files": 42,
+   "content_manifest_sha256": "3e715426d2c9883ab7fd716bf7a1788eaa81b8b375ef9c436c7b78c4667417f2",
+   "embedded_manifest_file_sha256": "1c24803fae2ad0e51240d5a656bf02aaef0b1d8dc10d3f9c116e1e59f93faf61",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS267_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress268/engine_snapshot_v222_candidate",
+   "version": 222,
+   "code_files": 42,
+   "content_manifest_sha256": "d94d45f090556df1a7bb0d18deb3428ce65408ce245294a972d68589e48b4d4f",
+   "embedded_manifest_file_sha256": "76cec96ceb1c4a5c25d763e90924cb3b623b93e495f080753e1756fb72e7ccfb",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS268_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress269/engine_snapshot_v223_candidate",
+   "version": 223,
+   "code_files": 42,
+   "content_manifest_sha256": "659d6fc12593482ebcdd013eb9102aed0c870fd2fa33df8dce3233808eb8fc6e",
+   "embedded_manifest_file_sha256": "99f8605e3c85f153d5d176cc0761a143ea2be4957772dc3e4ece28366d8f222a",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS269_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress270/engine_snapshot_v224_candidate",
+   "version": 224,
+   "code_files": 42,
+   "content_manifest_sha256": "2461137a512bcabfb6f0505f7fd9bb4c6713cce4a130d318ae8fdf7043bd9e33",
+   "embedded_manifest_file_sha256": "f316acd9d00caf325d82699bc7eeffae98f71c66ff8f331840ad503a6d439b4c",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS270_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress271/engine_snapshot_v225_candidate",
+   "version": 225,
+   "code_files": 42,
+   "content_manifest_sha256": "9355f2151d2ba98cc3c21ce51c8ce7639cba81285e6717472e7c87337b788fda",
+   "embedded_manifest_file_sha256": "c9ec60d7a65ed209c3444b6c3ae124e14e71905925a41cc4562f10b1e3306174",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS271_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress272/engine_snapshot_v226_candidate",
+   "version": 226,
+   "code_files": 42,
+   "content_manifest_sha256": "cf6961c04715ec00c444316125c400d9873a63bd018c1ae4466b6c514e0219ab",
+   "embedded_manifest_file_sha256": "78a05363027d3dedeadb91b9d60f671e95350e0be78717f1d88903ad6cc8818b",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS272_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress273/engine_snapshot_v227_candidate",
+   "version": 227,
+   "code_files": 42,
+   "content_manifest_sha256": "24389c49bfe2f05313ef9046b1bae052e193aa4d1850c836f55ca8ff61ab35ae",
+   "embedded_manifest_file_sha256": "5debb7e1ed05486bc925b020e85f29de37f25dd2cd91bbd6073a7e329edec51c",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS273_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress274/engine_snapshot_v228_candidate",
+   "version": 228,
+   "code_files": 42,
+   "content_manifest_sha256": "6de83b4303885568f8c81868dfb9a1a2c857351a7f36bb9396e5c05a90d1152a",
+   "embedded_manifest_file_sha256": "ead1c04fb7b935ce71799150a4cba6e0069ee6b3b1529ebce4d065ac5d97e234",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS274_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress275/engine_snapshot_v229_candidate",
+   "version": 229,
+   "code_files": 42,
+   "content_manifest_sha256": "fb639f9dcf7c1226e7e74aa4b16ca074119fba9e98362da38e593960c81ef866",
+   "embedded_manifest_file_sha256": "c2204a841071c4ab9e7ae04b24dc5e9ce71574ae2397faaa472713dbb691eae9",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS275_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress276/engine_snapshot_v230_candidate",
+   "version": 230,
+   "code_files": 42,
+   "content_manifest_sha256": "5841278f546925b283ae7e48e7f5d1cb474ab3783681d19d9629ca60189d002d",
+   "embedded_manifest_file_sha256": "df2659fa5afaca1848babdeaef08bc9054afde26cf44cd06635119f4b87ae501",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS276_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress277/engine_snapshot_v231_candidate",
+   "version": 231,
+   "code_files": 42,
+   "content_manifest_sha256": "83f68f02c67fcba55139505378cc8419f3d67a4c2e262bc75d43af063c320f29",
+   "embedded_manifest_file_sha256": "3fc04261cfafa6126ad7e20d58bfea37342a08ccc0a3f08a0729509538305909",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS277_MEASUREMENT_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress278/engine_snapshot_v232_candidate",
+   "version": 232,
+   "code_files": 42,
+   "content_manifest_sha256": "0e4c3fe2ac94367dad78a771b7b9be79b25a1c235f142ed2a5f078d5486ca558",
+   "embedded_manifest_file_sha256": "fc4ad16349b09f84d37e2a5dba47cdb4d85439b512d295bba752c5d8e7764e2a",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS278_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress279/engine_snapshot_v233_candidate",
+   "version": 233,
+   "code_files": 43,
+   "content_manifest_sha256": "cc19a56650284fb90d8e957e2d0b33ba048bade89db40a0d1303824e7c5bbdd8",
+   "embedded_manifest_file_sha256": "fddfcb5d6d0e38b4de7d1b8a1115e373a7cf14b46c1d050e04ef4782cca0e80f",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS279_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress280/engine_snapshot_v234_candidate",
+   "version": 234,
+   "code_files": 43,
+   "content_manifest_sha256": "9472709fda97ab3fb75eb8f7d3ec25cb3dc36f2457fe365f99ac5c44c143ff72",
+   "embedded_manifest_file_sha256": "bbe71ac199c93c3a06c9a0f6dd9be55db1a9612a26b04ffa12cd55f7c2a4d7ed",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS280_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress281/engine_snapshot_v235_candidate",
+   "version": 235,
+   "code_files": 43,
+   "content_manifest_sha256": "deb276d95c0aaaa8493c4791d8ff3e7d3dd3e35089f02bbfc8164d914d85949f",
+   "embedded_manifest_file_sha256": "21cc1a43e2543142f541358532dc9ea3b59ab1a25c3b0de6ab0532a6392e6178",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS281_DEADLINE_REPORT.md"
+   ]
+  },
+  {
+   "path": "progress282/engine_snapshot_v236_candidate",
+   "version": 236,
+   "code_files": 44,
+   "content_manifest_sha256": "6c39c1e1169a0ac598cc1cb2ff06989c9d04c146949068659c4b51ad9ceffdf0",
+   "embedded_manifest_file_sha256": "b722dff2eb992ab64b66664a458af73c02e4d79b9fc5d990566fc42cb9bb7855",
+   "embedded_manifest_verified": true,
+   "parent_reports": [
+    "PROGRESS282_REPORT.md"
+   ]
+  }
+ ]
+}
