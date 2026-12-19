@@ -1,0 +1,15 @@
+{
+  "case": "NL-2024-DEFENCE-SUSTAINMENT-CAPACITY",
+  "schema": "hs.dependency_audit/1.0",
+  "verdict": "INVESTIGATION_LEAD_ONLY",
+  "classification": "INTERNAL_DEPENDENCY_WITH_ACKNOWLEDGED_CAPACITY_CONSTRAINTS",
+  "contradiction": false,
+  "source": "Netherlands Defence White Paper 2024",
+  "source_url": "https://english.defensie.nl/site/binaries/site-content/collections/documents/2024/09/05/defence-white-paper-2024/NLD%2BDefence%2Bwhite%2Bpaper.pdf",
+  "printed_pages": [24, 32, 40, 58],
+  "graph": {"nodes": 10, "edges": 9, "paths": 9, "max_hops": 5, "truncated": false},
+  "interpretation_edge": {"from": "support system", "to": "defence-industrial production", "status": "ANALYST_INTERPRETATION"},
+  "constraints": ["overburdened defence industry", "tight labour market", "implementation and absorption capacity"],
+  "mitigations": ["industrial scale-up finance and pre-financing", "ammunition production capacity scale-up", "licensed production with strategic partners"],
+  "limitations": ["No quantified demand-capacity gap in cited passages", "No contradiction proven", "Manual evidence graph, not end-to-end v236 execution", "No independent analyst adjudication"]
+}
