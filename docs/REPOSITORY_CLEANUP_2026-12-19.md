@@ -6,10 +6,12 @@ This cleanup is prepared on `cleanup/safe-repo-hygiene-2026-12-19`, based on def
 `6450d5205290950228a73b71d4fb31c7553daa8f`. It does not modify `main`
 directly. It is intended for review through a pull request.
 
-No model/API calls were made. No GitHub Actions workflow was dispatched.
-No tests or CI workflows were run by this cleanup. No source-engine module,
-test, evaluation dataset, source PDF, historical artifact, secret, branch,
-tag, release, or existing pull request was deleted or modified.
+No model/API calls were made and no model workflow was dispatched. Automatic
+non-model CI ran after the draft PR was opened; its final results are recorded
+below. No source-engine module, evaluation dataset, source PDF, historical
+artifact, secret, branch, tag, release, or existing pull request was deleted
+or modified. Two documentation-assertion tests were updated to match the
+verified 198/200 call ledger; no engine-semantic test logic was changed.
 
 ## Changes prepared
 
@@ -54,7 +56,12 @@ tag, release, or existing pull request was deleted or modified.
 6. Updated `docs/PRODUCTION.md` to point to the archived Stage 1 workflow
    rather than the removed active workflow path.
 
-7. Added this audit report.
+7. Updated two documentation-contract assertions in
+   `tests_engine/test_hardening.py` and
+   `tests_engine/test_model_client_security.py` from the stale 180/200
+   expectation to the verified 198/200 state.
+
+8. Added this audit report.
 
 ## Items deliberately not changed
 
@@ -76,19 +83,33 @@ tag, release, or existing pull request was deleted or modified.
 - Other historical/manual workflows were not globally disabled. Their
   purposes and external-call effects need individual review; this change
   is limited to the three Stage 1 workflows whose stale budgets were
-  directly verified.
+  directly verified and the cancelled Mistral workflow.
 
-## Verification still required
+## Verification completed
 
-Before merging:
-- Confirm the three archived files are byte-identical to their former
-  workflow definitions.
-- Confirm their old paths are absent from the cleanup branch's workflow
-  directory and no `workflow_dispatch` entry point remains for them.
-- Review the complete pull-request diff.
-- Run normal non-model CI on the PR branch, if it can be configured to
-  avoid dispatching any model workflow.
+- All four archived files were fetched from `main` and their archived copies
+  were compared on the cleanup branch. All four Git blob SHAs match exactly.
+- The four former workflow paths are absent from the cleanup branch's
+  `.github/workflows/` directory.
+- Automatic PR CI passed on the latest PR head:
+  - Engine CI Run `50493056744`: Python 3.11 **206 passed**; Python 3.12
+    **206 passed**; Docker build and smoke job **passed**.
+  - Offline tests Run `50493056820`: **367 passed**.
+- An earlier CI run failed two tests because they still asserted the stale
+  `180/200` value. The two documentation assertions were updated, and the
+  latest PR-head runs above passed. The earlier failure was not hidden.
+- The PR is still a draft and has not been merged. `main` remains at its
+  original base commit.
+
+## Remaining before merge or future work
+
+- Review the complete PR diff and confirm the archive/reconciliation choices.
 - Reconcile the 198/200 total against the authoritative call ledger before
-  any future call is considered.
+  any future model call is considered.
+- Set branch protection/rulesets separately; they were not created here.
+- Make an explicit owner/licensing decision about public source PDFs and
+  evaluation material before redistribution.
+- Review remaining manual Run 27 workflows individually; this PR does not
+  globally disable them.
 
 This is a repository hygiene change, not a production-readiness certification.
