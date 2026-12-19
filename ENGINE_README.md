@@ -5,10 +5,13 @@
 - **The Stage 1 pilot HAS run (revision 1) and its G3 gate FAILED.**
   Reported rev1: **M0 93.94%, G5 98.33% (59/60), G3 unsupported 6.06%
   against a ≤5% threshold (FAIL), G4 1.04%.** The cap stood at 120/200
-  after rev1; **cumulative cap used is now 180/200, with 20 attempts
-  remaining** (per owner brief, 2026-12-17; a later Stage 1 fixture run
-  was reported as G1 18/18, G2 9/9, artifacts not verified on this
-  machine). Do not quote the M0/G5 numbers without the G3 failure, and
+  after rev1; **cumulative cap used is now 198/200, with 2 attempts
+  remaining** (revision-2 pilot Run `50058492284`, 2026-12-17: 18
+  attempts executed; the scoring step reported G3 >5%, so revision 2
+  did not clear the gate. The workflow completed operationally; that is
+  not a gate pass. Its three result/plan/record artifacts remain in
+  GitHub Actions. The later fixture run's G1 18/18 and G2 9/9 remain
+  reported, not independently verified here). Do not quote the M0/G5 numbers without the G3 failure, and
   do not present 120/200 as the current total. Any further model call
   needs explicit owner approval as its own gate. The
   rev1 `pilot-records.jsonl` is **not on this machine**, so those numbers
