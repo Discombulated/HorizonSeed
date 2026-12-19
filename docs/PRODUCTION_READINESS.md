@@ -27,11 +27,12 @@
   preregistration, overall pass requires G1, G2, M0, G3, G4 and G5 all
   to pass; G1/G2 alone do not constitute a pass, and the G3 status of
   that run is not established here.
-- **Model-call cap: 180/200 used** (per owner brief, 2026-12-17).
-  20 attempts remain (rev1 ended at 120/200; 120 is not the current
-  total). This audit made **no model calls**. Any further
-  call needs explicit owner approval as its own gate; nothing in this
-  checklist authorises one.
+- **Model-call cap: 198/200 attempts recorded, 2 remain** (revision-2
+  pilot Run `50058492284`, 2026-12-17; execution log records 18 attempts
+  and cumulative 198/200. Its scoring step reported G3 >5%, so revision
+  2 did not clear the gate. This repository audit made **no model calls**.
+  Any further call needs explicit owner approval as its own gate; nothing
+  in this checklist authorises one).
 - **No model call is made by this service.** `extract_nvidia` raises;
   the optional local/open-model client (`model_client.py`, Ollama /
   OpenAI-compatible) is disabled by default and never invoked by the
@@ -94,8 +95,9 @@ No phase 2 definition, preregistration, or exit criteria exist in this
 repository (phase 0 = pilot, phase 1 = planted fixtures; phase 7 =
 production hardening, below). Before any phase 2 work:
 
-- [ ] Owner defines scope, success gates, and call budget (≤20 attempts
-      remain under the 200 cap) in writing, before any run.
+- [ ] Owner defines scope, success gates, and any new call budget in
+      writing before any run. The recorded cap has only 2 attempts
+      remaining; no further call is authorised by this checklist.
 - [ ] Entry gate: G3 failure disposition decided (fix-and-remeasure vs
       accept-and-document) — do not build on a failed gate silently.
 - [ ] Entry gate: phase 1 artifacts for run `50043976157` retrieved and
