@@ -41,7 +41,7 @@ P5 is decisive. If P5 is not explicitly supported, the solver cannot treat the i
 
 ## 3. Arithmetic
 
-Set 1 January 2028 as month 0.
+Use discrete monthly planning periods: month 0 is the programme start on 1 January 2028; month 9 is the end of September 2028; month 12 is the end of December 2028. Dates are represented at month-end for this simplified example.
 
 - Port ready: 31 December 2028 = month 12.
 - Imported transformers: month 12 + 18 = month 30 = 30 June 2030.
@@ -64,7 +64,7 @@ The constraints imply `t_hydrogen >= 42` and `t_hydrogen <= 36`. No schedule sat
 
 Remove P5 and allow an equivalent domestic route:
 
-- Programme begins 1 January 2028.
+- Programme begins 1 January 2028 (month 0).
 - Domestic transformers are available after 9 months: 30 September 2028.
 - Substation build takes 12 months: ready 30 September 2029 (month 21).
 - Hydrogen commissioning can occur at month 21, before the month-36 deadline.
