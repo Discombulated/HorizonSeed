@@ -236,8 +236,8 @@ def test_docs_carry_current_cap_and_fresh_validation():
     for doc in (read("ENGINE_README.md"),
                 read("docs", "PRODUCTION.md"),
                 read("docs", "PRODUCTION_READINESS.md")):
-        assert "180/200" in doc, "call cap must be current (180/200)"
-        assert "20" in doc and "remain" in doc
+        assert "198/200" in doc, "call cap must be current (198/200)"
+        assert "2" in doc and "remain" in doc
         assert "10/14" in doc, "fresh validation headline missing"
         assert "40%" in doc or "40.0%" in doc  # pairing recall failure
     readme = read("ENGINE_README.md")
