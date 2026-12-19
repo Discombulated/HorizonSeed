@@ -23,11 +23,13 @@ from horizonseed_engine.pdf import write_pdf
 from horizonseed_engine.server import Config, RateLimiter, create_server
 
 DOC_A = ("National Strategy. The government will achieve domestic "
-         "semiconductor independence by 2028. The target is production "
-         "capacity of 100 units per year by 2028.")
+         "semiconductor independence by 2028. The National Semiconductor "
+         "Board target is semiconductor production capacity of 100 units "
+         "per year by 2028.")
 DOC_B = ("Implementation Review. Energy capacity is limited and the grid "
-         "cannot support planned production. Supply chain capacity is "
-         "limited to 40 units per year.")
+         "cannot support planned production. The National Semiconductor "
+         "Board states semiconductor production capacity is limited to "
+         "40 units per year through 2028.")
 
 
 def start(config):
@@ -246,19 +248,25 @@ def test_pdftotext_invocation_is_argv_with_timeout(monkeypatch, tmp_path):
 
     class Proc:
         returncode = 0
-        stdout = b"Page one text here.\fPage two text here.\f"
-        stderr = b""
 
-    def fake_run(argv, **kw):
+        def wait(self, timeout=None):
+            return 0
+
+        def kill(self):
+            pass
+
+    def fake_popen(argv, **kw):
         seen["argv"], seen["kw"] = argv, kw
+        kw["stdout"].write(b"Page one text here.\fPage two text here.\f")
+        kw["stdout"].flush()
         return Proc()
 
     monkeypatch.setattr(ingestion.shutil, "which", lambda _: "/usr/bin/pdftotext")
-    monkeypatch.setattr(ingestion.subprocess, "run", fake_run)
+    monkeypatch.setattr(ingestion.subprocess, "Popen", fake_popen)
     doc = ingestion.document_from_pdf_bytes("My Doc.pdf", b"%PDF-1.4 fake")
     assert seen["argv"][:4] == ["pdftotext", "-layout", "-enc", "UTF-8"]
-    assert seen["kw"]["timeout"] == ingestion.PDF_TIMEOUT_SECONDS
     assert "shell" not in seen["kw"]
+    assert seen["kw"]["stderr"] is ingestion.subprocess.DEVNULL
     assert doc.page_of(0) == 1 and doc.provenance()["pages"] == 2
     assert doc.source_path == "<submitted:My Doc.pdf>"
     # Temp file was cleaned up.

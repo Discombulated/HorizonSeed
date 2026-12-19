@@ -4,7 +4,7 @@ Covers the 2026-12-17 hardening audit fixes: strict loopback detection,
 IPv6 bind, clean bind failure, warning-level structured logs, duplicate
 credential/Content-Type headers, the concurrency slot covering body read
 (memory bound), packaging/compose/CI consistency, and stale-claim guards
-in the docs (call cap 180/200, fresh validation 10/14, pairing recall
+in the docs (call cap 198/200, fresh validation 10/14, pairing recall
 40%, Docker unverified locally, analysis not production-ready).
 
 Static text assertions are used for Docker/CI/compose because CI installs
@@ -216,7 +216,8 @@ def test_docker_and_compose_hardening_static():
     assert "mode=1777" in compose       # UID 10001 can write PDF temp files
     assert "stop_grace_period: 150s" in compose  # > 120 s PDF budget
     assert "127.0.0.1:8000:8000" in compose      # localhost-bound publish
-    assert "${HS_API_KEY:?" in compose           # key required, fail closed
+    assert 'HS_API_KEYS: "${HS_API_KEYS:-}"' in compose  # scoped keys
+    assert "refuses to start unauthenticated" in compose
 
 
 def test_ci_covers_docker_compose_pdf_and_packaging():
@@ -236,7 +237,7 @@ def test_docs_carry_current_cap_and_fresh_validation():
     for doc in (read("ENGINE_README.md"),
                 read("docs", "PRODUCTION.md"),
                 read("docs", "PRODUCTION_READINESS.md")):
-        assert "180/200" in doc, "call cap must be current (180/200)"
+        assert "198/200" in doc, "call cap must be current (198/200)"
         assert "20" in doc and "remain" in doc
         assert "10/14" in doc, "fresh validation headline missing"
         assert "40%" in doc or "40.0%" in doc  # pairing recall failure

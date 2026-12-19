@@ -173,13 +173,14 @@ def test_incompatible_numeric_pair_still_demonstrated():
                     numbers=[{"value": 100.0, "unit": "units"}],
                     years=[2028])
     limit = _claim("C2", "Semiconductor capacity is limited to 40 units "
-                         "per year.", "constraint", polarity="negative",
+                         "per year through 2028.", "constraint",
+                   polarity="negative",
                    numbers=[{"value": 40.0, "unit": "units"}])
     pair = {"score": 0, "shared_topics": ["semiconductors"]}
     assert verify_pair(target, limit, pair)["label"] == "demonstrated"
 
 
-def test_compatible_numeric_with_dependency_stays_conditional():
+def test_compatible_numeric_with_dependency_alone_rejected():
     target = _claim("C1", "The target is domestic semiconductor capacity "
                           "of 30 units per year.", "target",
                     numbers=[{"value": 30.0, "unit": "units"}])
@@ -188,4 +189,7 @@ def test_compatible_numeric_with_dependency_stays_conditional():
                    "constraint", polarity="negative",
                    numbers=[{"value": 90.0, "unit": "units"}])
     pair = {"score": 0, "shared_topics": ["semiconductors"]}
-    assert verify_pair(target, limit, pair)["label"] == "conditional"
+    result = verify_pair(target, limit, pair)
+    assert result["label"] == "unsupported"
+    assert result["incompatibility"]["gates"][
+        "constraint_prevents"]["status"] == "fail"

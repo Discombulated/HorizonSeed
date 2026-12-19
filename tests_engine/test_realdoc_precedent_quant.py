@@ -170,7 +170,8 @@ def test_workforce_pipeline_lag_and_attrition():
     r = workforce_pipeline(100, 200, 3, intake_per_period=50,
                            attrition_rate=0.1, training_lag_periods=2)
     assert r["state"] == "impossible" and r["final"] == pytest.approx(122.9)
-    ok = workforce_pipeline(100, 120, 3, intake_per_period=50)
+    ok = workforce_pipeline(100, 120, 3, intake_per_period=50,
+                            attrition_rate=0.0, training_lag_periods=0)
     assert ok["state"] == "feasible_on_stated_inputs"
     with pytest.raises(ValueError):
         workforce_pipeline(1, 2, 3, intake_per_period=1, attrition_rate=2)
@@ -181,11 +182,11 @@ def test_budget_share_and_sensitivity():
     assert budget_share({"a": 95}, 100)["state"] == "improbable"
     assert budget_share({"a": 10}, 100)["shares"]["a"] == pytest.approx(0.1)
     r = sensitivity_ceiling({"parts": (40, 70), "assembly": (90, 100)},
-                            target=100)
+                            target=100, yield_rate=1.0)
     assert r["state"] == "impossible"
-    assert sensitivity_ceiling({"parts": (40, 70)}, 50)["state"] == \
+    assert sensitivity_ceiling({"parts": (40, 70)}, 50, yield_rate=1.0)["state"] == \
         "improbable"
-    assert sensitivity_ceiling({"parts": (40, 70)}, 40)["state"] == \
+    assert sensitivity_ceiling({"parts": (40, 70)}, 40, yield_rate=1.0)["state"] == \
         "feasible_on_stated_inputs"
 
 

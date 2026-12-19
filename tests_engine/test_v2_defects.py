@@ -138,8 +138,8 @@ def test_numeric_seats_per_year_limit_extracts_pairs_and_demonstrates():
                          "night-bus driver training to reach 120 seats "
                          "per year.")
     limit = claim("C2", "Existing arrangements limit night-bus driver "
-                        "training to 45 seats per year, and no expansion "
-                        "has been approved.")
+                        "training to 45 seats per year through 2030, and "
+                        "no expansion has been approved.")
     assert target.kind == "target" and limit.kind == "constraint"
     assert {"value": 120.0, "unit": "seats per year"} in target.numbers
     assert {"value": 45.0, "unit": "seats per year"} in limit.numbers
@@ -338,4 +338,6 @@ def test_nds_slogan_pair_no_longer_a_candidate():
         quotes = " ".join(e["quote"] for e in f["evidence"]).lower()
         assert not ("squander" in quotes and "abroad" in quotes)
         if f["label"] == "conditional":
-            assert f["shared_topics"] or f["subject_link"] or f["scope_tension"]  # named scope link, eval_realdoc
+            # named link: subject/topic/scope/dependency (eval_realdoc)
+            assert (f["shared_topics"] or f["subject_link"]
+                    or f["scope_tension"] or f.get("dependency_tension"))

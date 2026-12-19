@@ -122,6 +122,7 @@ def test_nds_no_recycled_or_generic_pairs():
     # a named scope-vs-breadth link (limiting vs expansive scope, same
     # alliance/regional domain; real-doc eval, eval_realdoc/).
     assert all(f["shared_topics"] or f["subject_link"] or f["scope_tension"]
+               or f.get("dependency_tension")
                for f in r["candidate_pairs"] if f["label"] == "conditional")
     assert all("defence" not in f["shared_topics"] for f in r["candidate_pairs"])
     ids = [x["claim_id"] for f in r["candidate_pairs"] for x in f["evidence"]]

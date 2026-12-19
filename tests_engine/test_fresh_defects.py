@@ -263,8 +263,10 @@ def test_forecast_and_third_party_will_are_not_commitments():
                     "over the decade.") == "assumption"
     assert classify("Costs are expected to rise over the decade.") \
         == "assumption"
+    # Detailed typing: a third-party forecast is an assumption, not
+    # the old undifferentiated context bucket (and never a commitment).
     assert classify("Adversaries will expand their missile forces over "
-                    "the decade.") == "context"
+                    "the decade.") == "assumption"
     assert classify("We will deliver the membrane plant by 2030.") \
         == "commitment"
 
@@ -285,4 +287,6 @@ def test_nds_candidates_all_carry_subject_link():
     # unadjudicated heuristic proposals, not findings or an FP rate.
     for f in r["candidate_pairs"]:
         if f["label"] == "conditional":
-            assert f["shared_topics"] or f["subject_link"] or f["scope_tension"]  # named scope link, eval_realdoc
+            # named link: subject/topic/scope/dependency (eval_realdoc)
+            assert (f["shared_topics"] or f["subject_link"]
+                    or f["scope_tension"] or f.get("dependency_tension"))
