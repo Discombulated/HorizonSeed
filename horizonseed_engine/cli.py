@@ -25,6 +25,9 @@ def main(argv=None):
     ai.add_argument("--json", default="horizonseed-integrated.json")
     nr = sub.add_parser("numeric-review", help="compare annotated original text locally")
     nr.add_argument("manifest", help="numeric-review/1 JSON manifest")
+    ns = sub.add_parser("numeric-score", help="score against separately supplied adjudications")
+    ns.add_argument("result", help="numeric-review JSON output")
+    ns.add_argument("labels", help="numeric-adjudication/1 JSON labels")
     s = sub.add_parser("serve", help="run the HTTP API/UI (config via HS_* env; see docs/PRODUCTION.md)")
     s.add_argument("--host", default=None, help="override HS_HOST")
     s.add_argument("--port", type=int, default=None, help="override HS_PORT")
@@ -36,6 +39,15 @@ def main(argv=None):
     f.add_argument("--capacity", action="append", default=[],
                    help="name=value, same units")
     args = ap.parse_args(argv)
+    if args.cmd == "numeric-score":
+        from .numeric_adjudication import score_files
+        try:
+            result = score_files(args.result, args.labels)
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            print(f"FAIL: {exc}", file=sys.stderr)
+            return 2
+        print(json.dumps(result, indent=2))
+        return 0
     if args.cmd == "numeric-review":
         from .numeric_review import review_file
         try:

@@ -35,6 +35,23 @@ the manifest and source hashes and includes the annotations and comparison
 specifications for review. Synthetic examples are constructed in
 `tests_engine/test_numeric_review.py`.
 
+## Adjudication scoring
+
+Save the exact JSON output of `numeric-review` and run
+`horizonseed numeric-score result.json labels.json`. The labels file uses
+`version` `numeric-adjudication/1`, a `protocol_id`, and a `labels` array of
+objects with comparison `id` and `label`. Labels are `genuine_discrepancy`,
+`explained_difference`, `invalid_comparison`, or `indeterminate`.
+
+Freeze the comparison set, matching rules and thresholds before evaluation.
+Independent reviewers must lock labels without seeing predictions. Store the
+protocol and both files with the run record. The scorer records file hashes,
+counts missing and unreviewed IDs, and leaves zero-denominator rates undefined.
+Missing positive predictions count as false negatives. Unreviewed predictions
+and indeterminate labels are excluded from rates, so coverage must be inspected
+before interpreting them. The scorer cannot verify independence or blindness.
+Its synthetic tests do not measure real-document accuracy.
+
 ## PDF quality and Gate 1
 
 The bridge checks PDF source correspondence separately from interpretation
