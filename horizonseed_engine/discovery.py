@@ -2828,8 +2828,8 @@ def run_discovery(documents, *, max_candidates=200, bucket_cap=24,
                            "proof_objects": len(r["proof_objects"]),
                            "bridge_version": r["bridge_version"],
                            "diagnostics": r["diagnostics"]}
-        from .fidelity_gate import assess_document as _assess_gate
-        per_doc[doc_id]["fidelity_gate"] = _assess_gate(text, r)
+        # Preserve the bridge's full gate, including source binding checks.
+        per_doc[doc_id]["fidelity_gate"] = r["fidelity_gate"]
         claims += r["claims"]; typed += r["typed_propositions"]
         proofs += r["proof_objects"]; edges += r["graph"]["edge_records"]
     claims_by_id = {c["claim_id"]: c for c in claims}

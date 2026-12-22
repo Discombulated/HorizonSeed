@@ -1,0 +1,235 @@
+{
+  "observed_date": "2026-12-22",
+  "repository": "Discombulated/HorizonSeed",
+  "source": "GitHub branches API, first page 100 and second page empty",
+  "branches": [
+    {
+      "name": "artifacts/run27-pass1-context-frozen",
+      "sha": "52f244357f984220f854b85bccef9565f7d0c753"
+    },
+    {
+      "name": "artifacts/run27-v26-activation",
+      "sha": "6d4cb5337db615d838a1bd5d57a66884d7023a2e"
+    },
+    {
+      "name": "artifacts/run27-v26-activation-v2",
+      "sha": "6fea651e8b758a34218f4efa0459441aa8eb5544"
+    },
+    {
+      "name": "artifacts/run27-v26-fixtures",
+      "sha": "9000e51c4e899e1690a64712ee79616bcd9a781d"
+    },
+    {
+      "name": "artifacts/run27-v26-main-run-runner",
+      "sha": "3730f3a499b3f8a631671605589179b2a2c2c8cf"
+    },
+    {
+      "name": "artifacts/run27-v26-scoring",
+      "sha": "0ba3ff5c40b7a736e3ad78f4a9955b6a069889be"
+    },
+    {
+      "name": "artifacts/run27-v26-stage2-schedule-contexts",
+      "sha": "22d3606e4dea3547ac5adf93905ade32af6ff34a"
+    },
+    {
+      "name": "audit/c1-option1-boundary-enumeration-20261210",
+      "sha": "2192019071da63b55cdcac15167abe6513615433"
+    },
+    {
+      "name": "audit/run27-v26-sampling-freeze-proposal-20261211",
+      "sha": "d25e8d0c4ed50a2fe4de2fd52cb069d1cec3d8de"
+    },
+    {
+      "name": "benchmark/mistral-isolated-workload",
+      "sha": "5d9d593ee249eced4a44c518d17ccf1ee82e3822"
+    },
+    {
+      "name": "cleanup/safe-repo-hygiene-2026-12-19",
+      "sha": "3a7fa0c0c6f11c6f2c99265a01bfe8e2918b5b86"
+    },
+    {
+      "name": "debug/run9-discovery-trace-export",
+      "sha": "5f1d5bb98217dda5534738c12645e0b5d7eb5fad"
+    },
+    {
+      "name": "diagnostic/g1-two-passage-probe",
+      "sha": "e5f89b8d0c9af462dbb988a850b02bca02963d4a"
+    },
+    {
+      "name": "diagnostic/nvidia-response-envelope",
+      "sha": "7ebd9c340fd0a992988e570d785373105da2d416"
+    },
+    {
+      "name": "diagnostic/page-mapped-plant-builder-v22",
+      "sha": "89578ef83fed108bc4c5b1dad86f89e6833390e8"
+    },
+    {
+      "name": "diagnostic/whole-doc-redteam-one-call",
+      "sha": "b58fe1fed2375dc705db9532fe32515b9e304702"
+    },
+    {
+      "name": "docs/remove-nvidia-key-disclosure",
+      "sha": "cbe23a47301605175ed3c9cb0414c666afe9cfbd"
+    },
+    {
+      "name": "docs/update-evidence-summary",
+      "sha": "16a2c9e1a2a55408a0acf2d9a888b0877be47af6"
+    },
+    {
+      "name": "experiment/planted-contradiction-distance-v1",
+      "sha": "2d80765194dcf3958ab8f2401fe5c3e7a640cd17"
+    },
+    {
+      "name": "feat/run27-pass1-context-capture-20261210",
+      "sha": "425ee22979a103bf34f7aa25a5802fd4b6ba8f32"
+    },
+    {
+      "name": "fix/grounding-evidence-and-live-status",
+      "sha": "d1ba27c21e215bd456f0df266c543815eb2ab6d8"
+    },
+    {
+      "name": "fix/hs3-stage1-g4-noncontiguous",
+      "sha": "c7d28904e63ef13f58342f4705f2f97a5e243747"
+    },
+    {
+      "name": "fix/kimi-redteam-and-verifier-incomplete",
+      "sha": "66617dfc03b8fa62b997ca488fa0124f79e00773"
+    },
+    {
+      "name": "fix/live-pdf-artifact-retention-30d-20261209",
+      "sha": "7311bc4cfc658ca9d8136ea80537da2acc727174"
+    },
+    {
+      "name": "fix/nvidia-nemotron-model-migration",
+      "sha": "2fd25a83ffebffb9002d7578410827923de639eb"
+    },
+    {
+      "name": "fix/pdf-aware-dual-quote-grounding",
+      "sha": "9fdf775263da06ab3f068bdcdb05189442e46a27"
+    },
+    {
+      "name": "fix/pdf-page-ocr-fallback",
+      "sha": "49e3136536aef66c44f25148de3ab1cea42d4341"
+    },
+    {
+      "name": "fix/pdf-page-ocr-fallback-v2",
+      "sha": "26d662d1c17ec90d82aa3e42b058ae42b2dace0d"
+    },
+    {
+      "name": "fix/precision-bundle-dec-2026",
+      "sha": "a0f88677f2935ce7aa005e06e1feb0ac311cd48e"
+    },
+    {
+      "name": "fix/preserve-crlf-after-run9-debug",
+      "sha": "4ee92f80dcac3d8d96b77836a3d8db2346bd923e"
+    },
+    {
+      "name": "fix/run27-pass1-default-resolution-20261210",
+      "sha": "519a4ed9e6ac5a809fb6f6306faf687c2a0dfc75"
+    },
+    {
+      "name": "fix/run27-v26-adjacent-boundary-clearance-20261209",
+      "sha": "ef06792a351803d72b94ac6ec6eb29465f2f80b1"
+    },
+    {
+      "name": "fix/run27-v26-dispatcher-certified-state-20261209",
+      "sha": "fc2570e4d1411d6088d149fe6d1412d38e079b10"
+    },
+    {
+      "name": "fix/run27-v26-dispatcher-shell-continuations-20261209",
+      "sha": "90eb47d30af669ac1cbdd15e571b3e7a97a1716f"
+    },
+    {
+      "name": "fix/semantic-numeric-and-ordinal-guards",
+      "sha": "340336ac027b9ef3ce9704fe2c23bafd2d024ac9"
+    },
+    {
+      "name": "fix/structural-label-year-numeric-gates",
+      "sha": "abb7a90e4110245a4fb8c24d3ed6278c9f3f75e0"
+    },
+    {
+      "name": "fix-ir2023-workflow-header",
+      "sha": "bbe7e8160d6a9a77cd31d3c77dd27b4e00badb70"
+    },
+    {
+      "name": "fix-offline-tests-pinned-commits",
+      "sha": "f64b0a5712b6f4ed0ed21838ec3e1e12acb3b503"
+    },
+    {
+      "name": "hs3-ir2023-canonical-extraction",
+      "sha": "b4141256ce25356aade52f8c7a5073d994d8be1f"
+    },
+    {
+      "name": "hs3-ir2023-span-map-review",
+      "sha": "d5b3c7b2ad0b30db719cd936f638e908ce6633dc"
+    },
+    {
+      "name": "hs3-stage1-pilot-runner",
+      "sha": "d5305207b9b2e5761c42df08b5d3841bfd23967b"
+    },
+    {
+      "name": "infra/run27-v26-dispatch-registration-stubs",
+      "sha": "d6c3c35f543f9f230f00cbcaecbee2d80091a402"
+    },
+    {
+      "name": "infra/run27-v26-source-ref-dispatcher-20261208",
+      "sha": "645cfac248eee0d5f0592888b2cb8c181afa9e2a"
+    },
+    {
+      "name": "main",
+      "sha": "6450d5205290950228a73b71d4fb31c7553daa8f"
+    },
+    {
+      "name": "overnighthsfixer/fail-closed-evaluation",
+      "sha": "f8772e1a5ae2358f5d7503df51990652f9c0c04a"
+    },
+    {
+      "name": "overnighthsfixer/live-pdf-document-run",
+      "sha": "3e072065e66b69f0b920d008008977f04cc31bad"
+    },
+    {
+      "name": "overnighthsfixer/live-pdf-on-main",
+      "sha": "a106eb799e3752e8b8e9c1c183056fc3a800cbbe"
+    },
+    {
+      "name": "pilot/run27-baseline-only-on-main-20261211",
+      "sha": "652fd1d771a85580d4d4a5a29b6988e21c4ba393"
+    },
+    {
+      "name": "pilot/run27-baseline-only-runner-20261211",
+      "sha": "d862370c20c4b25bbbca923a68aea473133bd6ed"
+    },
+    {
+      "name": "recovery/authoritative-engine-v236",
+      "sha": "d9d8f7e0cfb4bb8b570afda9fe15df16a6cd1399"
+    },
+    {
+      "name": "research/formal-semantics-v1-on-v236",
+      "sha": "fca68a5d9a5ceeba385b86644e17c3bc3f7dc999"
+    },
+    {
+      "name": "research/real-policy-dependency-audit",
+      "sha": "a18aa5b92cf8342e0fbdab2f9571051862853458"
+    },
+    {
+      "name": "research/structural-incompatibility-spec-v1",
+      "sha": "686b991f68ce804843744875ce3fe9324486cc61"
+    },
+    {
+      "name": "spec/run27-v26-stage-isolated-harness-20261209",
+      "sha": "8429cd5264e366c353a05945896817e5e44f5cfd"
+    },
+    {
+      "name": "spec/run27-v26-stage-isolated-harness-clean-20261210",
+      "sha": "26a13be785de913bd690efc0fcb7667b3fe0eb30"
+    },
+    {
+      "name": "verification/run27-v26-frozen-inventory-20261209",
+      "sha": "e7d8852718d87350d45e9adc878538ccc4411d24"
+    },
+    {
+      "name": "work/run27-v26-enumeration-amendments-20261208",
+      "sha": "700ff00f7d2507311b6ac10d1eaad50ab508f9f4"
+    }
+  ]
+}

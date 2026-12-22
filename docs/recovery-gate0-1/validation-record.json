@@ -1,0 +1,61 @@
+{
+  "version": "recovery-ledger/1",
+  "baseline": {
+    "repository": "Discombulated/HorizonSeed",
+    "branch": "recovery/authoritative-engine-v236",
+    "commit": "d9d8f7e0cfb4bb8b570afda9fe15df16a6cd1399",
+    "working_branch": "recovery/source-provenance-gate1",
+    "tracked_files": 340,
+    "observed_branches": 57,
+    "github_actions_runs_for_baseline_sha": 0,
+    "ci_success_claimed": false
+  },
+  "changes": [
+    {
+      "id": "G1-source-binding",
+      "defect": "Reconstructed claim text lacked replayable source offsets, and input transformations preceded the recorded hash.",
+      "locations": ["horizonseed_engine/evidence_bridge.py", "horizonseed_engine/discovery.py"],
+      "root_cause": "The bridge returned page labels without source spans; discovery recomputed the gate independently.",
+      "files_changed": ["horizonseed_engine/source_provenance.py", "horizonseed_engine/evidence_bridge.py", "horizonseed_engine/discovery.py", "tests/test_source_provenance.py"],
+      "repair": "Bind unique whitespace-normalised matches to exact input slices, retain original hashes, propagate the gate and finalise demoted proof IDs.",
+      "limitations": ["Text correspondence does not establish interpretation or visual reading order.", "Ambiguous and unresolved spans block proven labels."]
+    },
+    {
+      "id": "G1-pdf-manifest",
+      "defect": "The legacy PDF tool joined pages without retaining page-level provenance.",
+      "locations": ["tools/pdf_text_extraction.py"],
+      "root_cause": "Only the joined text and page counts were returned.",
+      "files_changed": ["tools/pdf_text_extraction.py", "tools/analyse_pdf_provenance.py", "tests/test_pdf_text_extraction.py"],
+      "repair": "Return a separate page-preserving text and hash-bound manifest, retain the legacy text output, and mark sparse or missing pages incomplete.",
+      "limitations": ["PDF byte offsets and OCR confidence are unknown.", "The Poppler path could not be exercised on this host."]
+    }
+  ],
+  "supporting_tools": ["tools/inventory_git_tree.py", "tools/measure_source_bindings.py"],
+  "test_runs": [
+    {"scope": "baseline PDF extraction and formal tests", "passed": 42, "failed": 0},
+    {"scope": "initial provenance and selected tests", "passed": 46, "failed": 0},
+    {"scope": "expanded PDF manifest test", "passed": 46, "failed": 1, "failure": "Test expected a sparse OCR result to be complete. The expectation was corrected to require incomplete status."},
+    {"scope": "corrected selected tests", "passed": 47, "failed": 0},
+    {"scope": "bridge, typing, formal, provenance and PDF tests", "passed": 101, "failed": 0},
+    {"scope": "final bridge, typing, formal, provenance and PDF tests", "passed": 103, "failed": 0, "python": "3.14.6"}
+  ],
+  "diagnostics": [
+    {
+      "source": "data/nds_canonical_text.txt",
+      "input_sha256": "42863194f97078939b05e76f9f8e4c8cac831c7d660702991efaf762959b20cb",
+      "backend": "utf8_text", "claims": 397, "bound": 380, "ambiguous": 11, "unresolved": 6,
+      "coverage_complete": false, "independent": false
+    },
+    {
+      "source": "data/2026-national-defense-strategyHorizon.pdf",
+      "input_sha256": "ef923286a1619be687e3f42320ba9830232a78c57c967826eaa5b381c5031cc2",
+      "text_sha256": "a1d135586adf8a5c4dec6d6ff03e8b259cbafe742f461230fa917076e87e5c1a",
+      "backend": "pymupdf_sort_true/1.28.2", "pages": 34, "claims": 362,
+      "bound": 355, "ambiguous": 2, "unresolved": 5,
+      "coverage_complete": false, "independent": false
+    },
+    {"scope": "Poppler PDF command", "result": "failed", "reason": "pdftotext unavailable on PATH; an alternate installed copy failed to start with a Windows DLL relocation error."}
+  ],
+  "gate_status": {"baseline_inventory": "recorded", "gate1": "open", "later_gates": "not_started"},
+  "next_step": "Run the Poppler and OCR path in a working environment and independently adjudicate extraction fidelity before advancing."
+}

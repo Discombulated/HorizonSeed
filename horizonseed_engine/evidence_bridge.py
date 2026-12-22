@@ -1924,7 +1924,8 @@ def verify_hypothesis_v2(hypothesis, claims_by_id, *,
 
 def run_bridge(doc_id, text, *, max_input_chars=5_000_000,
                per_claim_cap=5, max_returned=200,
-               max_suppression_audit=2_000_000, source_registry=None):
+               max_suppression_audit=2_000_000, source_registry=None,
+               source_manifest=None, document_version=None):
     """Full bridge on one document's extracted text. Kernel verdicts
     are relative to recorded structure only. Scored entrypoint for a
     future evaluation must be frozen by signed record naming this
@@ -1947,6 +1948,9 @@ def run_bridge(doc_id, text, *, max_input_chars=5_000_000,
                          ("max_input_chars", max_input_chars, 20000000)):
         if not isinstance(_v, int) or isinstance(_v, bool) or _v < 0 or _v > _max:
             raise ValueError(f"{_n} out of supported range 0..{_max}")
+    # Keep the supplied text before the legacy token-budget transformations.
+    # Evidence coordinates must refer to these exact bytes after UTF-8 encoding.
+    source_text = text
     # v163 token budget: overlong digit runs / tokens fail closed
     # before regex-heavy parsing (quadratic DoS guard).
     text = re.sub(r"\d{19,}", "x", text)
@@ -2267,11 +2271,27 @@ def run_bridge(doc_id, text, *, max_input_chars=5_000_000,
     # the proof contract at this entrypoint too, not only discovery.
     from .fidelity_gate import assess_document as _assess_gate
     from .proof_eligibility import apply_to_proofs as _apply_elig
+    from .source_provenance import bind_claims
+    _source_provenance = bind_claims(doc_id, source_text,
+                                    [c.to_dict() for c in claims],
+                                    source_manifest=source_manifest,
+                                    document_version=document_version)
+    _source_provenance["analysis_text_changed"] = text != source_text
     _fidelity_gate = _assess_gate(text, {
         "claims": [c.to_dict() for c in claims],
         "diagnostics": diagnostics,
         "typed_propositions": [p.to_dict() for p in typed]})
+    # A reconstructed quote or a transformed input cannot establish proof
+    # eligibility until its source correspondence has been resolved.
+    _fidelity_gate["source_binding_complete"] = _source_provenance["complete"]
+    _fidelity_gate["analysis_text_changed"] = text != source_text
+    if not _source_provenance["complete"] or text != source_text:
+        _fidelity_gate["gate_pass"] = False
+        _fidelity_gate["admissible_rank"] = "potential_only"
     _eligibility_audit = _apply_elig(proofs, {doc_id: _fidelity_gate})
+    # Eligibility may demote a proof after the earlier finalisation.
+    # Bind the final verdict and downgrade evidence into its identity.
+    proofs = _finalise(proofs)
     _kernel_dict = report.to_dict()
     edge_kinds, node_kinds = {}, {}
     for e in graph.edges:
@@ -2297,6 +2317,7 @@ def run_bridge(doc_id, text, *, max_input_chars=5_000_000,
         "typed_propositions": [p.to_dict() for p in typed],
         "proof_objects": proofs,
         "fidelity_gate": _fidelity_gate,
+        "source_provenance": _source_provenance,
         "proof_eligibility": _eligibility_audit,
         "proof_suppressed": _proof_suppressed,
         # Scored verdict surface, declared in output (v6, P2-2):
@@ -2325,6 +2346,8 @@ def run_bridge(doc_id, text, *, max_input_chars=5_000_000,
                             "formal_version": FORMAL_VERSION,
                             "entrypoint": "run_bridge",
                             "input_sha256": hashlib.sha256(
+                                source_text.encode()).hexdigest(),
+                            "analysis_text_sha256": hashlib.sha256(
                                 text.encode()).hexdigest(),
                             "output_schema": "bridge/1.6"},
         "metrics_status": {
