@@ -1,0 +1,72 @@
+{
+  "protocol": "fidelity-protocol-v1",
+  "dataset_revision": "aa1ee96d106dbe53d0ae59474d75c6e6d9b53fec",
+  "annotation_sha256": "a45cd84b04ad8b793e775089640e6b681209abea33ead54c1828ddca35fae496",
+  "selection": "Four per layout, SHA256(gate1-holdout-v1|image_path) order, distinct documents, exposed documents excluded",
+  "cases": [
+    {
+      "index": 0,
+      "image_path": "page-213e6a57-ba81-4afb-8184-2e1cf2a7664d.png",
+      "image_sha256": "b0c45f80d9c05baefd58aa0746e4134570959ec32267aeb256fc38b00f6c4f6c",
+      "reference_sha256": "76c51efd91a812481783d46a1e2a87f51ffba88eaefab0bb8cd4c1e9ad92bd46",
+      "pdf_sha256": "e0a1958136c02da81c02bae687cde3d83be710fcaad5298eb08416b6efc39592",
+      "blocks": 4
+    },
+    {
+      "index": 1,
+      "image_path": "page-175b8afd-8077-4f65-bdbf-40682e0a9a4b.png",
+      "image_sha256": "47624d4f58e487527976a863d19fd29bceaacd58f63791021e503508d939a613",
+      "reference_sha256": "13d88a2319021d7440d8f92f3111263d4abfb4cd26dbdeb6320498c401a6870c",
+      "pdf_sha256": "f1097ee40c05bab928d27ff30da04e2431fa45a0f46d238e86673b1854f2961c",
+      "blocks": 9
+    },
+    {
+      "index": 2,
+      "image_path": "page-268266af-56c0-4b3b-9d07-73c6e50feb58.png",
+      "image_sha256": "f21ab3e8181d4773bcf5fc7a1575015b64f27cb3e2cb7487503448248bff1d06",
+      "reference_sha256": "ffcbe74ae465319159e1a5c26f19a7baa4521c9a482b5beca4dda255d995549b",
+      "pdf_sha256": "ef833dc95849ee6ea7bbbef721bd78e220132f88d785a194fbcf88ba87eae729",
+      "blocks": 5
+    },
+    {
+      "index": 3,
+      "image_path": "page-cdb92c2f-f43f-45ef-ace7-91d4664a7834.png",
+      "image_sha256": "ce0658e064871bfb59cb5a26ceaa173ffdcf150e0dd0a1aafc1ad3718cdae2ae",
+      "reference_sha256": "6e6a0402cacad70ee78a3580163281d5f2db8409a68afa656d3d6689afb3626c",
+      "pdf_sha256": "d00b262a9519ebb70ffb28bcffbd894ba8ef22f32151057517653ee783434703",
+      "blocks": 9
+    },
+    {
+      "index": 4,
+      "image_path": "docstructbench_llm-raw-scihub-o.O-j.physletb.2004.02.015.pdf_4.jpg",
+      "image_sha256": "d4c38139912ed78edb9c2f290cd738c75d5ecb4c387ac02e52f6fc2d38b30049",
+      "reference_sha256": "cf8240e4f20e9936b20d2ead77cb32f30abe0901b9bbb9e6e740c8b56eb673e2",
+      "pdf_sha256": "201a00f9f6982be9ff9e2b95b330b9805cdc0a9da2298de319aa057abe3fa9b1",
+      "blocks": 11
+    },
+    {
+      "index": 5,
+      "image_path": "docstructbench_llm-raw-scihub-o.O-s00128-007-9171-1.pdf_2.jpg",
+      "image_sha256": "5aa621dcb301183de78bcf749a0fdd66afbc4b90bf7968dca1077b4b9e994f01",
+      "reference_sha256": "602e39a3aa7874e5d46f13b5390243d47e43f40f1b3ca8f36d3c38baabc20228",
+      "pdf_sha256": "cfbac98165eb292aca5d190e9479e16ade82d1817c3e0394ab55cec24af8c134",
+      "blocks": 12
+    },
+    {
+      "index": 6,
+      "image_path": "docstructbench_llm-raw-scihub-o.O-j.msec.2005.01.019.pdf_4.jpg",
+      "image_sha256": "5ea3aa610b8e1f4185eb0391d60f1a2c7e86245565a4dae11e3001bc1a9337f4",
+      "reference_sha256": "60ea2232b0e1427c573ea94073133f3b3d2b207bed20627cb89a89432bb0a9a4",
+      "pdf_sha256": "3e99cd6d8d01b963ab4a004d67c3ff0246b0075e8fe3d0d506d9c99f30b9c353",
+      "blocks": 7
+    },
+    {
+      "index": 7,
+      "image_path": "page-f108020f-edc5-4a27-85d9-d9d9c5d67309.png",
+      "image_sha256": "3dccd1fb3bb4378453fad59b6211400537d15fee881e732a94614bd7b00a6673",
+      "reference_sha256": "94ad5670c34f1842ec7e75b5df2d4c904d453ea2d068ecef563df05f2fd4bd6b",
+      "pdf_sha256": "1ab90fb18c9fc9ede063df41b473f87077c30e09b79b01db0a378315c4362f43",
+      "blocks": 18
+    }
+  ]
+}

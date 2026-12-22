@@ -51,3 +51,24 @@ Review reconstructed hyphens, fragment boundaries and the remaining numeric
 role errors using development data. Text-layer accuracy still needs an
 independent reference. The frozen holdout may assess OCR only, and its results
 must be retained even if poor. Reserve a fresh holdout before further tuning.
+
+## Frozen holdout result
+
+The protocol was committed at `87af8e7`, the disjoint page selection at
+`7987144`, and the repair at `3ccaca8` before the holdout was run. The eight
+reserved image-derived PDFs all used OCR. Character error was 10,675/23,047
+(46.32%) and word error was 2,438/3,657 (66.67%). The selection excluded
+known document names in the exposed sample. Five pages have opaque UUID
+names, so document-level separation for those pages is unverified. The selection and results
+are in `heldout-selection.json` and `heldout-results.json`.
+
+No extraction changes followed this result. The comparison uses external
+text-bearing annotations and inherits the limitations of the earlier OCR
+evaluation. It does not validate the text layer or policy interpretation.
+The repairs changed provenance and numeric classification, so these OCR
+scores do not measure an improvement from those repairs.
+
+The expanded selected regression suite passed 107/107. Gate 1 remains open.
+Independent adjudication and trustworthy numeric interpretation remain missing.
+The protocol's document-disjoint requirement is therefore unconfirmed.
+Further tuning requires a new holdout and a new recorded protocol.
