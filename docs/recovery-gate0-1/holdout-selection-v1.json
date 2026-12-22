@@ -1,0 +1,40 @@
+{
+  "protocol": "fidelity-protocol-v1",
+  "dataset_revision": "aa1ee96d106dbe53d0ae59474d75c6e6d9b53fec",
+  "annotation_sha256": "a45cd84b04ad8b793e775089640e6b681209abea33ead54c1828ddca35fae496",
+  "selection": "Four per layout, SHA256(gate1-holdout-v1|image_path) order, distinct documents, exposed documents excluded",
+  "cases": [
+    {
+      "image_path": "page-213e6a57-ba81-4afb-8184-2e1cf2a7664d.png",
+      "layout": "single_column"
+    },
+    {
+      "image_path": "page-175b8afd-8077-4f65-bdbf-40682e0a9a4b.png",
+      "layout": "single_column"
+    },
+    {
+      "image_path": "page-268266af-56c0-4b3b-9d07-73c6e50feb58.png",
+      "layout": "single_column"
+    },
+    {
+      "image_path": "page-cdb92c2f-f43f-45ef-ace7-91d4664a7834.png",
+      "layout": "single_column"
+    },
+    {
+      "image_path": "docstructbench_llm-raw-scihub-o.O-j.physletb.2004.02.015.pdf_4.jpg",
+      "layout": "double_column"
+    },
+    {
+      "image_path": "docstructbench_llm-raw-scihub-o.O-s00128-007-9171-1.pdf_2.jpg",
+      "layout": "double_column"
+    },
+    {
+      "image_path": "docstructbench_llm-raw-scihub-o.O-j.msec.2005.01.019.pdf_4.jpg",
+      "layout": "double_column"
+    },
+    {
+      "image_path": "page-f108020f-edc5-4a27-85d9-d9d9c5d67309.png",
+      "layout": "double_column"
+    }
+  ]
+}
