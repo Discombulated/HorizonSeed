@@ -97,3 +97,11 @@ def test_cli_refuses_overlapping_outputs(tmp_path):
     path.write_text("original", encoding="utf-8")
     assert main(["analyse-integrated", str(path), "--json", str(path)]) == 2
     assert path.read_text(encoding="utf-8") == "original"
+
+
+def test_unstated_resource_scope_stays_indeterminate():
+    result = run_integrated([("plan", "The Ministry will allocate 40 units of grid capacity in 2030 for housing. "
+                             "Grid capacity is limited to 30 units of grid capacity in 2030.")])
+    finding, = [f for f in result["intelligence_findings"] if f["kind"] == "constraint.feasibility"]
+    assert finding["status"] == "INDETERMINATE"
+    assert "Common scope is not established." in finding["assumptions"]

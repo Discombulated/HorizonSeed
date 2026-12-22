@@ -12,7 +12,7 @@
     }
   ],
   "component_sha256": {
-    "integrated_pipeline.py": "d1ba95e35005e714f311559db9be9c463cd1a55cfbb3df78ec43c78ac94f037e",
+    "integrated_pipeline.py": "2af56c738135d9cc75af236a4451a8d2a6c6290115692dcf46b3fd089cabed7f",
     "table_discovery.py": "bac698558d6c33c97e9c6e07ce59ebc49191be90abd679bf843692b892665132",
     "ingestion.py": "f9a70a3898685538d289742450b9c54908eecc4f5bd053ddd81f010b390a699e",
     "claims.py": "6e9f0acd779ae720585c0c5a1d895a289b030ecc42d9335d396e38ff2f77c222",
@@ -27,5 +27,5 @@
   },
   "protocol_sha256": "e2304e740e33c89c4814713e3f524a4bd86253cd664190c40476fdcba7501568",
   "output_sha256": "09d808925c10c4c9488d89fdad1b51675dcd6c7499dd0ed652d44a790a4a376d",
-  "run_id": "54b3f34fe5fb7ffd059fcbfccc5f34d29cd39543907ac25367fa40b3fa613d51"
+  "run_id": "360e215a9d251249662de00a40a4fb53b7884b436ca2e8d5e7c0c3dd588028c3"
 }

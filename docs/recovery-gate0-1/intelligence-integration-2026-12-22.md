@@ -29,7 +29,8 @@ indeterminate. It is not evidence of a contradiction by itself.
 The existing prose resource parser checks explicit resource and year, scope and
 recognized qualifiers before constructing set-level constraints. Additivity
 and simultaneity remain assumptions. Kernel results apply to the recorded
-constraints. Unpaired table observations stay in the table ledger to avoid
+constraints. Findings with unestablished common scope remain indeterminate.
+Unpaired table observations stay in the table ledger to avoid
 creating graph gaps for every cell.
 
 ## Development evaluation

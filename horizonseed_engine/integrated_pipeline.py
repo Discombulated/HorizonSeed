@@ -543,18 +543,23 @@ def _finding_records(claims, kernel, discoveries, hypotheses, challenges, table)
         refs = evidence(f["evidence_ids"])
         if not refs or len(refs) != len(set(f["evidence_ids"])):
             continue
+        evidence_claims = [by_id[cid] for cid in f["evidence_ids"]]
+        scope_known = (all(c.scope for c in evidence_claims)
+                       and len({tuple(c.scope) for c in evidence_claims}) == 1
+                       and len({c.doc_id for c in evidence_claims}) == 1)
+        conditional_scope = f["rule_id"] == "constraint.feasibility" and not scope_known
         opposing = sorted({cid for h in hypotheses
                            if set(h["supporting_ids"]) & set(f["evidence_ids"])
                            for cid in h["opposing_ids"] if cid not in f["evidence_ids"]})
         consequence = ("At least one recorded allocation would exceed the available "
                        "capacity if the demands are simultaneous and additive."
                        if f["rule_id"] == "constraint.feasibility" else None)
-        out.append({"kind": f["rule_id"], "status": "CANDIDATE",
+        out.append({"kind": f["rule_id"], "status": "INDETERMINATE" if conditional_scope else "CANDIDATE",
                     "discovery": f["explanation"], "evidence": refs,
                     "interpretation": "Recorded constraints under the listed assumptions",
-                    "compatibility": "incompatible_under_assumptions",
+                    "compatibility": "INDETERMINATE" if conditional_scope else "incompatible_under_assumptions",
                     "mechanism": f["derivation"], "consequence": consequence,
-                    "assumptions": f["assumptions"],
+                    "assumptions": f["assumptions"] + (["Common scope is not established."] if conditional_scope else []),
                     "counterevidence": ["Unrecorded exceptions or non-additive demands may change the result."],
                     "counterevidence_refs": evidence(opposing),
                     "ceiling": "candidate_only"})
