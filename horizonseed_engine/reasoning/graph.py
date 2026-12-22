@@ -26,6 +26,7 @@ class NodeKind(str, Enum):
     MECHANISM = "mechanism"; CONSTRAINT = "constraint"; RESOURCE = "resource"
     OUTCOME = "outcome"; ASSUMPTION = "assumption"; EVENT = "event"
     STATE = "state"; CLAIM = "claim"; EXCEPTION = "exception"
+    TABLE_CELL = "table_cell"
 
 
 class EdgeKind(str, Enum):

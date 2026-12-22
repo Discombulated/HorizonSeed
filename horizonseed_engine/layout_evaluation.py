@@ -54,7 +54,7 @@ def main(argv=None):
     digest = sha256(Path(args.pdf).read_bytes()).hexdigest()
     if digest != reference["source_sha256"]:
         raise ValueError("source hash mismatch")
-    doc = ingest_pdf(args.pdf)
+    doc = ingest_pdf(args.pdf, include_geometry=True)
     if doc.source_sha256 != digest or len(doc.page_starts) != reference["pages"]:
         raise ValueError("source identity or page count mismatch")
     report = evaluate(run_integrated([doc]), reference)

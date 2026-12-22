@@ -1,0 +1,11 @@
+{
+  "version": "intelligence-protocol-freeze/1",
+  "protocol": "intelligence-blind-protocol-v1.md",
+  "protocol_revision": "e124be35bbe95b08ca0003957db79e41e53ace6f",
+  "protocol_sha256": "e2304e740e33c89c4814713e3f524a4bd86253cd664190c40476fdcba7501568",
+  "recorded_at_utc": "2026-12-22T18:07:35Z",
+  "freeze_scope": "repository_content",
+  "external_preregistration": false,
+  "fresh_sample_selected": false,
+  "review_status": "pending"
+}

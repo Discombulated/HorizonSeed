@@ -78,7 +78,7 @@ def test_integrated_cli_uses_ingestion(tmp_path, monkeypatch):
     from horizonseed_engine.intelligence_run_record import verify_output
 
     doc = document_from_text("sample", table([("Cost", "$2", "$3")]))
-    monkeypatch.setattr("horizonseed_engine.ingestion.ingest", lambda path: doc)
+    monkeypatch.setattr("horizonseed_engine.ingestion.ingest", lambda path, **kw: doc)
     out = tmp_path / "result.json"
     record = tmp_path / "record.json"
     assert main(["analyse-integrated", "sample.pdf", "--json", str(out), "--run-record", str(record)]) == 0

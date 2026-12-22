@@ -323,5 +323,46 @@ def self_challenge(pool):
         for h in hypotheses)
 
 
+def challenge_table_comparisons(graph, kernel_findings):
+    """Challenge kernel table results using the original typed graph evidence.
+
+    A repeated calculation cannot independently establish a source interpretation.
+    """
+    from fractions import Fraction
+    from .table_semantics import assess_cells
+    results = []
+    for finding in kernel_findings:
+        if finding.rule_id != "table.plan_actual_variance":
+            continue
+        detail = dict(finding.detail)
+        edge_id = detail["comparison_id"]
+        a, b = (graph.node(i) for i in finding.subject_ids)
+        aa, bb = dict(a.attributes), dict(b.attributes)
+        assessment = assess_cells(aa, bb)
+        refs = tuple(sorted({e.evidence_id for node in (a, b) for e in node.evidence}))
+        challenges = [Challenge("role_difference", "major",
+                                "An actual and a plan can differ without contradicting each other.", refs,
+                                "Identify a claim that both values must be equal."),
+                      Challenge("no_independent_source_review", "major",
+                                "Table associations and definitions have not been independently reviewed.", refs,
+                                "Review the original table and its notes.")]
+        invalid = bool(assessment["blockers"] or detail.get("blockers") or not a.evidence or not b.evidence)
+        try:
+            expected = Fraction(aa["value"]) - Fraction(bb["value"])
+            if Fraction(detail["difference"]) != expected:
+                invalid = True
+                challenges.append(Challenge("arithmetic_mismatch", "fatal", "Kernel difference does not match the cells.", refs))
+        except (KeyError, ValueError, TypeError, ZeroDivisionError):
+            invalid = True
+        if assessment["unknown_fields"]:
+            challenges.append(Challenge("unknown_basis", "major",
+                "Unstated fields: " + ", ".join(assessment["unknown_fields"]), refs,
+                "Establish the institution, definition and denominator from source context."))
+        results.append(VerificationResult(edge_id, "plan_actual_variance",
+            "refuted_as_stated" if invalid else "undecidable_without_independent_evidence",
+            tuple(challenges), ("Review original cells, headers and footnotes.",)).to_dict())
+    return results
+
+
 __all__ = ["Challenge", "VerificationResult", "verify_hypothesis",
-           "self_challenge", "SEVERITIES", "VERDICTS"]
+           "self_challenge", "challenge_table_comparisons", "SEVERITIES", "VERDICTS"]

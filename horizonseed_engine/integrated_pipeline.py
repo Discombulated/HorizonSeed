@@ -509,24 +509,27 @@ def _table_graph(graph, table):
                            + (f", page {e['page']}" if e["page"] else ""), e["quote_sha256"])
 
     nodes, edges = list(graph.nodes), list(graph.edges)
-    linked = {oid for pair in table["comparisons"] for oid in pair["observation_ids"]}
+    linked = {oid for pair in table["evaluated_pairs"] for oid in pair["observation_ids"]}
     for o in table["observations"]:
         if o["id"] not in linked:
             continue  # Retain unpaired observations in the table ledger.
-        nodes.append(Node(o["id"], NodeKind.CLAIM, label=o["metric"],
-                          evidence=(ref(o["row_evidence"]), ref(o["header_evidence"]),
-                                    ref(o["value_evidence"])),
-                          attributes={"value": o["value"], "unit": o["unit"],
-                                      "year": o["year"], "role": o["role"]}))
-    for i, pair in enumerate(table["comparisons"]):
+        evidence = [o["row_evidence"], o["header_evidence"], o["value_evidence"],
+                    *o["column_header_evidence"], *o["context_evidence"], *o["footnotes"]]
+        refs = {ref(e).evidence_id: ref(e) for e in evidence}
+        attrs = {k: o[k] for k in ("value", "unit", "year", "role", "table_id", "row_id", "column_id",
+                                    "metric", "institution", "definition", "denominator", "basis",
+                                    "qualifiers", "footnote_marker", "geometry_required", "geometry_matched")}
+        nodes.append(Node(o["id"], NodeKind.TABLE_CELL, label=o["metric"],
+                          evidence=tuple(refs.values()), attributes=attrs))
+    for i, pair in enumerate(table["evaluated_pairs"]):
         a, b = pair["observation_ids"]
         edges.append(Edge(f"table-comparison:{i}", a, b, EdgeKind.COMPARES_WITH,
                           evidence=tuple(ref(e) for e in pair["evidence"]),
-                          attributes={"status": "candidate", "kind": pair["kind"]}))
+                          attributes={"status": "candidate", "kind": "plan_actual_variance"}))
     return PolicyGraph(nodes, edges)
 
 
-def _finding_records(claims, kernel, discoveries, hypotheses, challenges, table):
+def _finding_records(claims, kernel, discoveries, hypotheses, challenges, table, table_challenges):
     by_id = {c.claim_id: c for c in claims}
     challenge_by_id = {r["hypothesis_id"]: r for r in challenges}
 
@@ -582,11 +585,28 @@ def _finding_records(claims, kernel, discoveries, hypotheses, challenges, table)
                     "interpretation": h["link_basis"], "compatibility": "INDETERMINATE",
                     "mechanism": None, "consequence": None, "assumptions": h["uncertainty"],
                     "counterevidence": challenge.get("challenges", []), "ceiling": "candidate_only"})
+    table_checks = {f["detail"]["comparison_id"]: f for f in kernel["findings"]
+                    if f["rule_id"] == "table.plan_actual_variance"}
+    checked = {c["hypothesis_id"]: c for c in table_challenges}
     for pair in table["comparisons"]:
-        out.append({"kind": pair["kind"], "status": "CANDIDATE", "discovery": pair["metric"],
-                    "evidence": pair["evidence"], "interpretation": "Actual versus plan for one fiscal year",
+        f = next((v for v in table_checks.values()
+                  if v["subject_ids"] == pair["observation_ids"]), None)
+        if not f:
+            continue
+        cid = f["detail"]["comparison_id"]
+        challenge = checked.get(cid, {})
+        detail = f["detail"]
+        status = "REJECTED" if challenge.get("verdict") == "refuted_as_stated" else "CANDIDATE"
+        out.append({"kind": pair["kind"], "status": status, "discovery": pair["metric"],
+                    "evidence": pair["evidence"], "cell_evidence": pair["cell_evidence"],
+                    "header_cell_evidence": pair["header_cell_evidence"],
+                    "cell_geometry": pair["cell_geometry"],
+                    "context_evidence": pair["context_evidence"],
+                    "comparison_id": cid, "interpretation": "Actual versus plan for one fiscal year",
                     "compatibility": "INDETERMINATE", "mechanism": None, "consequence": None,
-                    "calculation": {k: pair[k] for k in ("actual", "planned", "difference", "unit")},
+                    "calculation": {k: detail[k] for k in ("actual", "planned", "difference", "unit") if k in detail},
+                    "semantic_assessment": pair["semantic_assessment"],
+                    "discrepancy": False, "challenge": challenge,
                     "assumptions": pair["assumptions"], "counterevidence": pair["counterevidence"],
                     "ceiling": "candidate_only"})
     return out
@@ -618,11 +638,11 @@ def run_integrated(documents, *, l_max=500):
     if len({d.doc_id for d in docs}) != len(docs):
         raise ValueError("duplicate document id")
     claims, validations, chunks = _extract_claims(docs, l_max)
-    table = {"version": "layout-table-discovery/1", "observations": [],
-             "comparisons": [], "abstentions": []}
+    table = {"version": "layout-table-discovery/2", "observations": [],
+             "comparisons": [], "abstentions": [], "evaluated_pairs": []}
     for doc in docs:
         found = discover_tables(doc)
-        for key in ("observations", "comparisons", "abstentions"):
+        for key in ("observations", "comparisons", "abstentions", "evaluated_pairs"):
             table[key].extend(found[key])
     demands, capacities, unparsed_numeric = _parse_numeric(claims)
     linear, numeric_groups = _linear_constraints(demands, capacities)
@@ -646,8 +666,10 @@ def run_integrated(documents, *, l_max=500):
     challenged = self_challenge(pool)  # empty pool -> explicit abstention
     hypotheses = [h.to_dict() for h, _ in challenged]
     adversarial = [r.to_dict() for _, r in challenged]
+    from .adversarial_verification import challenge_table_comparisons
+    table_challenges = challenge_table_comparisons(graph, kernel_report.findings)
     intelligence = _finding_records(claims, kernel_report.to_dict(), discoveries,
-                                    hypotheses, adversarial, table)
+                                    hypotheses, adversarial, table, table_challenges)
     rejected = [v for v in validations if not v["evidence_valid"]]
     abstentions = [h for h in hypotheses if h["status"] == "abstain"]
     return {
@@ -670,6 +692,7 @@ def run_integrated(documents, *, l_max=500):
         "discoveries": discoveries,
         "hypotheses": hypotheses,
         "adversarial": adversarial,
+        "table_adversarial": table_challenges,
         "abstentions": abstentions,
         "counts": {
             "documents": len(docs), "chunks": len(chunks),

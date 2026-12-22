@@ -83,13 +83,21 @@ def main(argv=None):
                 inputs.add(Path(args.protocol).resolve())
             if len(set(destinations)) != len(destinations) or any(p in inputs for p in destinations):
                 raise ValueError("output paths must differ from inputs and each other")
-            docs = [ingest(f) for f in args.files]
+            docs = [ingest(f, include_geometry=True) for f in args.files]
             result = run_integrated(docs)
             output = json.dumps(result, indent=2).encode("utf-8")
             protocol = Path(args.protocol).read_bytes() if args.protocol else None
             if args.run_record:
                 from .intelligence_run_record import make_record
-                record = make_record(docs, output, protocol)
+                import os
+                try:
+                    artifact = os.path.relpath(Path(args.json).resolve(), Path(args.run_record).resolve().parent)
+                except ValueError:
+                    artifact = str(Path(args.json).resolve())
+                record = make_record(docs, output, protocol, artifact_path=artifact,
+                    parameters={"entrypoint": "analyse-integrated", "l_max": 500,
+                                "input_order": [d.doc_id for d in docs], "output_format": "json_indent_2_utf8",
+                                "pdf_word_geometry": True, "protocol_supplied": bool(args.protocol), "model_calls": 0})
             Path(args.json).write_bytes(output)
             if args.run_record:
                 Path(args.run_record).write_text(json.dumps(record, indent=2), encoding="utf-8")

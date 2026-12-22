@@ -8,6 +8,8 @@ unknown pages; offsets are the locator, and no default "p.1" is invented.
 import hashlib, os, re, subprocess, shutil, tempfile, time
 from dataclasses import dataclass
 from pathlib import Path
+from dataclasses import field
+import xml.etree.ElementTree as ET
 from .registries import WHITESPACE
 
 PDF_TIMEOUT_SECONDS = 30
@@ -50,6 +52,9 @@ class Document:
     text: str; sha256: str; chars: int; page_starts: list
     source_sha256: str | None = None
     extraction_method: str = "provided_text"
+    page_words: dict = field(default_factory=dict, repr=False)
+    geometry_method: str | None = None
+    geometry_error: str | None = None
     @property
     def has_page_markers(self):
         # page_starts is non-empty only when the source carried page
@@ -59,6 +64,7 @@ class Document:
     def provenance(self):
         return {"doc_id": self.doc_id, "title": self.title, "version": self.version,
                 "source_sha256": self.source_sha256, "extraction_method": self.extraction_method,
+                "geometry_method": self.geometry_method, "geometry_error": self.geometry_error,
                 "source_path": self.source_path, "sha256": self.sha256,
                 "chars": self.chars,
                 "pages": len(self.page_starts) if self.has_page_markers else None,
@@ -151,21 +157,60 @@ def _document_from_pdf_text(doc_id, title, source, version, out):
     return Document(doc_id, title, source, version, text,
                     sha256_bytes(text.encode()), len(text), starts)
 
+def _pdf_word_geometry(path, timeout=PDF_TIMEOUT_SECONDS, max_output_bytes=PDF_MAX_OUTPUT_BYTES):
+    """Read Poppler word boxes. These are word bounds, not inferred cell borders."""
+    with tempfile.TemporaryFile() as output:
+        proc = subprocess.run(["pdftotext", "-bbox-layout", "-enc", "UTF-8", str(path), "-"],
+                              stdout=output, stderr=subprocess.DEVNULL, timeout=timeout, check=False)
+        if proc.returncode:
+            raise ValueError("word geometry extraction failed")
+        if output.tell() > max_output_bytes:
+            raise PdfOutputTooLarge("word geometry exceeds output limit")
+        output.seek(0)
+        root = ET.parse(output).getroot()
+    pages = {}
+    for number, page in enumerate(root.findall(".//{*}page"), 1):
+        words = []
+        for word in page.findall(".//{*}word"):
+            try:
+                box = [float(word.attrib[k]) for k in ("xMin", "yMin", "xMax", "yMax")]
+            except (KeyError, ValueError):
+                continue
+            if word.text:
+                words.append({"text": word.text, "bbox": box})
+        pages[number] = words
+    if not pages:
+        raise ValueError("word geometry contains no pages")
+    return pages
+
+
 def ingest_pdf(path, title=None, version="1", timeout=PDF_TIMEOUT_SECONDS,
-               max_output_bytes=PDF_MAX_OUTPUT_BYTES):
+               max_output_bytes=PDF_MAX_OUTPUT_BYTES, include_geometry=False):
     """Deterministic legacy method: pdftotext -layout, form-feed pages."""
     p = Path(path)
     digest = sha256_bytes(p.read_bytes())
     doc = _document_from_pdf_text(
         p.stem, title or p.stem, str(p), version,
         _run_pdftotext(p, timeout=timeout, max_output_bytes=max_output_bytes))
+    if include_geometry:
+        try:
+            doc.page_words = _pdf_word_geometry(p, timeout, max_output_bytes)
+            if len(doc.page_words) != len(doc.page_starts):
+                raise ValueError("word geometry page count mismatch")
+            doc.geometry_method = "pdftotext_bbox_layout"
+        except (OSError, ValueError, ET.ParseError, subprocess.TimeoutExpired) as exc:
+            doc.page_words = {}
+            doc.geometry_error = type(exc).__name__
     if sha256_bytes(p.read_bytes()) != digest:
         raise ValueError("PDF changed during extraction")
     doc.source_sha256, doc.extraction_method = digest, "pdftotext_layout"
     return doc
 
 def ingest(path, **kw):
-    return ingest_pdf(path, **kw) if str(path).lower().endswith(".pdf") else ingest_text(path, **kw)
+    if str(path).lower().endswith(".pdf"):
+        return ingest_pdf(path, **kw)
+    kw.pop("include_geometry", None)
+    return ingest_text(path, **kw)
 
 # --- In-memory ingestion for the HTTP API ---------------------------------
 # Submitted names are labels only: never used as filesystem paths, so a

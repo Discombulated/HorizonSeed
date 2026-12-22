@@ -201,6 +201,8 @@ class ReasoningKernel:
         findings += objective_reachability(g)
         findings += requirement_cycles(g)
         findings += feedback_findings(g, kinds=(EdgeKind.CAUSES,))
+        from .table_comparisons import check_table_comparisons
+        findings += check_table_comparisons(g)
 
         causal = CausalGraph.from_policy_graph(g)
         if causal.edges:
