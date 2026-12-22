@@ -23,6 +23,8 @@ def main(argv=None):
              "(candidate-only hypotheses; not real-document validated)")
     ai.add_argument("files", nargs="+")
     ai.add_argument("--json", default="horizonseed-integrated.json")
+    nr = sub.add_parser("numeric-review", help="compare annotated original text locally")
+    nr.add_argument("manifest", help="numeric-review/1 JSON manifest")
     s = sub.add_parser("serve", help="run the HTTP API/UI (config via HS_* env; see docs/PRODUCTION.md)")
     s.add_argument("--host", default=None, help="override HS_HOST")
     s.add_argument("--port", type=int, default=None, help="override HS_PORT")
@@ -34,6 +36,15 @@ def main(argv=None):
     f.add_argument("--capacity", action="append", default=[],
                    help="name=value, same units")
     args = ap.parse_args(argv)
+    if args.cmd == "numeric-review":
+        from .numeric_review import review_file
+        try:
+            result = review_file(args.manifest)
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            print(f"FAIL: {exc}", file=sys.stderr)
+            return 2
+        print(json.dumps(result, indent=2))
+        return 0
     if args.cmd == "serve":
         import os
         if args.host is not None:

@@ -1945,7 +1945,7 @@ def verify_hypothesis_v2(hypothesis, claims_by_id, *,
 def run_bridge(doc_id, text, *, max_input_chars=5_000_000,
                per_claim_cap=5, max_returned=200,
                max_suppression_audit=2_000_000, source_registry=None,
-               source_manifest=None, document_version=None):
+               source_manifest=None, document_version=None, quality_review=None):
     """Full bridge on one document's extracted text. Kernel verdicts
     are relative to recorded structure only. Scored entrypoint for a
     future evaluation must be frozen by signed record naming this
@@ -2308,6 +2308,15 @@ def run_bridge(doc_id, text, *, max_input_chars=5_000_000,
     if not _source_provenance["complete"] or text != source_text:
         _fidelity_gate["gate_pass"] = False
         _fidelity_gate["admissible_rank"] = "potential_only"
+    # Span correspondence alone cannot establish PDF interpretation quality.
+    # Plain supplied text retains the historical text-only diagnostic contract.
+    if source_manifest is not None:
+        from .document_quality import assess_pdf_quality
+        _quality = assess_pdf_quality(doc_id, source_manifest, quality_review)
+        _fidelity_gate["document_quality"] = _quality
+        if not _quality["eligible"]:
+            _fidelity_gate["gate_pass"] = False
+            _fidelity_gate["admissible_rank"] = "potential_only"
     _eligibility_audit = _apply_elig(proofs, {doc_id: _fidelity_gate})
     # Eligibility may demote a proof after the earlier finalisation.
     # Bind the final verdict and downgrade evidence into its identity.
