@@ -1,0 +1,207 @@
+{
+  "scope": "exposed diagnostic only",
+  "method": "NFC whitespace; character edit operations from reference to OCR; exact block matches are order indicators only",
+  "pages": [
+    {
+      "index": 0,
+      "image_path": "docstructbench_llm-raw-scihub-o.O-bf00151572.pdf_3.jpg",
+      "character_edits": {
+        "insert": 200,
+        "replace": 8,
+        "delete": 17
+      },
+      "reference_characters": 1983,
+      "annotated_block_types": {
+        "figure": 1,
+        "figure_caption": 1,
+        "title": 1,
+        "text_block": 1,
+        "page_number": 1
+      },
+      "text_blocks": 3,
+      "exact_blocks_found": 2,
+      "unmatched_text_blocks": 1,
+      "exact_block_order_inversions": 0,
+      "qualifier_blocks": 0,
+      "nontext_annotation_types": {
+        "figure": 1
+      }
+    },
+    {
+      "index": 1,
+      "image_path": "docstructbench_llm-raw-scihub-o.O-chin.200305072.pdf_1.jpg",
+      "character_edits": {
+        "insert": 315,
+        "replace": 13,
+        "delete": 60
+      },
+      "reference_characters": 696,
+      "annotated_block_types": {
+        "title": 1,
+        "text_block": 1,
+        "figure": 1,
+        "page_number": 1,
+        "header": 1
+      },
+      "text_blocks": 2,
+      "exact_blocks_found": 0,
+      "unmatched_text_blocks": 2,
+      "exact_block_order_inversions": 0,
+      "qualifier_blocks": 0,
+      "nontext_annotation_types": {
+        "figure": 1
+      }
+    },
+    {
+      "index": 2,
+      "image_path": "docstructbench_llm-raw-scihub-o.O-chin.200427104.pdf_1.jpg",
+      "character_edits": {
+        "insert": 265,
+        "replace": 9,
+        "delete": 38
+      },
+      "reference_characters": 506,
+      "annotated_block_types": {
+        "title": 1,
+        "text_block": 1,
+        "figure": 1,
+        "page_number": 1,
+        "header": 1
+      },
+      "text_blocks": 2,
+      "exact_blocks_found": 0,
+      "unmatched_text_blocks": 2,
+      "exact_block_order_inversions": 0,
+      "qualifier_blocks": 0,
+      "nontext_annotation_types": {
+        "figure": 1
+      }
+    },
+    {
+      "index": 3,
+      "image_path": "docstructbench_llm-raw-scihub-o.O-chin.201023119.pdf_1.jpg",
+      "character_edits": {
+        "insert": 678,
+        "delete": 38,
+        "replace": 2
+      },
+      "reference_characters": 550,
+      "annotated_block_types": {
+        "title": 1,
+        "text_block": 2,
+        "figure": 1,
+        "abandon": 1,
+        "header": 3
+      },
+      "text_blocks": 3,
+      "exact_blocks_found": 0,
+      "unmatched_text_blocks": 3,
+      "exact_block_order_inversions": 0,
+      "qualifier_blocks": 0,
+      "nontext_annotation_types": {
+        "figure": 1,
+        "abandon": 1
+      }
+    },
+    {
+      "index": 4,
+      "image_path": "docstructbench_llm-raw-scihub-o.O-ajhb.10190.pdf_5.jpg",
+      "character_edits": {
+        "insert": 253,
+        "delete": 89,
+        "replace": 80
+      },
+      "reference_characters": 3353,
+      "annotated_block_types": {
+        "figure_caption": 4,
+        "figure": 2,
+        "text_block": 3,
+        "page_number": 1,
+        "header": 1
+      },
+      "text_blocks": 7,
+      "exact_blocks_found": 3,
+      "unmatched_text_blocks": 4,
+      "exact_block_order_inversions": 0,
+      "qualifier_blocks": 0,
+      "nontext_annotation_types": {
+        "figure": 2
+      }
+    },
+    {
+      "index": 5,
+      "image_path": "docstructbench_llm-raw-scihub-o.O-ana.20363.pdf_5.jpg",
+      "character_edits": {
+        "replace": 16,
+        "delete": 80,
+        "insert": 158
+      },
+      "reference_characters": 6196,
+      "annotated_block_types": {
+        "text_block": 3,
+        "title": 1,
+        "reference": 23,
+        "footer": 1,
+        "page_number": 1
+      },
+      "text_blocks": 27,
+      "exact_blocks_found": 3,
+      "unmatched_text_blocks": 24,
+      "exact_block_order_inversions": 0,
+      "qualifier_blocks": 1,
+      "nontext_annotation_types": {}
+    },
+    {
+      "index": 6,
+      "image_path": "docstructbench_llm-raw-scihub-o.O-bf00326833.pdf_3.jpg",
+      "character_edits": {
+        "insert": 721,
+        "replace": 61,
+        "delete": 1
+      },
+      "reference_characters": 1305,
+      "annotated_block_types": {
+        "figure": 7,
+        "figure_caption": 3,
+        "page_number": 1
+      },
+      "text_blocks": 3,
+      "exact_blocks_found": 1,
+      "unmatched_text_blocks": 2,
+      "exact_block_order_inversions": 0,
+      "qualifier_blocks": 0,
+      "nontext_annotation_types": {
+        "figure": 7
+      }
+    },
+    {
+      "index": 7,
+      "image_path": "docstructbench_llm-raw-scihub-o.O-ceat.200600266.pdf_2.jpg",
+      "character_edits": {
+        "insert": 509,
+        "delete": 96,
+        "replace": 9
+      },
+      "reference_characters": 4615,
+      "annotated_block_types": {
+        "text_block": 12,
+        "title": 5,
+        "figure": 1,
+        "figure_caption": 1,
+        "table_caption": 1,
+        "table": 1,
+        "header": 2,
+        "footer": 2
+      },
+      "text_blocks": 19,
+      "exact_blocks_found": 9,
+      "unmatched_text_blocks": 10,
+      "exact_block_order_inversions": 0,
+      "qualifier_blocks": 0,
+      "nontext_annotation_types": {
+        "figure": 1,
+        "table": 1
+      }
+    }
+  ]
+}

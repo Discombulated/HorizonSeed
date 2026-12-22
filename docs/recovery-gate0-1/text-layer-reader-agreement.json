@@ -1,0 +1,166 @@
+{
+  "purpose": "reader agreement only; PyMuPDF is not ground truth",
+  "pymupdf_version": "1.28.2",
+  "pdf_sha256": "ef923286a1619be687e3f42320ba9830232a78c57c967826eaa5b381c5031cc2",
+  "excluded_ocr_pages": [
+    1,
+    3,
+    5,
+    6
+  ],
+  "pages": [
+    {
+      "page": 2,
+      "reference_characters": 60,
+      "character_edits": 0
+    },
+    {
+      "page": 4,
+      "reference_characters": 60,
+      "character_edits": 0
+    },
+    {
+      "page": 7,
+      "reference_characters": 2153,
+      "character_edits": 3
+    },
+    {
+      "page": 8,
+      "reference_characters": 60,
+      "character_edits": 0
+    },
+    {
+      "page": 9,
+      "reference_characters": 104,
+      "character_edits": 7
+    },
+    {
+      "page": 10,
+      "reference_characters": 2570,
+      "character_edits": 64
+    },
+    {
+      "page": 11,
+      "reference_characters": 3174,
+      "character_edits": 5
+    },
+    {
+      "page": 12,
+      "reference_characters": 3563,
+      "character_edits": 5
+    },
+    {
+      "page": 13,
+      "reference_characters": 2797,
+      "character_edits": 5
+    },
+    {
+      "page": 14,
+      "reference_characters": 1398,
+      "character_edits": 5
+    },
+    {
+      "page": 15,
+      "reference_characters": 117,
+      "character_edits": 18
+    },
+    {
+      "page": 16,
+      "reference_characters": 2933,
+      "character_edits": 5
+    },
+    {
+      "page": 17,
+      "reference_characters": 2583,
+      "character_edits": 53
+    },
+    {
+      "page": 18,
+      "reference_characters": 2912,
+      "character_edits": 5
+    },
+    {
+      "page": 19,
+      "reference_characters": 2079,
+      "character_edits": 5
+    },
+    {
+      "page": 20,
+      "reference_characters": 2637,
+      "character_edits": 5
+    },
+    {
+      "page": 21,
+      "reference_characters": 2373,
+      "character_edits": 5
+    },
+    {
+      "page": 22,
+      "reference_characters": 803,
+      "character_edits": 5
+    },
+    {
+      "page": 23,
+      "reference_characters": 115,
+      "character_edits": 5
+    },
+    {
+      "page": 24,
+      "reference_characters": 2059,
+      "character_edits": 5
+    },
+    {
+      "page": 25,
+      "reference_characters": 1982,
+      "character_edits": 5
+    },
+    {
+      "page": 26,
+      "reference_characters": 2766,
+      "character_edits": 5
+    },
+    {
+      "page": 27,
+      "reference_characters": 3051,
+      "character_edits": 5
+    },
+    {
+      "page": 28,
+      "reference_characters": 2529,
+      "character_edits": 5
+    },
+    {
+      "page": 29,
+      "reference_characters": 2490,
+      "character_edits": 5
+    },
+    {
+      "page": 30,
+      "reference_characters": 132,
+      "character_edits": 35
+    },
+    {
+      "page": 31,
+      "reference_characters": 104,
+      "character_edits": 31
+    },
+    {
+      "page": 32,
+      "reference_characters": 2468,
+      "character_edits": 6
+    },
+    {
+      "page": 33,
+      "reference_characters": 102,
+      "character_edits": 5
+    },
+    {
+      "page": 34,
+      "reference_characters": 68,
+      "character_edits": 5
+    }
+  ],
+  "reference_characters": 50242,
+  "character_edits": 312,
+  "relative_character_distance": 0.00620994387166116
+}

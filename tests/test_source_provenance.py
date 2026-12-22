@@ -38,6 +38,16 @@ def test_rewritten_or_wrong_page_quote_is_unresolved():
         assert not result["complete"]
 
 
+def test_line_end_hyphen_candidate_preserves_source_without_proving_it():
+    source = "The agency requires a long-\nterm plan."
+    result = bind_claims("D", source, [claim("The agency requires a longterm plan.")])
+    record = result["records"][0]
+    assert record["status"] == "reconstructed"
+    assert source[record["start"]:record["end"]] == record["source_text"] == source
+    assert record["transformation"] == "possible_line_end_hyphen_join"
+    assert not result["complete"]
+
+
 def test_bridge_records_original_input_and_blocks_changed_analysis():
     source = "The agency requires 12 homes. " + "1" * 25
     result = run_bridge("D", source)

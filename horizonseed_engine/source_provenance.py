@@ -37,6 +37,31 @@ class _PageIndex:
                 self.source_starts[last] + end - self.starts[last])
 
 
+def _line_hyphen_candidate(page, normal):
+    """Find a source span after a possible line-end hyphen join.
+
+    The join is an interpretation. Its result is never a verbatim binding.
+    """
+    pattern = re.compile(r"(?<=[A-Za-z])-[ \t]*\r?\n[ \t]*(?=[a-z])")
+    cuts = list(pattern.finditer(page.text))
+    if not cuts:
+        return []
+    chars, positions, cursor = [], [], 0
+    for cut in cuts:
+        chars.append(page.text[cursor:cut.start()])
+        positions.extend(range(cursor, cut.start()))
+        cursor = cut.end()
+    chars.append(page.text[cursor:])
+    positions.extend(range(cursor, len(page.text)))
+    joined = _PageIndex("".join(chars), 0, page.page)
+    found, start = [], joined.normal.find(normal)
+    while start >= 0 and len(found) < 2:
+        a, b = joined.source_span(start, start + len(normal))
+        found.append((positions[a], positions[b - 1] + 1))
+        start = joined.normal.find(normal, start + 1)
+    return found
+
+
 def bind_claims(doc_id, text, claims, *, extraction_method="provided_text",
                 source_manifest=None, document_version=None):
     """Bind claim dictionaries to unique source spans on their reported page.
@@ -132,6 +157,15 @@ def bind_claims(doc_id, text, claims, *, extraction_method="provided_text",
                               extraction_confidence=row.get("confidence"))
         else:
             record["status"] = "ambiguous" if matches else "unresolved"
+            if not matches and normal:
+                recovered = [(p, a, b) for p in candidates
+                             for a, b in _line_hyphen_candidate(p, normal)]
+                if len(recovered) == 1:
+                    p, a, b = recovered[0]
+                    record.update(status="reconstructed", page=p.page,
+                                  start=p.offset + a, end=p.offset + b,
+                                  source_text=p.text[a:b],
+                                  transformation="possible_line_end_hyphen_join")
         records.append(record)
     return {"version": VERSION, "text_sha256": digest,
             "coordinate_system": "unicode_code_points_half_open",

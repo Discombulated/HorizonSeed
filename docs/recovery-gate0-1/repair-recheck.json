@@ -1,0 +1,179 @@
+{
+  "protocol": "fidelity-protocol-v1",
+  "source_text_sha256": "033ada27f688d13f106c7cec7ac7348b0d37f584a4ccd0c1e53aa550de9c3ba1",
+  "numeric_roles": [
+    {
+      "claim_id": "nds-poppler-C0003",
+      "span": [
+        0,
+        4
+      ],
+      "before": "observation",
+      "after": "observation"
+    },
+    {
+      "claim_id": "nds-poppler-C0041",
+      "span": [
+        159,
+        160
+      ],
+      "before": "observation",
+      "after": "observation"
+    },
+    {
+      "claim_id": "nds-poppler-C0042",
+      "span": [
+        156,
+        157
+      ],
+      "before": "observation",
+      "after": "observation"
+    },
+    {
+      "claim_id": "nds-poppler-C0048",
+      "span": [
+        14,
+        16
+      ],
+      "before": "observation",
+      "after": "identifier"
+    },
+    {
+      "claim_id": "nds-poppler-C0049",
+      "span": [
+        14,
+        16
+      ],
+      "before": "observation",
+      "after": "identifier"
+    },
+    {
+      "claim_id": "nds-poppler-C0050",
+      "span": [
+        14,
+        16
+      ],
+      "before": "target",
+      "after": "identifier"
+    },
+    {
+      "claim_id": "nds-poppler-C0051",
+      "span": [
+        14,
+        16
+      ],
+      "before": "observation",
+      "after": "identifier"
+    },
+    {
+      "claim_id": "nds-poppler-C0118",
+      "span": [
+        99,
+        103
+      ],
+      "before": "observation",
+      "after": "observation"
+    },
+    {
+      "claim_id": "nds-poppler-C0118",
+      "span": [
+        179,
+        184
+      ],
+      "before": "observation",
+      "after": "observation"
+    },
+    {
+      "claim_id": "nds-poppler-C0118",
+      "span": [
+        229,
+        232
+      ],
+      "before": "observation",
+      "after": "observation"
+    },
+    {
+      "claim_id": "nds-poppler-C0134",
+      "span": [
+        114,
+        116
+      ],
+      "before": "observation",
+      "after": "unresolved"
+    },
+    {
+      "claim_id": "nds-poppler-C0134",
+      "span": [
+        117,
+        119
+      ],
+      "before": "observation",
+      "after": "unresolved"
+    },
+    {
+      "claim_id": "nds-poppler-C0134",
+      "span": [
+        208,
+        211
+      ],
+      "before": "demand",
+      "after": "demand"
+    },
+    {
+      "claim_id": "nds-poppler-C0212",
+      "span": [
+        11,
+        24
+      ],
+      "before": "observation",
+      "after": "observation"
+    },
+    {
+      "claim_id": "nds-poppler-C0212",
+      "span": [
+        31,
+        43
+      ],
+      "before": "observation",
+      "after": "observation"
+    },
+    {
+      "claim_id": "nds-poppler-C0215",
+      "span": [
+        136,
+        139
+      ],
+      "before": "target",
+      "after": "target"
+    },
+    {
+      "claim_id": "nds-poppler-C0215",
+      "span": [
+        161,
+        166
+      ],
+      "before": "target",
+      "after": "target"
+    },
+    {
+      "claim_id": "nds-poppler-C0225",
+      "span": [
+        77,
+        80
+      ],
+      "before": "observation",
+      "after": "observation"
+    }
+  ],
+  "before_bindings": {
+    "bound": 389,
+    "unresolved": 6,
+    "ambiguous": 2
+  },
+  "after_bindings": {
+    "bound": 389,
+    "reconstructed": 6,
+    "ambiguous": 2
+  },
+  "gate_pass": false
+}

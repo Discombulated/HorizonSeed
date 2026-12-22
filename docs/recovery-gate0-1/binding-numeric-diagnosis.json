@@ -1,0 +1,578 @@
+{
+  "input_text_sha256": "033ada27f688d13f106c7cec7ac7348b0d37f584a4ccd0c1e53aa550de9c3ba1",
+  "bindings": [
+    {
+      "claim_id": "nds-poppler-C0006",
+      "page": 5,
+      "status": "unresolved",
+      "quote_sha256": "2997ef70ee22f8f7fceb68f5183a69aebdf1f67dc598538a5f4f30e58ad9a124",
+      "quote_length": 259,
+      "flags": [
+        "quote_reconstructed_not_verbatim_in_source"
+      ],
+      "exact_normalized_occurrences_on_page": 0,
+      "closest_normalized_span": [
+        370,
+        629
+      ],
+      "edit_distance": 4,
+      "diagnosis": "possible_line_end_hyphen_join",
+      "after_status": "reconstructed",
+      "candidate_source_span": [
+        788,
+        1049
+      ],
+      "interpretation_review": "pending"
+    },
+    {
+      "claim_id": "nds-poppler-C0057",
+      "page": 10,
+      "status": "unresolved",
+      "quote_sha256": "4846f8a4ded090064d1eb20a94a8334fb39bfa6f7627ec47c9f59bd6530d4e20",
+      "quote_length": 222,
+      "flags": [
+        "quote_reconstructed_not_verbatim_in_source"
+      ],
+      "exact_normalized_occurrences_on_page": 0,
+      "closest_normalized_span": [
+        463,
+        685
+      ],
+      "edit_distance": 4,
+      "diagnosis": "possible_line_end_hyphen_join",
+      "after_status": "reconstructed",
+      "candidate_source_span": [
+        7513,
+        7737
+      ],
+      "interpretation_review": "pending"
+    },
+    {
+      "claim_id": "nds-poppler-C0071",
+      "page": 10,
+      "status": "ambiguous",
+      "quote_sha256": "a32efbd9d674211ecaba948acc1fd45f09e0872bd30687bd2077ce8b95199d55",
+      "quote_length": 4,
+      "flags": [],
+      "exact_normalized_occurrences_on_page": 2,
+      "closest_normalized_span": [
+        2557,
+        2561
+      ],
+      "edit_distance": 0,
+      "diagnosis": "repeated_short_fragment",
+      "after_status": "ambiguous",
+      "candidate_source_span": null,
+      "interpretation_review": "not_unique"
+    },
+    {
+      "claim_id": "nds-poppler-C0124",
+      "page": 13,
+      "status": "unresolved",
+      "quote_sha256": "e23641f91d2285acb1e4c1a996e36175d68dd4d6ea4c8c4ad07e33831177580f",
+      "quote_length": 203,
+      "flags": [
+        "quote_reconstructed_not_verbatim_in_source"
+      ],
+      "exact_normalized_occurrences_on_page": 0,
+      "closest_normalized_span": [
+        207,
+        410
+      ],
+      "edit_distance": 4,
+      "diagnosis": "possible_line_end_hyphen_join",
+      "after_status": "reconstructed",
+      "candidate_source_span": [
+        18450,
+        18663
+      ],
+      "interpretation_review": "pending"
+    },
+    {
+      "claim_id": "nds-poppler-C0246",
+      "page": 21,
+      "status": "ambiguous",
+      "quote_sha256": "24e338759055a92c9fead9ab8ab88818636e376d06a25b0479e057971f6ecda9",
+      "quote_length": 9,
+      "flags": [],
+      "exact_normalized_occurrences_on_page": 2,
+      "closest_normalized_span": [
+        198,
+        207
+      ],
+      "edit_distance": 0,
+      "diagnosis": "repeated_short_fragment",
+      "after_status": "ambiguous",
+      "candidate_source_span": null,
+      "interpretation_review": "not_unique"
+    },
+    {
+      "claim_id": "nds-poppler-C0283",
+      "page": 24,
+      "status": "unresolved",
+      "quote_sha256": "d94a7fcd080261baa8d2d45363a6e50012c5fdaffefb093c134a2c977e0e27ce",
+      "quote_length": 213,
+      "flags": [
+        "quote_reconstructed_not_verbatim_in_source"
+      ],
+      "exact_normalized_occurrences_on_page": 0,
+      "closest_normalized_span": [
+        1196,
+        1409
+      ],
+      "edit_distance": 4,
+      "diagnosis": "possible_line_end_hyphen_join",
+      "after_status": "reconstructed",
+      "candidate_source_span": [
+        44430,
+        44653
+      ],
+      "interpretation_review": "pending"
+    },
+    {
+      "claim_id": "nds-poppler-C0330",
+      "page": 27,
+      "status": "unresolved",
+      "quote_sha256": "499cf00f7471df93fe18751d85a64fd89c75ae77bd6b501fcb671bddb7e1187a",
+      "quote_length": 192,
+      "flags": [
+        "quote_reconstructed_not_verbatim_in_source"
+      ],
+      "exact_normalized_occurrences_on_page": 0,
+      "closest_normalized_span": [
+        1315,
+        1507
+      ],
+      "edit_distance": 4,
+      "diagnosis": "possible_line_end_hyphen_join",
+      "after_status": "reconstructed",
+      "candidate_source_span": [
+        52047,
+        52249
+      ],
+      "interpretation_review": "pending"
+    },
+    {
+      "claim_id": "nds-poppler-C0352",
+      "page": 28,
+      "status": "unresolved",
+      "quote_sha256": "9ff6eb46b496617d61f7bdfeb758a266e0ec132af2e399039e08f9031cdd10b0",
+      "quote_length": 287,
+      "flags": [
+        "quote_reconstructed_not_verbatim_in_source"
+      ],
+      "exact_normalized_occurrences_on_page": 0,
+      "closest_normalized_span": [
+        1555,
+        1842
+      ],
+      "edit_distance": 4,
+      "diagnosis": "possible_line_end_hyphen_join",
+      "after_status": "reconstructed",
+      "candidate_source_span": [
+        55740,
+        56041
+      ],
+      "interpretation_review": "pending"
+    }
+  ],
+  "numeric": [
+    {
+      "claim_id": "nds-poppler-C0003",
+      "page": 5,
+      "span_in_quote": [
+        0,
+        4
+      ],
+      "token": "1000",
+      "value": 1000.0,
+      "unit": null,
+      "currency": null,
+      "role": "observation",
+      "gate_rejection_reasons": [
+        "missing_unit_or_currency",
+        "role_not_demand_or_capacity"
+      ],
+      "claim_sha256": "897ee7b3eed8ba3ffd7140fa0aa689005ab6f5fe84075cc4ab278f5c288655bf",
+      "claim_kind": "unknown",
+      "numeric_unparsed": [],
+      "diagnostic_category": "address",
+      "analyst_note": "Street address number, no resource unit."
+    },
+    {
+      "claim_id": "nds-poppler-C0041",
+      "page": 7,
+      "span_in_quote": [
+        159,
+        160
+      ],
+      "token": "8",
+      "value": 8.0,
+      "unit": null,
+      "currency": null,
+      "role": "observation",
+      "gate_rejection_reasons": [
+        "missing_unit_or_currency",
+        "role_not_demand_or_capacity"
+      ],
+      "claim_sha256": "e86f25bdc4021b61c979ca93c1ae0c8cf896d0837d381b0d3615a65aafdb40a5",
+      "claim_kind": "unknown",
+      "numeric_unparsed": [],
+      "diagnostic_category": "contents_page_reference",
+      "analyst_note": "Table-of-contents page reference."
+    },
+    {
+      "claim_id": "nds-poppler-C0042",
+      "page": 7,
+      "span_in_quote": [
+        156,
+        157
+      ],
+      "token": "9",
+      "value": 9.0,
+      "unit": null,
+      "currency": null,
+      "role": "observation",
+      "gate_rejection_reasons": [
+        "missing_unit_or_currency",
+        "role_not_demand_or_capacity"
+      ],
+      "claim_sha256": "cf72470286f2893d1ad11212b7510308f3f7faa1666935d985230a8ad478f9d3",
+      "claim_kind": "unknown",
+      "numeric_unparsed": [],
+      "diagnostic_category": "contents_page_reference",
+      "analyst_note": "Table-of-contents page reference."
+    },
+    {
+      "claim_id": "nds-poppler-C0048",
+      "page": 7,
+      "span_in_quote": [
+        14,
+        16
+      ],
+      "token": "1",
+      "value": 1.0,
+      "unit": null,
+      "currency": null,
+      "role": "observation",
+      "gate_rejection_reasons": [
+        "missing_unit_or_currency",
+        "role_not_demand_or_capacity"
+      ],
+      "claim_sha256": "1ef6b0b193bea93be35a34bda7d7e526e888bc9e56019ca9d4880b371fbdf089",
+      "claim_kind": "unknown",
+      "numeric_unparsed": [],
+      "diagnostic_category": "section_ordinal",
+      "analyst_note": "Numbered line-of-effort heading."
+    },
+    {
+      "claim_id": "nds-poppler-C0049",
+      "page": 7,
+      "span_in_quote": [
+        14,
+        16
+      ],
+      "token": "2",
+      "value": 2.0,
+      "unit": null,
+      "currency": null,
+      "role": "observation",
+      "gate_rejection_reasons": [
+        "missing_unit_or_currency",
+        "role_not_demand_or_capacity"
+      ],
+      "claim_sha256": "c54d6ecf0e921ff7ac8a009abd2cd171f014691e952db89986219b194047012a",
+      "claim_kind": "unknown",
+      "numeric_unparsed": [],
+      "diagnostic_category": "section_ordinal",
+      "analyst_note": "Numbered line-of-effort heading."
+    },
+    {
+      "claim_id": "nds-poppler-C0050",
+      "page": 7,
+      "span_in_quote": [
+        14,
+        16
+      ],
+      "token": "3",
+      "value": 3.0,
+      "unit": null,
+      "currency": null,
+      "role": "target",
+      "gate_rejection_reasons": [
+        "missing_unit_or_currency",
+        "role_not_demand_or_capacity"
+      ],
+      "claim_sha256": "0b8e92a3ad9cb13d198dd7321f9ea4733d1502a11b63412d088944a432a037f3",
+      "claim_kind": "unknown",
+      "numeric_unparsed": [],
+      "diagnostic_category": "section_ordinal",
+      "analyst_note": "Heading ordinal incorrectly promoted to target."
+    },
+    {
+      "claim_id": "nds-poppler-C0051",
+      "page": 7,
+      "span_in_quote": [
+        14,
+        16
+      ],
+      "token": "4",
+      "value": 4.0,
+      "unit": null,
+      "currency": null,
+      "role": "observation",
+      "gate_rejection_reasons": [
+        "missing_unit_or_currency",
+        "role_not_demand_or_capacity"
+      ],
+      "claim_sha256": "1a3abc08e5a70ec3ff3bb70d2f848da92b5f9aa2a304fe300336a71b3ef5a604",
+      "claim_kind": "unknown",
+      "numeric_unparsed": [],
+      "diagnostic_category": "section_ordinal",
+      "analyst_note": "Numbered line-of-effort heading."
+    },
+    {
+      "claim_id": "nds-poppler-C0118",
+      "page": 12,
+      "span_in_quote": [
+        99,
+        103
+      ],
+      "token": "3.5%",
+      "value": 3.5,
+      "unit": "%",
+      "currency": null,
+      "role": "observation",
+      "gate_rejection_reasons": [
+        "role_not_demand_or_capacity"
+      ],
+      "claim_sha256": "b1e4bc01cc0ea4234800d6f369c84cfedc67b50ad74a941e0334dc77070962c9",
+      "claim_kind": "observation",
+      "numeric_unparsed": [],
+      "diagnostic_category": "percentage_share",
+      "analyst_note": "Reported share of GDP, not a resource capacity."
+    },
+    {
+      "claim_id": "nds-poppler-C0118",
+      "page": 12,
+      "span_in_quote": [
+        179,
+        184
+      ],
+      "token": "1.5%",
+      "value": 1.5,
+      "unit": "%",
+      "currency": null,
+      "role": "observation",
+      "gate_rejection_reasons": [
+        "role_not_demand_or_capacity"
+      ],
+      "claim_sha256": "b1e4bc01cc0ea4234800d6f369c84cfedc67b50ad74a941e0334dc77070962c9",
+      "claim_kind": "observation",
+      "numeric_unparsed": [],
+      "diagnostic_category": "percentage_share",
+      "analyst_note": "Reported share of GDP, not a resource capacity."
+    },
+    {
+      "claim_id": "nds-poppler-C0118",
+      "page": 12,
+      "span_in_quote": [
+        229,
+        232
+      ],
+      "token": "5%",
+      "value": 5.0,
+      "unit": "%",
+      "currency": null,
+      "role": "observation",
+      "gate_rejection_reasons": [
+        "role_not_demand_or_capacity"
+      ],
+      "claim_sha256": "b1e4bc01cc0ea4234800d6f369c84cfedc67b50ad74a941e0334dc77070962c9",
+      "claim_kind": "observation",
+      "numeric_unparsed": [],
+      "diagnostic_category": "percentage_share",
+      "analyst_note": "Reported total share of GDP."
+    },
+    {
+      "claim_id": "nds-poppler-C0134",
+      "page": 13,
+      "span_in_quote": [
+        114,
+        116
+      ],
+      "token": "9",
+      "value": 9.0,
+      "unit": null,
+      "currency": null,
+      "role": "observation",
+      "gate_rejection_reasons": [
+        "missing_unit_or_currency",
+        "role_not_demand_or_capacity"
+      ],
+      "claim_sha256": "b41b89a6ae78f4425e5ddb4f5663966da051fd988192dc4599bc46fc25e57e15",
+      "claim_kind": "unknown",
+      "numeric_unparsed": [],
+      "diagnostic_category": "date_or_title",
+      "analyst_note": "First component of a date-like title in a spliced passage."
+    },
+    {
+      "claim_id": "nds-poppler-C0134",
+      "page": 13,
+      "span_in_quote": [
+        117,
+        119
+      ],
+      "token": "11",
+      "value": 11.0,
+      "unit": null,
+      "currency": null,
+      "role": "observation",
+      "gate_rejection_reasons": [
+        "missing_unit_or_currency",
+        "role_not_demand_or_capacity"
+      ],
+      "claim_sha256": "b41b89a6ae78f4425e5ddb4f5663966da051fd988192dc4599bc46fc25e57e15",
+      "claim_kind": "unknown",
+      "numeric_unparsed": [],
+      "diagnostic_category": "date_or_title",
+      "analyst_note": "Second component of a date-like title in a spliced passage."
+    },
+    {
+      "claim_id": "nds-poppler-C0134",
+      "page": 13,
+      "span_in_quote": [
+        208,
+        211
+      ],
+      "token": "11",
+      "value": 11.0,
+      "unit": null,
+      "currency": null,
+      "role": "demand",
+      "gate_rejection_reasons": [
+        "missing_unit_or_currency"
+      ],
+      "claim_sha256": "b41b89a6ae78f4425e5ddb4f5663966da051fd988192dc4599bc46fc25e57e15",
+      "claim_kind": "unknown",
+      "numeric_unparsed": [],
+      "diagnostic_category": "date_or_title",
+      "analyst_note": "Date component incorrectly assigned demand; inspect caption splice."
+    },
+    {
+      "claim_id": "nds-poppler-C0212",
+      "page": 19,
+      "span_in_quote": [
+        11,
+        24
+      ],
+      "token": "$26 Trillion",
+      "value": 26000000000000.0,
+      "unit": null,
+      "currency": "$",
+      "role": "observation",
+      "gate_rejection_reasons": [
+        "role_not_demand_or_capacity"
+      ],
+      "claim_sha256": "cf2668fad2e9aa1c637630153a90865946d2f1e8beba30d28960fa315d446010",
+      "claim_kind": "unknown",
+      "numeric_unparsed": [],
+      "diagnostic_category": "chart_currency",
+      "analyst_note": "Chart value; currency captured but no demand or capacity role."
+    },
+    {
+      "claim_id": "nds-poppler-C0212",
+      "page": 19,
+      "span_in_quote": [
+        31,
+        43
+      ],
+      "token": "$2 Trillion",
+      "value": 2000000000000.0,
+      "unit": null,
+      "currency": "$",
+      "role": "observation",
+      "gate_rejection_reasons": [
+        "role_not_demand_or_capacity"
+      ],
+      "claim_sha256": "cf2668fad2e9aa1c637630153a90865946d2f1e8beba30d28960fa315d446010",
+      "claim_kind": "unknown",
+      "numeric_unparsed": [],
+      "diagnostic_category": "chart_currency",
+      "analyst_note": "Chart value; currency captured but no demand or capacity role."
+    },
+    {
+      "claim_id": "nds-poppler-C0215",
+      "page": 19,
+      "span_in_quote": [
+        136,
+        139
+      ],
+      "token": "5%",
+      "value": 5.0,
+      "unit": "%",
+      "currency": null,
+      "role": "target",
+      "gate_rejection_reasons": [
+        "role_not_demand_or_capacity"
+      ],
+      "claim_sha256": "9e01188c62caecaa62aae4632e0f43f8903e25f112f41412a16aaba1e2e3cdec",
+      "claim_kind": "observation",
+      "numeric_unparsed": [],
+      "diagnostic_category": "percentage_target",
+      "analyst_note": "Target percentage; target is not automatically demand or capacity."
+    },
+    {
+      "claim_id": "nds-poppler-C0215",
+      "page": 19,
+      "span_in_quote": [
+        161,
+        166
+      ],
+      "token": "3.5%",
+      "value": 3.5,
+      "unit": "%",
+      "currency": null,
+      "role": "target",
+      "gate_rejection_reasons": [
+        "role_not_demand_or_capacity"
+      ],
+      "claim_sha256": "9e01188c62caecaa62aae4632e0f43f8903e25f112f41412a16aaba1e2e3cdec",
+      "claim_kind": "observation",
+      "numeric_unparsed": [],
+      "diagnostic_category": "percentage_target",
+      "analyst_note": "Target percentage with a different share; not automatically capacity."
+    },
+    {
+      "claim_id": "nds-poppler-C0225",
+      "page": 19,
+      "span_in_quote": [
+        77,
+        80
+      ],
+      "token": "12",
+      "value": 12.0,
+      "unit": null,
+      "currency": null,
+      "role": "observation",
+      "gate_rejection_reasons": [
+        "missing_unit_or_currency",
+        "role_not_demand_or_capacity"
+      ],
+      "claim_sha256": "206b7b11cc871b54de6d1c9c4bf4b61c78a248388651984a0c3e2e94be6b7d6e",
+      "claim_kind": "unknown",
+      "numeric_unparsed": [],
+      "diagnostic_category": "named_duration",
+      "analyst_note": "Number embedded in a historical event name, not a resource demand."
+    }
+  ],
+  "scope": "Exposed repository PDF, development diagnostic; classifications are provisional analyst review.",
+  "protocol": "fidelity-protocol-v1",
+  "after_summary": {
+    "bound": 389,
+    "reconstructed": 6,
+    "ambiguous": 2,
+    "gate_pass": false
+  },
+  "numeric_gate_note": "0/18 reflects a gate requiring both unit/currency and demand/capacity. It is not 18 failed value parses."
+}

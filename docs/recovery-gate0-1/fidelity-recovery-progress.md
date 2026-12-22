@@ -1,0 +1,53 @@
+# Fidelity recovery progress
+
+The evaluation protocol and disjoint holdout selection were committed before
+repairs. Gate 1 remains open. No downstream proof reliability is claimed.
+
+## Binding diagnosis
+
+`binding-numeric-diagnosis.json` records all eight original binding failures
+and all 18 numeric records. Six failed quotes have possible line-end hyphen
+joins. Two short fragments occur twice on their page. The new binder retains
+exact source spans for unique possible hyphen joins as `reconstructed`.
+These remain ineligible for proof because a line-end hyphen can be lexical.
+Repeated fragments remain ambiguous.
+
+The numeric gate's 0/18 was a count of records satisfying its demand/capacity
+and unit criteria. The records included addresses, contents references,
+section ordinals, percentages, dates and chart values. Each is classified
+provisionally in the diagnosis. One date component was assigned a demand role.
+The numeric change preserves line-of-effort ordinals as identifiers and marks
+unitless slash expressions unresolved. Other errors remain open.
+
+The same real PDF was processed after each change. After both changes the
+counts were 389 bound, 6 reconstructed and 2 ambiguous out of 397. Numeric
+roles were 9 observations, 4 identifiers, 2 unresolved, 2 targets and 1 demand.
+The fidelity gate still failed. Selected regression tests passed 59/59.
+
+## Separate extraction measurements
+
+`text-layer-reader-agreement.json` compares Poppler to PyMuPDF sorted text on
+30 text-layer pages, excluding the four OCR pages. The relative character
+distance was 312/50,242 (0.62%). PyMuPDF is a second reader, not adjudicated
+ground truth. Agreement does not establish correct reading order.
+
+`omnidocbench-error-inventory.json` categorizes the eight exposed OCR pages by
+edit operation and annotated block type. Exact block-order inversions are
+indicators only. Unmatched blocks may reflect OCR errors, formatting or
+annotation differences. These pages were not used to tune the repairs.
+
+## Reference review
+
+`reference-review-candidates.json` points to external annotated candidates for
+tables, reading order, qualifiers and possible cross-page continuations.
+They exclude the exposed and reserved holdout documents. Independent review
+decisions and disagreement records remain pending. Cross-page continuity is
+unverified. No reviewers or adjudications have been invented.
+
+## Remaining work
+
+Obtain independent review of the reference candidates and resolve disagreements.
+Review reconstructed hyphens, fragment boundaries and the remaining numeric
+role errors using development data. Text-layer accuracy still needs an
+independent reference. The frozen holdout may assess OCR only, and its results
+must be retained even if poor. Reserve a fresh holdout before further tuning.

@@ -727,7 +727,16 @@ def parse_numeric_v2(quote, claim_kind=""):
             value, hi, unit or None, cur, _rate)
         window = quote[max(0, m.start() - 80):m.end() + 40]
         clause = re.split(r"[;]", quote[:m.start()])[-1]
-        if re.search(r"\b(?:reduction|savings?|release|freed|cut)\s+of\s*$", clause, re.I) or \
+        if not unit and not cur and not m.group("scale") and re.search(
+                r"\bline of effort\s*$", before, re.I):
+            role = "identifier"
+        elif not unit and not cur and not m.group("scale") and any(
+                x.start() <= m.start("lo") < x.end()
+                for x in re.finditer(r"\b\d{1,2}/\d{1,2}\b", quote)):
+            # A slash expression without a unit may be a date or identifier.
+            # Preserve the record without assigning a resource role.
+            role = "unresolved"
+        elif re.search(r"\b(?:reduction|savings?|release|freed|cut)\s+of\s*$", clause, re.I) or \
                 re.search(r"\bstands at\s*$", clause, re.I) or re.search(r"\brequired to be (?:cut|reduced)\b", quote, re.I):
             role = "observation"
         elif _DEMAND_CUE.search(clause[-60:] + quote[m.start():m.end()+40]) \
