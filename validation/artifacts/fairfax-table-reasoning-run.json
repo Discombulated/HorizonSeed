@@ -1,0 +1,100 @@
+{
+  "version": "intelligence-run/2",
+  "status": "completed",
+  "mode": "offline_candidate_only",
+  "git": {
+    "available": true,
+    "commit": "2eb5523f67a04f9efee2c5d2c078001018bcc8c2",
+    "tree": "092ae2816f51c3e00676338e2ddd65736026bb99",
+    "clean": true,
+    "tracked_changes": 0,
+    "untracked_entries": 0,
+    "status_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "runtime": {
+    "python": "3.11.16",
+    "implementation": "CPython",
+    "system": "Windows",
+    "release": "10",
+    "machine": "AMD64",
+    "python_build": [
+      "main",
+      "Aug 14 2026 15:34:35"
+    ],
+    "loaded_third_party_distributions": {},
+    "tools": {
+      "pdftotext": "pdftotext version 26.09.0\nCopyright 2005-2026 The Poppler Developers - http://poppler.freedesktop.org\nCopyright 1996-2011, 2022 Glyph & Cog, LLC"
+    }
+  },
+  "parameters": {
+    "entrypoint": "analyse-integrated",
+    "l_max": 500,
+    "input_order": [
+      "fairfax-library-fy2023"
+    ],
+    "output_format": "json_indent_2_utf8",
+    "pdf_word_geometry": true,
+    "protocol_supplied": true,
+    "model_calls": 0
+  },
+  "documents": [
+    {
+      "doc_id": "fairfax-library-fy2023",
+      "version": "1",
+      "source_sha256": "472bf3352e975450096fbf5c056dcfda84e9c01d6b7447acd1cd502e347620ca",
+      "text_sha256": "45ceb9810cdae8bd0a711b375c14d24e249ff814333b4fd6980644fd7b687df7",
+      "extraction_method": "pdftotext_layout",
+      "geometry_method": "pdftotext_bbox_layout",
+      "geometry_error": null
+    }
+  ],
+  "loaded_component_sha256": {
+    "__init__.py": "17b6ad43e6596025e8c340071cc7f7fa1063429c0c9578d818a139232f05ee4a",
+    "adversarial_verification.py": "97e7b16322a72a0b62d871fe7affc34580eeac653767e4711155b1051fc50da3",
+    "analyst_queue.py": "40d87e65ecc7113656d9626a5272311b48ac070f2b12eedcb183870181ee45bb",
+    "claims.py": "6e9f0acd779ae720585c0c5a1d895a289b030ecc42d9335d396e38ff2f77c222",
+    "cli.py": "500d1d048a4b8807f7144b247e13b2d86e662d2773ac10fa747bdd0e74d67543",
+    "discovery.py": "8db365a5ead1b36816859225ab4ad5e616ce1692f3d1766d1240ead5427d6b26",
+    "evidence_bridge.py": "b24bb3d731cda9d14b5c6ce2f73d9153947bee8f86821035c449be07a04fe18c",
+    "extraction.py": "755a107d1e854e1ab7a534062d95b1aea6bb1f5ac24308c43d6a9008c5326efe",
+    "feasibility.py": "e4de456bae851b3d5ae8f152bbfedf90a291a7c5b6a140c25c5875de9fbfc3ce",
+    "fidelity_gate.py": "7a1b0259fab9cd94576ac36854d649e2cd69f91ca0954c3c3c8ff4b0c5c51fc2",
+    "formal.py": "63723d437a0c90f3fafc2d0d8522f4533c262d444e02eadbde1ed74ccc1e1537",
+    "hypothesis_generation.py": "b0295abda54a1989bb3c360433c36d2791e2252e9276eaeb9dc5043d5dd60468",
+    "incompatibility.py": "2cc73758dc93ac5d49c20fe0c72d67254894a3b49ae664a391fdd88b6d1efa34",
+    "ingestion.py": "eca299725b693c4b53bce9e25b135afe67c3fe38a5e8a612b3f4b8cc8eb84d2a",
+    "integrated_pipeline.py": "8678c5d6ff914797125e7d0eea6a54663fc1896472f03a09518e32c837236a4b",
+    "intelligence_run_record.py": "ca03d93b98472930157a29461d824510572d2df64e69614fa5d174df5697e9c7",
+    "pairing.py": "792668448ec04b4bf8a89f322610326746c244544f7667d3ec9e598ae81f6d12",
+    "pathway.py": "5ffa35ea9585ff37970910b26d9dc5dc12da239ef37ab536b209444f4cfac9a4",
+    "pipeline.py": "c0430592d9ca4f6b0ba3682fc2f687f1886e80f702ceb691b094eb1ffc9b4302",
+    "precedent.py": "d6caab87f0f9ca51268e0029af778a334aee68b17220cbb51ad96cb2dec367c1",
+    "proof_eligibility.py": "400e1582e808e350bec2ca91f9dbe2118aeea104eccf67db171e92a6b9cbcc5f",
+    "reasoning/__init__.py": "2782b99d3f882d527df0f55954e7103ce277d12c7b07914652d543b435cd492c",
+    "reasoning/causal.py": "cfd9f9f829af320857045ec45036481e38f2ecd9259ade4e228c95854682aa24",
+    "reasoning/constraints.py": "27941b6d9c950d35a0e4d227456238b3640bf1ef63a1b15a44d703a51ea0e91d",
+    "reasoning/graph.py": "e6551c73ae911d41047f31499d04af1598b3b3c9ef4003d01dd581674591f56b",
+    "reasoning/graph_analysis.py": "fa7c1144bd196c50b32f7f4f8035888b0d1d97c2f5b2a12d32e101ed5a43ac78",
+    "reasoning/kernel.py": "686966a323de958d31bc368c486bcb455c7e9f416e71bb4a4d27295446cc0fa3",
+    "reasoning/logical.py": "037b128c5fca5203b15f048c1664654487831afea70f815ce8dd6221bc86277b",
+    "reasoning/resources.py": "94db35ebf1aae41e6dcd0d95a4855f78da0af81e04845e420acc6868fd7c2faa",
+    "reasoning/table_comparisons.py": "2f36f5186da70c5b97e8eead6e806868a5e2f3abf7f0cf61f447261aaa271d1d",
+    "reasoning/temporal.py": "025f5bffbc7ced32b44dcc73bf2d490236941f85a87bfd629b155bd6ab464684",
+    "reasoning/types.py": "ee7d191ce54b48cbd0e8d0f628595272029c2462358541fef0d3e9f18a535929",
+    "records.py": "49f8ac24b1c402eb0482470804b5ad0d5c9a1853fbd289db9a4ad6c56c8b7c26",
+    "registries.py": "0a9e74591541b6bf478ae5e361e93c2c2610edf433af5c4f97ca2f06fea34923",
+    "report.py": "682d559da407df0c9f9b37eb9d3707fdfd4cd81df9335493f2be69832217c75b",
+    "table_discovery.py": "d09641b63e1923086cec1f3d45737013c01fea967f54b04a12a4c7662753a7fe",
+    "table_geometry.py": "8864446e25d5f00879ee9425c6bb622b47de3636ebc4c619f7861026b8266ac4",
+    "table_semantics.py": "24523559a67c4c76340e5aa9ec604f13c2025241133c631d055d3c677ff7ac59",
+    "validator.py": "2d4433b79e0d594d0de6a08bb18ae725f77b6f9a4cdecea2b472d234972f6c56",
+    "verification.py": "60865039bd097ca886fd3ab79077bb764a55579ccbf2c65beef11b6fc87aec91"
+  },
+  "protocol_sha256": "e2304e740e33c89c4814713e3f524a4bd86253cd664190c40476fdcba7501568",
+  "output_sha256": "eea59cde7c61b51396d14d62e63ac339ffce999f4116d25963c9e7bf40d0169a",
+  "output_artifact": {
+    "path": "fairfax-table-reasoning-output.json",
+    "bytes": 1252790
+  },
+  "run_id": "bd87bb6b0be9df755ff8c0d14c85f3b1ea4d1cc290ab65eaad60827a41997bb8"
+}
