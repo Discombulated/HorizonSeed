@@ -1,0 +1,14 @@
+{
+  "version": "layout-development/1",
+  "role": "development_only",
+  "source_url": "https://www.fairfaxcounty.gov/budget/sites/budget/files/assets/documents/fy2023/adopted/pm/52_pm.pdf",
+  "source_sha256": "472bf3352e975450096fbf5c056dcfda84e9c01d6b7447acd1cd502e347620ca",
+  "pages": 6,
+  "review_status": "assistant_visual_review_not_independent",
+  "references": [
+    {"page": 1, "metric": "Cost per visit", "year": 2021, "actual": "25.43", "planned": "44.22", "unit": "$"},
+    {"page": 2, "metric": "Registered users as percent of population", "year": 2021, "actual": "44", "planned": "34", "unit": "%"},
+    {"page": 4, "metric": "Percent change in circulation per capita", "year": 2021, "actual": "11.4", "planned": "-21.6", "unit": "%"},
+    {"page": 6, "metric": "Reference completion rate within 24 hours", "year": 2021, "actual": "74", "planned": "74", "unit": "%"}
+  ]
+}
