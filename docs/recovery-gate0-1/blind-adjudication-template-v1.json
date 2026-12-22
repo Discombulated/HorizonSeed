@@ -1,0 +1,25 @@
+{
+  "schema": "blind-adjudication/1",
+  "status": "pending",
+  "selection_sha256": null,
+  "protocol_sha256": null,
+  "prompt_sha256": null,
+  "sources": [],
+  "model_review": {
+    "model_name": null,
+    "model_version": null,
+    "reviewed_at_utc": null,
+    "raw_response_artifacts": [],
+    "interpretation_sha256": null
+  },
+  "founder_adjudication": {
+    "reviewer": null,
+    "reviewed_at_utc": null,
+    "decisions": [],
+    "adjudicated_comparison_count": null,
+    "reference_sha256": null,
+    "locked_at_utc": null,
+    "engine_outputs_unseen_at_lock": null
+  },
+  "independent_human_review": null
+}
