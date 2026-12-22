@@ -30,5 +30,5 @@ test = ["pytest>=8,<10"]
 horizonseed = "horizonseed_engine.cli:main"
 horizonseed-server = "horizonseed_engine.server:main"
 
-[tool.setuptools]
-packages = ["horizonseed_engine"]
+[tool.setuptools.packages.find]
+include = ["horizonseed_engine", "horizonseed_engine.*"]
