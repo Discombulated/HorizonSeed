@@ -112,10 +112,11 @@ jobs:
           python -m pytest tests/test_source_provenance.py
           tests/test_numeric_context_binding.py tests/test_pdf_text_extraction.py
           tests/test_document_identity.py tests/test_fidelity_run.py -q
-      - name: Run document quality and bounded numeric review tests
+      - name: Run document quality and integrated discovery tests
         run: >-
           python -m pytest tests_engine/test_document_quality.py
-          tests_engine/test_numeric_review.py tests_engine/test_numeric_adjudication.py -q
+          tests_engine/test_numeric_review.py tests_engine/test_numeric_adjudication.py
+          tests_engine/test_table_discovery.py tests_engine/test_progress36_integrated_pipeline.py -q
       - name: Run engine tests
         run: python -m pytest tests_engine -q
       - name: Packaging smoke (pip install + console scripts)

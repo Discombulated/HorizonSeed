@@ -31,6 +31,7 @@ from __future__ import annotations
 import hashlib
 import re
 from dataclasses import asdict
+from pathlib import Path
 
 from .adversarial_verification import self_challenge
 from .claims import structure, subject_terms
@@ -44,10 +45,11 @@ from .reasoning.graph_analysis import reachable
 from .reasoning.kernel import ReasoningKernel
 from .reasoning.temporal import DifferenceConstraint, TemporalNetwork, ZERO
 from .validator import prepare_chunk, validate_occurrence
+from .table_discovery import discover_tables
 
 LIMITATIONS = [
-    "Progress 36 integration proof on controlled fixtures only; not "
-    "real-document validation and not production-ready.",
+    "Experimental integrated discovery. Development examples do not establish "
+    "independent real-document validation or production readiness.",
     "Extraction and claim typing are existing heuristics; numeric and "
     "temporal structure is parsed only from explicit stated patterns. "
     "Unstated quantities/times remain UNKNOWN, never defaulted.",
@@ -178,6 +180,7 @@ def _parse_numeric(claims):
             record = {"claim_id": c.claim_id, "amount": amount,
                       "resource": resource,
                       "year": int(year) if year else None,
+                      "scope": list(c.scope), "qualifiers": list(_qualifiers_of(c.quote)),
                       "evidence_ids": [c.claim_id]}
             # Clause containing this number: text between , ; boundaries.
             starts = [c.quote.rfind(sep, 0, m.start())
@@ -329,6 +332,13 @@ def _linear_constraints(demands, capacities):
         if not group_demands:
             continue
         gkey = f"{key[0]}@{key[1]}"
+        involved = caps + group_demands
+        if (key[1] is None or any(r.get("qualifiers") for r in involved)
+                or any(r.get("scope") != involved[0].get("scope") for r in involved[1:])):
+            groups[gkey] = {"capacity_claims": [c["claim_id"] for c in caps],
+                            "demand_claims": [d["claim_id"] for d in group_demands],
+                            "abstention": "period, scope or qualification unresolved"}
+            continue
         if len(caps) > 1:
             groups[gkey] = {
                 "capacity_claims": [c["claim_id"] for c in caps],
@@ -492,6 +502,91 @@ def _evidence_pool(claims):
     return pool
 
 
+def _table_graph(graph, table):
+    def ref(e):
+        eid = f"span:{e['doc_id']}:{e['start']}:{e['end']}"
+        return EvidenceRef(eid, e["doc_id"], f"chars {e['start']}-{e['end']}"
+                           + (f", page {e['page']}" if e["page"] else ""), e["quote_sha256"])
+
+    nodes, edges = list(graph.nodes), list(graph.edges)
+    linked = {oid for pair in table["comparisons"] for oid in pair["observation_ids"]}
+    for o in table["observations"]:
+        if o["id"] not in linked:
+            continue  # Retain unpaired observations in the table ledger.
+        nodes.append(Node(o["id"], NodeKind.CLAIM, label=o["metric"],
+                          evidence=(ref(o["row_evidence"]), ref(o["header_evidence"]),
+                                    ref(o["value_evidence"])),
+                          attributes={"value": o["value"], "unit": o["unit"],
+                                      "year": o["year"], "role": o["role"]}))
+    for i, pair in enumerate(table["comparisons"]):
+        a, b = pair["observation_ids"]
+        edges.append(Edge(f"table-comparison:{i}", a, b, EdgeKind.COMPARES_WITH,
+                          evidence=tuple(ref(e) for e in pair["evidence"]),
+                          attributes={"status": "candidate", "kind": pair["kind"]}))
+    return PolicyGraph(nodes, edges)
+
+
+def _finding_records(claims, kernel, discoveries, hypotheses, challenges, table):
+    by_id = {c.claim_id: c for c in claims}
+    challenge_by_id = {r["hypothesis_id"]: r for r in challenges}
+
+    def evidence(ids):
+        return [{"claim_id": c.claim_id, "doc_id": c.doc_id, "page": c.page,
+                 "start": c.start, "end": c.end, "quote": c.quote,
+                 "quote_sha256": hashlib.sha256(c.quote.encode()).hexdigest()}
+                for cid in ids if (c := by_id.get(cid)) is not None]
+
+    out = []
+    for f in kernel["findings"]:
+        if f["verdict"] != "violated":
+            continue
+        refs = evidence(f["evidence_ids"])
+        if not refs or len(refs) != len(set(f["evidence_ids"])):
+            continue
+        opposing = sorted({cid for h in hypotheses
+                           if set(h["supporting_ids"]) & set(f["evidence_ids"])
+                           for cid in h["opposing_ids"] if cid not in f["evidence_ids"]})
+        consequence = ("At least one recorded allocation would exceed the available "
+                       "capacity if the demands are simultaneous and additive."
+                       if f["rule_id"] == "constraint.feasibility" else None)
+        out.append({"kind": f["rule_id"], "status": "CANDIDATE",
+                    "discovery": f["explanation"], "evidence": refs,
+                    "interpretation": "Recorded constraints under the listed assumptions",
+                    "compatibility": "incompatible_under_assumptions",
+                    "mechanism": f["derivation"], "consequence": consequence,
+                    "assumptions": f["assumptions"],
+                    "counterevidence": ["Unrecorded exceptions or non-additive demands may change the result."],
+                    "counterevidence_refs": evidence(opposing),
+                    "ceiling": "candidate_only"})
+    for d in discoveries:
+        refs = evidence(d.get("evidence_ids", []))
+        if d.get("kind") == "indirect_dependency" and refs:
+            out.append({"kind": d["kind"], "status": "CANDIDATE", "discovery": d["statement"],
+                        "evidence": refs, "interpretation": "Recorded dependency path",
+                        "compatibility": "INDETERMINATE", "mechanism": d["path"],
+                        "consequence": None, "assumptions": ["Dependency labels refer to the same entity."],
+                        "counterevidence": ["Alternative dependencies or exceptions may break the path."],
+                        "ceiling": "candidate_only"})
+    for h in hypotheses:
+        if h["status"] != "candidate":
+            continue
+        refs = evidence(h["supporting_ids"] + h["opposing_ids"])
+        challenge = challenge_by_id.get(h["hypothesis_id"], {})
+        out.append({"kind": h["kind"], "status": "INDETERMINATE",
+                    "discovery": h["statement"], "evidence": refs,
+                    "interpretation": h["link_basis"], "compatibility": "INDETERMINATE",
+                    "mechanism": None, "consequence": None, "assumptions": h["uncertainty"],
+                    "counterevidence": challenge.get("challenges", []), "ceiling": "candidate_only"})
+    for pair in table["comparisons"]:
+        out.append({"kind": pair["kind"], "status": "CANDIDATE", "discovery": pair["metric"],
+                    "evidence": pair["evidence"], "interpretation": "Actual versus plan for one fiscal year",
+                    "compatibility": "INDETERMINATE", "mechanism": None, "consequence": None,
+                    "calculation": {k: pair[k] for k in ("actual", "planned", "difference", "unit")},
+                    "assumptions": pair["assumptions"], "counterevidence": pair["counterevidence"],
+                    "ceiling": "candidate_only"})
+    return out
+
+
 def run_integrated(documents, *, l_max=500):
     """documents: iterable of (name, text) pairs or ingested Documents.
 
@@ -515,7 +610,15 @@ def run_integrated(documents, *, l_max=500):
             docs.append(item)
         else:
             raise ValueError(f"unsupported document item: {type(item)}")
+    if len({d.doc_id for d in docs}) != len(docs):
+        raise ValueError("duplicate document id")
     claims, validations, chunks = _extract_claims(docs, l_max)
+    table = {"version": "layout-table-discovery/1", "observations": [],
+             "comparisons": [], "abstentions": []}
+    for doc in docs:
+        found = discover_tables(doc)
+        for key in ("observations", "comparisons", "abstentions"):
+            table[key].extend(found[key])
     demands, capacities, unparsed_numeric = _parse_numeric(claims)
     linear, numeric_groups = _linear_constraints(demands, capacities)
     linear_keys = {(g.rsplit("@", 1)[0],
@@ -525,29 +628,37 @@ def run_integrated(documents, *, l_max=500):
                    if "capacity_claim" in rec}
     graph = _build_graph(claims, demands, capacities,
                          linear_demand_keys=linear_keys)
+    graph = _table_graph(graph, table)
     temporal, temporal_links = _temporal_network(claims)
     # CONSUMES edges exist only for demands not encoded linearly, so
     # graph derivation cannot double-count a linear group, and
     # ambiguous/mismatched groups still get their UNKNOWN finding.
     kernel_report = ReasoningKernel(
-        graph, temporal=temporal, linear_constraints=linear).run()
+        graph, temporal=temporal, linear_constraints=linear,
+        derive_resources_from_graph=False).run()
     discoveries = _indirect_discoveries(graph)
     pool = _evidence_pool(claims)
     challenged = self_challenge(pool)  # empty pool -> explicit abstention
     hypotheses = [h.to_dict() for h, _ in challenged]
     adversarial = [r.to_dict() for _, r in challenged]
+    intelligence = _finding_records(claims, kernel_report.to_dict(), discoveries,
+                                    hypotheses, adversarial, table)
     rejected = [v for v in validations if not v["evidence_valid"]]
     abstentions = [h for h in hypotheses if h["status"] == "abstain"]
     return {
         "pipeline": "progress36_integrated_intelligence",
         "limitations": LIMITATIONS,
-        "documents": [d.provenance() for d in docs],
+        "documents": [{**d.provenance(), "source_path": Path(d.source_path).name} for d in docs],
+        "source_interpretation": {"status": "unreviewed", "release_eligible": False,
+                                  "note": "Source layout, qualifiers and meaning require review."},
         "chunks": chunks,
         "validations": validations,
         "rejected_validations": rejected,
         "claims": [c.to_dict() for c in claims],
         "numeric": {"demands": demands, "capacities": capacities,
                     "unparsed": unparsed_numeric, "groups": numeric_groups},
+        "table_discovery": table,
+        "intelligence_findings": intelligence,
         "temporal_links": temporal_links,
         "graph": {**graph.to_dict(), "content_hash": graph.content_hash()},
         "kernel": kernel_report.to_dict(),
@@ -565,6 +676,8 @@ def run_integrated(documents, *, l_max=500):
             "kernel_findings": len(kernel_report.findings),
             "kernel_summary": kernel_report.summary,
             "discoveries": len(discoveries),
+            "intelligence_findings": len(intelligence),
+            "table_observations": len(table["observations"]),
             "hypotheses": len(hypotheses),
             "abstentions": len(abstentions),
         },

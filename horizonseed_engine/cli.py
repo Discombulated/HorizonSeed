@@ -6,7 +6,8 @@ from .feasibility import production_ceiling
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="horizonseed")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    a = sub.add_parser("analyse"); a.add_argument("files", nargs="+")
+    a = sub.add_parser("analyse", help="legacy heuristic sentence and pairing demo")
+    a.add_argument("files", nargs="+")
     a.add_argument("--html", default="horizonseed-report.html")
     a.add_argument("--json", default="horizonseed-report.json")
     r = sub.add_parser("analyse-records",
@@ -19,10 +20,12 @@ def main(argv=None):
     r.add_argument("--html", default="horizonseed-records-report.html")
     r.add_argument("--json", default="horizonseed-records-report.json")
     ai = sub.add_parser("analyse-integrated",
-        help="Progress 36 integrated pipeline on text files, offline "
-             "(candidate-only hypotheses; not real-document validated)")
+        help="experimental integrated discovery on text or PDF files, offline "
+             "(candidate-only; not real-document validated)")
     ai.add_argument("files", nargs="+")
     ai.add_argument("--json", default="horizonseed-integrated.json")
+    ai.add_argument("--run-record", help="write a record binding the exact output bytes")
+    ai.add_argument("--protocol", help="optional protocol file to fingerprint with the run record")
     nr = sub.add_parser("numeric-review", help="compare annotated original text locally")
     nr.add_argument("manifest", help="numeric-review/1 JSON manifest")
     ns = sub.add_parser("numeric-score", help="score against separately supplied adjudications")
@@ -68,13 +71,29 @@ def main(argv=None):
     if args.cmd == "analyse-integrated":
         from pathlib import Path
         from .integrated_pipeline import run_integrated
+        from .ingestion import ingest
         try:
-            docs = [(Path(f).name, Path(f).read_text(encoding="utf-8"))
-                    for f in args.files]
+            if args.protocol and not args.run_record:
+                raise ValueError("--protocol requires --run-record")
+            destinations = [Path(args.json).resolve()]
+            if args.run_record:
+                destinations.append(Path(args.run_record).resolve())
+            inputs = {Path(f).resolve() for f in args.files}
+            if args.protocol:
+                inputs.add(Path(args.protocol).resolve())
+            if len(set(destinations)) != len(destinations) or any(p in inputs for p in destinations):
+                raise ValueError("output paths must differ from inputs and each other")
+            docs = [ingest(f) for f in args.files]
             result = run_integrated(docs)
-            Path(args.json).write_text(
-                json.dumps(result, indent=2), encoding="utf-8")
-        except (OSError, ValueError) as exc:
+            output = json.dumps(result, indent=2).encode("utf-8")
+            protocol = Path(args.protocol).read_bytes() if args.protocol else None
+            if args.run_record:
+                from .intelligence_run_record import make_record
+                record = make_record(docs, output, protocol)
+            Path(args.json).write_bytes(output)
+            if args.run_record:
+                Path(args.run_record).write_text(json.dumps(record, indent=2), encoding="utf-8")
+        except (OSError, ValueError, RuntimeError) as exc:
             print(f"FAIL: {exc}", file=sys.stderr)
             return 2
         print(json.dumps({"pipeline": result["pipeline"],

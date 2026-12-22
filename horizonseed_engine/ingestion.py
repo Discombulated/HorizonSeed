@@ -48,6 +48,8 @@ def extraction_quality(text):
 class Document:
     doc_id: str; title: str; source_path: str; version: str
     text: str; sha256: str; chars: int; page_starts: list
+    source_sha256: str | None = None
+    extraction_method: str = "provided_text"
     @property
     def has_page_markers(self):
         # page_starts is non-empty only when the source carried page
@@ -56,6 +58,7 @@ class Document:
         return len(self.page_starts) >= 1
     def provenance(self):
         return {"doc_id": self.doc_id, "title": self.title, "version": self.version,
+                "source_sha256": self.source_sha256, "extraction_method": self.extraction_method,
                 "source_path": self.source_path, "sha256": self.sha256,
                 "chars": self.chars,
                 "pages": len(self.page_starts) if self.has_page_markers else None,
@@ -84,7 +87,7 @@ def ingest_text(path, title=None, version="1"):
     p = Path(path); raw = p.read_bytes()
     text = raw.decode("utf-8")  # strict: BOM stays literal U+FEFF
     return Document(p.stem, title or p.stem, str(p), version, text,
-                    sha256_bytes(raw), len(text), _page_starts(text))
+                    sha256_bytes(raw), len(text), _page_starts(text), sha256_bytes(raw))
 
 def _run_pdftotext(path, timeout=PDF_TIMEOUT_SECONDS,
                    max_output_bytes=PDF_MAX_OUTPUT_BYTES):
@@ -152,9 +155,14 @@ def ingest_pdf(path, title=None, version="1", timeout=PDF_TIMEOUT_SECONDS,
                max_output_bytes=PDF_MAX_OUTPUT_BYTES):
     """Deterministic legacy method: pdftotext -layout, form-feed pages."""
     p = Path(path)
-    return _document_from_pdf_text(
+    digest = sha256_bytes(p.read_bytes())
+    doc = _document_from_pdf_text(
         p.stem, title or p.stem, str(p), version,
         _run_pdftotext(p, timeout=timeout, max_output_bytes=max_output_bytes))
+    if sha256_bytes(p.read_bytes()) != digest:
+        raise ValueError("PDF changed during extraction")
+    doc.source_sha256, doc.extraction_method = digest, "pdftotext_layout"
+    return doc
 
 def ingest(path, **kw):
     return ingest_pdf(path, **kw) if str(path).lower().endswith(".pdf") else ingest_text(path, **kw)
@@ -191,7 +199,7 @@ def document_from_text(name, text, taken=None, version="submitted"):
             "submitted text is not valid Unicode (unpaired surrogate?)"
         ) from None
     return Document(_doc_id(clean, taken), clean, f"<submitted:{clean}>",
-                    version, text, digest, len(text), _page_starts(text))
+                    version, text, digest, len(text), _page_starts(text), digest)
 
 def document_from_pdf_bytes(name, data, taken=None, version="submitted",
                             timeout=PDF_TIMEOUT_SECONDS,
@@ -214,8 +222,10 @@ def document_from_pdf_bytes(name, data, taken=None, version="submitted",
             os.unlink(tmp)
         except OSError:
             pass
-    return _document_from_pdf_text(_doc_id(clean, taken), clean,
-                                   f"<submitted:{clean}>", version, out)
+    doc = _document_from_pdf_text(_doc_id(clean, taken), clean,
+                                  f"<submitted:{clean}>", version, out)
+    doc.source_sha256, doc.extraction_method = sha256_bytes(data), "pdftotext_layout"
+    return doc
 
 def _snap(text, p, floor=0):
     if p >= len(text):

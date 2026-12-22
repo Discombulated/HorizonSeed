@@ -36,6 +36,7 @@ class EdgeKind(str, Enum):
     CONFLICTS_WITH = "conflicts_with"; EXEMPTS = "exempts"
     OWNS = "owns"; GOVERNS = "governs"; SUPPORTS = "supports"
     NEGATES = "negates"
+    COMPARES_WITH = "compares_with"
 
 
 class Modality(str, Enum):

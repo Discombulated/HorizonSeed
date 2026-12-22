@@ -1,0 +1,31 @@
+{
+  "version": "intelligence-run/1",
+  "status": "completed",
+  "mode": "offline_candidate_only",
+  "documents": [
+    {
+      "doc_id": "fairfax-library-fy2023",
+      "version": "1",
+      "source_sha256": "472bf3352e975450096fbf5c056dcfda84e9c01d6b7447acd1cd502e347620ca",
+      "text_sha256": "45ceb9810cdae8bd0a711b375c14d24e249ff814333b4fd6980644fd7b687df7",
+      "extraction_method": "pdftotext_layout"
+    }
+  ],
+  "component_sha256": {
+    "integrated_pipeline.py": "d1ba95e35005e714f311559db9be9c463cd1a55cfbb3df78ec43c78ac94f037e",
+    "table_discovery.py": "bac698558d6c33c97e9c6e07ce59ebc49191be90abd679bf843692b892665132",
+    "ingestion.py": "f9a70a3898685538d289742450b9c54908eecc4f5bd053ddd81f010b390a699e",
+    "claims.py": "6e9f0acd779ae720585c0c5a1d895a289b030ecc42d9335d396e38ff2f77c222",
+    "extraction.py": "755a107d1e854e1ab7a534062d95b1aea6bb1f5ac24308c43d6a9008c5326efe",
+    "validator.py": "2d4433b79e0d594d0de6a08bb18ae725f77b6f9a4cdecea2b472d234972f6c56",
+    "hypothesis_generation.py": "b0295abda54a1989bb3c360433c36d2791e2252e9276eaeb9dc5043d5dd60468",
+    "adversarial_verification.py": "9729ee534ba21a258686e82d334a1f475cbc1737ec42f6620f3a328fc8cac778",
+    "reasoning/graph.py": "e07c78709dbaa0eb5b7781ba6f6691cff6caa3b20722da32482c141bdcc8708e",
+    "reasoning/kernel.py": "6aa2d23861405a6483708f08d8b692ef55fa6bf1975bb33598f53b1c963a823a",
+    "reasoning/constraints.py": "27941b6d9c950d35a0e4d227456238b3640bf1ef63a1b15a44d703a51ea0e91d",
+    "reasoning/temporal.py": "025f5bffbc7ced32b44dcc73bf2d490236941f85a87bfd629b155bd6ab464684"
+  },
+  "protocol_sha256": "e2304e740e33c89c4814713e3f524a4bd86253cd664190c40476fdcba7501568",
+  "output_sha256": "09d808925c10c4c9488d89fdad1b51675dcd6c7499dd0ed652d44a790a4a376d",
+  "run_id": "54b3f34fe5fb7ffd059fcbfccc5f34d29cd39543907ac25367fa40b3fa613d51"
+}
