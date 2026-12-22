@@ -27,8 +27,8 @@
   preregistration, overall pass requires G1, G2, M0, G3, G4 and G5 all
   to pass; G1/G2 alone do not constitute a pass, and the G3 status of
   that run is not established here.
-- **Model-call cap: 180/200 used** (per owner brief, 2026-12-17).
-  20 attempts remain (rev1 ended at 120/200; 120 is not the current
+- **Model-call cap: 198/200 used** (Stage 4 evidence reconciliation, section 10a).
+  2 attempts remain (rev1 ended at 120/200; 120 is not the current
   total). This audit made **no model calls**. Any further
   call needs explicit owner approval as its own gate; nothing in this
   checklist authorises one.
@@ -94,7 +94,7 @@ No phase 2 definition, preregistration, or exit criteria exist in this
 repository (phase 0 = pilot, phase 1 = planted fixtures; phase 7 =
 production hardening, below). Before any phase 2 work:
 
-- [ ] Owner defines scope, success gates, and call budget (≤20 attempts
+- [ ] Owner defines scope, success gates, and call budget (≤2 attempts
       remain under the 200 cap) in writing, before any run.
 - [ ] Entry gate: G3 failure disposition decided (fix-and-remeasure vs
       accept-and-document) — do not build on a failed gate silently.

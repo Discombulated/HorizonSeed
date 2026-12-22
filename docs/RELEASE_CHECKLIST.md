@@ -8,7 +8,8 @@ hash), not memory.
 
 Current recorded state (2026-12-17): Stage 1 pilot G3 gate FAILED
 (reported rev1 figures in `ENGINE_README.md`; never quote M0/G5 without
-the G3 failure); model-call cap **180/200 used, 20 attempts remain**;
+the G3 failure); model-call cap **198/200 used, 2 attempts remain**
+(Stage 4 evidence reconciliation, section 10a);
 fresh validation **10/14** thresholds with pairing recall **40%**
 (16/40, FAIL) and verification recall 33.3% (FAIL); successor synthetic
 sets v2 13/14, v3 12/14, v4 14/14 with severe caveats (not blind, single
@@ -79,7 +80,7 @@ IR2023 held-out status unresolved; Docker build unverified locally
 All of these, with locally verified artifacts — reported numbers do not count:
 
 - [ ] G3 gate passes on a preregistered run within an approved call
-      budget (20 attempts remain under the 200 cap; any call is its own
+      budget (2 attempts remain under the 200 cap; any call is its own
       owner-approved gate), artifacts + provenance verified locally.
 - [ ] Phase 1 (or successor) overall pass on ALL gates (G1, G2, M0, G3,
       G4, G5), artifacts verified locally — G1/G2 alone are not a pass.
