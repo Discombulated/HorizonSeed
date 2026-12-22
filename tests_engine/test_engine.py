@@ -43,9 +43,11 @@ def test_chunking_no_midword():
     assert len(chunks)>1
     for c in chunks: assert doc.text[c["start"]:c["end"]]
 def test_demo_pipeline():
-    base=os.path.join(os.path.dirname(__file__),"..","demo")
-    r=analyse([os.path.join(base,"industrial_strategy.txt"),
-               os.path.join(base,"implementation_reality.txt")])
+    # The explicit fixture establishes the same actor, resource and year.
+    # The original demo omits these links and remains a separate regression.
+    base=os.path.join(os.path.dirname(__file__),"fixtures")
+    r=analyse([os.path.join(base,"explicit_strategy.txt"),
+               os.path.join(base,"explicit_review.txt")])
     assert r["extraction"]["selected_sentences"]>0 and r["candidate_pairs"]
     assert "valid_rate" not in r["extraction"] and "g4_union" not in r["extraction"]
     assert r["findings"][0]["label"]=="demonstrated"

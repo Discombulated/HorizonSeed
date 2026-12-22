@@ -47,6 +47,14 @@ def render_html(result, title=None):
         f"sha256 {d['sha256'][:16]}…, pages: "
         f"{d['pages'] if d['pages'] is not None else 'unknown (no page markers)'}"
         f"</li>" for d in result["documents"])
+    rejected = []
+    for f in result.get("rejected_candidates", []):
+        evidence = "".join(
+            f"<blockquote>{html.escape(x['quote'])}<footer>"
+            f"{html.escape(x['doc_id'])} · {_page(x)} · [{x['start']},{x['end']})"
+            f"</footer></blockquote>" for x in f["evidence"])
+        reasons = "".join(f"<li>{html.escape(reason)}</li>" for reason in f["reasons"])
+        rejected.append(f"<li><b>Unsupported</b>{evidence}<ul>{reasons}</ul></li>")
     limitations = "".join(f"<li>{html.escape(x)}</li>" for x in result["limitations"])
     if "M0" in e:  # pilot-records extraction
         def _pct(r):
@@ -102,7 +110,9 @@ footer{{font-size:.85em;color:#555}} .label{{background:#dde;padding:.1rem .5rem
 <p>{summary_line}</p>
 {extraction_html}
 <h2>Candidate pairs for analyst review (not findings)</h2>
-{''.join(rows) or '<p>No candidate pairs above the heuristic threshold. That is not evidence of consistency.</p>'}
+{''.join(rows) or '<p>No candidate pairs passed the current checks. That is not evidence of consistency.</p>'}
+<h2>Rejected candidate pairs</h2>
+<ul>{''.join(rejected) or '<li>None recorded.</li>'}</ul>
 </body></html>"""
 
 def write_report(result, html_path, json_path=None):

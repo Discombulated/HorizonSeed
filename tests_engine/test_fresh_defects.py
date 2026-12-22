@@ -273,9 +273,9 @@ def test_forecast_and_third_party_will_are_not_commitments():
 
 # --- demo / NDS honesty ------------------------------------------------------
 def test_demo_synthetic_top_still_demonstrated():
-    base = os.path.join(os.path.dirname(__file__), "..", "demo")
-    r = analyse([os.path.join(base, "industrial_strategy.txt"),
-                 os.path.join(base, "implementation_reality.txt")])
+    base = os.path.join(os.path.dirname(__file__), "fixtures")
+    r = analyse([os.path.join(base, "explicit_strategy.txt"),
+                 os.path.join(base, "explicit_review.txt")])
     assert r["candidate_pairs"]
     assert r["candidate_pairs"][0]["label"] == "demonstrated"
 
