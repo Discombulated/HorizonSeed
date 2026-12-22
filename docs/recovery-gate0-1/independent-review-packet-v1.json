@@ -1,0 +1,1191 @@
+{
+  "version": "independent-review-packet/1",
+  "status": "pending",
+  "dataset_revision": "aa1ee96d106dbe53d0ae59474d75c6e6d9b53fec",
+  "annotation_sha256": "a45cd84b04ad8b793e775089640e6b681209abea33ead54c1828ddca35fae496",
+  "note": "Annotation order and cell positions are proposals. Table spans may require visual alignment. Verify original images, qualifier scope and cross-page continuity independently.",
+  "cases": [
+    {
+      "id": "table-1",
+      "kind": "table",
+      "pages": [
+        {
+          "image_path": "scihub_TNANO.2007.893575.pdf_0.jpg",
+          "image_sha256": "4517b4aa2367d570986b7e634decfc975272a96718e94f6d6f9c442e190c9055",
+          "original_document_sha256": null,
+          "dataset_page_no": 3042,
+          "image_url": "https://huggingface.co/datasets/opendatalab/OmniDocBench/resolve/aa1ee96d106dbe53d0ae59474d75c6e6d9b53fec/images/scihub_TNANO.2007.893575.pdf_0.jpg",
+          "blocks": [
+            {
+              "annotation_id": 14,
+              "category": "table",
+              "annotated_order": 9,
+              "polygon": [
+                839.3495949457009,
+                587.4821332312025,
+                1545.6988012949068,
+                587.4821332312025,
+                1545.6988012949068,
+                1120.8154665645357,
+                839.3495949457009,
+                1120.8154665645357
+              ],
+              "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "text_excerpt": "",
+              "table_cells": [
+                {
+                  "row": 0,
+                  "column": 0,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+                {
+                  "row": 0,
+                  "column": 1,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "6cf9153a1a135ec37ca1c74daf027faa58143d247095b75a05481c0446707976"
+                },
+                {
+                  "row": 0,
+                  "column": 2,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "9b9a8d05a7ec353bda84f9c1bb3178c299de3001b5e970508ddc889c487f92ca"
+                },
+                {
+                  "row": 1,
+                  "column": 0,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+                {
+                  "row": 1,
+                  "column": 1,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "3144f4afcf0efde56701980d1b3fb353bef94484bbd1ca93b22aa7bf102b2874"
+                },
+                {
+                  "row": 1,
+                  "column": 2,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+                {
+                  "row": 2,
+                  "column": 0,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "6ca31e872a4ed7e397565329cf36bed30b13aa71f0e377f77ee1031f84575cde"
+                },
+                {
+                  "row": 2,
+                  "column": 1,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "338f1eaa4dee04262a945458b7f980dc1cccb8a2d4b87b9a1604d03172e861c1"
+                },
+                {
+                  "row": 2,
+                  "column": 2,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "338f1eaa4dee04262a945458b7f980dc1cccb8a2d4b87b9a1604d03172e861c1"
+                },
+                {
+                  "row": 3,
+                  "column": 0,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "ef7f10a07730227dfe9e5a8288a8a9cd8017dab069b2c32d27c54d61788260f2"
+                },
+                {
+                  "row": 3,
+                  "column": 1,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "fb9a5330f22ffd7f61b7767680c9d6506a7665023f0a022e2c3fbdae526105bd"
+                },
+                {
+                  "row": 3,
+                  "column": 2,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "f0719bf0493d42142280dc732dc303ff6c4818605927c0da792c4edbbee79056"
+                },
+                {
+                  "row": 4,
+                  "column": 0,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "e654a8f3298f30050f257f198bdf10d930754b830b01d93430960c54a4ccf33b"
+                },
+                {
+                  "row": 4,
+                  "column": 1,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "ad554f2e89d52522a1d8d9618793932eeddc2875a2d2d3c25f3b1d6b80526e2c"
+                },
+                {
+                  "row": 4,
+                  "column": 2,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "ad554f2e89d52522a1d8d9618793932eeddc2875a2d2d3c25f3b1d6b80526e2c"
+                },
+                {
+                  "row": 5,
+                  "column": 0,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "3",
+                  "text_sha256": "ca2e1f7c7557c521d079bfa26f62b56412a0917eafb8449e5c8fed504c7e26f0"
+                },
+                {
+                  "row": 6,
+                  "column": 0,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "3",
+                  "text_sha256": "a338035623271c01114097351e05fe803440b892b0bc4475505cb7f2721bbd09"
+                },
+                {
+                  "row": 7,
+                  "column": 0,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "3",
+                  "text_sha256": "42d0b7e15579f30ea28fbe4e8da4eb0d19d3332805610fbee3b60259a79ad8c2"
+                },
+                {
+                  "row": 8,
+                  "column": 0,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "3",
+                  "text_sha256": "fc7309a66ffdda72d9da990f4a0594826fe1155443449efb3f264088ce81faf3"
+                },
+                {
+                  "row": 9,
+                  "column": 0,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "3",
+                  "text_sha256": "1ef861df444514d89df2360b92fa83247c47594db4d757a5786d7799a0332da1"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "status": "pending",
+      "review": null,
+      "disagreement": null
+    },
+    {
+      "id": "table-2",
+      "kind": "table",
+      "pages": [
+        {
+          "image_path": "color_textbook_zhonggaokao_小学_13.人教新起点英语（4-5年级）_人教新起点五年级英语上册_课本_人教新起点英语5A电子课本_page_006.png",
+          "image_sha256": "20e7ec86ca4aaf8c99e540b403dc5276223bbe87a4a473a3fa4f0776da2ca887",
+          "original_document_sha256": null,
+          "dataset_page_no": 6,
+          "image_url": "https://huggingface.co/datasets/opendatalab/OmniDocBench/resolve/aa1ee96d106dbe53d0ae59474d75c6e6d9b53fec/images/color_textbook_zhonggaokao_%E5%B0%8F%E5%AD%A6_13.%E4%BA%BA%E6%95%99%E6%96%B0%E8%B5%B7%E7%82%B9%E8%8B%B1%E8%AF%AD%EF%BC%884-5%E5%B9%B4%E7%BA%A7%EF%BC%89_%E4%BA%BA%E6%95%99%E6%96%B0%E8%B5%B7%E7%82%B9%E4%BA%94%E5%B9%B4%E7%BA%A7%E8%8B%B1%E8%AF%AD%E4%B8%8A%E5%86%8C_%E8%AF%BE%E6%9C%AC_%E4%BA%BA%E6%95%99%E6%96%B0%E8%B5%B7%E7%82%B9%E8%8B%B1%E8%AF%AD5A%E7%94%B5%E5%AD%90%E8%AF%BE%E6%9C%AC_page_006.png",
+          "blocks": [
+            {
+              "annotation_id": 9,
+              "category": "table",
+              "annotated_order": 9,
+              "polygon": [
+                118.02288316444388,
+                1550.6174602508215,
+                1580.689549831111,
+                1550.6174602508215,
+                1580.689549831111,
+                1801.2841269174878,
+                118.02288316444388,
+                1801.2841269174878
+              ],
+              "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "text_excerpt": "",
+              "table_cells": [
+                {
+                  "row": 0,
+                  "column": 0,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+                {
+                  "row": 0,
+                  "column": 1,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "0e895c323cc786e17547125a4548680990d22ee9459561804dfc6f413d30618a"
+                },
+                {
+                  "row": 0,
+                  "column": 2,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "50ae1773ef826ed5f6a23220d6f8d9979029e24f8ea94a71c0293f8f995d099b"
+                },
+                {
+                  "row": 0,
+                  "column": 3,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "008f0747f4e27c8462baa991a538025bcc2dd143e78422f1afbdfcd9e757a20f"
+                },
+                {
+                  "row": 0,
+                  "column": 4,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "4c448a406dcdf064f72628200461936808f1d5c6956078106bfef933c2ae0967"
+                },
+                {
+                  "row": 0,
+                  "column": 5,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "2c810fd03484ce327b8424680058543822cd88b577809c73529104583a936627"
+                },
+                {
+                  "row": 0,
+                  "column": 6,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "96879611650f80a81392a52e0db9b0237669087c4518e1c130e541a505e0eeef"
+                },
+                {
+                  "row": 0,
+                  "column": 7,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "cad2a80df44e3abf27b7cc4c2a5f932891a32baaf2d49bc133b4013c42480a6a"
+                },
+                {
+                  "row": 0,
+                  "column": 8,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "17550e2bb9ff2c26dcce8ed178e326202cc9c67f16b79470767f01839a062249"
+                },
+                {
+                  "row": 0,
+                  "column": 9,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "8678e47531eae3d202152b2bff2faa157810bb0ec9c668e23a6c3ab4fd7249f5"
+                },
+                {
+                  "row": 1,
+                  "column": 0,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "059f727ac7ff5dcdc2fb071c39101e66a9eb1c08f79fa26fd1ad01f335909130"
+                },
+                {
+                  "row": 1,
+                  "column": 1,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+                {
+                  "row": 1,
+                  "column": 2,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+                {
+                  "row": 1,
+                  "column": 3,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+                {
+                  "row": 1,
+                  "column": 4,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "1dabba21cdad44541f6b15796f8d22978fc7ea10c46aeceeeeb66c23b3ac7604"
+                },
+                {
+                  "row": 1,
+                  "column": 5,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+                {
+                  "row": 1,
+                  "column": 6,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+                {
+                  "row": 1,
+                  "column": 7,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+                {
+                  "row": 1,
+                  "column": 8,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "1dabba21cdad44541f6b15796f8d22978fc7ea10c46aeceeeeb66c23b3ac7604"
+                },
+                {
+                  "row": 1,
+                  "column": 9,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+                {
+                  "row": 2,
+                  "column": 0,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+                {
+                  "row": 2,
+                  "column": 1,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+                {
+                  "row": 2,
+                  "column": 2,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+                {
+                  "row": 2,
+                  "column": 3,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+                {
+                  "row": 2,
+                  "column": 4,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+                {
+                  "row": 2,
+                  "column": 5,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+                {
+                  "row": 2,
+                  "column": 6,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+                {
+                  "row": 2,
+                  "column": 7,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+                {
+                  "row": 2,
+                  "column": 8,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+                {
+                  "row": 2,
+                  "column": 9,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+                {
+                  "row": 3,
+                  "column": 0,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+                {
+                  "row": 3,
+                  "column": 1,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+                {
+                  "row": 3,
+                  "column": 2,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+                {
+                  "row": 3,
+                  "column": 3,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+                {
+                  "row": 3,
+                  "column": 4,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+                {
+                  "row": 3,
+                  "column": 5,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+                {
+                  "row": 3,
+                  "column": 6,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+                {
+                  "row": 3,
+                  "column": 7,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+                {
+                  "row": 3,
+                  "column": 8,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+                {
+                  "row": 3,
+                  "column": 9,
+                  "tag": "td",
+                  "rowspan": "1",
+                  "colspan": "1",
+                  "text_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "status": "pending",
+      "review": null,
+      "disagreement": null
+    },
+    {
+      "id": "reading_order-1",
+      "kind": "reading_order",
+      "pages": [
+        {
+          "image_path": "docstructbench_llm-raw-scihub-o.O-s00128-009-9752-2.pdf_5.jpg",
+          "image_sha256": "e2e9cd87371321bc3cbed9ef4e29ba95468a2b46a49e49d5bfead34351250b5c",
+          "original_document_sha256": null,
+          "dataset_page_no": 5,
+          "image_url": "https://huggingface.co/datasets/opendatalab/OmniDocBench/resolve/aa1ee96d106dbe53d0ae59474d75c6e6d9b53fec/images/docstructbench_llm-raw-scihub-o.O-s00128-009-9752-2.pdf_5.jpg",
+          "blocks": [
+            {
+              "annotation_id": 3,
+              "category": "reference",
+              "annotated_order": 1,
+              "polygon": [
+                185.61735681284085,
+                160.16789100000028,
+                812.0245322274902,
+                160.16789100000028,
+                812.0245322274902,
+                210.19491518928714,
+                185.61735681284085,
+                210.19491518928714
+              ],
+              "text_sha256": "eb10c8709f8ce5fe37d72ae670fbe2170e0814ab38dc0c23821ba475d0cf88b8",
+              "text_excerpt": "tributyltin from antifouling paints. J Mar Biol Assoc UK 66:767-777",
+              "table_cells": []
+            },
+            {
+              "annotation_id": 9,
+              "category": "reference",
+              "annotated_order": 2,
+              "polygon": [
+                138.74345719250516,
+                214.11846934992082,
+                807.5532833648732,
+                214.11846934992082,
+                807.5532833648732,
+                325.039017916591,
+                138.74345719250516,
+                325.039017916591
+              ],
+              "text_sha256": "47064fa23442be28bef9a66f72a1ab5335d8af96d731d73a0844af15ef54a5ad",
+              "text_excerpt": "Gibbs PE, Bryan GW (1996) TBT-induced imposex in neogastropods snail: masculinization to",
+              "table_cells": []
+            },
+            {
+              "annotation_id": 8,
+              "category": "reference",
+              "annotated_order": 3,
+              "polygon": [
+                138.3165267371967,
+                326.37852031115676,
+                804.6614518303056,
+                326.37852031115676,
+                804.6614518303056,
+                434.8341677985675,
+                138.3165267371967,
+                434.8341677985675
+              ],
+              "text_sha256": "c2b794d5e42d9592c2d04b7432dc2efb34d04ab0ffd9587e7b4321887e90f557",
+              "text_excerpt": "Hong HK, Takahashi S,Min BY, Tanabe S (2002) Butyltin residues in blue",
+              "table_cells": []
+            },
+            {
+              "annotation_id": 7,
+              "category": "reference",
+              "annotated_order": 4,
+              "polygon": [
+                136.2463288957154,
+                436.49817558943005,
+                806.6994224542564,
+                436.49817558943005,
+                806.6994224542564,
+                544.1321893837544,
+                136.2463288957154,
+                544.1321893837544
+              ],
+              "text_sha256": "5991624c19956b3df0f84f50c7203dde6238d0a815821ee4de61e04c6bf43b89",
+              "text_excerpt": "Hwang HM,Oh JR,Kahng SH,Lee KW (1999）Tributyltin compounds in mussels, oysters and sediments",
+              "table_cells": []
+            },
+            {
+              "annotation_id": 12,
+              "category": "reference",
+              "annotated_order": 5,
+              "polygon": [
+                136.1703876478136,
+                547.3198092825164,
+                809.9100159787005,
+                547.3198092825164,
+                809.9100159787005,
+                654.1321893837544,
+                136.1703876478136,
+                654.1321893837544
+              ],
+              "text_sha256": "9baa9181af12b5b4522ff42db2e451f3a7829ea7a5ac0ccf98eb934f1df10bcc",
+              "text_excerpt": "IMO (2006) International convention on the control of harmful antifouling systems on",
+              "table_cells": []
+            },
+            {
+              "annotation_id": 6,
+              "category": "reference",
+              "annotated_order": 6,
+              "polygon": [
+                135.3165267371968,
+                656.8699052015259,
+                804.9479866026514,
+                656.8699052015259,
+                804.9479866026514,
+                769.433721154369,
+                135.3165267371968,
+                769.433721154369
+              ],
+              "text_sha256": "727acc406e502281820cc862e0b34923337edacddbc109f6fcc844ceab2b749f",
+              "text_excerpt": "Kannan K, Tanabe S (2009)Global contamination by organotin compounds. In: Arai T,",
+              "table_cells": []
+            },
+            {
+              "annotation_id": 15,
+              "category": "reference",
+              "annotated_order": 7,
+              "polygon": [
+                137.7492005989258,
+                769.881392014367,
+                802.4508583058616,
+                769.881392014367,
+                802.4508583058616,
+                878.3370395017778,
+                137.7492005989258,
+                878.3370395017778
+              ],
+              "text_sha256": "b401d394c0977c854f4acc6476ce497cf9c6dac256b144ef83d02e765d672d3d",
+              "text_excerpt": "Kwok KWH, Leung KMY (2005) Toxicity of antifouling biocides to the intertidal",
+              "table_cells": []
+            },
+            {
+              "annotation_id": 17,
+              "category": "reference",
+              "annotated_order": 8,
+              "polygon": [
+                139.3924679850988,
+                880.8019405810373,
+                806.5590267712942,
+                880.8019405810373,
+                806.5590267712942,
+                935.0297643247426,
+                139.3924679850988,
+                935.0297643247426
+              ],
+              "text_sha256": "a8d6f2c1cc66782f91bf423b06864ac3bc82e5959d3aa79dc8ce540d2a7aa202",
+              "text_excerpt": "Matthiessen P, Gibbs PE (1998) Critical appraisal of the evidence for tributyltin-mediated",
+              "table_cells": []
+            },
+            {
+              "annotation_id": 1,
+              "category": "reference",
+              "annotated_order": 9,
+              "polygon": [
+                893.0811013398538,
+                160.16789100000005,
+                1510.9473114009475,
+                160.16789100000005,
+                1510.9473114009475,
+                210.99370216620719,
+                893.0811013398538,
+                210.99370216620719
+              ],
+              "text_sha256": "b25912e13720c30e3d68b7d32a467c84f68ffa681a12726d1a3b961c633c0176",
+              "text_excerpt": "Toxicol Chem 17:37-43. doi: 10.1897/1551-5028(1998)017 <0037:CAOTEF>2.3.CO;2",
+              "table_cells": []
+            },
+            {
+              "annotation_id": 13,
+              "category": "reference",
+              "annotated_order": 10,
+              "polygon": [
+                853.6917667512039,
+                215.79534537051177,
+                1514.450511159199,
+                215.79534537051177,
+                1514.450511159199,
+                348.061610498975,
+                853.6917667512039,
+                348.061610498975
+              ],
+              "text_sha256": "641364b966204a53a7bbeec831b378df09c18a4c198ff8815b1bd528fe956881",
+              "text_excerpt": "Shim WJ, Kahng SH, Hong SH, Kim NS, Kim SK, Shim JH",
+              "table_cells": []
+            },
+            {
+              "annotation_id": 10,
+              "category": "reference",
+              "annotated_order": 11,
+              "polygon": [
+                849.6676338864063,
+                355.41633844637295,
+                1510.4263782944015,
+                355.41633844637295,
+                1510.4263782944015,
+                461.3438667960081,
+                849.6676338864063,
+                461.3438667960081
+              ],
+              "text_sha256": "50b1a96ed42c6ce0e2ad3a490fbbe1c59405f1c516ae154b0b632ee04dee4ad2",
+              "text_excerpt": "Shim WJ, Yim UH, Kim NS, Hong SH, Oh JR, Jeon JK,",
+              "table_cells": []
+            },
+            {
+              "annotation_id": 16,
+              "category": "reference",
+              "annotated_order": 12,
+              "polygon": [
+                849.0466408105452,
+                466.39213252560353,
+                1514.3860350931193,
+                466.39213252560353,
+                1514.3860350931193,
+                574.0374045782057,
+                849.0466408105452,
+                574.0374045782057
+              ],
+              "text_sha256": "943c87f1f78fa387981e0af266c906c486e7af1943ad9164e28541498e4c33e8",
+              "text_excerpt": "Stewart C (1996) The efficacy of legislation in controlling tributyltin in the",
+              "table_cells": []
+            },
+            {
+              "annotation_id": 4,
+              "category": "reference",
+              "annotated_order": 13,
+              "polygon": [
+                847.9659544079808,
+                576.948576479413,
+                1512.1601862219102,
+                576.948576479413,
+                1512.1601862219102,
+                654.8196243472528,
+                847.9659544079808,
+                654.8196243472528
+              ],
+              "text_sha256": "51062fb9ed75e918ee13eb16f33ea0a12913cfb6aaa21f461f5458fd348fdea3",
+              "text_excerpt": "Stewart C, Thompson JAJ (1994) Extensive butyltin contamination in Southwestern coastal British",
+              "table_cells": []
+            },
+            {
+              "annotation_id": 11,
+              "category": "reference",
+              "annotated_order": 14,
+              "polygon": [
+                849.2643479855268,
+                659.7389379446884,
+                1512.8859985651338,
+                659.7389379446884,
+                1512.8859985651338,
+                769.6745349345798,
+                849.2643479855268,
+                769.6745349345798
+              ],
+              "text_sha256": "1f9756800c73b963b952d6a1eb32a8adb57eba2a728b2f491efd493a0470e94a",
+              "text_excerpt": "Sudaryanto A, Takahashi S, Iwata H, Tanabe S, Ismail A (2004) Contamination",
+              "table_cells": []
+            },
+            {
+              "annotation_id": 14,
+              "category": "reference",
+              "annotated_order": 15,
+              "polygon": [
+                848.5708102033291,
+                769.5131621294506,
+                1513.9102044859033,
+                769.5131621294506,
+                1513.9102044859033,
+                849.6745349345798,
+                848.5708102033291,
+                849.6745349345798
+              ],
+              "text_sha256": "48c9a5339c9d64a0b5bda48315749df5d9bcee3de53f261fb04b38d47c8667ca",
+              "text_excerpt": "Ueno S, Susa N, Furukawa Y, Komatsu Y, Koyama S, Suzuki T",
+              "table_cells": []
+            }
+          ]
+        }
+      ],
+      "status": "pending",
+      "review": null,
+      "disagreement": null
+    },
+    {
+      "id": "reading_order-2",
+      "kind": "reading_order",
+      "pages": [
+        {
+          "image_path": "exam_paper_en-file-putnam-archive_2007_Solutions_2007s_page_005.png",
+          "image_sha256": "5dcebf4db6c5520de49b4e75c760c5f18d54b9a0ca9d1b51cd586d80e6bdca6b",
+          "original_document_sha256": null,
+          "dataset_page_no": 5,
+          "image_url": "https://huggingface.co/datasets/opendatalab/OmniDocBench/resolve/aa1ee96d106dbe53d0ae59474d75c6e6d9b53fec/images/exam_paper_en-file-putnam-archive_2007_Solutions_2007s_page_005.png",
+          "blocks": [
+            {
+              "annotation_id": 1,
+              "category": "text_block",
+              "annotated_order": 1,
+              "polygon": [
+                216,
+                145.33333333333334,
+                750.6666666666666,
+                145.33333333333334,
+                750.6666666666666,
+                180,
+                216,
+                180
+              ],
+              "text_sha256": "c987386ed80a15f39f96564b9959912bc981ed087269adf4289567a9587d1181",
+              "text_excerpt": "by comparing the sum to an integral. This gives",
+              "table_cells": []
+            },
+            {
+              "annotation_id": 3,
+              "category": "text_block",
+              "annotated_order": 3,
+              "polygon": [
+                214.66666666666666,
+                322.6666666666667,
+                832,
+                322.6666666666667,
+                832,
+                389.3333333333333,
+                214.66666666666666,
+                389.3333333333333
+              ],
+              "text_sha256": "417bfa6dc8099d62ac3de0838a8a679744cac0706a16759736e1c7a50421c4d2",
+              "text_excerpt": "We now interpret $f(n)$ as counting the number of $n$-tuples $(a_1, \\ldots,",
+              "table_cells": []
+            },
+            {
+              "annotation_id": 5,
+              "category": "text_block",
+              "annotated_order": 5,
+              "polygon": [
+                213.33333333333334,
+                474.6666666666667,
+                833.3333333333334,
+                474.6666666666667,
+                833.3333333333334,
+                572,
+                213.33333333333334,
+                572
+              ],
+              "text_sha256": "fbfe79966d01a79d20c2890bae937be00408b5853f5f02d8bf58f6da135bc5fe",
+              "text_excerpt": "For an upper bound on $f(n)$, we use the inequalities $0 \\le",
+              "table_cells": []
+            },
+            {
+              "annotation_id": 7,
+              "category": "text_block",
+              "annotated_order": 7,
+              "polygon": [
+                945.3333333333334,
+                145.33333333333334,
+                1562.6666666666667,
+                145.33333333333334,
+                1562.6666666666667,
+                305.3333333333333,
+                945.3333333333334,
+                305.3333333333333
+              ],
+              "text_sha256": "7de62a30026fa5b5ba87ba87a72a248a794f9d5aa4862c597c77c6b47bb5bad5",
+              "text_excerpt": "For a lower bound on $f(n)$, we note that if $0 \\leq",
+              "table_cells": []
+            }
+          ]
+        }
+      ],
+      "status": "pending",
+      "review": null,
+      "disagreement": null
+    },
+    {
+      "id": "qualifier-1",
+      "kind": "qualifier",
+      "pages": [
+        {
+          "image_path": "page-6486c98f-3fc3-4c8f-b35c-ce6005ecb876.png",
+          "image_sha256": "ca123d8a85eaa5d5208e17a19f814dbcb07a683772071bd7c9fafbe0165b3043",
+          "original_document_sha256": null,
+          "dataset_page_no": 0,
+          "image_url": "https://huggingface.co/datasets/opendatalab/OmniDocBench/resolve/aa1ee96d106dbe53d0ae59474d75c6e6d9b53fec/images/page-6486c98f-3fc3-4c8f-b35c-ce6005ecb876.png",
+          "blocks": [
+            {
+              "annotation_id": "box_id_9",
+              "category": "text_block",
+              "annotated_order": 14,
+              "polygon": [
+                192.5182777310538,
+                997.04,
+                1497.02,
+                997.04,
+                1497.02,
+                1085.332583705138,
+                192.5182777310538,
+                1085.332583705138
+              ],
+              "text_sha256": "0adeeae404b25e0da16a11784b01ac50c8353b5027a399ab15edf4c463085830",
+              "text_excerpt": "Since we assume that $ {\\underline{z}}_{p} $ is not periodic, if $",
+              "table_cells": []
+            },
+            {
+              "annotation_id": "box_id_19",
+              "category": "text_block",
+              "annotated_order": 24,
+              "polygon": [
+                192.95000000000002,
+                1824.9,
+                1500.93,
+                1824.9,
+                1500.93,
+                1908.94,
+                192.95000000000002,
+                1908.94
+              ],
+              "text_sha256": "88870b42c701d32fbcfed405ace2a1c366a65d13f95660ed53916fc50c4fef3f",
+              "text_excerpt": "Consider $ {U}_{t} = \\left( {1,1 + \\frac{\\xi }{t}}\\right) \\times \\left( {m,m",
+              "table_cells": []
+            }
+          ]
+        }
+      ],
+      "status": "pending",
+      "review": null,
+      "disagreement": null
+    },
+    {
+      "id": "qualifier-2",
+      "kind": "qualifier",
+      "pages": [
+        {
+          "image_path": "magazine_TheEconomist.2024.03.09_page_064.png",
+          "image_sha256": "e15ecb523faa95dacdc0ead1585d9f7c462ce36fb6541f4a1f385e9f907cebf2",
+          "original_document_sha256": null,
+          "dataset_page_no": 64,
+          "image_url": "https://huggingface.co/datasets/opendatalab/OmniDocBench/resolve/aa1ee96d106dbe53d0ae59474d75c6e6d9b53fec/images/magazine_TheEconomist.2024.03.09_page_064.png",
+          "blocks": [
+            {
+              "annotation_id": 3,
+              "category": "text_block",
+              "annotated_order": 4,
+              "polygon": [
+                279.99999999999994,
+                2780.001541848617,
+                2246.663582969434,
+                2780.001541848617,
+                2246.663582969434,
+                3817.3333333333335,
+                279.99999999999994,
+                3817.3333333333335
+              ],
+              "text_sha256": "a15fbf51d4f35bc436b1b65b4edb000af6374f15014340d998dae19b57992944",
+              "text_excerpt": "IF YOU THINK Tim Cook has always led a charmed life at",
+              "table_cells": []
+            },
+            {
+              "annotation_id": 17,
+              "category": "text_block",
+              "annotated_order": 6,
+              "polygon": [
+                265.22333109695205,
+                4863.556595193977,
+                2243.328704614272,
+                4863.556595193977,
+                2243.328704614272,
+                5637.154790133513,
+                265.22333109695205,
+                5637.154790133513
+              ],
+              "text_sha256": "0a3050cbf1b5553dbdf3880e26b1cf692960bdc692cc2f2572b1cdb7b67a696d",
+              "text_excerpt": "In short,with its market value down by $10 \\%$ since mid-December, and",
+              "table_cells": []
+            }
+          ]
+        }
+      ],
+      "status": "pending",
+      "review": null,
+      "disagreement": null
+    },
+    {
+      "id": "cross_page_candidates-1",
+      "kind": "cross_page_candidates",
+      "pages": [
+        {
+          "image_path": "newspaper_2a6b4fa088699701a6fa9ccecfb5c25d_11.jpg",
+          "image_sha256": "37c433fe858c3c48eb4f5ce8be6f1307367767af2b0fd0042cbf9594016b9a16",
+          "original_document_sha256": null,
+          "dataset_page_no": 11,
+          "image_url": "https://huggingface.co/datasets/opendatalab/OmniDocBench/resolve/aa1ee96d106dbe53d0ae59474d75c6e6d9b53fec/images/newspaper_2a6b4fa088699701a6fa9ccecfb5c25d_11.jpg",
+          "blocks": [
+            {
+              "annotation_id": 15,
+              "category": "text_block",
+              "annotated_order": 22,
+              "polygon": [
+                1107.2442385748348,
+                1923.4535115586084,
+                1571.9310531155506,
+                1923.4535115586084,
+                1571.9310531155506,
+                2063.677002279284,
+                1107.2442385748348,
+                2063.677002279284
+              ],
+              "text_sha256": "66da774c90ea56e5e77b024737e2e97b06539d7bea866e0ee3dedf01562c384f",
+              "text_excerpt": "Disease and nonnative fish predation have been evaluated and monitored by the",
+              "table_cells": []
+            }
+          ]
+        },
+        {
+          "image_path": "newspaper_2a6b4fa088699701a6fa9ccecfb5c25d_12.jpg",
+          "image_sha256": "559a38e39f9110bf201c0aa0a2d2940fc555aebeccdc2d3fb67308a19f325ea9",
+          "original_document_sha256": null,
+          "dataset_page_no": 12,
+          "image_url": "https://huggingface.co/datasets/opendatalab/OmniDocBench/resolve/aa1ee96d106dbe53d0ae59474d75c6e6d9b53fec/images/newspaper_2a6b4fa088699701a6fa9ccecfb5c25d_12.jpg",
+          "blocks": [
+            {
+              "annotation_id": 5,
+              "category": "text_block",
+              "annotated_order": 1,
+              "polygon": [
+                116.08699548370167,
+                162.82310514943262,
+                584.2640377030345,
+                162.82310514943262,
+                584.2640377030345,
+                769.8058562352489,
+                116.08699548370167,
+                769.8058562352489
+              ],
+              "text_sha256": "6e0840aa3851f8fb171ef37f21acae4bc7ef2ebdf325be9e771281fa07278e2b",
+              "text_excerpt": "frogs at Lower Blue Point Spring warrants further evaluation of its impact",
+              "table_cells": []
+            }
+          ]
+        }
+      ],
+      "status": "pending",
+      "review": null,
+      "disagreement": null
+    },
+    {
+      "id": "cross_page_candidates-2",
+      "kind": "cross_page_candidates",
+      "pages": [
+        {
+          "image_path": "newspaper_5e266dfd9c498cab274e12a7b4a75755_1.jpg",
+          "image_sha256": "796f0369e232966a61d026f79f711ef2fae257de269a18a71e71eac6ef9684e7",
+          "original_document_sha256": null,
+          "dataset_page_no": 1,
+          "image_url": "https://huggingface.co/datasets/opendatalab/OmniDocBench/resolve/aa1ee96d106dbe53d0ae59474d75c6e6d9b53fec/images/newspaper_5e266dfd9c498cab274e12a7b4a75755_1.jpg",
+          "blocks": [
+            {
+              "annotation_id": 48,
+              "category": "text_block",
+              "annotated_order": 53,
+              "polygon": [
+                1103.7783041381645,
+                2001.1269382596743,
+                1569.0476856076637,
+                2001.1269382596743,
+                1569.0476856076637,
+                2063.551273877228,
+                1103.7783041381645,
+                2063.551273877228
+              ],
+              "text_sha256": "14b9cd9f749b077bed902a9fa5d205c254e0ef3ce2d11e7b044bd7f0fe51e2a2",
+              "text_excerpt": "These tracts of public land have been identified for disposal by the",
+              "table_cells": []
+            }
+          ]
+        },
+        {
+          "image_path": "newspaper_5e266dfd9c498cab274e12a7b4a75755_2.jpg",
+          "image_sha256": "e8d9a93d30fa7b81e920d83f27f5512c4083add1011c646d199c14c5fae21d39",
+          "original_document_sha256": null,
+          "dataset_page_no": 2,
+          "image_url": "https://huggingface.co/datasets/opendatalab/OmniDocBench/resolve/aa1ee96d106dbe53d0ae59474d75c6e6d9b53fec/images/newspaper_5e266dfd9c498cab274e12a7b4a75755_2.jpg",
+          "blocks": [
+            {
+              "annotation_id": 3,
+              "category": "text_block",
+              "annotated_order": 1,
+              "polygon": [
+                117.45321875250193,
+                160.2307368872156,
+                593.9527163921719,
+                160.2307368872156,
+                593.9527163921719,
+                741.9445609696148,
+                117.45321875250193,
+                741.9445609696148
+              ],
+              "text_sha256": "74994ef4d62f4c60e2e26fcd05ddb348bd1e11aa997eb0ec008eecbc761f9201",
+              "text_excerpt": "the Ely District Record of Decision and Approved Resource Management Plan (ROD/RMP),",
+              "table_cells": []
+            }
+          ]
+        }
+      ],
+      "status": "pending",
+      "review": null,
+      "disagreement": null
+    }
+  ],
+  "numeric_review_file": "c0134-post-fix-v1.json",
+  "numeric_review_file_sha256": "dad6cd347db576f236a8ed05e82d0ff1d4bbd755b3411564ef549042d301375f",
+  "decision_template": {
+    "reviewer_identifier": null,
+    "review_date": null,
+    "source_identity": null,
+    "expected_reading_order": null,
+    "table_row_column_associations": null,
+    "numeric_interpretation": null,
+    "qualifier_scope": null,
+    "cross_page_continuation": null,
+    "decision": "pending",
+    "rationale": null,
+    "second_review": null,
+    "disagreement_resolution": null
+  }
+}
