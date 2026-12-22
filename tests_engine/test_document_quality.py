@@ -52,3 +52,9 @@ def test_native_pdf_without_review_is_provisional():
     gate = run_bridge("D", text, source_manifest=manifest)["fidelity_gate"]
     assert not gate["gate_pass"]
     assert "missing_review" in gate["document_quality"]["reasons"]
+
+
+def test_plain_text_does_not_claim_source_interpretation_eligibility():
+    gate = run_bridge("D", "Alpha requires 60 MW of grid power capacity in Scotland in 2027.")["fidelity_gate"]
+    assert not gate["source_interpretation_release_eligible"]
+    assert "supplied_text_origin_and_interpretation_unassessed" in gate["document_quality"]["reasons"]

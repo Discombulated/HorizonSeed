@@ -2317,6 +2317,15 @@ def run_bridge(doc_id, text, *, max_input_chars=5_000_000,
         if not _quality["eligible"]:
             _fidelity_gate["gate_pass"] = False
             _fidelity_gate["admissible_rank"] = "potential_only"
+    else:
+        _fidelity_gate["document_quality"] = {
+            "eligible": False, "review_complete": False,
+            "review_independence_verified": False,
+            "reasons": ["supplied_text_origin_and_interpretation_unassessed"],
+        }
+    # Historical text-only proof labels are relative to the supplied text.
+    # They do not establish release eligibility for source interpretation.
+    _fidelity_gate["source_interpretation_release_eligible"] = False
     _eligibility_audit = _apply_elig(proofs, {doc_id: _fidelity_gate})
     # Eligibility may demote a proof after the earlier finalisation.
     # Bind the final verdict and downgrade evidence into its identity.
