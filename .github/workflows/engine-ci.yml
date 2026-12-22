@@ -18,6 +18,10 @@ name: engine-ci
       - "tests/test_document_identity.py"
       - "tools/pdf_text_extraction.py"
       - "tools/verify_document_identity.py"
+      - "tools/verify_fidelity_run.py"
+      - "tests/test_fidelity_run.py"
+      - "docs/recovery-gate0-1/holdout-replay-*.json"
+      - "docs/recovery-gate0-1/heldout-results.json"
       - "validation/**"
       - "validation_fresh/**"
       - "pyproject.toml"
@@ -43,6 +47,10 @@ name: engine-ci
       - "tests/test_document_identity.py"
       - "tools/pdf_text_extraction.py"
       - "tools/verify_document_identity.py"
+      - "tools/verify_fidelity_run.py"
+      - "tests/test_fidelity_run.py"
+      - "docs/recovery-gate0-1/holdout-replay-*.json"
+      - "docs/recovery-gate0-1/heldout-results.json"
       - "validation/**"
       - "validation_fresh/**"
       - "pyproject.toml"
@@ -101,7 +109,7 @@ jobs:
         run: >-
           python -m pytest tests/test_source_provenance.py
           tests/test_numeric_context_binding.py tests/test_pdf_text_extraction.py
-          tests/test_document_identity.py -q
+          tests/test_document_identity.py tests/test_fidelity_run.py -q
       - name: Packaging smoke (pip install + console scripts)
         run: |
           python -m pip install .

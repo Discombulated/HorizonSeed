@@ -89,3 +89,11 @@ Independent review remains pending. See `independent-review-request.md`.
 The replay record binds the frozen page selection, results and extracted text
 hashes to the code revision and tool versions. A replay cannot attest to the
 bytes produced by the earlier run. Gate 1 remains open.
+
+The replay at `76920f1` reproduced all eight case metrics and totals from the
+prior report. Its CER was 46.32% and WER was 66.67%. The replay selection,
+results and run record are saved as `holdout-replay-*.json`. The run record
+includes each extracted text hash, input and reference hashes, tool versions,
+and the code revision. `tools/verify_fidelity_run.py` checks the recorded
+file hashes and case alignment. It cannot authenticate the original extraction
+or establish independent review. The replay is not a new holdout.
