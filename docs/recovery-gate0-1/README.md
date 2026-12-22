@@ -1,5 +1,8 @@
 # Recovery baseline and source provenance
 
+The initial run is recorded below. The subsequent working Poppler run and
+external annotation comparison are in [Poppler validation](poppler-validation.md).
+
 ## Baseline
 
 The observed recovery branch was `recovery/authoritative-engine-v236` at

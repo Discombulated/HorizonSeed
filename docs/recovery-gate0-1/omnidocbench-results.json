@@ -1,0 +1,114 @@
+{
+  "dataset_revision": "aa1ee96d106dbe53d0ae59474d75c6e6d9b53fec",
+  "annotation_sha256": "a45cd84b04ad8b793e775089640e6b681209abea33ead54c1828ddca35fae496",
+  "selection": "First 4 English academic_literature pages with >=500 annotated text characters by image_path per single_column and double_column",
+  "input": "raster PDF reconstructed from dataset images",
+  "reference": "external OmniDocBench text-bearing nonignored blocks in annotated order",
+  "normalization": "NFC and whitespace collapse",
+  "cases": [
+    {
+      "index": 0,
+      "image_path": "docstructbench_llm-raw-scihub-o.O-bf00151572.pdf_3.jpg",
+      "reference_characters": 1983,
+      "character_edits": 225,
+      "reference_words": 336,
+      "word_edits": 58,
+      "ocr_pages": [
+        1
+      ],
+      "manifest_complete": true
+    },
+    {
+      "index": 1,
+      "image_path": "docstructbench_llm-raw-scihub-o.O-chin.200305072.pdf_1.jpg",
+      "reference_characters": 696,
+      "character_edits": 388,
+      "reference_words": 100,
+      "word_edits": 114,
+      "ocr_pages": [
+        1
+      ],
+      "manifest_complete": true
+    },
+    {
+      "index": 2,
+      "image_path": "docstructbench_llm-raw-scihub-o.O-chin.200427104.pdf_1.jpg",
+      "reference_characters": 506,
+      "character_edits": 312,
+      "reference_words": 92,
+      "word_edits": 93,
+      "ocr_pages": [
+        1
+      ],
+      "manifest_complete": true
+    },
+    {
+      "index": 3,
+      "image_path": "docstructbench_llm-raw-scihub-o.O-chin.201023119.pdf_1.jpg",
+      "reference_characters": 550,
+      "character_edits": 718,
+      "reference_words": 82,
+      "word_edits": 172,
+      "ocr_pages": [
+        1
+      ],
+      "manifest_complete": true
+    },
+    {
+      "index": 4,
+      "image_path": "docstructbench_llm-raw-scihub-o.O-ajhb.10190.pdf_5.jpg",
+      "reference_characters": 3353,
+      "character_edits": 422,
+      "reference_words": 547,
+      "word_edits": 159,
+      "ocr_pages": [
+        1
+      ],
+      "manifest_complete": true
+    },
+    {
+      "index": 5,
+      "image_path": "docstructbench_llm-raw-scihub-o.O-ana.20363.pdf_5.jpg",
+      "reference_characters": 6196,
+      "character_edits": 254,
+      "reference_words": 931,
+      "word_edits": 128,
+      "ocr_pages": [
+        1
+      ],
+      "manifest_complete": true
+    },
+    {
+      "index": 6,
+      "image_path": "docstructbench_llm-raw-scihub-o.O-bf00326833.pdf_3.jpg",
+      "reference_characters": 1305,
+      "character_edits": 783,
+      "reference_words": 229,
+      "word_edits": 189,
+      "ocr_pages": [
+        1
+      ],
+      "manifest_complete": true
+    },
+    {
+      "index": 7,
+      "image_path": "docstructbench_llm-raw-scihub-o.O-ceat.200600266.pdf_2.jpg",
+      "reference_characters": 4615,
+      "character_edits": 614,
+      "reference_words": 763,
+      "word_edits": 160,
+      "ocr_pages": [
+        1
+      ],
+      "manifest_complete": true
+    }
+  ],
+  "totals": {
+    "reference_characters": 19204,
+    "character_edits": 3716,
+    "reference_words": 3080,
+    "word_edits": 1073,
+    "cer": 0.19350135388460737,
+    "wer": 0.3483766233766234
+  }
+}

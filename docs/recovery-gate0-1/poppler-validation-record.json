@@ -1,0 +1,26 @@
+{
+  "version": "poppler-validation/1",
+  "gate_1": "open",
+  "poppler": "26.09.0",
+  "tesseract": "5.5.6",
+  "tessdata_commit": "87416418657359cb625c412a48b6e1d6d41c29bd",
+  "repository_pdf": {
+    "sha256": "ef923286a1619be687e3f42320ba9830232a78c57c967826eaa5b381c5031cc2",
+    "text_sha256": "033ada27f688d13f106c7cec7ac7348b0d37f584a4ccd0c1e53aa550de9c3ba1",
+    "pages": 34,
+    "ocr_pages": [1, 3, 5, 6],
+    "claims": 397,
+    "bound": 389,
+    "ambiguous": 2,
+    "unresolved": 6,
+    "coverage_complete": false,
+    "numeric_bound": 0,
+    "numeric_records": 18,
+    "gate_pass": false
+  },
+  "external_results": "omnidocbench-results.json",
+  "external_selection": "omnidocbench-selection.json",
+  "initial_pilot": "omnidocbench-initial-pilot.json",
+  "independent_adjudication": "External expert-checked annotations; individual adjudication and disagreement records unavailable",
+  "downstream_proof_reliability_claimed": false
+}

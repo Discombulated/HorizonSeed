@@ -1,0 +1,30 @@
+{
+  "dataset_revision": "aa1ee96d106dbe53d0ae59474d75c6e6d9b53fec",
+  "annotation_sha256": "a45cd84b04ad8b793e775089640e6b681209abea33ead54c1828ddca35fae496",
+  "selection": "First 4 English research_report pages by image_path per single_column and double_column",
+  "input": "raster PDF reconstructed from dataset images",
+  "reference": "external OmniDocBench text-bearing nonignored blocks in annotated order",
+  "normalization": "NFC and whitespace collapse",
+  "cases": [
+    {
+      "index": 0,
+      "image_path": "page-458ab820-615f-42fe-af33-3a8fb15ad691.png",
+      "reference_characters": 189,
+      "character_edits": 2608,
+      "reference_words": 18,
+      "word_edits": 479,
+      "ocr_pages": [
+        1
+      ],
+      "manifest_complete": true
+    }
+  ],
+  "totals": {
+    "reference_characters": 189,
+    "character_edits": 2608,
+    "reference_words": 18,
+    "word_edits": 479,
+    "cer": 13.798941798941799,
+    "wer": 26.61111111111111
+  }
+}

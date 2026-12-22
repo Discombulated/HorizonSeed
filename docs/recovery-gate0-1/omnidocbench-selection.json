@@ -1,0 +1,71 @@
+{
+  "dataset_revision": "aa1ee96d106dbe53d0ae59474d75c6e6d9b53fec",
+  "annotation_sha256": "a45cd84b04ad8b793e775089640e6b681209abea33ead54c1828ddca35fae496",
+  "selection": "First 4 English academic_literature pages with >=500 annotated text characters by image_path per single_column and double_column",
+  "cases": [
+    {
+      "index": 0,
+      "image_path": "docstructbench_llm-raw-scihub-o.O-bf00151572.pdf_3.jpg",
+      "image_sha256": "67e5a56bc14f8d5d2c87e6156b0bc576da3e2dda5510386937f16f9ba1cc8872",
+      "reference_sha256": "daa29978cab315418b5689c149ec2fbbc086cba7de964861c1cf6e8f5f34a2fc",
+      "blocks": 3,
+      "pdf_sha256": "dc1fe1f6c27e151feda7c22156a67b579ee61c9e5854e927ac41621d06ebefa3"
+    },
+    {
+      "index": 1,
+      "image_path": "docstructbench_llm-raw-scihub-o.O-chin.200305072.pdf_1.jpg",
+      "image_sha256": "70b7f151a13ff9ca7ba836d9f03bc23c9f6ca1cdd160bda84f54bb511ba48e0b",
+      "reference_sha256": "83fe8b46e6e1f8883293b7ca216b7c62ef968b55918db0bf7b6ac6423b222f89",
+      "blocks": 2,
+      "pdf_sha256": "1273ea9ba9b6ad3b29a9d5b275eeb9bb68ea237ae7e3bd7b9de336561841f2d5"
+    },
+    {
+      "index": 2,
+      "image_path": "docstructbench_llm-raw-scihub-o.O-chin.200427104.pdf_1.jpg",
+      "image_sha256": "fc2b1b3a2f8d1d4aa4212e1d2580eba79f7c137fbf2abf2e29620411ca6da319",
+      "reference_sha256": "742656bc075eac3926293966a23f2d99535b8f88a0b0442d530e7dcfa1ae024c",
+      "blocks": 2,
+      "pdf_sha256": "ecb6241067da79f1c42c7520875e2a4a49e22b7fb3a7aa8cef1015652aeb5dfa"
+    },
+    {
+      "index": 3,
+      "image_path": "docstructbench_llm-raw-scihub-o.O-chin.201023119.pdf_1.jpg",
+      "image_sha256": "f14cd7f111da5641f472292212095b7f14b1117bc9d78a24da69cd318bed4a7c",
+      "reference_sha256": "510be1fb1093f90c4cd1481376830be6fedbe67737961269024647531ecb9bee",
+      "blocks": 3,
+      "pdf_sha256": "42b7bdbeddef2c1958571b3bf0dbd4b36dce52c9a9da4b2389baddb6bae78d70"
+    },
+    {
+      "index": 4,
+      "image_path": "docstructbench_llm-raw-scihub-o.O-ajhb.10190.pdf_5.jpg",
+      "image_sha256": "5fe73ef247263ce0b7fe8b6905ddc72cdd1f20f8c641c06bb624243e5acdb435",
+      "reference_sha256": "3fef69da5f275ebbd85dbf872636fc79a752c4099783868d5d4e9e69ba9d552b",
+      "blocks": 7,
+      "pdf_sha256": "44e7dbea9ce698649aa4d2a93d9c7c4edf1c6f288749b42a15ef32560c3759fc"
+    },
+    {
+      "index": 5,
+      "image_path": "docstructbench_llm-raw-scihub-o.O-ana.20363.pdf_5.jpg",
+      "image_sha256": "548f9432984f3b6fe8ba461648d3c6ca43e80b87380aa36ff159b7352d3b7507",
+      "reference_sha256": "2ae58f9b38a633c28da9076be49bedde871beaa6ca4406b93a19c8a03edb7a18",
+      "blocks": 27,
+      "pdf_sha256": "f36cbb8c21045780efedaf78204e14f589a914791ae5ed773d6013fe31d5380c"
+    },
+    {
+      "index": 6,
+      "image_path": "docstructbench_llm-raw-scihub-o.O-bf00326833.pdf_3.jpg",
+      "image_sha256": "68aa6aa65a1d78eb4e0d76752480204968178c43c95ea09a85bb3c07b3304fde",
+      "reference_sha256": "95d0dbcfb4a5008ec783ec84ebf6fcf6dc99db28de38f164557d7c219aec2c09",
+      "blocks": 3,
+      "pdf_sha256": "b894ae7029859b0ff352c037bc111150ecf83a7bb19d0fe9d127eb62e0f10242"
+    },
+    {
+      "index": 7,
+      "image_path": "docstructbench_llm-raw-scihub-o.O-ceat.200600266.pdf_2.jpg",
+      "image_sha256": "a062e2b04990df15c6b7bbdd41ddeef395e60c90cf90662dad7fd374571a4686",
+      "reference_sha256": "70d9b94daf7dca1ce9b26c01112479f6acd90f343db61dd1d75e0cb441588a1a",
+      "blocks": 19,
+      "pdf_sha256": "fc041debede17bc4482120d9c80a858b41e9cf7f4b94709257c3a32f60169ee5"
+    }
+  ]
+}
