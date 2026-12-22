@@ -1,0 +1,326 @@
+{
+  "version": "c0134-post-fix/1",
+  "scope": "development diagnostic, not independent validation",
+  "git_head": "c25a93454768d0b128fddd7f8bf1176dbef88662",
+  "pdf_file": "2026-national-defense-strategyHorizon.pdf",
+  "pdf_sha256": "ef923286a1619be687e3f42320ba9830232a78c57c967826eaa5b381c5031cc2",
+  "text_sha256": "033ada27f688d13f106c7cec7ac7348b0d37f584a4ccd0c1e53aa550de9c3ba1",
+  "source_manifest_complete": true,
+  "bridge_gate_pass": false,
+  "historical_recheck_sha256": "22c0f8115a0471c3100ac205908e3f1866f2a512a5e150c17a4c1b09ba794440",
+  "page": 13,
+  "source_offsets": [
+    20684,
+    20964
+  ],
+  "source_excerpt": "President Donald J. Trump salutes during the\nThe core logic of this Strategy, consistent with President      Pentagon’s 9/11 Observance Ceremony on\nTrump’s historic and needed shift, is to put Americans’         September 11, 2025.\ninterests first in a concrete and practical way.",
+  "claim_quote": "President Donald J. Trump salutes during the The core logic of this Strategy, consistent with President Pentagon’s 9/11 Observance Ceremony on Trump’s historic and needed shift, is to put Americans’ September 11, 2025. interests first in a concrete and practical way.",
+  "date_source_offsets": [
+    20906,
+    20908
+  ],
+  "date_context": "September 11, 2025",
+  "previous_role": "demand",
+  "corrected_role": "date",
+  "unit": null,
+  "resource": null,
+  "interpretation": "Calendar day in the caption. The extracted caption and body are interleaved.",
+  "genuine_resource_in_this_claim": false,
+  "numeric_role_counts": {
+    "observation": 9,
+    "identifier": 4,
+    "unresolved": 2,
+    "date": 1,
+    "target": 2
+  },
+  "numeric_records": [
+    {
+      "claim_id": "nds-poppler-C0003",
+      "page": 5,
+      "quote": "1000 DEFENSE PENTAGON",
+      "span_in_quote": [
+        0,
+        4
+      ],
+      "token": "1000",
+      "previous_role": "observation",
+      "role": "observation",
+      "unit": null,
+      "currency": null,
+      "resource": "defense pentagon",
+      "review": "pending"
+    },
+    {
+      "claim_id": "nds-poppler-C0041",
+      "page": 7,
+      "quote": "Homeland and Hemisphere .......................................................................................................................................8",
+      "span_in_quote": [
+        159,
+        160
+      ],
+      "token": "8",
+      "previous_role": "observation",
+      "role": "observation",
+      "unit": null,
+      "currency": null,
+      "resource": null,
+      "review": "pending"
+    },
+    {
+      "claim_id": "nds-poppler-C0042",
+      "page": 7,
+      "quote": "People’s Republic of China (PRC)............................................................................................................................9",
+      "span_in_quote": [
+        156,
+        157
+      ],
+      "token": "9",
+      "previous_role": "observation",
+      "role": "observation",
+      "unit": null,
+      "currency": null,
+      "resource": null,
+      "review": "pending"
+    },
+    {
+      "claim_id": "nds-poppler-C0048",
+      "page": 7,
+      "quote": "Line of Effort 1: Defend the U.S. Homeland ..........................................................................................................",
+      "span_in_quote": [
+        14,
+        16
+      ],
+      "token": "1",
+      "previous_role": "identifier",
+      "role": "identifier",
+      "unit": null,
+      "currency": null,
+      "resource": null,
+      "review": "pending"
+    },
+    {
+      "claim_id": "nds-poppler-C0049",
+      "page": 7,
+      "quote": "Line of Effort 2: Deter China in the Indo-Pacific Through Strength, Not Confrontation .......................................",
+      "span_in_quote": [
+        14,
+        16
+      ],
+      "token": "2",
+      "previous_role": "identifier",
+      "role": "identifier",
+      "unit": null,
+      "currency": null,
+      "resource": null,
+      "review": "pending"
+    },
+    {
+      "claim_id": "nds-poppler-C0050",
+      "page": 7,
+      "quote": "Line of Effort 3: Increase Burden-Sharing with U.S. Allies and Partners...............................................................",
+      "span_in_quote": [
+        14,
+        16
+      ],
+      "token": "3",
+      "previous_role": "identifier",
+      "role": "identifier",
+      "unit": null,
+      "currency": null,
+      "resource": null,
+      "review": "pending"
+    },
+    {
+      "claim_id": "nds-poppler-C0051",
+      "page": 7,
+      "quote": "Line of Effort 4: Supercharge the U.S. Defense Industrial Base.............................................................................",
+      "span_in_quote": [
+        14,
+        16
+      ],
+      "token": "4",
+      "previous_role": "identifier",
+      "role": "identifier",
+      "unit": null,
+      "currency": null,
+      "resource": null,
+      "review": "pending"
+    },
+    {
+      "claim_id": "nds-poppler-C0118",
+      "page": 12,
+      "quote": "Already, President Trump has set a new global standard for defense spending at NATO’s Hague Summit—3.5% of gross domestic product (GDP) on core military spending and an additional 1.5% on security-related spending, for a total of 5% of GDP.",
+      "span_in_quote": [
+        99,
+        103
+      ],
+      "token": "3.5%",
+      "previous_role": "observation",
+      "role": "observation",
+      "unit": "%",
+      "currency": null,
+      "resource": null,
+      "review": "pending"
+    },
+    {
+      "claim_id": "nds-poppler-C0118",
+      "page": 12,
+      "quote": "Already, President Trump has set a new global standard for defense spending at NATO’s Hague Summit—3.5% of gross domestic product (GDP) on core military spending and an additional 1.5% on security-related spending, for a total of 5% of GDP.",
+      "span_in_quote": [
+        179,
+        184
+      ],
+      "token": "1.5%",
+      "previous_role": "observation",
+      "role": "observation",
+      "unit": "%",
+      "currency": null,
+      "resource": "on security-related spending",
+      "review": "pending"
+    },
+    {
+      "claim_id": "nds-poppler-C0118",
+      "page": 12,
+      "quote": "Already, President Trump has set a new global standard for defense spending at NATO’s Hague Summit—3.5% of gross domestic product (GDP) on core military spending and an additional 1.5% on security-related spending, for a total of 5% of GDP.",
+      "span_in_quote": [
+        229,
+        232
+      ],
+      "token": "5%",
+      "previous_role": "observation",
+      "role": "observation",
+      "unit": "%",
+      "currency": null,
+      "resource": "gdp",
+      "review": "pending"
+    },
+    {
+      "claim_id": "nds-poppler-C0134",
+      "page": 13,
+      "quote": "President Donald J. Trump salutes during the The core logic of this Strategy, consistent with President Pentagon’s 9/11 Observance Ceremony on Trump’s historic and needed shift, is to put Americans’ September 11, 2025. interests first in a concrete and practical way.",
+      "span_in_quote": [
+        114,
+        116
+      ],
+      "token": "9",
+      "previous_role": "unresolved",
+      "role": "unresolved",
+      "unit": null,
+      "currency": null,
+      "resource": null,
+      "review": "pending"
+    },
+    {
+      "claim_id": "nds-poppler-C0134",
+      "page": 13,
+      "quote": "President Donald J. Trump salutes during the The core logic of this Strategy, consistent with President Pentagon’s 9/11 Observance Ceremony on Trump’s historic and needed shift, is to put Americans’ September 11, 2025. interests first in a concrete and practical way.",
+      "span_in_quote": [
+        117,
+        119
+      ],
+      "token": "11",
+      "previous_role": "unresolved",
+      "role": "unresolved",
+      "unit": null,
+      "currency": null,
+      "resource": null,
+      "review": "pending"
+    },
+    {
+      "claim_id": "nds-poppler-C0134",
+      "page": 13,
+      "quote": "President Donald J. Trump salutes during the The core logic of this Strategy, consistent with President Pentagon’s 9/11 Observance Ceremony on Trump’s historic and needed shift, is to put Americans’ September 11, 2025. interests first in a concrete and practical way.",
+      "span_in_quote": [
+        208,
+        211
+      ],
+      "token": "11",
+      "previous_role": "demand",
+      "role": "date",
+      "unit": null,
+      "currency": null,
+      "resource": null,
+      "review": "pending"
+    },
+    {
+      "claim_id": "nds-poppler-C0212",
+      "page": 19,
+      "quote": "Non-US NATO $26 Trillion Russia $2 Trillion SOURCE: World Bank (2024)",
+      "span_in_quote": [
+        11,
+        24
+      ],
+      "token": "$26 Trillion",
+      "previous_role": "observation",
+      "role": "observation",
+      "unit": null,
+      "currency": "$",
+      "resource": null,
+      "review": "pending"
+    },
+    {
+      "claim_id": "nds-poppler-C0212",
+      "page": 19,
+      "quote": "Non-US NATO $26 Trillion Russia $2 Trillion SOURCE: World Bank (2024)",
+      "span_in_quote": [
+        31,
+        43
+      ],
+      "token": "$2 Trillion",
+      "previous_role": "observation",
+      "role": "observation",
+      "unit": null,
+      "currency": "$",
+      "resource": null,
+      "review": "pending"
+    },
+    {
+      "claim_id": "nds-poppler-C0215",
+      "page": 19,
+      "quote": "At the same time, under President Trump’s leadership, NATO allies have committed to raise defense spending to the new global standard of 5% of GDP in total, with 3.5% of GDP invested in hard military capabilities.",
+      "span_in_quote": [
+        136,
+        139
+      ],
+      "token": "5%",
+      "previous_role": "target",
+      "role": "target",
+      "unit": "%",
+      "currency": null,
+      "resource": "gdp",
+      "review": "pending"
+    },
+    {
+      "claim_id": "nds-poppler-C0215",
+      "page": 19,
+      "quote": "At the same time, under President Trump’s leadership, NATO allies have committed to raise defense spending to the new global standard of 5% of GDP in total, with 3.5% of GDP invested in hard military capabilities.",
+      "span_in_quote": [
+        161,
+        166
+      ],
+      "token": "3.5%",
+      "previous_role": "target",
+      "role": "target",
+      "unit": "%",
+      "currency": null,
+      "resource": "gdp invested",
+      "review": "pending"
+    },
+    {
+      "claim_id": "nds-poppler-C0225",
+      "page": 19,
+      "quote": "U.S. forces also provided critical support to Israel’s defense throughout the 12-Day War, enabling Israel’s historic operational and strategic successes.",
+      "span_in_quote": [
+        77,
+        80
+      ],
+      "token": "12",
+      "previous_role": "observation",
+      "role": "observation",
+      "unit": null,
+      "currency": null,
+      "resource": null,
+      "review": "pending"
+    }
+  ]
+}
