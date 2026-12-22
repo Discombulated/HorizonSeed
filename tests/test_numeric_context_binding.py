@@ -14,3 +14,13 @@ def test_slash_without_unit_cannot_become_demand():
 def test_explicit_resource_demand_is_preserved():
     rows = parse_numeric_v2('The agency requires 12 MW of grid capacity.')
     assert rows[0]['role'] == 'demand'
+
+
+def test_calendar_date_near_demand_cue_is_not_a_demand():
+    rows = parse_numeric_v2('The plan requires review on September 11, 2025.')
+    assert [(r['value'], r['role']) for r in rows] == [(11.0, 'date')]
+
+
+def test_date_and_resource_quantity_keep_separate_roles():
+    rows = parse_numeric_v2('On 11 September 2025, the agency requires 12 MW of grid capacity.')
+    assert [(r['value'], r['role']) for r in rows] == [(11.0, 'date'), (12.0, 'demand')]

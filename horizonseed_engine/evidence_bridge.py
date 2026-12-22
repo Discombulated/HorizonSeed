@@ -454,6 +454,12 @@ _NUM_RX = re.compile(
     r"metres?|meters?)?"
     r"(?P<rate>\s*/\s*(?:hr|h|hour|yr|year|day|month)|\s+per\s+(?:hour|year|day|annum|month)|\s+(?:annually|each year))?"
     r"(?![\w])", re.I)
+_CALENDAR_DATE = re.compile(
+    r"\b(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|"
+    r"Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|"
+    r"Dec(?:ember)?)\s+\d{1,2}(?:st|nd|rd|th)?[,]?\s+\d{4}\b|"
+    r"\b\d{1,2}(?:st|nd|rd|th)?\s+(?:January|February|March|April|May|June|"
+    r"July|August|September|October|November|December)\s+\d{4}\b", re.I)
 _WORD_RX = re.compile(
     r"\b(?P<w>(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)"
     r"(?:[ -](?:one|two|three|four|five|six|seven|eight|nine))?|"
@@ -727,7 +733,12 @@ def parse_numeric_v2(quote, claim_kind=""):
             value, hi, unit or None, cur, _rate)
         window = quote[max(0, m.start() - 80):m.end() + 40]
         clause = re.split(r"[;]", quote[:m.start()])[-1]
-        if not unit and not cur and not m.group("scale") and re.search(
+        if not unit and not cur and not m.group("scale") and any(
+                x.start() <= m.start("lo") < x.end()
+                for x in _CALENDAR_DATE.finditer(quote)):
+            # Calendar components are not resource demands or capacities.
+            role = "date"
+        elif not unit and not cur and not m.group("scale") and re.search(
                 r"\bline of effort\s*$", before, re.I):
             role = "identifier"
         elif not unit and not cur and not m.group("scale") and any(
