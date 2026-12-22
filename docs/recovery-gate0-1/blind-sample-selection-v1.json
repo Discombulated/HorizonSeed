@@ -1,0 +1,52 @@
+{
+  "version": "blind-sample-selection/1",
+  "status": "sources_pinned_review_pending",
+  "recorded_at_utc": "2026-12-22T18:31:31Z",
+  "protocol_revision": "e124be35bbe95b08ca0003957db79e41e53ace6f",
+  "protocol_sha256": "e2304e740e33c89c4814713e3f524a4bd86253cd664190c40476fdcba7501568",
+  "selection_method": "Purposive selection by agency, subject, public availability and document type using bibliographic metadata. No HorizonSeed output was generated or consulted.",
+  "sources": [
+    {
+      "id": "education-condition-2024",
+      "title": "Report on the Condition of Education 2024",
+      "publisher": "National Center for Education Statistics, U.S. Department of Education",
+      "url": "https://nces.ed.gov/pubs2024/2024144.pdf",
+      "final_url": "https://nces.ed.gov/pubs2024/2024144.pdf",
+      "sha256": "020506cac058b9f35e1553c306e236f483a9d8f450d37201c9b8b204acc40529",
+      "bytes": 2905032,
+      "pages": 53,
+      "rights_policy": "https://www.ed.gov/about/contact-us/faqs/Publications",
+      "rights_status": "Federal publication policy permits noncommercial use with attribution unless otherwise stated. Check item-specific notices and third-party material before external review.",
+      "local_filename": "education-condition-2024.pdf"
+    },
+    {
+      "id": "interior-fy2024",
+      "title": "U.S. Department of the Interior Fiscal Year 2024 Annual Performance Report",
+      "publisher": "U.S. Department of the Interior",
+      "url": "https://www.doi.gov/sites/default/files/documents/2025-01/2024-annual-performance-report.pdf",
+      "final_url": "https://www.doi.gov/sites/default/files/documents/2025-01/2024-annual-performance-report.pdf",
+      "sha256": "44a18e59ed618d20e58d7eb193d84db3197e63811a35c57f7147e28b6fc5d7c9",
+      "bytes": 2012958,
+      "pages": 50,
+      "rights_policy": "https://www.doi.gov/copyright",
+      "rights_status": "Federal agency material is generally public domain, with third-party exceptions. Check item-specific notices before external review.",
+      "local_filename": "interior-fy2024.pdf"
+    }
+  ],
+  "exclusions": [
+    "Fairfax FY 2023 library report and revisions were used in development.",
+    "Exposed OmniDocBench pages and all pages from their source documents.",
+    "Protected China and Energy Statistics holdouts remain untouched.",
+    "Previously used recovery diagnostics and related document revisions.",
+    "Census Income in the United States 2023 and USDA Crop Production 2024 were excluded after search snippets exposed headline values.",
+    "The Education FY 2024 Annual Agency Performance Report and Transportation 2024 report were excluded after official-site access denial."
+  ],
+  "selection_limits": {
+    "freshness": "No matching filenames found in the tracked repository; complete historical exposure cannot be independently verified.",
+    "adjudicable_comparisons": null,
+    "minimum_required": 30,
+    "review": "Pending item-specific rights checks, model-assisted interpretation and founder adjudication.",
+    "engine_output_generated": false,
+    "external_model_called": false
+  }
+}
