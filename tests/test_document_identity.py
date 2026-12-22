@@ -1,7 +1,8 @@
 import hashlib
 from unittest.mock import patch
 
-from tools.verify_document_identity import verify
+from tools.verify_document_identity import page_count, page_text_hash, verify
+from horizonseed_engine.pdf import write_pdf
 
 
 def entry(tmp_path, name="a.pdf", **changes):
@@ -55,3 +56,15 @@ def test_reviewed_equivalent_documents_and_duplicate_images(tmp_path):
     second["source_sha256"] = hashlib.sha256(b"other source bytes").hexdigest()
     result = inspect([first, second], tmp_path)
     assert {"duplicate_image", "cross_split_reviewed_group"} <= {e["reason"] for e in result["errors"]}
+
+
+def test_real_pdf_page_mapping(tmp_path):
+    pdf = tmp_path / "source.pdf"
+    write_pdf(str(pdf), "Example", [("Section", "The annual attendance is 120 people.")])
+    assert page_count(pdf) == 1
+    case = {"source_file": pdf.name, "source_sha256": hashlib.sha256(pdf.read_bytes()).hexdigest(),
+            "source_kind": "original_document", "page": 1,
+            "page_text_sha256": page_text_hash(pdf, 1), "split": "holdout"}
+    assert verify({"cases": [case]}, tmp_path)["pass"]
+    case["page_text_sha256"] = "0"*64
+    assert not verify({"cases": [case]}, tmp_path)["pass"]

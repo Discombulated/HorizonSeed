@@ -19,7 +19,7 @@ def valid_hash(value):
 
 
 def page_count(path):
-    output = subprocess.run(["pdfinfo", str(path)], capture_output=True, text=True,
+    output = subprocess.run(["pdfinfo", str(path)], stdin=subprocess.DEVNULL, capture_output=True, text=True,
                             encoding="utf-8", check=True, timeout=30).stdout
     match = re.search(r"^Pages:\s*(\d+)\s*$", output, re.M)
     if not match:
@@ -30,7 +30,7 @@ def page_count(path):
 def page_text_hash(path, page):
     output = subprocess.run(["pdftotext", "-f", str(page), "-l", str(page),
                              "-layout", "-enc", "UTF-8", str(path), "-"],
-                            capture_output=True, text=True, encoding="utf-8",
+                            stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8",
                             check=True, timeout=60).stdout
     normalized = " ".join(unicodedata.normalize("NFC", output).split())
     if not normalized:
