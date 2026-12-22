@@ -1,0 +1,168 @@
+{
+  "version": "holdout-identity-review/1",
+  "status": "unresolved",
+  "frozen_selection_sha256": "272d46398baea308b484b993628725f0b544a0a64da5e637fa799b49642c90c0",
+  "annotation_revision": "aa1ee96d106dbe53d0ae59474d75c6e6d9b53fec",
+  "annotation_sha256": "a45cd84b04ad8b793e775089640e6b681209abea33ead54c1828ddca35fae496",
+  "source_listing_revision": "d8d5c0c0325c268dafd55f60ce6284cd63779262",
+  "listings": {
+    "ori_pdfs": {
+      "sha256": "881f4de7e10f55651b005f27cea5a4d0824c9c1f6189e2fd5484b4eb06f7b72f",
+      "entries": 981
+    },
+    "pdfs": {
+      "sha256": "ce748a1eac0080d977dc1eb8ca1ae6d24eeab53f87b2acf76749ad12fcde40de",
+      "entries": 981
+    }
+  },
+  "cases": [
+    {
+      "index": 0,
+      "image_path": "page-213e6a57-ba81-4afb-8184-2e1cf2a7664d.png",
+      "image_sha256": "b0c45f80d9c05baefd58aa0746e4134570959ec32267aeb256fc38b00f6c4f6c",
+      "dataset_page_no": 0,
+      "dataset_sample_id": null,
+      "source_leads": [],
+      "original_document_sha256": null,
+      "original_document_page": null,
+      "status": "unresolved",
+      "reason": "no matching source filename in inspected listings"
+    },
+    {
+      "index": 1,
+      "image_path": "page-175b8afd-8077-4f65-bdbf-40682e0a9a4b.png",
+      "image_sha256": "47624d4f58e487527976a863d19fd29bceaacd58f63791021e503508d939a613",
+      "dataset_page_no": 0,
+      "dataset_sample_id": null,
+      "source_leads": [],
+      "original_document_sha256": null,
+      "original_document_page": null,
+      "status": "unresolved",
+      "reason": "no matching source filename in inspected listings"
+    },
+    {
+      "index": 2,
+      "image_path": "page-268266af-56c0-4b3b-9d07-73c6e50feb58.png",
+      "image_sha256": "f21ab3e8181d4773bcf5fc7a1575015b64f27cb3e2cb7487503448248bff1d06",
+      "dataset_page_no": 0,
+      "dataset_sample_id": null,
+      "source_leads": [],
+      "original_document_sha256": null,
+      "original_document_page": null,
+      "status": "unresolved",
+      "reason": "no matching source filename in inspected listings"
+    },
+    {
+      "index": 3,
+      "image_path": "page-cdb92c2f-f43f-45ef-ace7-91d4664a7834.png",
+      "image_sha256": "ce0658e064871bfb59cb5a26ceaa173ffdcf150e0dd0a1aafc1ad3718cdae2ae",
+      "dataset_page_no": 0,
+      "dataset_sample_id": null,
+      "source_leads": [],
+      "original_document_sha256": null,
+      "original_document_page": null,
+      "status": "unresolved",
+      "reason": "no matching source filename in inspected listings"
+    },
+    {
+      "index": 4,
+      "image_path": "docstructbench_llm-raw-scihub-o.O-j.physletb.2004.02.015.pdf_4.jpg",
+      "image_sha256": "d4c38139912ed78edb9c2f290cd738c75d5ecb4c387ac02e52f6fc2d38b30049",
+      "dataset_page_no": 4,
+      "dataset_sample_id": 184,
+      "source_leads": [
+        {
+          "path": "ori_pdfs/docstructbench_llm-raw-scihub-o.O-j.physletb.2004.02.015.pdf_4.pdf",
+          "git_blob": "914f42293ea7a7a6a13067b704f9adad0428f85f",
+          "sha256": "07d304704f6ecd51eaf1f8eade7eade70b991f4925c4d97ac0442a24a0ce3fa1",
+          "url": "https://huggingface.co/datasets/opendatalab/OmniDocBench/resolve/d8d5c0c0325c268dafd55f60ce6284cd63779262/ori_pdfs/docstructbench_llm-raw-scihub-o.O-j.physletb.2004.02.015.pdf_4.pdf",
+          "mapping": "filename correspondence only; single-page PDF"
+        },
+        {
+          "path": "pdfs/docstructbench_llm-raw-scihub-o.O-j.physletb.2004.02.015.pdf_4.pdf",
+          "git_blob": "5940d2af637b84fc35554dc9beac5f46c4b34ced",
+          "sha256": "2521a3c7db4aecc7d4dfd49d55df9d5a8fa2ac7cdebc88fcc322df794614dd5c",
+          "url": "https://huggingface.co/datasets/opendatalab/OmniDocBench/resolve/d8d5c0c0325c268dafd55f60ce6284cd63779262/pdfs/docstructbench_llm-raw-scihub-o.O-j.physletb.2004.02.015.pdf_4.pdf",
+          "mapping": "filename correspondence only; single-page PDF"
+        }
+      ],
+      "original_document_sha256": null,
+      "original_document_page": null,
+      "status": "unresolved",
+      "reason": "slice found, full original unavailable"
+    },
+    {
+      "index": 5,
+      "image_path": "docstructbench_llm-raw-scihub-o.O-s00128-007-9171-1.pdf_2.jpg",
+      "image_sha256": "5aa621dcb301183de78bcf749a0fdd66afbc4b90bf7968dca1077b4b9e994f01",
+      "dataset_page_no": 2,
+      "dataset_sample_id": 189,
+      "source_leads": [
+        {
+          "path": "ori_pdfs/docstructbench_llm-raw-scihub-o.O-s00128-007-9171-1.pdf_2.pdf",
+          "git_blob": "78971445623425a4a8d6d04c91d9b6b6541c980a",
+          "sha256": "e6dd1a399ff320a3e57753d50f90ff2aa583e934b892932b5fd012f0de580e57",
+          "url": "https://huggingface.co/datasets/opendatalab/OmniDocBench/resolve/d8d5c0c0325c268dafd55f60ce6284cd63779262/ori_pdfs/docstructbench_llm-raw-scihub-o.O-s00128-007-9171-1.pdf_2.pdf",
+          "mapping": "filename correspondence only; single-page PDF"
+        },
+        {
+          "path": "pdfs/docstructbench_llm-raw-scihub-o.O-s00128-007-9171-1.pdf_2.pdf",
+          "git_blob": "461a53e4fb6d3d685e93041bff0198d539419cda",
+          "sha256": "66036c69a775b8de258fd4fd2d6b102405936de88b725b1866da63072a053f8e",
+          "url": "https://huggingface.co/datasets/opendatalab/OmniDocBench/resolve/d8d5c0c0325c268dafd55f60ce6284cd63779262/pdfs/docstructbench_llm-raw-scihub-o.O-s00128-007-9171-1.pdf_2.pdf",
+          "mapping": "filename correspondence only; single-page PDF"
+        }
+      ],
+      "original_document_sha256": null,
+      "original_document_page": null,
+      "status": "unresolved",
+      "reason": "slice found, full original unavailable"
+    },
+    {
+      "index": 6,
+      "image_path": "docstructbench_llm-raw-scihub-o.O-j.msec.2005.01.019.pdf_4.jpg",
+      "image_sha256": "5ea3aa610b8e1f4185eb0391d60f1a2c7e86245565a4dae11e3001bc1a9337f4",
+      "dataset_page_no": 4,
+      "dataset_sample_id": 182,
+      "source_leads": [
+        {
+          "path": "ori_pdfs/docstructbench_llm-raw-scihub-o.O-j.msec.2005.01.019.pdf_4.pdf",
+          "git_blob": "df9828faf3f0a231e0d46878081e328f180f8c6f",
+          "sha256": "720bb8da1326d4ae85a7bfca550bc411210e8e58f0724c83862094f33e1f9d50",
+          "url": "https://huggingface.co/datasets/opendatalab/OmniDocBench/resolve/d8d5c0c0325c268dafd55f60ce6284cd63779262/ori_pdfs/docstructbench_llm-raw-scihub-o.O-j.msec.2005.01.019.pdf_4.pdf",
+          "mapping": "filename correspondence only; single-page PDF"
+        },
+        {
+          "path": "pdfs/docstructbench_llm-raw-scihub-o.O-j.msec.2005.01.019.pdf_4.pdf",
+          "git_blob": "53872b631b31fc296ab253e1254794c43c7dd676",
+          "sha256": "897fad442fef901657aaf373385dbee7f63d88895499b1017a75eb70e6080365",
+          "url": "https://huggingface.co/datasets/opendatalab/OmniDocBench/resolve/d8d5c0c0325c268dafd55f60ce6284cd63779262/pdfs/docstructbench_llm-raw-scihub-o.O-j.msec.2005.01.019.pdf_4.pdf",
+          "mapping": "filename correspondence only; single-page PDF"
+        }
+      ],
+      "original_document_sha256": null,
+      "original_document_page": null,
+      "status": "unresolved",
+      "reason": "slice found, full original unavailable"
+    },
+    {
+      "index": 7,
+      "image_path": "page-f108020f-edc5-4a27-85d9-d9d9c5d67309.png",
+      "image_sha256": "3dccd1fb3bb4378453fad59b6211400537d15fee881e732a94614bd7b00a6673",
+      "dataset_page_no": 0,
+      "dataset_sample_id": null,
+      "source_leads": [],
+      "original_document_sha256": null,
+      "original_document_page": null,
+      "status": "unresolved",
+      "reason": "no matching source filename in inspected listings"
+    }
+  ],
+  "duplicate_holdout_images": 0,
+  "development_image_overlap": [],
+  "limitations": [
+    "PDF slices do not establish full original document identity",
+    "Filename hints do not establish semantic equivalence or original page mapping",
+    "Document-level split separation remains unverified"
+  ]
+}
