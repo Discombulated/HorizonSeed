@@ -97,3 +97,10 @@ includes each extracted text hash, input and reference hashes, tool versions,
 and the code revision. `tools/verify_fidelity_run.py` checks the recorded
 file hashes and case alignment. It cannot authenticate the original extraction
 or establish independent review. The replay is not a new holdout.
+
+The first GitHub engine-ci run on this follow-up failed in the existing engine
+suite, before reaching the provenance step. Both Python jobs failed and the
+Docker job passed. Three demo failures also reproduce on the earlier branch
+revision. The provenance step has been moved before the engine suite so its
+result remains visible. Overall CI remains unresolved until the engine suite
+passes. Gate 1 remains open.
