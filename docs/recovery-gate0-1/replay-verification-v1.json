@@ -1,0 +1,17 @@
+{
+  "pass": true,
+  "checks": {
+    "selection_sha256": true,
+    "results_sha256": true,
+    "python": true,
+    "pdftotext": true,
+    "tesseract": true,
+    "english_tessdata_sha256": true,
+    "case_hashes": true
+  },
+  "first_record_sha256": "b6e886ef73af78259d16d53ed302d0d8e1ad5ebe4735c2b6bca3c4765198370f",
+  "second_record_sha256": "6548a904f2a50e402447f669933c1f93d9eec7781766030ecfc58715843af758",
+  "first_git_head": "76920f141e4e4bdad5a05b0884ad4efa685fc7bd",
+  "second_git_head": "9e435dce28c226709f9d304ee47252149dc09c1f",
+  "limitation": "Matching replays do not authenticate the historical original run."
+}

@@ -1,0 +1,64 @@
+{
+  "version": "fidelity-run/1",
+  "kind": "replay",
+  "git_head": "9e435dce28c226709f9d304ee47252149dc09c1f",
+  "python": "3.14.6",
+  "pdftotext": "pdftotext version 26.09.0",
+  "tesseract": "tesseract v5.5.6.20261219",
+  "english_tessdata_sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+  "selection_sha256": "da3649dcbfa3563e59aeb93df0d732afd68f274bae9f6fd8cc66b9420dbe108a",
+  "results_sha256": "d04dd997ce90c2ee695606eef8b53ffdc5b1bcc1291fd107ee2d2201a7b472d5",
+  "cases": [
+    {
+      "index": 0,
+      "pdf_sha256": "e0a1958136c02da81c02bae687cde3d83be710fcaad5298eb08416b6efc39592",
+      "reference_sha256": "76c51efd91a812481783d46a1e2a87f51ffba88eaefab0bb8cd4c1e9ad92bd46",
+      "extracted_text_sha256": "1cb999904769c40a23030c31f4e7c29752ba1bd91f3a1494cc7d2372c8036b3e"
+    },
+    {
+      "index": 1,
+      "pdf_sha256": "f1097ee40c05bab928d27ff30da04e2431fa45a0f46d238e86673b1854f2961c",
+      "reference_sha256": "13d88a2319021d7440d8f92f3111263d4abfb4cd26dbdeb6320498c401a6870c",
+      "extracted_text_sha256": "c9bd66d007d5301b8960358505fe7d208b2cfba937ff5d48f8a8f1f0be1df4ea"
+    },
+    {
+      "index": 2,
+      "pdf_sha256": "ef833dc95849ee6ea7bbbef721bd78e220132f88d785a194fbcf88ba87eae729",
+      "reference_sha256": "ffcbe74ae465319159e1a5c26f19a7baa4521c9a482b5beca4dda255d995549b",
+      "extracted_text_sha256": "4e9694a7cb09aa4b9a5fd50ccfa6f04d89f16677c27e0db1e5fd0301e5abd99b"
+    },
+    {
+      "index": 3,
+      "pdf_sha256": "d00b262a9519ebb70ffb28bcffbd894ba8ef22f32151057517653ee783434703",
+      "reference_sha256": "6e6a0402cacad70ee78a3580163281d5f2db8409a68afa656d3d6689afb3626c",
+      "extracted_text_sha256": "586e8e0d927659bad9d022175c654dbf12c6730d49497c15cb5a12a652252418"
+    },
+    {
+      "index": 4,
+      "pdf_sha256": "201a00f9f6982be9ff9e2b95b330b9805cdc0a9da2298de319aa057abe3fa9b1",
+      "reference_sha256": "cf8240e4f20e9936b20d2ead77cb32f30abe0901b9bbb9e6e740c8b56eb673e2",
+      "extracted_text_sha256": "6a5209f963715ff8255eabf3d4db6507bc143f03ac648cdccac36a631fcdbd5e"
+    },
+    {
+      "index": 5,
+      "pdf_sha256": "cfbac98165eb292aca5d190e9479e16ade82d1817c3e0394ab55cec24af8c134",
+      "reference_sha256": "602e39a3aa7874e5d46f13b5390243d47e43f40f1b3ca8f36d3c38baabc20228",
+      "extracted_text_sha256": "bf290086810e41c39645876239d028ca4da4f5e549fbd0c15a71490dfc8d40d8"
+    },
+    {
+      "index": 6,
+      "pdf_sha256": "3e99cd6d8d01b963ab4a004d67c3ff0246b0075e8fe3d0d506d9c99f30b9c353",
+      "reference_sha256": "60ea2232b0e1427c573ea94073133f3b3d2b207bed20627cb89a89432bb0a9a4",
+      "extracted_text_sha256": "bb606ae9d4281245e22492cb8cff7f694c80a4d8207e3e9c1603a2ee683b8ff1"
+    },
+    {
+      "index": 7,
+      "pdf_sha256": "1ab90fb18c9fc9ede063df41b473f87077c30e09b79b01db0a378315c4362f43",
+      "reference_sha256": "94ad5670c34f1842ec7e75b5df2d4c904d453ea2d068ecef563df05f2fd4bd6b",
+      "extracted_text_sha256": "912028914babbaf80a8574fd45e5b1251e2171d365cae84c442e1ba59216ab9a"
+    }
+  ],
+  "prior_results_sha256": "04018e8346f153ec9e8b1732b05e8ae0c745fc623eeba2853c574e8ef91dd643",
+  "prior_totals_match": true,
+  "prior_cases_match": true
+}
