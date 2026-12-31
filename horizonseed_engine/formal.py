@@ -525,7 +525,7 @@ def typed_propositions(claim) -> list[TypedProposition]:
             negated = _negated_before(claim.quote, _DEMAND_CUE_RX)
         elif isinstance(rec, dict) and role == "capacity":
             negated = _negated_before(claim.quote, _CAPACITY_CUE_RX) or \
-                bool(re.search(r"\\bno longer (?:capped|limited)\\b",
+                bool(re.search(r"\bno longer (?:capped|limited)\b",
                                claim.quote, re.I))
         out.append(TypedProposition(
             proposition_id=f"{claim.claim_id}-P{i+1}",
