@@ -484,6 +484,10 @@ class TypedProposition:
     qualifications: list
     evidence_ref: dict
     interpretation_status: str = "extracted_unverified"
+    # Keep the speech-act classification separate from a numeric role.
+    # Non-numeric claims receive a proposition with an explicitly unknown interval.
+    claim_kind: str = "unknown"
+    typing_basis: str = ""
 
     def to_dict(self):
         d = asdict(self)
@@ -499,29 +503,40 @@ _CAPACITY_CUE_RX = (r"\b(?:capped at|limited to|maximum of|ceiling|"
 
 
 def typed_propositions(claim) -> list[TypedProposition]:
-    """BridgeClaim -> typed propositions, one per numeric record.
-    Nothing is discarded: quote, hash, scope, qualifications and
-    epistemic status travel with every proposition."""
+    """Convert every BridgeClaim into one or more typed propositions.
+
+    Numeric records become quantity propositions. Claims without numeric
+    records still become a proposition with an unknown interval: the absence
+    of a parsed quantity must not erase a commitment, constraint, instrument,
+    assumption or observation from the representation.
+    """
     out = []
     epi = epistemic_status(claim.quote)
     validity = validity_from_quote(claim.quote)
-    for i, rec in enumerate(claim.numeric):
-        role = rec.get("role", "observation")
+    records = claim.numeric if isinstance(claim.numeric, list) else []
+    if not records:
+        records = [None]
+    for i, rec in enumerate(records):
+        role = (rec.get("role", "observation") if isinstance(rec, dict)
+                else (claim.kind if isinstance(claim.kind, str) and claim.kind
+                      else "unknown"))
         negated = False
-        if role == "demand":
+        if isinstance(rec, dict) and role == "demand":
             negated = _negated_before(claim.quote, _DEMAND_CUE_RX)
-        elif role == "capacity":
+        elif isinstance(rec, dict) and role == "capacity":
             negated = _negated_before(claim.quote, _CAPACITY_CUE_RX) or \
-                bool(re.search(r"\bno longer (?:capped|limited)\b",
+                bool(re.search(r"\\bno longer (?:capped|limited)\\b",
                                claim.quote, re.I))
         out.append(TypedProposition(
             proposition_id=f"{claim.claim_id}-P{i+1}",
             claim_id=claim.claim_id, doc_id=claim.doc_id,
             quote=claim.quote, quote_hash=claim.quote_hash,
             subject=claim.actor, predicate=role,
-            resource=rec.get("resource"),
-            resource_key=rec.get("resource_key"),
-            interval=interval_from_record(claim.quote, rec),
+            resource=rec.get("resource") if isinstance(rec, dict) else None,
+            resource_key=rec.get("resource_key") if isinstance(rec, dict) else None,
+            interval=(interval_from_record(claim.quote, rec)
+                      if isinstance(rec, dict)
+                      else Interval(kind="unknown", known=False)),
             jurisdictions=list(claim.scope.get("jurisdictions") or []),
             populations=list(claim.scope.get("populations") or []),
             validity=validity, epistemic=epi,
@@ -529,10 +544,12 @@ def typed_propositions(claim) -> list[TypedProposition]:
             qualifications=list(claim.qualifications),
             evidence_ref={"claim_id": claim.claim_id,
                           "doc_id": claim.doc_id,
-                          "locator": f"page {claim.page}",
-                          "quote_hash": claim.quote_hash}))
+                          "locator": f"page {claim.page}, column {claim.column}",
+                          "quote_hash": claim.quote_hash},
+            claim_kind=claim.kind if isinstance(claim.kind, str) else "unknown",
+            typing_basis=(claim.typing_basis
+                          if isinstance(claim.typing_basis, str) else "")))
     return out
-
 
 # --------------------------------------------------- compatibility predicates
 # Each returns (True|False|None, reason). None = unknown, blocks proof.
