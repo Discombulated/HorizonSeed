@@ -217,7 +217,8 @@ def test_docker_and_compose_hardening_static():
     assert "stop_grace_period: 150s" in compose  # > 120 s PDF budget
     assert "127.0.0.1:8000:8000" in compose      # localhost-bound publish
     assert 'HS_API_KEYS: "${HS_API_KEYS:-}"' in compose  # scoped keys
-    assert "refuses to start unauthenticated" in compose
+    assert 'HS_API_KEY: "${HS_API_KEY:?' in compose  # required single-key fallback
+    assert "refuses to serve /analyse" in compose
 
 
 def test_ci_covers_docker_compose_pdf_and_packaging():
