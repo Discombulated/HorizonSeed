@@ -1,3 +1,5 @@
+"""Numeric-review regression suite, including manifest filesystem boundaries."""
+
 import hashlib
 import json
 
