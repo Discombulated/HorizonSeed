@@ -42,9 +42,12 @@ def _load_claim(claim, sources):
         raise ValueError("invalid qualifier")
     value = _fraction(claim.get("value"))
     evidence = claim.get("evidence")
-    if not isinstance(evidence, dict) or evidence.get("source_id") not in sources:
+    if not isinstance(evidence, dict):
         raise ValueError("missing evidence source")
-    source = sources[evidence["source_id"]]
+    source_id = evidence.get("source_id")
+    if not isinstance(source_id, str) or source_id not in sources:
+        raise ValueError("missing evidence source")
+    source = sources[source_id]
     start, end = evidence.get("start"), evidence.get("end")
     if type(start) is not int or type(end) is not int or not 0 <= start < end <= len(source):
         raise ValueError("invalid evidence offsets")
@@ -66,9 +69,13 @@ def _same(claims, fields):
 
 
 def _compare(spec, claims, values):
+    if not isinstance(spec, dict):
+        raise ValueError("invalid comparison record")
     kind = spec.get("kind")
     ids = spec.get("claim_ids")
-    if not isinstance(ids, list) or not ids or len(set(ids)) != len(ids):
+    if (not isinstance(ids, list) or not ids
+            or any(not isinstance(i, str) or not i for i in ids)
+            or len(set(ids)) != len(ids)):
         raise ValueError("distinct claim_ids required")
     if any(i not in claims for i in ids):
         raise ValueError("unknown or unresolved claim")
@@ -118,20 +125,39 @@ def review_file(path):
     if not isinstance(spec, dict) or spec.get("version") != VERSION:
         raise ValueError("unsupported numeric review manifest")
     sources, source_hashes, source_paths = {}, {}, {}
-    for entry in spec.get("sources", []):
+    source_entries = spec.get("sources", [])
+    if not isinstance(source_entries, list):
+        raise ValueError("sources must be a list")
+    root = path.parent.resolve()
+    for entry in source_entries:
         if not isinstance(entry, dict) or entry.get("kind") != "original_text":
             raise ValueError("only declared original text is accepted")
-        sid = entry.get("id")
+        sid, relative = entry.get("id"), entry.get("path")
         if not isinstance(sid, str) or not sid or sid in sources:
             raise ValueError("invalid or duplicate source id")
-        data = (path.parent / entry["path"]).read_bytes()
+        if not isinstance(relative, str) or not relative:
+            raise ValueError("source path must be a non-empty relative path")
+        candidate = Path(relative)
+        if candidate.is_absolute():
+            raise ValueError("absolute source paths are not allowed")
+        resolved = (root / candidate).resolve()
+        if not resolved.is_relative_to(root):
+            raise ValueError("source path escapes manifest directory")
+        data = resolved.read_bytes()
         if _digest(data) != entry.get("sha256"):
             raise ValueError("source hash mismatch: " + sid)
-        sources[sid], source_hashes[sid] = data.decode("utf-8"), _digest(data)
-        source_paths[sid] = entry["path"]
+        try:
+            decoded = data.decode("utf-8")
+        except UnicodeDecodeError:
+            raise ValueError("source is not valid UTF-8: " + sid) from None
+        sources[sid], source_hashes[sid] = decoded, _digest(data)
+        source_paths[sid] = relative
     claims, values, unresolved = {}, {}, []
+    claim_entries = spec.get("claims", [])
+    if not isinstance(claim_entries, list):
+        raise ValueError("claims must be a list")
     seen = set()
-    for claim in spec.get("claims", []):
+    for claim in claim_entries:
         cid = claim.get("id") if isinstance(claim, dict) else None
         if not isinstance(cid, str) or not cid or cid in seen:
             raise ValueError("invalid or duplicate claim id")
@@ -142,14 +168,18 @@ def review_file(path):
         except ValueError as exc:
             unresolved.append({"claim_id": cid, "reason": str(exc)})
     findings = []
-    for comparison in spec.get("comparisons", []):
+    comparison_entries = spec.get("comparisons", [])
+    if not isinstance(comparison_entries, list):
+        raise ValueError("comparisons must be a list")
+    for comparison in comparison_entries:
+        comparison_id = comparison.get("id") if isinstance(comparison, dict) else None
         try:
             left, right, basis = _compare(comparison, claims, values)
-            findings.append({"id": comparison.get("id"), "comparison": comparison,
+            findings.append({"id": comparison_id, "comparison": comparison,
                              "status": "CANDIDATE" if left != right else "REJECTED",
                              "left": _render(left), "right": _render(right), "basis": basis})
         except (ValueError, TypeError) as exc:
-            findings.append({"id": comparison.get("id"), "comparison": comparison,
+            findings.append({"id": comparison_id, "comparison": comparison,
                              "status": "INDETERMINATE", "reason": str(exc)})
     return {"version": VERSION, "manifest_sha256": _digest(raw), "source_sha256": source_hashes,
             "source_paths": source_paths,
