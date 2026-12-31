@@ -290,7 +290,7 @@ def test_dockerfile_and_supply_chain_limitations_are_explicit():
 
 def test_engine_ci_actions_and_test_dependency_are_honestly_labelled():
     ci = read(".github", "workflows", "engine-ci.yml")
-    uses = re.findall(r"uses:\\s*(\\S+)", ci)
+    uses = re.findall(r"uses:\s*(\S+)", ci)
     assert uses, "engine-ci must use actions"
     assert all(re.fullmatch(r"actions/[a-z-]+@v[0-9]+", ref) for ref in uses)
     assert "tag-pinned, not SHA-pinned" in ci
