@@ -273,34 +273,35 @@ def test_parse_quotes_dedupes_and_keeps_overlength_for_validator():
                         500) == ["a", long_q]
 
 
-# -- supply-chain pinning guards ----------------------------------------------
+# -- supply-chain status guards ------------------------------------------------
 
-def test_dockerfile_digest_and_apt_pins():
+def test_dockerfile_and_supply_chain_limitations_are_explicit():
     dockerfile = read("Dockerfile")
-    assert re.search(
-        r"FROM --platform=linux/amd64 python:3\.12\.16-slim-trixie"
-        r"@sha256:[0-9a-f]{64}", dockerfile)
-    assert "poppler-utils=25.03.0-5+deb13u4" in dockerfile
+    readiness = read("docs", "PRODUCTION_READINESS.md")
+    proof = read("docs", "CI_DOCKER_PROOF.md")
+    assert "FROM python:3.12-slim" in dockerfile
     assert "HS_MODEL_EXTRACTION_ENABLED=0" in dockerfile
+    # Never accept fabricated pin values: disclose each unpinned layer
+    # and the evidence required before pinning it.
+    assert "Supply chain not pinned" in readiness
+    for item in ("Base image", "apt", "GitHub Actions", "Build backend"):
+        assert item in proof
+    assert "never invent a digest or SHA" in proof
 
-
-def test_engine_ci_actions_sha_pinned():
+def test_engine_ci_actions_and_test_dependency_are_honestly_labelled():
     ci = read(".github", "workflows", "engine-ci.yml")
-    uses = re.findall(r"uses:\s*(\S+)", ci)
+    uses = re.findall(r"uses:\\s*(\\S+)", ci)
     assert uses, "engine-ci must use actions"
-    for ref in uses:
-        assert re.fullmatch(r"actions/[a-z-]+@[0-9a-f]{40}", ref), ref
+    assert all(re.fullmatch(r"actions/[a-z-]+@v[0-9]+", ref) for ref in uses)
+    assert "tag-pinned, not SHA-pinned" in ci
     assert "pytest==9.2.0" in ci
 
-
-def test_pyproject_exact_pins_and_dependabot():
+def test_pyproject_dependency_ranges_match_readiness_record():
     pyproject = read("pyproject.toml")
-    assert 'requires = ["setuptools==84.2.1"]' in pyproject
-    assert 'test = ["pytest==9.2.0"]' in pyproject
-    dependabot = read(".github", "dependabot.yml")
-    for eco in ("github-actions", "docker", "pip"):
-        assert eco in dependabot
-
+    assert 'requires = ["setuptools>=61"]' in pyproject
+    assert 'test = ["pytest>=8,<10"]' in pyproject
+    readiness = read("docs", "PRODUCTION_READINESS.md")
+    assert "Build backend" in readiness
 
 def test_compose_scoped_keys_and_model_defaults():
     compose = read("docker-compose.yml")
