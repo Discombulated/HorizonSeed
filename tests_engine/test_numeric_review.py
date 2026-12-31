@@ -90,3 +90,34 @@ def test_cli_emits_review(tmp_path, capsys):
     output = json.loads(capsys.readouterr().out)
     assert output["version"] == "numeric-review/1"
     assert output["source_paths"] == {"s": "source.txt"}
+
+
+def test_source_paths_cannot_escape_manifest_directory(tmp_path):
+    outside = tmp_path.parent / "outside-source.txt"
+    outside.write_text("secret 100 MW", encoding="utf-8")
+    root = tmp_path / "case"
+    root.mkdir()
+    spec = manifest(root)
+    spec["sources"][0]["path"] = "../outside-source.txt"
+    with pytest.raises(ValueError, match="escapes manifest directory"):
+        run(root, spec)
+    spec["sources"][0]["path"] = str(outside.resolve())
+    with pytest.raises(ValueError, match="absolute source paths"):
+        run(root, spec)
+
+
+def test_malformed_comparison_abstains_instead_of_crashing(tmp_path):
+    spec = manifest(tmp_path)
+    spec["comparisons"].append(["not", "a", "mapping"])
+    spec["comparisons"].append({"id": "bad-ids", "kind": "tie_out",
+                                "claim_ids": [["unhashable"]]})
+    result = run(tmp_path, spec)
+    assert result["findings"][-2]["status"] == "INDETERMINATE"
+    assert result["findings"][-1]["status"] == "INDETERMINATE"
+
+
+def test_malformed_manifest_collections_fail_closed(tmp_path):
+    spec = manifest(tmp_path)
+    spec["comparisons"] = {}
+    with pytest.raises(ValueError, match="comparisons must be a list"):
+        run(tmp_path, spec)
