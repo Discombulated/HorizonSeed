@@ -27,7 +27,8 @@ ENV PYTHONPATH=/app \
     PYTHONUNBUFFERED=1 \
     HS_HOST=0.0.0.0 \
     HS_PORT=8000 \
-    HS_MODEL_ENABLED=0
+    HS_MODEL_ENABLED=0 \
+    HS_MODEL_EXTRACTION_ENABLED=0
 
 # Numeric UID:GID so orchestrators can verify non-root without /etc/passwd.
 USER 10001:10001
