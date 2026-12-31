@@ -1,5 +1,10 @@
 # HorizonSeed production readiness — phases 2–8 checklist
 
+## Build backend and test dependency
+
+- **Build backend:** `setuptools.build_meta`, declared in `pyproject.toml` with the range requirement `setuptools>=61`. This is a version-range constraint, not a hash-pinned dependency; it does not establish a reproducible or supply-chain-verified build.
+- **Test dependency:** the optional `test` extra declares `pytest>=8,<10`; CI currently installs the exact test runner version separately. Neither declaration pins transitive dependencies by hash.
+
 ## Limitations first (read before citing anything)
 
 - **Not production-ready as an analysis product.** The HTTP/Docker/CI
