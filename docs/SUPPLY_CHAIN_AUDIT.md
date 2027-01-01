@@ -8,7 +8,7 @@ Scope: Docker build inputs, GitHub Actions, Python dependency declarations, and 
 
 ### Container build
 
-- `Dockerfile` uses `FROM python:3.12-slim`, a mutable tag rather than an immutable digest.
+- `Dockerfile` now pins `python:3.12-slim` to the Docker Hub multi-platform index digest `sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76`, observed on 2027-01-01. Source: Docker Official Image layer record for `python:3.12-slim`. This is a registry observation; the pinned Docker build still requires CI verification.
 - `apt-get install poppler-utils` does not pin the package version. The recorded CI evidence shows Poppler 25.03.0 in the Docker image and 26.01.0 in the Python test jobs. These are different environments and must not be treated as one pinned build input.
 - The previous Docker CI log reported an empty `RepoDigests` field for the base image. No digest is established by that evidence. Do not add a guessed digest.
 - The image is otherwise built from a narrow context: the Dockerfile copies only `horizonseed_engine/` and `ENGINE_README.md`; `.dockerignore` excludes corpora, PDFs, credentials, tests and development material.
@@ -31,7 +31,7 @@ Scope: Docker build inputs, GitHub Actions, Python dependency declarations, and 
 
 ### Missing controls / evidence
 
-- No verified immutable base-image digest is recorded.
+- The base-image index digest is now recorded in the Dockerfile; the pinned build has not yet passed CI.
 - No verified SHA pins for GitHub Actions are recorded.
 - No complete hash-locked Python dependency set is present for the broader repository test/app environment.
 - The inspected workflow has no explicit SBOM generation, dependency vulnerability scan, container image scan, or provenance/attestation publication step.
@@ -39,13 +39,13 @@ Scope: Docker build inputs, GitHub Actions, Python dependency declarations, and 
 
 ## Safe next sequence
 
-1. Verify exact upstream commit SHAs for the action versions currently in use; then pin both workflows to those SHAs with version comments.
-2. Establish a trustworthy base-image digest from the registry and record the source/date; only then update `FROM`.
-3. After choosing the immutable base, record the exact Debian release and installed Poppler package version. Pin the package only if the chosen repository exposes a stable, available version; otherwise document the snapshot/rebuild strategy rather than guessing.
+1. Completed: both workflows now pin checkout v4 and setup-python v5 to upstream tag-resolved commit SHAs.
+2. Completed as a configuration change: Dockerfile pins the observed Docker Hub multi-platform index digest. CI verification remains required.
+3. Open: record the exact Debian release and installed Poppler package version from the pinned-image CI build. Pin the package only if the selected repository exposes a stable, available version; otherwise document the snapshot/rebuild strategy.
 4. Generate a complete, platform-appropriate hash-locked requirements set for the legacy app/test workflow. Keep the engine's stdlib-only runtime declaration separate. Do not silently replace the broad requirements file with an engine-only set.
 5. Add SBOM and vulnerability scanning in CI with explicit failure policy and documented exceptions. Preserve build/test smoke checks.
 6. Rebuild on the pinned inputs and verify both Python matrix jobs and Docker/Compose. Record exact commit, image digest, SBOM and scan results.
 
 ## Gate status
 
-**Supply-chain hardening remains open.** This audit is an inventory, not a fix or security certification. No dependency versions, action SHAs, base-image digests, or vulnerability results have been invented.
+**Supply-chain hardening remains open.** Action refs and the base-image index digest are pinned in configuration, but their latest commit has no verified CI run yet. This audit is not a security certification. No dependency versions, action SHAs, base-image digests, or vulnerability results have been invented.
