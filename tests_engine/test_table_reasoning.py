@@ -32,7 +32,7 @@ def test_table_kernel_challenger_and_finding_share_cell_ids():
 
 @pytest.mark.parametrize("field,value", [("table_id", "other"), ("row_id", "other"),
     ("year", 2022), ("unit", "%"), ("institution", "other"), ("definition", "gross"),
-    ("denominator", "visits"), ("basis", "revised"), ("qualifiers", ["revised"]),
+    ("denominator", "customers"), ("basis", "revised"), ("qualifiers", ["revised"]),
     ("footnote_marker", True)])
 def test_semantic_changes_block_comparison(field, value):
     doc = document_from_text("report", layout())
