@@ -8,9 +8,11 @@ from horizonseed_engine.table_geometry import align_row
 
 
 def layout(a="$12", b="$10"):
-    return (f"{'':24}{'FY 2021':>14}{'FY 2021':>14}\n"
-            f"{'Indicator':24}{'Actual':>14}{'Estimate':>14}\n"
-            f"{'Cost':24}{a:>14}{b:>14}\n")
+    return ("Institution: Library\nDefinition: Cost measure\n"
+            "Denominator: visits\nBasis: nominal USD\n"
+            + f"{'':24}{'FY 2021':>14}{'FY 2021':>14}\n"
+            + f"{'Indicator':24}{'Actual':>14}{'Estimate':>14}\n"
+            + f"{'Cost':24}{a:>14}{b:>14}\n")
 
 
 def test_table_kernel_challenger_and_finding_share_cell_ids():
@@ -54,7 +56,7 @@ def test_explicit_role_definitions_and_footnotes_abstain():
 def test_equal_values_are_checked_and_different_years_abstain():
     result = run_integrated([("report", layout("$10", "$10"))])
     assert not result["table_discovery"]["comparisons"]
-    assert len(result["table_adversarial"]) == 1
+    assert not result["table_adversarial"]
     text = layout().replace("FY 2021", "FY 2022", 1)
     result = discover_tables(document_from_text("report", text))
     assert not result["evaluated_pairs"]
