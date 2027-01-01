@@ -46,7 +46,7 @@
   validator, prompt, thresholds or fixtures on it; doing so would
   contaminate any future held-out test.
 - **Docker build verified in GitHub Actions, not locally.** The
-  `engine-ci` run 53039662108 passed its Docker build, non-root container
+  [GitHub Actions run 53039662108](https://github.com/Discombulated/HorizonSeed/actions/runs/53039662108) passed its Docker build, non-root container
   smoke, and compose-stack PDF smoke on commit
   `24a15b4232bc738bddcea34e439827feeec1ef1f`. The resulting CI image
   ID was `sha256:466ac7c7f856d92adb271027418ad17d06bae9944804113504075c33ef3f54d3`.
