@@ -35,8 +35,11 @@ Pinned where verifiable locally:
 
 Not pinned, deliberately (no verified value available offline;
 **never invent a digest or SHA**):
-- Base image `python:3.12-slim` — pin by digest after the first green
-  docker job records it, or from a trusted registry lookup:
+- Base image — now pinned in Dockerfile to the Docker Hub multi-platform
+  index digest observed 2027-01-01 for `python:3.12-slim`:
+  `sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76`.
+  The pinned build must pass CI before this is treated as verified build evidence.
+  For future updates, use a trusted registry lookup:
   `docker buildx imagetools inspect python:3.12-slim` (or
   `docker pull python:3.12-slim && docker inspect --format
   '{{index .RepoDigests 0}}' python:3.12-slim`), then change the
