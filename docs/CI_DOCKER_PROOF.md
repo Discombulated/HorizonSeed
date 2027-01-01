@@ -1,11 +1,9 @@
 # Docker / CI proof — preparation and exact parent steps
 
-Prepared 2026-12-17 (Piece C). **No GitHub upload, dispatch, or browser
-action was performed for this piece** — the parent/owner does that.
-Local state: no Docker binary on the dev machine, so the image/compose
-stack are reviewed and YAML/static-tested locally, **not built**.
-"the container works" is unproven until the `engine-ci` docker job runs
-green on GitHub. This file is the proof procedure, not the proof.
+Prepared 2026-12-17 (Piece C); the original local-preparation notes below
+are historical. A later GitHub Actions run verified the recovery-branch
+image build and smoke paths; see the dated verification record at the end.
+Local Docker execution remains unavailable on the development machine.
 
 ## What CI already covers (`.github/workflows/engine-ci.yml`)
 
@@ -75,10 +73,10 @@ Not pinned, deliberately (no verified value available offline;
    `HS_API_KEY` interpolation, tmpfs permissions for UID 10001, and
    healthcheck timing. Fix forward on the branch; do not weaken the
    smoke assertions to get green.
-6. Update `docs/PRODUCTION_READINESS.md` phase 7 and
-   `docs/RELEASE_CHECKLIST.md` with the run id and digest in the same
-   change that pins them. Until then every doc keeps saying the Docker
-   build is unverified locally (no Docker binary).
+6. Record the run id and CI image ID in `docs/PRODUCTION_READINESS.md`
+   and `docs/RELEASE_CHECKLIST.md`. Keep base-image digest pinning open
+   until a verified base `RepoDigests` value is available; the recorded
+   run returned an empty value.
 
 ## Local proof that does exist (2026-12-17, dev machine)
 
