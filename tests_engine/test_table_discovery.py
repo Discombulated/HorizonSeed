@@ -9,9 +9,22 @@ from horizonseed_engine.table_discovery import discover_tables
 
 
 def table(rows):
-    return (f"{'':24}{'FY 2021':>14}{'FY 2021':>14}\n"
-            f"{'Indicator':24}{'Estimate':>14}{'Actual':>14}\n" +
-            "\n".join(f"{label:24}{a:>14}{b:>14}" for label, a, b in rows) + "\n")
+    return ("Institution: Library\nDefinition: Cost measure\n"
+            "Denominator: visits\nBasis: nominal USD\n"
+            + f"{'':24}{'FY 2021':>14}{'FY 2021':>14}\n"
+            + f"{'Indicator':24}{'Estimate':>14}{'Actual':>14}\n"
+            + "\n".join(f"{label:24}{a:>14}{b:>14}" for label, a, b in rows) + "\n")
+
+
+def test_missing_semantic_context_abstains_instead_of_emitting_variance():
+    text = (f"{'':24}{'FY 2021':>14}{'FY 2021':>14}\\n"
+            f"{'Indicator':24}{'Estimate':>14}{'Actual':>14}\\n"
+            f"{'Cost per visit':24}{'$44.22':>14}{'$25.43':>14}\\n")
+    result = discover_tables(document_from_text("library", text))
+    assert not result["comparisons"]
+    assert not result["evaluated_pairs"]
+    assert result["abstentions"]
+    assert "missing_institution" in result["abstentions"][0]["reason"]
 
 
 def test_automatic_comparison_is_in_graph_and_traceable():
