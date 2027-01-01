@@ -45,10 +45,13 @@
 - **IR2023 held-out status is unresolved.** Do not tune design,
   validator, prompt, thresholds or fixtures on it; doing so would
   contaminate any future held-out test.
-- **Docker build unverified locally:** no Docker binary on the dev
-  machine (2026-12-17). The image/compose files were YAML-validated and
-  reviewed, not built. CI (`engine-ci` docker job) is the verification
-  path; until it runs green, "the container works" is unproven.
+- **Docker build verified in GitHub Actions, not locally.** The
+  `engine-ci` run 53039662108 passed its Docker build, non-root container
+  smoke, and compose-stack PDF smoke on commit
+  `24a15b4232bc738bddcea34e439827feeec1ef1f`. The resulting CI image
+  ID was `sha256:466ac7c7f856d92adb271027418ad17d06bae9944804113504075c33ef3f54d3`.
+  The base-image `RepoDigests` field was empty, so no base digest can be
+  claimed or pinned from this run.
 
 Status key: ✅ done and verified · ⚠️ done but unverified/partial ·
 ⛔ blocked · ❓ scope not defined in this repo.
@@ -197,10 +200,14 @@ calls, no Docker):
   `horizonseed_engine/__pycache__` stale bytecode from the image.
   CI triggers on `validation/**`/`validation_fresh/**` changes and is
   manually dispatchable.
-- ⚠️ **Docker build/run not verified locally** (no Docker binary);
-  first green `engine-ci` docker job is the proof. Likewise compose
-  `mem_limit`/`cpus` are legacy fields (honoured by Docker Compose,
-  ignored by Swarm).
+- ⚠️ **Docker build/run not verified locally** (no Docker binary),
+  but verified in CI run 53039662108 on commit
+  `24a15b4232bc738bddcea34e439827feeec1ef1f`: Docker image build,
+  non-root container smoke, and compose-stack PDF submission all passed.
+  CI image ID: `sha256:466ac7c7f856d92adb271027418ad17d06bae9944804113504075c33ef3f54d3`.
+  The base-image `RepoDigests` field was empty; base digest pinning
+  remains open. Likewise compose `mem_limit`/`cpus` are legacy fields
+  (honoured by Docker Compose, ignored by Swarm).
 - ⚠️ `pyproject.toml`: stdlib-only, `requires-python >=3.11`, version
   matches `__version__` and the compose image tag (test-guarded);
   `Private :: Do Not Upload` classifier added (no redistribution
