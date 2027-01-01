@@ -178,9 +178,12 @@ def discover_tables(doc):
                                   else ", ".join(semantic["blockers"]))
                         abstentions.append({**pair, "reason": reason})
                         continue
+                    # Equal values are not a variance and must not enter the
+                    # comparison graph or adversarial queue.
+                    if a["value"] == b["value"]:
+                        continue
                     evaluated.append(pair)
-                    if a["value"] != b["value"]:
-                        comparisons.append({**pair, "status": "CANDIDATE", "kind": "plan_actual_variance",
+                    comparisons.append({**pair, "status": "CANDIDATE", "kind": "plan_actual_variance",
                             "actual": a["value"], "planned": b["value"], "unit": a["unit"],
                             "difference": str(Fraction(a["value"]) - Fraction(b["value"])),
                             "compatibility": "INDETERMINATE", "mechanism": None,
