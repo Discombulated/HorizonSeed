@@ -91,3 +91,24 @@ Not pinned, deliberately (no verified value available offline;
   `/openapi.json`, `POST /analyse` 200/401, model disabled throughout.
 - No model calls, no network egress from the server by default, no
   GitHub/browser action taken for Piece C.
+
+
+## Verification record — 2026-12-31 / 2027-01-01
+
+The first complete green `engine-ci` run for the recovery branch is:
+
+- Workflow run: [53039662108](https://github.com/Discombulated/HorizonSeed/actions/runs/53039662108)
+- Commit: `24a15b4232bc738bddcea34e439827feeec1ef1f`
+- Python 3.11.18: 1,127 engine tests passed; provenance/numeric tests
+  37 passed; document quality/integrated discovery tests 50 passed.
+- Python 3.12.16: the same 1,127 + 37 + 50 test groups passed.
+- Docker job: image build, non-root container smoke, and compose-stack
+  smoke including PDF submission passed.
+- CI image ID: `sha256:466ac7c7f856d92adb271027418ad17d06bae9944804113504075c33ef3f54d3`.
+- Docker image Poppler: `pdftotext version 25.03.0`.
+- Python test-job Poppler: `pdftotext version 26.01.0` in both matrix jobs.
+- Base image `RepoDigests`: empty in the Docker log. The base-image
+  digest is therefore **not established** and must not be invented.
+- This proves the tested CI build and smoke paths for this commit. It
+  does not prove production analysis validity, independent evaluation,
+  or local Docker operation.
