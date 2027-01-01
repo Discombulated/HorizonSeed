@@ -11,7 +11,9 @@ def assess_cells(actual, planned):
         blockers.append("unsupported_roles")
     for key in ("institution", "definition", "denominator", "basis"):
         a, b = actual.get(key), planned.get(key)
-        if a != b:
+        if a in (None, "") or b in (None, ""):
+            blockers.append("missing_" + key)
+        elif a != b:
             blockers.append("different_" + key)
     if (actual.get("footnotes") or planned.get("footnotes") or actual.get("footnote_marker")
             or planned.get("footnote_marker")):
