@@ -283,7 +283,9 @@ def test_dockerfile_and_supply_chain_limitations_are_explicit():
     assert "HS_MODEL_EXTRACTION_ENABLED=0" in dockerfile
     # Never accept fabricated pin values: disclose each unpinned layer
     # and the evidence required before pinning it.
-    assert "Supply chain not pinned" in readiness
+    assert "Supply chain partially pinned" in readiness
+    assert "sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76" in dockerfile
+    assert "apt Poppler remains unpinned" in readiness
     for item in ("Base image", "apt", "GitHub Actions", "Build backend"):
         assert item in proof
     assert "never invent a digest or SHA" in proof
@@ -292,8 +294,9 @@ def test_engine_ci_actions_and_test_dependency_are_honestly_labelled():
     ci = read(".github", "workflows", "engine-ci.yml")
     uses = re.findall(r"uses:\s*(\S+)", ci)
     assert uses, "engine-ci must use actions"
-    assert all(re.fullmatch(r"actions/[a-z-]+@v[0-9]+", ref) for ref in uses)
-    assert "tag-pinned, not SHA-pinned" in ci
+    assert all(re.fullmatch(r"actions/[a-z-]+@[0-9a-f]{40}", ref) for ref in uses)
+    assert "upstream-verified full commit SHAs" in ci
+    assert "tag-pinned, not SHA-pinned" not in ci
     assert "pytest==9.2.0" in ci
 
 def test_pyproject_dependency_ranges_match_readiness_record():
