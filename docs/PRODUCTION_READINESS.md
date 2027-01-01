@@ -91,10 +91,14 @@ Status key: ✅ done and verified · ⚠️ done but unverified/partial ·
   10/14 with pairing recall 40%) do not estimate precision/recall on
   real strategy documents. Analyst labels on real documents, with
   thresholds frozen beforehand, are a release blocker (phase 8).
-- ⚠️ **Supply chain not pinned:** base image and apt packages are not
-  digest/version pinned; GitHub Actions are tag-pinned, not SHA-pinned;
-  `pytest` is range-pinned. Pin with verified digests/SHAs (never
-  invented ones) before claiming reproducible builds.
+- ⚠️ **Supply chain partially pinned:** GitHub Actions now use upstream-verified
+  full commit SHAs; Dockerfile now pins the Docker Official Image multi-platform
+  index digest observed 2027-01-01 for `python:3.12-slim`:
+  `sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76`.
+  The pinned build has not yet passed CI. apt Poppler remains unpinned; the
+  broader repository requirements still contain unpinned Streamlit/NumPy,
+  setuptools remains range-pinned, and no complete hash-locked dependency set,
+  SBOM, or vulnerability scan is established.
 
 ## Phase 2 — ❓ scope not defined in repo
 
