@@ -9,16 +9,18 @@
     "clean": null
   },
   "runtime": {
-    "python": "3.11.0rc1",
+    "python": "3.11.16",
     "implementation": "CPython",
     "system": "Linux",
     "release": "6.12.8+",
     "machine": "x86_64",
     "python_build": [
       "main",
-      "Jun 29 2026 00:05:30"
+      "Sep 29 2026 14:59:26"
     ],
-    "loaded_third_party_distributions": {},
+    "loaded_third_party_distributions": {
+      "setuptools": "84.0.0"
+    },
     "tools": {
       "pdftotext": "pdftotext version 22.02.0\nCopyright 2005-2022 The Poppler Developers - http://poppler.freedesktop.org\nCopyright 1996-2011 Glyph & Cog, LLC"
     }
@@ -92,5 +94,5 @@
     "path": "fairfax-output.json",
     "bytes": 1059572
   },
-  "run_id": "80f0a714b00abc37a8e6870b77949de0af8f96ef69c3d208ab06174b7379d287"
+  "run_id": "ac025d0274b4ae55fdaf8bf13fc8197c41300af059f01f9b4979a6359504ea98"
 }
