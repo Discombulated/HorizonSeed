@@ -251,7 +251,7 @@ def test_docs_carry_current_cap_and_fresh_validation():
 def test_docs_do_not_claim_production_ready_analysis():
     readiness = read("docs", "PRODUCTION_READINESS.md")
     assert "Not production-ready as an analysis product" in readiness
-    assert "Docker build unverified" in readiness
+    assert "Docker build verified in GitHub Actions, not locally" in readiness
     assert "no Docker binary" in readiness
     production = read("docs", "PRODUCTION.md")
     assert "not\nvalidated" in production or "not validated" in production
