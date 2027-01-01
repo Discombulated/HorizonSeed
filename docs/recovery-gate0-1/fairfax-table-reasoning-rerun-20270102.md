@@ -11,13 +11,14 @@ The downloaded source is byte-for-byte the same source recorded in the historica
 - Source SHA-256: `472bf3352e975450096fbf5c056dcfda84e9c01d6b7447acd1cd502e347620ca`
 - Frozen protocol SHA-256: `e2304e740e33c89c4814713e3f524a4bd86253cd664190c40476fdcba7501568`
 - Pipeline: `analyse-integrated`; offline; zero model calls
-- New run ID: `80f0a714b00abc37a8e6870b77949de0af8f96ef69c3d208ab06174b7379d287`
-- New output SHA-256: `c066dc787c9d1c15aa18e39ca64ef04581ce69e1fd8cffc59052625252ef5eaf`
-- Runtime: CPython `3.11.0rc1`; Poppler `22.02.0`
+- Final run ID: `ac025d0274b4ae55fdaf8bf13fc8197c41300af059f01f9b4979a6359504ea98`
+- Final output SHA-256: `c066dc787c9d1c15aa18e39ca64ef04581ce69e1fd8cffc59052625252ef5eaf`
+- Runtime: CPython `3.11.16`; Poppler `22.02.0`
+- Run-record SHA-256: `04c3aa179a4b6f9150e36758215a0442868108d92b675fb5bd462233422dd3e5`
 
 ## Before / after
 
-The historical output was generated with CPython 3.11.16 and Poppler 26.09.0. The new run used the versions above, so this is a same-source, same-protocol comparison, but **not a fully controlled runtime comparison**. Extracted-text hashes differ. Do not attribute every output difference exclusively to the code change.
+The historical output was generated with CPython 3.11.16 and Poppler 26.09.0. The new run now matches the Python version, but uses Poppler 22.02.0. Extracted-text hashes differ, so this is a same-source, same-protocol comparison, but **not a fully controlled extraction-runtime comparison**. Do not attribute every output difference exclusively to the code change.
 
 | Measure | Historical run | New run |
 |---|---:|---:|
@@ -55,7 +56,7 @@ This is the intended fail-closed behavior: a numerical difference is not promote
 ## Preserved artifacts
 
 - Raw output: `validation/artifacts/fairfax-table-reasoning-rerun-20270102-output.json`
-- Run record: `validation/artifacts/fairfax-table-reasoning-rerun-20270102-run.json`
+- Final run record: `validation/artifacts/fairfax-table-reasoning-rerun-20270102-run.json`
 - Historical output and historical run record were not modified.
 
 The run record reports that Git metadata was unavailable inside the isolated execution environment. The source snapshot used was independently resolved from GitHub to code commit `a5bf9fd7406de3fd8b67877db8c743e8dc4a8633`. The CI run for that code commit passed Python 3.11, Python 3.12, and Docker jobs: https://github.com/Discombulated/HorizonSeed/actions/runs/53193994051
