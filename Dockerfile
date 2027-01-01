@@ -3,11 +3,10 @@
 # (model client disabled; HS_MODEL_ENABLED=0).
 # poppler-utils provides pdftotext for submitted-PDF text extraction.
 #
-# NOTE: base image and apt packages are not digest/version pinned (no
-# verified digest was available when this was written; do not invent
-# one). Pin python:3.12-slim by digest and rebuild on a schedule before
-# treating builds as reproducible — see docs/CI_DOCKER_PROOF.md.
-FROM python:3.12-slim
+# Base image is pinned to the Docker Official Image multi-platform index
+# digest published for python:3.12-slim on 2027-01-01. Refresh deliberately
+# and rebuild on a schedule; apt packages remain repository-current.
+FROM python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends poppler-utils \
