@@ -17,9 +17,9 @@ def table(rows):
 
 
 def test_missing_semantic_context_abstains_instead_of_emitting_variance():
-    text = (f"{'':24}{'FY 2021':>14}{'FY 2021':>14}\\n"
-            f"{'Indicator':24}{'Estimate':>14}{'Actual':>14}\\n"
-            f"{'Cost per visit':24}{'$44.22':>14}{'$25.43':>14}\\n")
+    text = (f"{'':24}{'FY 2021':>14}{'FY 2021':>14}\n"
+            f"{'Indicator':24}{'Estimate':>14}{'Actual':>14}\n"
+            f"{'Cost per visit':24}{'$44.22':>14}{'$25.43':>14}\n")
     result = discover_tables(document_from_text("library", text))
     assert not result["comparisons"]
     assert not result["evaluated_pairs"]
