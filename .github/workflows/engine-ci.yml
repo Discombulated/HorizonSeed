@@ -187,7 +187,7 @@ jobs:
         run: |
           docker image inspect horizonseed-engine:ci \
             --format 'image_id={{.Id}} repo_digests={{.RepoDigests}} user={{.Config.User}}'
-          docker image inspect python:3.12-slim \
+          docker image inspect python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76 \
             --format 'base_id={{.Id}} base_repo_digests={{.RepoDigests}}' || true
           docker run --rm --entrypoint pdftotext horizonseed-engine:ci -v 2>&1 | head -1 || true
           sha256sum Dockerfile docker-compose.yml pyproject.toml
