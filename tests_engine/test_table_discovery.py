@@ -24,7 +24,9 @@ def test_missing_semantic_context_abstains_instead_of_emitting_variance():
     assert not result["comparisons"]
     assert not result["evaluated_pairs"]
     assert result["abstentions"]
-    assert "missing_institution" in result["abstentions"][0]["reason"]
+    reason = result["abstentions"][0]["reason"]
+    for field in ("institution", "definition", "denominator", "basis"):
+        assert "missing_" + field in reason
 
 
 def test_automatic_comparison_is_in_graph_and_traceable():
