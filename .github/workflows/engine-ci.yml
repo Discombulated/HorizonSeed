@@ -3,9 +3,8 @@ name: engine-ci
 # CI for the demo engine + HTTP layer only. Deliberately separate from
 # the Stage 1 pilot workflow; this job makes no model calls, needs no
 # secrets, and has read-only permissions.
-# NOTE: actions are tag-pinned, not SHA-pinned; pin by full commit SHA
-# (verified from the actions' repos) before treating CI as supply-chain
-# hardened — see docs/PRODUCTION_READINESS.md.
+# GitHub Actions are pinned to upstream-verified full commit SHAs.
+# Runner image and apt repositories remain mutable; see supply-chain audit.
 "on":
   workflow_dispatch:
   push:
@@ -26,6 +25,9 @@ name: engine-ci
       - "docs/recovery-gate0-1/heldout-results.json"
       - "validation/**"
       - "validation_fresh/**"
+      - "requirements.txt"
+      - "requirements-test.txt"
+      - ".github/workflows/offline-tests.yml"
       - "pyproject.toml"
       - "Dockerfile"
       - "docker-compose.yml"
