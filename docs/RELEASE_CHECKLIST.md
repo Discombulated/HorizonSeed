@@ -14,14 +14,17 @@ fresh validation **10/14** thresholds with pairing recall **40%**
 (16/40, FAIL) and verification recall 33.3% (FAIL); successor synthetic
 sets v2 13/14, v3 12/14, v4 14/14 with severe caveats (not blind, single
 annotator, same template families — not a real-world estimate);
-IR2023 held-out status unresolved; Docker build unverified locally
-(no Docker binary on the dev machine) until `engine-ci` runs green.
+IR2023 held-out status unresolved; `engine-ci` passed on recovery
+commit `24a15b4232bc738bddcea34e439827feeec1ef1f` (run 53039662108):
+Python 3.11 and 3.12 each passed 1,127 engine tests; Docker build and
+container/compose smoke passed. Local Docker execution remains unavailable.
 
 ## A. Demo release (plumbing) — all required
 
 ### Code and tests
-- [ ] `python -m pytest tests_engine -q` green on Python 3.11 and 3.12
-      (CI matrix); record the count and run id.
+- [x] `python -m pytest tests_engine -q` green on Python 3.11 and 3.12:
+      1,127 passed on each version in `engine-ci` run 53039662108,
+      commit `24a15b4232bc738bddcea34e439827feeec1ef1f`.
 - [ ] No model calls made by the release process; `HS_MODEL_ENABLED`
       defaults to `0` in Dockerfile/compose; `/ready` shows
       `model.enabled: false`, `calls_made_by_server: 0`.
@@ -34,14 +37,17 @@ IR2023 held-out status unresolved; Docker build unverified locally
       compose image tag (test-guarded).
 
 ### Docker / CI proof (see docs/CI_DOCKER_PROOF.md)
-- [ ] `engine-ci` green end-to-end, including the docker job: image
+- [x] `engine-ci` green end-to-end, including Docker job: image
       build, non-root UID 10001, health/ready/auth/analyse smoke, and
-      the compose-stack smoke (read-only rootfs, `/tmp` tmpfs, PDF
-      submission, cap-drop). Record run id + commit SHA.
-- [ ] Image digest recorded from that run (`RepoDigests`/image ID in
-      the CI log); base image `python:3.12-slim` digest recorded and
-      then pinned in the Dockerfile by verified digest — never an
-      invented one. Rebuild/pin-update cadence decided.
+      compose-stack smoke (read-only rootfs, `/tmp` tmpfs, PDF
+      submission, cap-drop). Run 53039662108, commit
+      `24a15b4232bc738bddcea34e439827feeec1ef1f`.
+- [x] CI-built image ID recorded from run 53039662108:
+      `sha256:466ac7c7f856d92adb271027418ad17d06bae9944804113504075c33ef3f54d3`.
+      This is a local CI image ID, not a published registry digest.
+      - [ ] Base image `python:3.12-slim` digest: the run returned an
+      empty base `RepoDigests` field; obtain a verified digest before
+      pinning. Rebuild/pin-update cadence remains undecided.
 - [ ] GitHub Actions pinned by full commit SHA (verified from the
       actions' repos) or the tag-pin risk explicitly accepted in writing.
 - [ ] `pytest==9.2.0` exact pin in CI (locally verified version);
